@@ -40,13 +40,14 @@ export default {
 	.right_body{
 		flex: 1;
 		height: 100vh;
-		width: calc(100vh - 200px);
-		background: white;
+		/* width: calc(100vh - 200px); */
+		background: ghostwhite;
 	}
 	.top_tag{
 		height: 50px;
 		background-color: ghostwhite;
 		border-bottom: 1px solid white;
+		width: 100%;
 		
 	}
 </style>

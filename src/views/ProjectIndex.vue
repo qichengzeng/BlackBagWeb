@@ -54,7 +54,13 @@
 			    </el-descriptions-item>
 			  </el-descriptions>
 		</div>
-		
+		<!-- <div class='data_info'>
+			<el-row>
+			    <el-col :span="24">
+					<div></div>
+				</el-col>
+			  </el-row>
+		</div> -->
 	</div>
 </template>
 
@@ -83,8 +89,11 @@ export default {
 	.base_info {
 		padding: 10px;
 	}
-	h4{
-		margin-top: 0;
+	.base_info {
+		
+	}
+	.data_info {
+		
 	}
 
 		

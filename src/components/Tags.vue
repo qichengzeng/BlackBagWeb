@@ -1,24 +1,35 @@
 <template>
-	<div class='tag'>
-		<span v-for="tag in tags">
-			<el-tag v-if="tags.length === 1 && tag.name==='index'" :key="tag.meta.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-				{{ tag.meta.name }}
-			</el-tag>
-			<el-tag v-else-if='$route.path === tag.path' :key="tag.meta.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-				{{ tag.meta.name }}
-			</el-tag>
-			<el-tag v-else :key="tag.meta.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-				{{ tag.meta.name }}
-			</el-tag>
-		</span>
-		<span class='closeTags'>
-			<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">
-				关闭所有标签
-			</el-tag>
-		</span>
-		
-		
+	<div>
+		<div class='tag'>
+			<span v-for="tag in tags" class='titleTag'>
+				<el-tag v-if="tags.length === 1 && tag.name==='index'" :key="tag.meta.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+					{{ tag.meta.name }}
+				</el-tag>
+				<el-tag v-else-if='$route.path === tag.path' :key="tag.meta.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+					{{ tag.meta.name }}
+				</el-tag>
+				<el-tag v-else :key="tag.meta.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+					{{ tag.meta.name }}
+				</el-tag>
+			</span>
+			<span class='closeTags'>
+				<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">
+					关闭所有标签
+				</el-tag>
+			</span>
+		</div>
+		<div class='env'>
+			 <el-select v-model="value" class="m-2" placeholder="请选择环境">
+			    <el-option
+			      v-for="item in options"
+			      :key="item.value"
+			      :label="item.label"
+			      :value="item.value"
+			    />
+			  </el-select>
+		</div>
 	</div>
+	
 	
 </template>
 
@@ -62,6 +73,9 @@ export default {
 		border-right: 2px solid  white;
 		width: 1200px;
 	}
+	.titleTag{
+		float: left;
+	}
 	.tag .el-tag--large.is-closable{
 		margin-right: 7px;
 	}
@@ -78,6 +92,14 @@ export default {
 		cursor: pointer;
 	}
 	.tag .closeTags{
-		float: right
+		float: left
+	}
+	.env {
+		position: relative;
+		top: -9px;
+		margin-right: 20px;
+		float: right;
+		box-sizing: border-box;
+
 	}
 </style>
