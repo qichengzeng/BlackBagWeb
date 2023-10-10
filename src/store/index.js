@@ -1,14 +1,29 @@
+import api from '@/api'
 import { createStore } from 'vuex'
 
 export default createStore({
   state: {
 	  tags: [],
 	  projectInfo: '',
+	  interfaces: [],
   },
   getters: {
+	  inner_interfaces(state){
+		  return state.interfaces.filter((item)=>{
+			  return item.type === 1
+		  })
+	  },
+	  out_interfaces(state){
+		  return state.interfaces.filter((item) =>{
+			  return item.type === 2
+		  })
+	  }
 	  
   },
   mutations: {
+	  saveInterface(state, value){
+		  state.interfaces = value
+	  },
 	  saveProjectInfo(state, item){
 		  state.projectInfo = {...item}
 	  },
@@ -37,6 +52,12 @@ export default createStore({
 	  }
   },
   actions: {
+	  async getAllInterfaces(content){
+		  const response = await api.getInterfaces({project: content.state.projectInfo.id})
+		  if (response.status === 200){
+			  content.commit('saveInterface', response.data)
+		  }
+	  }
   },
   modules: {
   }

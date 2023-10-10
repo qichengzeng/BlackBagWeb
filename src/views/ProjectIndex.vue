@@ -1,6 +1,6 @@
 <template>
 	<div class='projectIndex'>
-		<div class='base_info'>
+		<div class='data base_info'>
 			<el-descriptions
 			    class="margin-top"
 			    title="基本信息"
@@ -11,9 +11,6 @@
 			    <el-descriptions-item>
 			      <template #label>
 			        <div class="cell-item">
-			          <el-icon :style="iconStyle">
-			            <MessageBox />
-			          </el-icon>
 			          项目名称
 			        </div>
 			      </template>
@@ -22,9 +19,6 @@
 			    <el-descriptions-item>
 			      <template #label>
 			        <div class="cell-item">
-			          <el-icon :style="iconStyle">
-			            <user />
-			          </el-icon>
 			          项目负责人
 			        </div>
 			      </template>
@@ -33,9 +27,6 @@
 			    <el-descriptions-item>
 			      <template #label>
 			        <div class="cell-item">
-			          <el-icon :style="iconStyle">
-			            <Files />
-			          </el-icon>
 			          项目描述
 			        </div>
 			      </template>
@@ -44,9 +35,6 @@
 			    <el-descriptions-item>
 			      <template #label>
 			        <div class="cell-item">
-			          <el-icon :style="iconStyle">
-			            <Timer />
-			          </el-icon>
 			          项目创建时间
 			        </div>
 			      </template>
@@ -54,13 +42,47 @@
 			    </el-descriptions-item>
 			  </el-descriptions>
 		</div>
-		<!-- <div class='data_info'>
-			<el-row>
-			    <el-col :span="24">
-					<div></div>
-				</el-col>
-			  </el-row>
-		</div> -->
+		<div class='data interface_info'>
+			<el-descriptions
+			    class="margin-top"
+			    title="数据看板"
+			    :column="4"
+			    :size="size"
+			    border
+			  >
+				<div  v-for="item in projectInfo.info">
+					<el-descriptions-item>
+					    <template #label>
+					      <div class="cell-item">
+					        {{ item.name }}
+					      </div>
+					    </template>
+					    {{ item.value }}
+					  </el-descriptions-item>
+				</div>
+			</el-descriptions>
+		</div>
+		<div class='data bug_info'>
+			<el-descriptions
+			    class="margin-top"
+			    title="Bug状态"
+			    :column="4"
+			    :size="size"
+			    border
+			  >
+				<div  v-for="item in projectInfo.bugs">
+					<el-descriptions-item>
+					    <template #label>
+					      <div class="cell-item">
+					        {{ item.name }}
+					      </div>
+					    </template>
+					    {{ item.value }}
+					  </el-descriptions-item>
+				</div>
+			</el-descriptions>
+			    
+		</div>
 	</div>
 </template>
 
@@ -86,15 +108,12 @@ export default {
 		margin: 10px;
 		background-color: ghostwhite;
 	}
-	.base_info {
+	.data {
 		padding: 10px;
+		background-color: white;
+		margin-bottom: 10px;
 	}
-	.base_info {
-		
-	}
-	.data_info {
-		
-	}
+	
 
 		
 </style>

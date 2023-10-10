@@ -90,9 +90,9 @@
 					<el-tooltip v-else effect="light" :content="item.name" placement="right-start">
 						<p>项目名称：{{item.name.slice(0, 6)}}...</p>
 					</el-tooltip>
-					<p v-if="item.desc.length < 10">项目描述：{{item.desc}}</p>
+					<p v-if="item.desc.length < 8">项目描述：{{item.desc}}</p>
 					<el-tooltip v-else effect="light" :content="item.desc" placement="right-start">
-						<p >项目描述：{{item.desc.slice(0, 9)}}...</p>
+						<p >项目描述：{{item.desc.slice(0, 8)}}...</p>
 					</el-tooltip>
 				</div>
 				<div class='editBtn'>

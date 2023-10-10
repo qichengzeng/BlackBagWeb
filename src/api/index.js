@@ -31,6 +31,7 @@ export default {
 	loginApi(params){
 		return http_request.post('/user/login/', params)
 	},
+	// 项目管理模块中的接口
 	getProjects(){
 		return http_request.get('/projects/')
 	},
@@ -42,5 +43,15 @@ export default {
 	},
 	updateProject(id, params){
 		return http_request.put('/projects/' + id + '/', params)
-	}
+	},
+	//接口管理模块中的接口
+	getInterfaces(params){
+		return http_request.get('interfaces/', params)
+	},
+	createInterfaces(params){
+		return http_request.post('/projects/', params)
+	},
+	deleteInterface(id){
+		return http_request.delete('/interfaces/' + id + '/')
+	},
 }
