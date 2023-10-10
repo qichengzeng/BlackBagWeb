@@ -1,0 +1,46 @@
+import axios from 'axios'
+
+import router from '../router/index.js'
+
+
+const http_request = axios.create({
+	baseURL: 'http://127.0.0.1:9999',
+	validateStatus: function(status){
+		return true
+	}
+})
+
+
+http_request.interceptors.request.use(function(config){
+	if (config.url != '/user/login/' && config.url != '/user/register/'){
+		config.headers['Authorization'] = 'Bearer ' + JSON.parse(window.localStorage.getItem('token'))
+	}
+	return config
+})
+
+http_request.interceptors.response.use(function(res){
+	if (res.status === 401){
+		router.push({name: 'login'})
+	}
+	return res
+})
+
+
+export default {
+	// 登录接口
+	loginApi(params){
+		return http_request.post('/user/login/', params)
+	},
+	getProjects(){
+		return http_request.get('/projects/')
+	},
+	createProject(params){
+		return http_request.post('/projects/', params)
+	},
+	deleteProject(id){
+		return http_request.delete('/projects/' + id + '/')
+	},
+	updateProject(id, params){
+		return http_request.put('/projects/' + id + '/', params)
+	}
+}

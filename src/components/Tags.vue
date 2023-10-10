@@ -1,0 +1,83 @@
+<template>
+	<div class='tag'>
+		<span v-for="tag in tags">
+			<el-tag v-if="tags.length === 1 && tag.name==='index'" :key="tag.meta.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+				{{ tag.meta.name }}
+			</el-tag>
+			<el-tag v-else-if='$route.path === tag.path' :key="tag.meta.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+				{{ tag.meta.name }}
+			</el-tag>
+			<el-tag v-else :key="tag.meta.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+				{{ tag.meta.name }}
+			</el-tag>
+		</span>
+		<span class='closeTags'>
+			<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">
+				关闭所有标签
+			</el-tag>
+		</span>
+		
+		
+	</div>
+	
+</template>
+
+<script>
+import {mapState} from 'vuex'
+
+export default {
+	computed:{
+		...mapState(['tags'])
+	},
+	data() {
+		return {
+		}
+	},
+	methods: {
+		toJump(tag) {
+			this.$router.push(tag)
+		},
+		toClose(tag){
+			this.$store.commit('delTags', tag)
+			if (this.tags.length != 0 ){
+				if (this.$route.path === tag.path){
+					this.$router.push(this.tags[this.tags.length - 1])
+				}
+			}else{
+				this.$router.push({name: 'index'})
+			}
+		},
+		clearTag(){
+			this.$store.commit('clearTags')
+			this.$router.push({name: 'index'})
+		}
+	},
+}
+</script>
+
+<style scoped>
+	.tag{
+		padding: 9px 7px;
+		box-sizing: border-box;
+		border-right: 2px solid  white;
+		width: 1200px;
+	}
+	.tag .el-tag--large.is-closable{
+		margin-right: 7px;
+	}
+	/* .tag .el-tag.el-tag--info{
+		color: white;
+	}
+	.tag .el-tag.el-tag--info:hover{
+		color: yellow;
+	}
+	.tag .el-tag .el-tag__close{
+		color: white;
+	} */
+	.tag span:hover{
+		cursor: pointer;
+	}
+	.tag .closeTags{
+		float: right
+	}
+</style>

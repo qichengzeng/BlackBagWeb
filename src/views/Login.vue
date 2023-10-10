@@ -1,0 +1,156 @@
+<template>
+	<div class='background'>
+		<div class='login'>
+			<div class=title>
+				<img src="../assets/images/logo_B.png">
+				<label>测试平台</label>
+			</div>
+			<el-form :model="loginForm" :rules="loginRules" ref='loginRef'>
+				<el-form-item prop="username">
+				  <el-input v-model="loginForm.username"  placeholder="请输入用户名">
+					  <template #prefix>
+					       <el-icon :size="20"><User /></el-icon>
+					  </template>
+				  </el-input>
+				</el-form-item>
+				<el-form-item prop="password">
+				  <el-input v-model="loginForm.password"  placeholder="请输入密码" show-password>
+					   <template #prefix>
+					        <el-icon :size="20"><Lock /></el-icon>
+					   </template>
+				  </el-input>
+				</el-form-item>
+				<el-form-item label="记住用户" class="getUser">
+				  <el-switch v-model="loginForm.status" />
+				  <label style="color: white; position: absolute; left: 200px; font-family: Arial; font-size: 14px;">没有账号?</label>
+				  <label class="to_register" @click="jumpRegister" >点击注册</label>
+				  
+				</el-form-item>
+				<el-form-item>
+				  <el-button type="primary" @click="login" style="width: 100%;">登录</el-button>
+				</el-form-item>
+			</el-form>
+		</div>
+	</div>
+	
+</template>
+
+<script type='text/javascript'>
+import api from '../api/index.js'
+import { ElMessage } from 'element-plus'
+export default {
+	data() {
+		return {
+			loginForm: {
+				username: '',
+				password: '',
+				status: false
+			},
+			loginRules: {
+				username: [{
+					required: true,
+					message: '用户名不能为空',
+					trigger: 'blur',
+
+				}],
+				password: [{
+					required: true,
+					message: '密码不能为空',
+					trigger: 'change',
+
+				}
+				],
+			}
+		}
+	},
+	methods: {
+		async login(){
+			this.$refs['loginRef'].validate(async (valid, fields)=>{
+				if(valid){
+					if (this.loginForm.status){
+						window.localStorage.setItem('userinfo', JSON.stringify(this.loginForm))
+					}
+					const response = await api.loginApi(this.loginForm)
+					if (response.status === 200){
+						window.localStorage.setItem('token', JSON.stringify(response.data.token_access))
+						this.$router.push({name: 'projects'})
+						ElMessage({
+						    message: '登录成功',
+						    type: 'success',
+						  })
+					}else{
+						ElMessage({
+						    message: '账号或密码错误',
+						    type: 'error',
+						  })
+					}
+					
+				}
+			})
+		},
+		jumpRegister(){
+			this.$router.push({name: 'register'})
+		}
+	},
+	created() {
+		const userinfo = window.localStorage.getItem('userinfo')
+		if (userinfo){
+			this.loginForm = JSON.parse(userinfo)
+		}
+	}
+}
+</script>
+
+<style>
+	.background {
+		background-image: url('../assets/images/login.png');
+		background-repeat: no-repeat;
+		background-size: cover;
+		position: absolute;
+		width: 100%;
+	}
+	.title {
+		height: 50px;
+		line-height: 50px;
+		margin: 30px auto;
+		color: white;
+	}
+	label {
+		display: inline-block;
+		font-size: 50px;
+		font-style: italic;
+		vertical-align: 11px;
+	}
+	img {
+		width: 50px;
+		height: 50px;
+	}
+	.login .el-form-item__label{
+		color: white;
+	}
+	.login .el-link.el-link--info{
+		color: white;
+		--el-link-text-color: #fff;
+		position: absolute;
+		left: 270px;
+	}
+	a:hover {
+		color: black;
+	}
+	.login {
+		width: 400px;
+		height: 400px;
+		margin: calc((100vh - 400px)/2) auto;
+		text-align: center;
+	}
+	.to_register{
+		color: white;
+		position: absolute;
+		left: 270px;
+		font-family: Arial;
+		font-size: 14px;
+	}
+	.to_register:hover{
+		color: royalblue;
+	}
+</style>
