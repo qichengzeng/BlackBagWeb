@@ -32,8 +32,8 @@ export default {
 		return http_request.post('/user/login/', params)
 	},
 	// 项目管理模块中的接口
-	getProjects(){
-		return http_request.get('/projects/')
+	getProjects(params){
+		return http_request.get('/projects/', {params: params})
 	},
 	createProject(params){
 		return http_request.post('/projects/', params)

@@ -8,17 +8,17 @@
 				</div>
 				<div class="serach">
 					<el-input v-model="searchValue" :placeholder="placeholderValue" class="input-with-select">
-					  <template #prefix>
-								<el-icon class="el-input__icon"><search /></el-icon>
-					  </template>
-					  <template #prepend>
-						<el-select v-model="selectValue" style="width: 120px; color: black;" @change="changePlaceholder">
-						  <el-option v-for='item in selectValues' :label="item.option" :value=item.id />
-						</el-select>
-					  </template>
-					  <template #append>
-						<el-button>搜索</el-button>
-					  </template>
+						<template #prefix>
+							<el-icon class="el-input__icon"><search /></el-icon>
+						</template>
+						<template #prepend>
+							<el-select v-model="selectValue" style="width: 120px; color: black;" @change="changePlaceholder">
+								<el-option v-for='item in selectValues' :label="item.label" :value=item.option />
+							</el-select>
+						</template>
+						<template #append>
+							<el-button @click='searchProjects'>搜索</el-button>
+						</template>
 					</el-input>
 				</div>
 				<div class='add_project'>
@@ -128,17 +128,20 @@ export default {
 			selectValues: [
 				{
 					id: 1,
-					option: '项目名称',
+					option: 'name',
+					label: '项目名称',
 					placeholder: '按项目名称搜索'
 				},
 				{
 					id: 2,
-					option: '项目描述',
+					option: 'desc',
+					label: '项目描述',
 					placeholder: '按项目描述搜索'
 				},
 				{
 					id: 3,
-					option: '项目负责人',
+					option: 'leader',
+					label: '项目负责人',
 					placeholder: '按项目负责人搜索'
 				},
 			],
@@ -161,6 +164,16 @@ export default {
 		}
 	},
 	methods: {
+		async searchProjects(){
+			const searchParams = {
+				[this.selectValue]: this.searchValue
+			}
+			const response = await this.$api.getProjects(searchParams)
+			if (response.status === 200){
+				this.projectForm = response.data
+			}
+			
+		},
 		async getProjects(){
 			const response = await this.$api.getProjects()
 			if (response.status === 200){
@@ -170,8 +183,8 @@ export default {
 		},
 		changePlaceholder(value){
 			const index = this.selectValues.findIndex(item=>{
-				return value === item.id
-			})
+				return value === item.option
+			}) 
 			this.placeholderValue = this.selectValues[index].placeholder
 		},
 		play_menu(){
