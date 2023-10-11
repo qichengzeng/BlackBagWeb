@@ -4,7 +4,7 @@
 			<el-descriptions
 			    class="margin-top"
 			    title="基本信息"
-			    :column="4"
+			    :column="5"
 			    :size="size"
 			    border
 			  >
@@ -35,11 +35,19 @@
 			    <el-descriptions-item>
 			      <template #label>
 			        <div class="cell-item">
-			          项目创建时间
+			          创建时间
 			        </div>
 			      </template>
 			      {{ projectInfo.create_time }}
 			    </el-descriptions-item>
+				<el-descriptions-item>
+				  <template #label>
+				    <div class="cell-item">
+				      更新时间
+				    </div>
+				  </template>
+				  {{ projectInfo.update_time }}
+				</el-descriptions-item>
 			  </el-descriptions>
 		</div>
 		<div class='data interface_info'>
