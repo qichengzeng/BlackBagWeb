@@ -1,13 +1,12 @@
 <template>
 	<el-tabs type='card'>
 		<el-tab-pane label="项目接口">
-			<el-table :data="inner_interfaces" style="width: 100%">
-			    <el-table-column label="接口名称" prop="name" />
-			    <el-table-column label="请求方法" prop="method" />
-				<el-table-column label="接口地址" prop="url" />
-				<el-table-column label="创建时间" prop="create_time" sortable />
-				<el-table-column label="更新时间" prop="update_time" sortable />
-			    <el-table-column align="right" min-width="200">
+			<el-table :data="inner_interfaces" style="width: 100%;">
+			    <el-table-column label="请求方法" prop="method" min-width="200"/>
+				<el-table-column label="接口地址" prop="url" min-width="200"/>
+				<el-table-column label="创建时间" prop="create_time" sortable min-width="200"/>
+				<el-table-column label="更新时间" prop="update_time" sortable min-width="200"/>
+			    <el-table-column align="center" width="200">
 			      <template #header>
 					<el-button type='primary' :icon="Plus">新增</el-button>
 			      </template>
@@ -26,13 +25,13 @@
 			  </el-table>
 		</el-tab-pane>
 		<el-tab-pane label="外部接口">
-			<el-table :data="out_interfaces">
-			    <el-table-column label="接口名称" prop="name" />
-			    <el-table-column label="请求方法" prop="method" />
-				<el-table-column label="接口地址" prop="url" />
-				<el-table-column label="创建时间" prop="create_time" sortable />
-				<el-table-column label="更新时间" prop="update_time" sortable />
-			    <el-table-column align="right" width="200">
+			<el-table :data="out_interfaces" style="width: 100%;">
+			    <el-table-column label="接口名称" prop="name" min-width="200"/>
+			    <el-table-column label="请求方法" prop="method" min-width="200"/>
+				<el-table-column label="接口地址" prop="url" min-width="200"/>
+				<el-table-column label="创建时间" prop="create_time" sortable min-width="200"/>
+				<el-table-column label="更新时间" prop="update_time" sortable min-width="200"/>
+			    <el-table-column align="center" min-width="200">
 			      <template #header>
 					<el-button type='primary' :icon="Plus">新增</el-button>
 			      </template>
