@@ -52,10 +52,10 @@ export default createStore({
 	  }
   },
   actions: {
-	  async getAllInterfaces(content){
-		  const response = await api.getInterfaces({project: content.state.projectInfo.id})
+	  async getInterfaces(content, params){
+		  const response = await api.getInterfaces(params)
 		  if (response.status === 200){
-			  content.commit('saveInterface', response.data)
+			  return response.data
 		  }
 	  }
   },

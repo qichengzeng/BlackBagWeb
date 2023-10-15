@@ -46,10 +46,13 @@ export default {
 	},
 	//接口管理模块中的接口
 	getInterfaces(params){
-		return http_request.get('interfaces/', params)
+		return http_request.get('interfaces/', {params: params})
 	},
-	createInterfaces(params){
-		return http_request.post('/projects/', params)
+	createInterface(params){
+		return http_request.post('/interfaces/', params)
+	},
+	updateInterface(id, params){
+		return http_request.put('/interfaces/' + id + '/', params)
 	},
 	deleteInterface(id){
 		return http_request.delete('/interfaces/' + id + '/')
