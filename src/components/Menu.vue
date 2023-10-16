@@ -220,8 +220,8 @@ export default {
 		color: royalblue;
 	}
 	.main_menu{
-/* 		min-width: 201px;
- */		height: 100vh;
+		height: 100%;
+ 
 	}
 	/* .main_menu span{
 		font-size: 16px;

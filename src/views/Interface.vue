@@ -63,7 +63,7 @@
 				      </span>
 				    </template>
 				</el-dialog>
-				<el-table :data="interfaces.results" style="width: 100%; height: 490px;">
+				<el-table :data="interfaces.results" style="width: 100%; height: calc(100vh - 282px);">
 					<el-table-column label="序号" width="70" type="index"/>
 					<el-table-column label="接口名称" prop="name" min-width="100"/>
 					<el-table-column label="请求方法" prop="method" min-width="100"/>
@@ -88,7 +88,7 @@
 						</template>
 					</el-table-column>
 				</el-table>
-				<div style="float: right;">
+				<div style="float: right; padding-top: 10px;">
 					<el-pagination
 					  v-model:current-page="page_size_params.page"
 					  v-model:page-size="page_size_params.size"

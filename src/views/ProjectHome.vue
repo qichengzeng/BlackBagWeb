@@ -29,19 +29,17 @@ export default {
 <style>
 	.projectHome{
 		height: 100vh;
+		width: 100%;
 		display: flex;
-		
 	}
 	.left_menu{
-		/* min-width: 163px; */
-		height: 100vh;
-/* 		margin-right: 3px;
- */	}
+		height: 100%;
+		z-index: 1000;
+	}
 	.right_body{
 		flex: 1;
 		height: 100vh;
-		/* width: calc(100vh - 200px); */
-		background: ghostwhite;
+		background: white;
 	}
 	.top_tag{
 		height: 50px;
