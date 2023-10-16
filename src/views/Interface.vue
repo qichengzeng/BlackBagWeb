@@ -92,7 +92,7 @@
 					<el-pagination
 					  v-model:current-page="page_size_params.page"
 					  v-model:page-size="page_size_params.size"
-					  :page-sizes="[10, 20, 30, 50]"
+					  :page-sizes="[15, 20, 30, 50]"
 					  :small="small"
 					  :disabled="disabled"
 					  :background="background"
@@ -124,7 +124,7 @@ export default{
 			interfaceFormTitle: '新增接口',
 			page_size_params: {
 				page: 1,
-				size: 10,
+				size: 15,
 			},
 			interfaces: '',
 			interfaceSerarch: {
