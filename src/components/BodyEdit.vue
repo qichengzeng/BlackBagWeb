@@ -41,7 +41,7 @@ export default{
 			default: 'chrome'
 		},
 		height:{
-			default: '360px'
+			default: '400px'
 		},
 		lang: {
 			default: 'json'

@@ -43,7 +43,7 @@ export default {
 	}
 	.top_tag{
 		height: 50px;
-		background-color: ghostwhite;
+		background-color: white;
 		border-bottom: 1px double #dcdfe6;
 		width: 100%;
 		

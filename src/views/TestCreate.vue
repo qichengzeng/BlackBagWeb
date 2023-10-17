@@ -1,83 +1,89 @@
 <template>
-  <div class='create_test'>
-	  <el-form :model="testCaseForm">
-		<div class='action'>
-			<el-form-item>
-			      <el-button type="primary" @click="()=>{this.$router.push({name: 'test'})}">返回</el-button>
-			      <el-button type="primary" @click='createTestCase'>保存</el-button>
-				  <el-button type="primary">执行</el-button>
-			</el-form-item>
-		</div>
-		<div class='interface_info'>
-			<el-divider content-position="left">接口基本信息</el-divider>
-			<el-form :inline="true">
-				<el-form-item label="接口名称">
-						<el-select
-								v-model="testCaseForm.interface"
-								placeholder="请选择"
-								filterable
-								clearable
-								@focus='getInterfaces'
-								@change='setInterfaceValues'
-							  >
-								<el-option v-for="interfaceObj in interfaces.results" :label='interfaceObj.name' :value="interfaceObj.id" />
-						</el-select>
+  <el-scrollbar height="calc(100vh - 70px)">
+	<div class='create_test'>
+		  <el-form :model="testCaseForm">
+			<div class='action'>
+				<el-form-item>
+				      <el-button type="primary" @click="()=>{this.$router.push({name: 'test'})}">返回</el-button>
+				      <el-button type="primary" @click='createTestCase'>保存</el-button>
+					  <el-button type="primary">执行</el-button>
 				</el-form-item>
-				<el-form-item label="请求方法">
-					<el-input disabled v-model="selectInterface.method"></el-input>
-				</el-form-item>
-				<el-form-item label="接口地址"><el-input disabled v-model="selectInterface.url" /></el-form-item>
-				<el-form-item label="接口类型">
-					<el-input disabled v-model="selectInterface.type" :formatter="parserType"></el-input>
-				</el-form-item>
-				<el-form-item label="创建时间">
-					<el-input disabled v-model="selectInterface.create_time"></el-input>
-				</el-form-item>
-				<el-form-item label="更新时间">
-					<el-input disabled v-model="selectInterface.update_time"></el-input>
-				</el-form-item>
-				<el-form-item label="已有用例数">
-					<el-input disabled style="width: 420px;" :model-value="selectInterface.count">
-						<template #append>
-							<el-select style="width: 350px;" placeholder="点击查看">
-								<el-option v-for="step in selectInterface.steps" :label='step.title' :value="step.id" />
+			</div>
+			<div class='interface_info'>
+				<el-divider content-position="left">接口基本信息</el-divider>
+				<el-form :inline="true">
+					<el-form-item label="接口名称">
+							<el-select
+									v-model="testCaseForm.interface"
+									placeholder="请选择"
+									filterable
+									clearable
+									@focus='getInterfaces'
+									@change='setInterfaceValues'
+								  >
+									<el-option v-for="interfaceObj in interfaces.results" :label='interfaceObj.name' :value="interfaceObj.id" />
 							</el-select>
+					</el-form-item>
+					<el-form-item label="请求方法">
+						<el-input disabled v-model="selectInterface.method"></el-input>
+					</el-form-item>
+					<el-form-item label="接口地址"><el-input disabled v-model="selectInterface.url" /></el-form-item>
+					<el-form-item label="接口类型">
+						<el-input disabled v-model="selectInterface.type" :formatter="parserType"></el-input>
+					</el-form-item>
+					<el-form-item label="创建时间">
+						<el-input disabled v-model="selectInterface.create_time"></el-input>
+					</el-form-item>
+					<el-form-item label="更新时间">
+						<el-input disabled v-model="selectInterface.update_time"></el-input>
+					</el-form-item>
+					<el-form-item label="已有用例数">
+						<el-input disabled style="width: 420px;" :model-value="selectInterface.count">
+							<template #append>
+								<el-select style="width: 350px;" placeholder="点击查看">
+									<el-option v-for="step in selectInterface.steps" :label='step.title' :value="step.id" />
+								</el-select>
+							</template>
+						</el-input>
+					</el-form-item>
+				</el-form>
+				
+			</div>
+			<el-divider content-position="left">用例基本信息</el-divider>
+			<el-form-item label="用例名称">
+				<el-radio-group v-model="position">
+					<el-input placeholder="请输入用例名称" v-model="testCaseForm.title" style="width: 700px;">
+						<template #append>
+							<el-radio-button label="top">top</el-radio-button>
+							<el-radio-button label="right">right</el-radio-button>
+							<el-radio-button label="bottom">bottom</el-radio-button>
+							<el-radio-button label="left">left</el-radio-button>
 						</template>
 					</el-input>
-				</el-form-item>
-			</el-form>
+				</el-radio-group>
+			</el-form-item>
+			  <el-tabs :tab-position="position" class="demo-tabs">
+			    <el-tab-pane label="请求头(Headers)">
+					<BodyEdit v-model='testCaseForm.headers'></BodyEdit>
+				</el-tab-pane>
+			    <el-tab-pane label="查询参数(Params)">
+					<BodyEdit v-model='testCaseForm.request'></BodyEdit>
+				</el-tab-pane>
+			    <el-tab-pane label="请求体(Body)">
+					<BodyEdit v-model='testCaseForm.request'></BodyEdit>
+				</el-tab-pane>
+			    <el-tab-pane label="前置脚本">
+					<BodyEdit lang='python' v-model='testCaseForm.setup_script'></BodyEdit>
+				</el-tab-pane>
+				<el-tab-pane label="后置脚本">
+					<BodyEdit lang='python' v-model='testCaseForm.teardown_script'></BodyEdit>
+				</el-tab-pane>
+			  </el-tabs>
 			
-		</div>
-		<el-divider content-position="left">用例基本信息</el-divider>
-		<el-form-item label="用例名称">
-			<el-input placeholder="请输入用例名称" v-model="testCaseForm.title"></el-input>
-		</el-form-item>
-		<el-radio-group v-model="position" style="margin-bottom: 30px">
-		    <el-radio-button label="top">top</el-radio-button>
-		    <el-radio-button label="right">right</el-radio-button>
-		    <el-radio-button label="bottom">bottom</el-radio-button>
-		    <el-radio-button label="left">left</el-radio-button>
-		  </el-radio-group>
-		  <el-tabs :tab-position="position" style="height: calc(100vh - 500px)" class="demo-tabs">
-		    <el-tab-pane label="请求头(Headers)">
-				<BodyEdit v-model='testCaseForm.headers'></BodyEdit>
-			</el-tab-pane>
-		    <el-tab-pane label="查询参数(Params)">
-				<BodyEdit v-model='testCaseForm.request'></BodyEdit>
-			</el-tab-pane>
-		    <el-tab-pane label="请求体(Body)">
-				<BodyEdit v-model='testCaseForm.request'></BodyEdit>
-			</el-tab-pane>
-		    <el-tab-pane label="前置脚本">
-				<BodyEdit lang='python' v-model='testCaseForm.setup_script'></BodyEdit>
-			</el-tab-pane>
-			<el-tab-pane label="后置脚本">
-				<BodyEdit lang='python' v-model='testCaseForm.teardown_script'></BodyEdit>
-			</el-tab-pane>
-		  </el-tabs>
-		
-	  </el-form>
-  </div>
+		  </el-form>
+	</div>
+  </el-scrollbar>
+  
   
 </template>
 
@@ -168,10 +174,16 @@ export default{
 		float: right;
 	}
 	.create_test{
-		margin: 20px 60px;
+		margin: 20px 20px;
 	}
 	.interface_info{
 		clear: both;
 		/* margin-bottom: 40px; */
+	}
+	.create_test .el-input-group__append{
+		background-color: white;
+		box-shadow: none;
+		border: none;
+		/* padding: 0px; */
 	}
 </style>
