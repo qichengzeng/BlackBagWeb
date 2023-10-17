@@ -32,7 +32,7 @@ export default createStore({
 			  return to.path === item.path
 		  })
 		  if(!obj){
-			  state.tags.push(item)
+			 state.tags.push(item)
 		  }
 	  },
 	  delTags(state, item){

@@ -39,10 +39,10 @@ export default {
 		return http_request.post('/projects/', params)
 	},
 	deleteProject(id){
-		return http_request.delete('/projects/' + id + '/')
+		return http_request.delete(`/projects/${id}/`)
 	},
 	updateProject(id, params){
-		return http_request.put('/projects/' + id + '/', params)
+		return http_request.put(`/projects/${id}/`, params)
 	},
 	//接口管理模块中的接口
 	getInterfaces(params){
@@ -52,9 +52,22 @@ export default {
 		return http_request.post('/interfaces/', params)
 	},
 	updateInterface(id, params){
-		return http_request.put('/interfaces/' + id + '/', params)
+		return http_request.put(`/interfaces/${id}/`, params)
 	},
 	deleteInterface(id){
-		return http_request.delete('/interfaces/' + id + '/')
+		return http_request.delete(`/interfaces/${id}/`)
+	},
+	//用例管理模块中的接口
+	getTestCases(params){
+		return http_request.get('test_steps/', {params: params})
+	},
+	createTestCase(params){
+		return http_request.post('/test_steps/', params)
+	},
+	updateTestCase(id, params){
+		return http_request.put(`/test_steps/${id}`, params)
+	},
+	deleteTestCase(id){
+		return http_request.delete(`/test_steps/${id}`)
 	},
 }

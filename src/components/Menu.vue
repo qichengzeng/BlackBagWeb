@@ -42,25 +42,41 @@
 			    <el-icon><HomeFilled /></el-icon>
 			    <span>项目首页</span>
 			  </el-menu-item>
-	          <el-menu-item index="/project/interface">
-	            <el-icon><Operation /></el-icon>
-	            <span>接口管理</span>
-	          </el-menu-item>
-	          <el-menu-item index="/project/test">
-	            <el-icon><SetUp /></el-icon>
-	            <span>接口测试</span>
-	          </el-menu-item>
+			  <el-sub-menu index="1">
+				<template #title>
+					<el-icon><Operation /></el-icon>
+					<span>接口管理</span>
+				</template>
+				<el-menu-item index="/project/interface">
+				  <el-icon><More /></el-icon>
+				  <span>接口列表</span>
+				</el-menu-item>
+			  </el-sub-menu>
+			  <el-sub-menu index="2">
+				<template #title>
+				    <el-icon><SetUp /></el-icon>
+				    <span>用例管理</span>
+				</template>
+				<el-menu-item index="/project/test/create">
+				    <el-icon><Plus /></el-icon>
+				    <span>新建用例</span>
+				</el-menu-item>
+				<el-menu-item index="/project/test">
+				    <el-icon><More /></el-icon>
+				    <span>用例列表</span>
+				</el-menu-item>
+			  </el-sub-menu>
 	          <el-menu-item index="/project/testsence">
 	            <el-icon><OfficeBuilding /></el-icon>
-	            <span>测试场景</span>
+	            <span>场景管理</span>
 	          </el-menu-item>
 			  <el-menu-item index="/project/env">
 			    <el-icon><HelpFilled /></el-icon>
-			    <span>测试环境</span>
+			    <span>环境管理</span>
 			  </el-menu-item>
 			  <el-menu-item index="/project/testplan">
 			    <el-icon><Collection /></el-icon>
-			    <span>测试计划</span>
+			    <span>计划管理</span>
 			  </el-menu-item>
 			  <el-menu-item index="/project/task">
 			    <el-icon><setting /></el-icon>

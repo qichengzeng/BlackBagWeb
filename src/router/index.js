@@ -36,31 +36,42 @@ const routes = [
 		{
 			path: '/project/interface',
 			name: 'interface',
-			meta: {name: '接口管理'},
+			meta: {name: '接口列表'},
 			component: () => import(/* webpackChunkName: "about" */ '../views/Interface.vue'),
 		},
 		{
 			path: '/project/test',
 			name: 'test',
-			meta: {name: '接口测试'},
+			meta: {name: '用例列表'},
 			component: () => import(/* webpackChunkName: "about" */ '../views/Test.vue'),
+		},
+		{
+			path: '/project/test/create',
+			name: 'testCreate',
+			meta: {name: '新建用例'},
+			component: () => import(/* webpackChunkName: "about" */ '../views/TestCreate.vue'),
+		},
+		{
+			path: '/project/test/edit',
+			name: 'testEdit',
+			component: () => import(/* webpackChunkName: "about" */ '../views/TestCreate.vue'),
 		},
 		{
 			path: '/project/testsence',
 			name: 'testsence',
-			meta: {name: '测试场景'},
+			meta: {name: '场景管理'},
 			component: () => import(/* webpackChunkName: "about" */ '../views/TestSence.vue'),
 		},
 		{
 			path: '/project/env',
 			name: 'env',
-			meta: {name: '测试环境'},
+			meta: {name: '环境管理'},
 			component: () => import(/* webpackChunkName: "about" */ '../views/Env.vue'),
 		},
 		{
 			path: '/project/testplan',
 			name: 'plan',
-			meta: {name: '测试计划'},
+			meta: {name: '计划管理'},
 			component: () => import(/* webpackChunkName: "about" */ '../views/TestPlan.vue'),
 		},
 		{

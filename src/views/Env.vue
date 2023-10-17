@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<BodyEdit :lang='lang' v-model='value'></BodyEdit>
+		<BodyEdit lang='python' v-model='value'></BodyEdit>
 	</div>
 </template>
 
@@ -11,7 +11,7 @@ export default{
 	data() {
 		return {
 			value: '{"name": 1}',
-			lang: 'json'
+			lang: 'python'
 		}
 	},
 	components: {

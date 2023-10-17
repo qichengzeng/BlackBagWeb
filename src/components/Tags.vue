@@ -5,7 +5,7 @@
 				<el-tag v-if="tags.length === 1 && tag.name==='index'" :key="tag.meta.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
 					{{ tag.meta.name }}
 				</el-tag>
-				<el-tag v-else-if='$route.path === tag.path' :key="tag.meta.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+				<el-tag v-else-if='$route.path.includes(tag.path)' :key="tag.meta.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
 					{{ tag.meta.name }}
 				</el-tag>
 				<el-tag v-else :key="tag.meta.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>

@@ -68,7 +68,7 @@
 					<el-table-column label="接口名称" prop="name" min-width="100"/>
 					<el-table-column label="请求方法" prop="method" min-width="100"/>
 					<el-table-column label="接口地址" prop="url" min-width="100"/>
-					<el-table-column label="接口类型" prop="项目接口" :formatter="formatterType" min-width="100"/>
+					<el-table-column label="接口类型" prop="type" :formatter="formatterType" min-width="100"/>
 					<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
 					<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 					<el-table-column align="center" min-width="150">
