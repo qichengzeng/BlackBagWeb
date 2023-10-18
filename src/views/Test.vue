@@ -8,7 +8,7 @@
 				  </el-form-item>
 				  <el-form-item label="接口名称">
 					<el-select
-							v-model="testCaseSerarch.name"
+							v-model="testCaseSerarch.interface"
 							placeholder="请选择"
 							filterable
 							clearable
@@ -19,7 +19,7 @@
 				  </el-form-item>
 				  <el-form-item label="接口地址">
 					  <el-select
-					  		v-model="testCaseSerarch.url"
+					  		v-model="testCaseSerarch.interface"
 					  		placeholder="请选择"
 							filterable
 					  		clearable
@@ -43,10 +43,11 @@
 					<el-table-column label="用例名称" prop="title" min-width="100"/>
 					<el-table-column label="接口名称" prop="interface.name" min-width="100"/>
 					<el-table-column label="接口地址" prop="interface.url" min-width="100"/>
-					<el-table-column v-for="value in ['请求头', '请求信息', '前置脚本', '后置脚本']" :label="value" min-width="100" align="center">
+					<el-table-column v-for="obj in [{label: '请求头', key: 'headers'}, {label: '请求信息', key: 'request'}, {label: '前置脚本', key: 'setup_script'}, {label: '后置脚本', key: 'teardown_script'}]" :label="obj.label" min-width="100" align="center">
 						<template #default="scope">
-						  <el-tooltip placement="top-start" content='查看' effect="light"><el-icon style="vertical-align: middle;" color="#409eff" @click=''><View /></el-icon></el-tooltip>
-						  <el-tooltip placement="top-start" content='编辑' effect="light"><el-icon style="vertical-align: middle;" color="#409eff" @click=''><EditPen /></el-icon></el-tooltip>
+						  <el-tooltip placement="top-start" :content='scope.row[obj.key]' effect="light">
+							  <el-icon style="vertical-align: middle;" color="#409eff" @click=''><View /></el-icon>
+						  </el-tooltip>
 						</template>
 					</el-table-column>
 					<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
@@ -111,8 +112,7 @@ export default{
 			interfaces: [],
 			testCaseSerarch: {
 				title: '',
-				url: '',
-				name: '',
+				interface: '',
 				
 			},
 			count: 1,
@@ -168,7 +168,7 @@ export default{
 			return this.typeEnum[row.type]
 		},
 		editTestCase(row_data){
-			this.$router.push({name: 'testEdit', params: {id: row_data.id}})
+			this.$router.push({path: '/project/test/edit', query: {id: row_data.id}})
 			
 		},
 		async updateInterface(){

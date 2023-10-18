@@ -1,11 +1,14 @@
  <template>
 	<v-ace-editor :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' :theme='theme' :style="{height: height}" />
-	<el-button type="primary" size="small" @click='formatJson' v-if="lang === 'json'">格式化</el-button>
+	<el-button type="primary" size="small" @click='formatJson' v-if="lang === 'json'">JSON格式化</el-button>
+	<el-button type="primary" size="small" @click='expressJson' v-if="lang === 'json'">JSON压缩</el-button>
+
 </template>
  
 
 <script>      
 import {VAceEditor} from 'vue3-ace-editor';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import 'ace-builds/src-noconflict/snippets/json';
 import 'ace-builds/src-noconflict/mode-json';
 import 'ace-builds/src-noconflict/snippets/python';
@@ -20,12 +23,23 @@ export default{
 		VAceEditor
 	},  
 	methods: {
+		expressJson(){
+			try{
+				const jsobj = JSON.parse(this.dataEdit)
+				this.dataEdit = JSON.stringify(jsobj)
+			}catch (e){
+				ElMessage({type: 'error', message: 'JSON格式错误'})
+			}
+		},
 		formatJson(){
 			try{
 				const jsobj = JSON.parse(this.dataEdit)
 				this.dataEdit = JSON.stringify(jsobj,null,4)
 			}catch (e){
-				alert('不合法的json数据')
+				ElMessage({
+				  type: 'error',
+				  message: 'JSON格式错误',
+				})
 			}
 		}
 	},

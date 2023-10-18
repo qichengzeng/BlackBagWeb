@@ -13,7 +13,7 @@
 				<el-divider content-position="left">接口基本信息</el-divider>
 				<el-form :inline="true">
 					<el-form-item label="接口名称">
-							<el-select
+							<el-select v-if='showEdit === false'
 									v-model="testCaseForm.interface"
 									placeholder="请选择"
 									filterable
@@ -23,6 +23,7 @@
 								  >
 									<el-option v-for="interfaceObj in interfaces.results" :label='interfaceObj.name' :value="interfaceObj.id" />
 							</el-select>
+							<el-input v-if='showEdit === true' v-model='selectInterface.name'></el-input>
 					</el-form-item>
 					<el-form-item label="请求方法">
 						<el-input disabled v-model="selectInterface.method"></el-input>
@@ -70,16 +71,49 @@
 					<BodyEdit v-model='testCaseForm.request'></BodyEdit>
 				</el-tab-pane>
 			    <el-tab-pane label="请求体(Body)">
-					<BodyEdit v-model='testCaseForm.request'></BodyEdit>
+					<el-radio-group v-model="bodyType">
+					    <el-radio label="json">application/json</el-radio>
+					    <el-radio label="url-data">x-www-for-urlencoded</el-radio>
+					    <el-radio label="form-data">form-data</el-radio>
+					</el-radio-group>
+					<BodyEdit v-if="bodyType==='json' " v-model='testCaseForm.request'></BodyEdit>
 				</el-tab-pane>
 			    <el-tab-pane label="前置脚本">
-					<BodyEdit lang='python' v-model='testCaseForm.setup_script'></BodyEdit>
+					 <el-row>
+						 <el-col :span="20">
+						 	<BodyEdit lang='python' v-model='testCaseForm.setup_script'></BodyEdit>
+						 </el-col>
+					     <el-col :span="4">
+							 <el-divider>脚本模板</el-divider>
+							 <div class='script'>
+								 <div style="margin: 20px auto;"><el-button type="primary">预设全局变量</el-button></div>
+								 <div style="margin: 20px auto;"><el-button type="primary">预设局部变量</el-button></div>
+								 <div style="margin: 20px auto;"><el-button type="primary">调用全局函数</el-button></div>
+								 <div style="margin: 20px auto;"><el-button type="primary">执行SQL查询</el-button></div>
+							 </div>
+						 </el-col>
+					  </el-row>
 				</el-tab-pane>
 				<el-tab-pane label="后置脚本">
-					<BodyEdit lang='python' v-model='testCaseForm.teardown_script'></BodyEdit>
+					<el-row>
+						<el-col :span="20">
+							<BodyEdit lang='python' v-model='testCaseForm.teardown_script'></BodyEdit>
+						</el-col>
+						<el-col :span="4">
+							 <el-divider>脚本模板</el-divider>
+							 <div class='script'>
+								 <div style="margin: 20px auto;"><el-button type="primary">获取响应体</el-button></div>
+								 <div style="margin: 20px auto;"><el-button type="primary">json数据提取</el-button></div>
+								 <div style="margin: 20px auto;"><el-button type="primary">预设全局变量</el-button></div>
+								 <div style="margin: 20px auto;"><el-button type="primary">预设局部变量</el-button></div>
+								 <div style="margin: 20px auto;"><el-button type="primary">调用全局函数</el-button></div>
+								 <div style="margin: 20px auto;"><el-button type="primary">执行SQL查询</el-button></div>
+								 <div style="margin: 20px auto;"><el-button type="primary">断言状态码</el-button></div>
+							 </div>
+						</el-col>
+					</el-row>
 				</el-tab-pane>
 			  </el-tabs>
-			
 		  </el-form>
 	</div>
   </el-scrollbar>
@@ -99,8 +133,11 @@ export default{
 	},
 	data() {
 		return {
+			bodyType: 'json',
+			showEdit: false,
 			position: 'top',
 			testCaseForm: {
+				id:'',
 				title: '',
 				interface: '',
 				request: '',
@@ -118,23 +155,63 @@ export default{
 				update_time: '',
 				steps: '',
 				count: '',
+				name: '',
 			},
 		}
 	},
 	computed:{
 		...mapState(['projectInfo']),
 	},
+	created(){
+		if(this.$route.query.id){
+			this.showEdit = true
+			this.getTestCase()
+		}
+	},
 	methods: {
+		async getTestCase(){
+				const response = await this.$api.getTestCase(this.$route.query.id)
+			    if (response.status === 200){
+					this.testCaseForm = {...response.data}
+					this.selectInterface = JSON.parse(JSON.stringify(this.testCaseForm.interface))
+					this.selectInterface.count = this.selectInterface.steps.length
+					this.testCaseForm.interface = this.testCaseForm.interface.id
+					this.testCaseForm.headers = JSON.stringify(this.testCaseForm.headers, null, 4)
+					this.testCaseForm.request = JSON.stringify(this.testCaseForm.request, null, 4)
+			    }
+		},
 		async createTestCase(){
-			const response = await this.$api.createTestCase(this.testCaseForm)
-			if(response.status === 201){
-				this.getInterfaces(this.page_size_params)
-				ElMessage({
-				  type: 'success',
-				  message: '添加成功',
-				})
-				this.$router.push({name: 'test'})
+			if (this.$route.query.id){
+				try{
+					this.testCaseForm.headers = JSON.stringify(JSON.parse(this.testCaseForm.headers))
+					this.testCaseForm.request = JSON.stringify(JSON.parse(this.testCaseForm.request))
+				}catch(e){
+					ElMessage({
+					  type: 'error',
+					  message: 'JSON格式错误',
+					})
+					return
+				}
+				
+				const response = await this.$api.updateTestCase(this.$route.query.id, this.testCaseForm)
+				if (response.status === 200){
+					ElMessage({
+					  type: 'success',
+					  message: '更新成功',
+					})
+					this.$router.push({name: 'test'})
+				}
+			}else{
+				const response = await this.$api.createTestCase(this.testCaseForm)
+				if(response.status === 201){
+					ElMessage({
+					  type: 'success',
+					  message: '添加成功',
+					})
+					this.$router.push({name: 'test'})
+				}
 			}
+			
 		},
 		parserType(value){
 			if(value === '1'){
@@ -185,5 +262,11 @@ export default{
 		box-shadow: none;
 		border: none;
 		/* padding: 0px; */
+	}
+	.script{
+		text-align: center;
+	}
+	.script .el-button{
+		width: 100px;
 	}
 </style>

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { ElMessage } from 'element-plus'
 
 import router from '../router/index.js'
 
@@ -21,6 +22,12 @@ http_request.interceptors.request.use(function(config){
 http_request.interceptors.response.use(function(res){
 	if (res.status === 401){
 		router.push({name: 'login'})
+	}
+	if(res.status === 400){
+		ElMessage({
+		  type: 'error',
+		  message: res.data.msg,
+		})
 	}
 	return res
 })
@@ -58,6 +65,9 @@ export default {
 		return http_request.delete(`/interfaces/${id}/`)
 	},
 	//用例管理模块中的接口
+	getTestCase(id){
+		return http_request.get(`test_steps/${id}/`)
+	},
 	getTestCases(params){
 		return http_request.get('test_steps/', {params: params})
 	},
@@ -65,9 +75,9 @@ export default {
 		return http_request.post('/test_steps/', params)
 	},
 	updateTestCase(id, params){
-		return http_request.put(`/test_steps/${id}`, params)
+		return http_request.put(`/test_steps/${id}/`, params)
 	},
 	deleteTestCase(id){
-		return http_request.delete(`/test_steps/${id}`)
+		return http_request.delete(`/test_steps/${id}/`)
 	},
 }

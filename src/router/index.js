@@ -104,9 +104,9 @@ const router = createRouter({
 
 // 设置路由导航守卫ie，控制前端路由访问的权限
 router.beforeEach((to, from, next) =>{
-	if (to.path === from.path){
-		alter('F5')
-	}
+	// if (to.path === from.path){
+	// 	alter('F5')
+	// }
 	if(to.meta.name){
 		store.commit('addTags', to)
 	}
