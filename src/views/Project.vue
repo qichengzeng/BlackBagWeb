@@ -177,7 +177,7 @@ export default {
 		async getProjects(){
 			const response = await this.$api.getProjects()
 			if (response.status === 200){
-				this.projectForm = response.data
+				this.projectForm = response.data.results
 			}
 			
 		},
@@ -192,6 +192,7 @@ export default {
 		},
 		jumpProjectHome(item){
 			this.$store.commit('saveProjectInfo', item)
+			this.$store.commit('addTags', {path: '/project/index', name: '项目首页'})
 			this.$router.push({name: 'index'})
 		},
 		addProject(){

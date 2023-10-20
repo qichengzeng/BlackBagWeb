@@ -2,14 +2,14 @@
 	<div>
 		<div class='tag'>
 			<span v-for="tag in tags" class='titleTag'>
-				<el-tag v-if="tags.length === 1 && tag.name==='index'" :key="tag.meta.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-					{{ tag.meta.name }}
+				<el-tag v-if="$route.path==='/project/index' && tag.path ==='/project/index'" :key="tag.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+					{{ tag.name }}
 				</el-tag>
-				<el-tag v-else-if='$route.meta.index === tag.meta.index' :key="tag.meta.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-					{{ tag.meta.name }}
+				<el-tag v-else-if='$route.path === tag.path' :key="tag.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+					{{ tag.name }}
 				</el-tag>
-				<el-tag v-else :key="tag.meta.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-					{{ tag.meta.name }}
+				<el-tag v-else :key="tag.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+					{{ tag.name }}
 				</el-tag>
 			</span>
 			<span class='closeTags'>
@@ -34,11 +34,15 @@
 </template>
 
 <script>
-import {mapState} from 'vuex'
+import {mapState, mapActions} from 'vuex'
 
 export default {
+	created(){
+		console.log(this.tags, 444)
+	},
 	computed:{
 		...mapState(['tags'])
+		
 	},
 	data() {
 		return {
@@ -46,21 +50,24 @@ export default {
 	},
 	methods: {
 		toJump(tag) {
-			this.$router.push(tag)
+			this.$router.push({path: tag.path})
+			console.log(this.tags, 666)
 		},
 		toClose(tag){
 			this.$store.commit('delTags', tag)
 			if (this.tags.length != 0 ){
 				if (this.$route.path === tag.path){
-					this.$router.push(this.tags[this.tags.length - 1])
+					this.$router.push({path: this.tags[this.tags.length - 1].path})
 				}
 			}else{
 				this.$router.push({name: 'index'})
+				this.$store.commit('addTags', {path: '/project/index', name: '项目首页'})
 			}
 		},
 		clearTag(){
 			this.$store.commit('clearTags')
 			this.$router.push({name: 'index'})
+			this.$store.commit('addTags', {path: '/project/index', name: '项目首页'})
 		}
 	},
 }

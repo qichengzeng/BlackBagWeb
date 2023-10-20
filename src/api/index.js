@@ -34,6 +34,11 @@ http_request.interceptors.response.use(function(res){
 
 
 export default {
+	
+	// 权限管理接口
+	getPermissions(params){
+		return http_request.get('/user/permission', {params: params})
+	},
 	// 登录接口
 	loginApi(params){
 		return http_request.post('/user/login/', params)
@@ -80,4 +85,5 @@ export default {
 	deleteTestCase(id){
 		return http_request.delete(`/test_steps/${id}/`)
 	},
+	
 }

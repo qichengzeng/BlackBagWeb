@@ -2,7 +2,7 @@
 	<div class='background'>
 		<div class='login'>
 			<div class=title>
-				<img src="../assets/images/logo_B.png">
+				<img src="../../assets/images/logo_B.png">
 				<label>测试平台</label>
 			</div>
 			<el-form :model="loginForm" :rules="loginRules" ref='loginRef'>
@@ -36,7 +36,7 @@
 </template>
 
 <script type='text/javascript'>
-import api from '../api/index.js'
+import api from '../../api/index.js'
 import { ElMessage } from 'element-plus'
 export default {
 	data() {
@@ -72,7 +72,8 @@ export default {
 					}
 					const response = await api.loginApi(this.loginForm)
 					if (response.status === 200){
-						window.localStorage.setItem('token', JSON.stringify(response.data.token_access))
+						console.log(response.data)
+						window.localStorage.setItem('token', JSON.stringify(response.data.result.token_access))
 						this.$router.push({name: 'projects'})
 						ElMessage({
 						    message: '登录成功',
@@ -103,7 +104,7 @@ export default {
 
 <style>
 	.background {
-		background-image: url('../assets/images/login.png');
+		background-image: url('../../assets/images/login.png');
 		background-repeat: no-repeat;
 		background-size: cover;
 		position: absolute;

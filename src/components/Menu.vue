@@ -28,8 +28,7 @@
 			  	  </div>
 			  	  <div :id='user_logo' v-on:mouseover="play_menu" v-on:mouseout="display_menu">
 					  <el-icon :style="{color: topic[topicValue].style}" :size="32" @click='set_menu'><UserFilled /></el-icon>
-<!-- 			  		  <img src="../assets/images/user.png" style="background: #409eff;">
- -->			  		  <div id='home_menu'>
+  			  		      <div id='home_menu'>
 			  		  	<ul>
 			  		  		<li @click="toProjects">选择项目</li>
 							<li @click="setTopic">主题设置</li>
@@ -38,70 +37,31 @@
 			  		  </div>
 			  	  </div>
 			  </div>
-			  <el-menu-item index="/project/index">
-			    <el-icon><HomeFilled /></el-icon>
-			    <span>项目首页</span>
-			  </el-menu-item>
-			  <el-sub-menu index="1">
+			  <el-sub-menu index="key" v-for="menu_obj, key in menus" >
 				<template #title>
-					<el-icon><Operation /></el-icon>
-					<span>接口管理</span>
+					<el-icon><component :is="menu_obj.icon"></component></el-icon>
+					<span>{{ menu_obj.name }}</span>
 				</template>
-				<el-menu-item index="/project/interface">
-				  <el-icon><More /></el-icon>
-				  <span>接口列表</span>
+				<el-menu-item :index="menu_child_obj.path" v-for="menu_child_obj in menu_obj.children" @click='addTag(menu_child_obj.path, menu_child_obj.name)'>
+					<template #title>
+						<el-icon><component :is="menu_child_obj.icon"></component></el-icon>
+						<span>{{ menu_child_obj.name }}</span>
+					</template>
 				</el-menu-item>
 			  </el-sub-menu>
-			  <el-sub-menu index="2">
-				<template #title>
-				    <el-icon><SetUp /></el-icon>
-				    <span>用例管理</span>
-				</template>
-				<el-menu-item index="/project/test/create">
-				    <el-icon><Plus /></el-icon>
-				    <span>新建用例</span>
-				</el-menu-item>
-				<el-menu-item index="/project/test">
-				    <el-icon><More /></el-icon>
-				    <span>用例列表</span>
-				</el-menu-item>
-			  </el-sub-menu>
-	          <el-menu-item index="/project/testsence">
-	            <el-icon><OfficeBuilding /></el-icon>
-	            <span>场景管理</span>
-	          </el-menu-item>
-			  <el-menu-item index="/project/env">
-			    <el-icon><HelpFilled /></el-icon>
-			    <span>环境管理</span>
-			  </el-menu-item>
-			  <el-menu-item index="/project/testplan">
-			    <el-icon><Collection /></el-icon>
-			    <span>计划管理</span>
-			  </el-menu-item>
-			  <el-menu-item index="/project/task">
-			    <el-icon><setting /></el-icon>
-			    <span>定时任务</span>
-			  </el-menu-item>
-			  <el-menu-item index="/project/bug">
-			    <el-icon><TrendCharts /></el-icon>
-			    <span>bug管理</span>
-			  </el-menu-item>
-			  <el-menu-item index="/project/report">
-			    <el-icon><Histogram /></el-icon>
-			    <span>测试报表</span>
-			  </el-menu-item>
-	        </el-menu>
+		 </el-menu>
   </div>
 </template>
 
 <script>
-
+import {mapState, mapActions, mapMutations} from 'vuex'
 export default {
   props: {
     msg: String
   },
   data() {
   	return {
+		menus: '',
 		expand: '收起',
   		collapse: false,
 		user_logo: 'user_logo',
@@ -135,6 +95,7 @@ export default {
   	
   },
   methods: {
+	  ...mapMutations(['addTags']),
 	  set_menu(){
 		  if(!this.collapse){
 			this.expand = '展开'
@@ -145,6 +106,9 @@ export default {
 		  }
 		  this.collapse = !this.collapse
 		  
+	  },
+	  addTag(path, name){
+		  this.addTags({path: path, name: name})
 	  },
 	  play_menu(){
 	  	document.getElementById('home_menu').style='display:block;'
@@ -168,9 +132,16 @@ export default {
 	  saveTopic(value){
 		  window.localStorage.setItem('topic_info', JSON.stringify({name: this.topicValue}))
 		  this.topicIsShow = false
+	  },
+	  async getPermssions(){
+		  const response = await this.$api.getPermissions()
+		  if (response.status === 200){
+			  this.menus = {...response.data.result}
+		  }
 	  }
   },
   created() {
+	  this.getPermssions()
 	  const topic_info = window.localStorage.getItem('topic_info')
 	  if (topic_info){
 	  	this.topicValue = JSON.parse(topic_info).name

@@ -27,12 +27,12 @@ export default createStore({
 	  saveProjectInfo(state, item){
 		  state.projectInfo = {...item}
 	  },
-	  addTags(state, item){
-		  const obj = state.tags.find((to)=>{
-			  return to.path === item.path
+	  addTags(state, obj_item){
+		  const obj = state.tags.find((item)=>{
+			  return item.path === obj_item.path
 		  })
 		  if(!obj){
-			 state.tags.push(item)
+			 state.tags.push(obj_item)
 		  }
 	  },
 	  delTags(state, item){
@@ -44,10 +44,7 @@ export default createStore({
 	  clearTags(state){
 		  const len= state.tags.length - 1
 		  for (var index=len; index>=0; index--){
-			  if (state.tags[index].name != 'index'){
-				  state.tags.splice(index, 1)
-			  } 
-			  
+				state.tags.splice(index, 1)
 		  }
 	  }
   },
