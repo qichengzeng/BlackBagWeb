@@ -39,6 +39,15 @@ export default {
 	getPermissions(params){
 		return http_request.get('/user/permission', {params: params})
 	},
+	updatePermission(id, params){
+		return http_request.put(`/user/permission/${id}/`, params)
+	},
+	createPermission(params){
+		return http_request.post('/user/permission/', params)
+	},
+	deletePermission(id){
+		return http_request.delete(`/interfaces/${id}/`)
+	},
 	// 登录接口
 	loginApi(params){
 		return http_request.post('/user/login/', params)

@@ -1,56 +1,32 @@
 <template>
-  <div class='main_menu'>
-	  <el-dialog v-model="topicIsShow" title="主题设置" width='260px'>
-		  <el-radio-group v-model="topicValue" class="ml-4" @change="saveTopic">
-		        <el-radio label="black" size="large">黑白主题</el-radio>
-		        <el-radio label="blue" size="large">蓝白主题</el-radio>
-				<el-radio label="green" size="large">绿白主题</el-radio>
-				<el-radio label="yellow" size="large">黄白主题</el-radio>
-		  </el-radio-group>
-	  </el-dialog>
-	  <el-menu
-	          :default-active="$route.path"
-			  :background-color="topic[topicValue].backgroundColor"
-			  style="height: 100vh;"
-			  :collapse="collapse"
-			  :active-text-color="topic[topicValue].activeTextColor"
-	          class="el-menu-vertical-demo"
-			  text-color="black"
-			  router
-	          @open="handleOpen"
-	          @close="handleClose"
-	        >
-			  <div class="top">
-			  	  <div class='home_logo'>
-					  <el-tooltip effect="light" :content="expand" placement="right-start">
-						  <el-icon :style="{color: topic[topicValue].style}" :size="32" @click='set_menu'><Menu /></el-icon>
-					  </el-tooltip>
-			  	  </div>
-			  	  <div :id='user_logo' v-on:mouseover="play_menu" v-on:mouseout="display_menu">
-					  <el-icon :style="{color: topic[topicValue].style}" :size="32" @click='set_menu'><UserFilled /></el-icon>
-  			  		      <div id='home_menu'>
-			  		  	<ul>
-			  		  		<li @click="toProjects">选择项目</li>
-							<li @click="setTopic">主题设置</li>
-			  		  		<li @click="exitLogin">退出登录</li>
-			  		  	</ul>
-			  		  </div>
-			  	  </div>
-			  </div>
-			  <el-sub-menu index="key" v-for="menu_obj, key in menus" >
+    <el-menu
+		  :default-active="$route.path"
+		  background-color="white"
+		  style="height: 100vh; position: fixed; overflow-y: auto; width: 200px;"
+		  active-text-color="#409eff"
+		  class="menu"
+		  text-color="black"
+		  router
+		  @open="handleOpen"
+		  @close="handleClose"
+		>
+		  <div class='title'>
+		  	<img src="../assets/images/logo_black.png">
+		  	<label>测试平台</label>
+		  </div>
+		  <el-sub-menu :index="key" v-for="menu_obj, key in menus" >
+			<template #title>
+				<el-icon><component :is="menu_obj.icon"></component></el-icon>
+				<span>{{ menu_obj.name }}</span>
+			</template>
+			<el-menu-item :index="menu_child_obj.path" v-for="menu_child_obj in menu_obj.children" @click='addTag(menu_child_obj.path, menu_child_obj.name)'>
 				<template #title>
-					<el-icon><component :is="menu_obj.icon"></component></el-icon>
-					<span>{{ menu_obj.name }}</span>
+					<el-icon><component :is="menu_child_obj.icon"></component></el-icon>
+					<span>{{ menu_child_obj.name }}</span>
 				</template>
-				<el-menu-item :index="menu_child_obj.path" v-for="menu_child_obj in menu_obj.children" @click='addTag(menu_child_obj.path, menu_child_obj.name)'>
-					<template #title>
-						<el-icon><component :is="menu_child_obj.icon"></component></el-icon>
-						<span>{{ menu_child_obj.name }}</span>
-					</template>
-				</el-menu-item>
-			  </el-sub-menu>
-		 </el-menu>
-  </div>
+			</el-menu-item>
+		  </el-sub-menu>
+	</el-menu>
 </template>
 
 <script>
@@ -62,33 +38,6 @@ export default {
   data() {
   	return {
 		menus: '',
-		expand: '收起',
-  		collapse: false,
-		user_logo: 'user_logo',
-		topicIsShow: false,
-		topicValue: 'black',
-		topic: {
-			blue: {
-				backgroundColor: 'royalblue',
-				activeTextColor: 'yellow',
-				style: "white"
-			},
-			black: {
-				backgroundColor: 'white',
-				activeTextColor: '#409eff',
-				style: "#409eff"
-			},
-			green: {
-				backgroundColor: '#669999',
-				activeTextColor: 'yellow',
-				style: "#409eff",
-			},
-			yellow: {
-				backgroundColor: '#FFFF33',
-				activeTextColor: '#6666CC',
-				style: "#66CC00",
-			}
-		}
   	}
   },
   computed: {
@@ -96,42 +45,8 @@ export default {
   },
   methods: {
 	  ...mapMutations(['addTags']),
-	  set_menu(){
-		  if(!this.collapse){
-			this.expand = '展开'
-		  	this.user_logo = 'user_logo_none'
-		  }else{
-		  	this.user_logo = 'user_logo'
-			this.expand = '收起'
-		  }
-		  this.collapse = !this.collapse
-		  
-	  },
 	  addTag(path, name){
 		  this.addTags({path: path, name: name})
-	  },
-	  play_menu(){
-	  	document.getElementById('home_menu').style='display:block;'
-	  },
-	  display_menu(){
-	  	document.getElementById('home_menu').style='display:none;'
-	  },
-	  toProjects(){
-		  this.$router.push({name: 'projects'})
-	  },
-	  exitLogin(){
-		  this.$router.push({name: 'login'})
-	  },
-	  setTopic(){
-		  const topic_info = window.localStorage.getItem('topic_info')
-		  if (topic_info){
-		  	this.topicValue = JSON.parse(topic_info).name
-		  }
-		  this.topicIsShow = true
-	  },
-	  saveTopic(value){
-		  window.localStorage.setItem('topic_info', JSON.stringify({name: this.topicValue}))
-		  this.topicIsShow = false
 	  },
 	  async getPermssions(){
 		  const response = await this.$api.getPermissions()
@@ -151,66 +66,25 @@ export default {
 </script>
 
 <style scoped>
-	.top{
-		height: 50px;
-		min-width: 200px;
-		border-bottom: 1px solid white;
-		margin-bottom: 20px;
-		box-sizing: border-box;
-		
-	}
-	.home_logo{
-		float: left;
-		width: 100px;
-		padding: 9px 17px 9px 15px;
-		box-sizing: border-box;
-	}
-	/* #user_logo img{
-		width: 32px;
-		height: 32px;
-	} */
-	#user_logo{
-		float: right;
-		width: 100px;
-		padding: 9px 29px;
-		box-sizing: border-box;
-	}
-	#user_logo_none{
-		display: none;
-	}
-	#home_menu {
-		display: none;
-		width: 90px;
-		height: 70px;
-		position: relative;
-		top: -5px;
-		left: -28px;
-		z-index: 1000;
-	}
-	#home_menu ul{
-		list-style: none;
-		width: 90px;
-		background-color: white;
-		padding-top: 10px;
-		padding-left: 0;
-		border-radius: 8px;
-		z-index: 1000px;
-		box-shadow: 0 8px 30px rgba(0,80,179,.12);
-	}
-	#home_menu ul li {
-		width: 90px;
-		padding-bottom: 10px;
-		text-align: center;
+	.title {
+		margin: unset;
+		height: 60px;
 		color: black;
 	}
-	#home_menu ul li:hover{
-		color: royalblue;
+	.title img{
+		position: relative;
+		top: 10px;
+		left: 23px;
+		width: 50px;
+		height: 32px;
 	}
-	.main_menu{
-		height: 100%;
- 
+	.title label {
+		position: relative;
+		left: 30px;
+		top: 12px;
+		display: inline-block;
+		font-size: 20px;
+		font-style: italic;
+		vertical-align: 11px;
 	}
-	/* .main_menu span{
-		font-size: 16px;
-	} */
 </style>

@@ -102,7 +102,7 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 	.background {
 		background-image: url('../../assets/images/login.png');
 		background-repeat: no-repeat;

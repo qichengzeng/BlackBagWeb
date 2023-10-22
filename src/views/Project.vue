@@ -291,7 +291,7 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 	.project_fixed_top{
 		width: 100%;
 		height: 70px;

@@ -3,7 +3,7 @@ import { createStore } from 'vuex'
 
 export default createStore({
   state: {
-	  tags: [],
+	  tags: [{path: '/project/index1', name: '首页'}, {path: '/project/index2', name: '首页'}, {path: '/project/index3', name: '首页'}, {path: '/project/index3', name: '首页'}],
 	  projectInfo: '',
 	  interfaces: [],
   },

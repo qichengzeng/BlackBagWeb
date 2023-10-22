@@ -1,18 +1,20 @@
 <template>
-	<div class='projectHome'>
-		<div class='left_menu'>
-			<Menu></Menu>
-		</div>
-		<div class='right_body'>
-			<div class='top_tag'>
-				<Tags></Tags>
-			</div>
-			<div class='bottom_content'>
-				<router-view></router-view>
-			</div>
-		</div>
-		
+	<div class="all">
+		<el-container direction="horizontal">
+			<el-aside width="200px">
+				<Menu></Menu>
+			</el-aside>
+			<el-container direction="vertical" class='right'>
+				<el-header height="50px" style="padding: 0; z-index: 1000;">
+					<Tags></Tags>
+				</el-header>
+				<el-main class='body'>
+					<router-view></router-view>
+				</el-main>
+			</el-container>
+		</el-container>
 	</div>
+	
 </template>
 
 <script>
@@ -26,26 +28,16 @@ export default {
 }
 </script>
 
-<style>
-	.projectHome{
+<style scoped>
+	.all{
 		height: 100vh;
-		width: 100%;
-		display: flex;
+		background-color: #f5f5f5;
 	}
-	.left_menu{
-		height: 100%;
-		z-index: 1000;
+	.body{
+		background-color: #f5f5f5;
+		padding: 5px;
 	}
-	.right_body{
-		flex: 1;
-		height: 100vh;
-		background: white;
-	}
-	.top_tag{
-		height: 50px;
-		background-color: white;
-		border-bottom: 1px double #dcdfe6;
-		width: 100%;
-		
+	.right{
+		/* max-width: 1200px; */
 	}
 </style>

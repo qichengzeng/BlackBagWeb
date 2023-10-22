@@ -1,54 +1,58 @@
 <template>
-	<div>
-		<div class='tag'>
-			<span v-for="tag in tags" class='titleTag'>
-				<el-tag v-if="$route.path==='/project/index' && tag.path ==='/project/index'" :key="tag.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-					{{ tag.name }}
-				</el-tag>
-				<el-tag v-else-if='$route.path === tag.path' :key="tag.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-					{{ tag.name }}
-				</el-tag>
-				<el-tag v-else :key="tag.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-					{{ tag.name }}
-				</el-tag>
-			</span>
-			<span class='closeTags'>
-				<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">
-					关闭所有标签
-				</el-tag>
-			</span>
-		</div>
-		<div class='env'>
-			 <el-select v-model="value" class="m-2" placeholder="请选择环境">
-			    <el-option
-			      v-for="item in options"
-			      :key="item.value"
-			      :label="item.label"
-			      :value="item.value"
-			    />
-			  </el-select>
-		</div>
+	<div class='header'>
+		<span v-for="tag in tags" class='titleTag'>
+			<el-tag v-if="$route.path==='/project/index' && tag.path ==='/project/index'" :key="tag.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+				{{ tag.name }}
+			</el-tag>
+			<el-tag v-else-if='$route.path === tag.path' :key="tag.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+				{{ tag.name }}
+			</el-tag>
+			<el-tag v-else :key="tag.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+				{{ tag.name }}
+			</el-tag>
+		</span>
+		<span class='titleTag'>
+			<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">
+				关闭所有标签
+			</el-tag>
+		</span>
+		
+		<el-select v-model="value" class="env" placeholder="请选择环境">
+			<el-option
+			  v-for="item in options"
+			  :key="item.value"
+			  :label="item.label"
+			  :value="item.value"
+			/>
+		</el-select>
+		<el-icon class='full' size='28' color="#409eff" @click="fullScreen"><FullScreen /></el-icon>
+		<el-dropdown @command="handleCommand" class='header_user' >
+			  <el-avatar :size="32" icon="UserFilled" style="background-color: #409eff;"></el-avatar>
+		      <template #dropdown>
+		        <el-dropdown-menu>
+		          <el-dropdown-item command="1">选择项目</el-dropdown-item>
+				  <el-dropdown-item command="2" divided>修改密码</el-dropdown-item>
+		          <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
+		        </el-dropdown-menu>
+		      </template>
+		</el-dropdown>
 	</div>
-	
-	
 </template>
 
 <script>
 import {mapState, mapActions} from 'vuex'
 
 export default {
-	created(){
-		console.log(this.tags, 444)
-	},
 	computed:{
 		...mapState(['tags'])
-		
-	},
-	data() {
-		return {
-		}
 	},
 	methods: {
+		play_menu(){
+			document.getElementById('home_menu').style='display:block;'
+		},
+		display_menu(){
+			document.getElementById('home_menu').style='display:none;'
+		},
 		toJump(tag) {
 			this.$router.push({path: tag.path})
 			console.log(this.tags, 666)
@@ -68,45 +72,68 @@ export default {
 			this.$store.commit('clearTags')
 			this.$router.push({name: 'index'})
 			this.$store.commit('addTags', {path: '/project/index', name: '项目首页'})
+		},
+		toProjects(){
+			this.$router.push({name: 'projects'})
+		},
+		exitLogin(){
+			this.$router.push({name: 'login'})
+		},
+		fullScreen(){
+			let full = document.fullscreenElement  
+			       if(!full){
+			            document.documentElement.requestFullscreen()
+			        }else{
+			            document.exitFullscreen()        
+			        }
+		},
+		handleCommand(command){
+			if (command === '1'){
+				this.toProjects()
+			}else if(command === '2'){
+				this.exitLogin()
+			}
 		}
 	},
 }
 </script>
 
 <style scoped>
-	.tag{
+	.header{
+		position: fixed;
+		width: 100%;
+		min-width: 1200px;
+		border-bottom: 1px solid rgb(204, 204, 204);
+		background-color: white;
 		padding: 9px 7px;
 		box-sizing: border-box;
-		border-right: 2px solid  white;
-		width: 1200px;
+		overflow-x: initial;
 	}
-	.titleTag{
-		float: left;
-	}
-	.tag .el-tag--large.is-closable{
+	.header .el-tag--large.is-closable{
 		margin-right: 7px;
 	}
-	/* .tag .el-tag.el-tag--info{
-		color: white;
-	}
-	.tag .el-tag.el-tag--info:hover{
-		color: yellow;
-	}
-	.tag .el-tag .el-tag__close{
-		color: white;
-	} */
-	.tag span:hover{
+	.header span:hover{
 		cursor: pointer;
 	}
-	.tag .closeTags{
-		float: left
-	}
-	.env {
-		position: relative;
-		top: -9px;
-		margin-right: 20px;
-		float: right;
-		box-sizing: border-box;
+	.header .header_user{
+		position: absolute;
+		right: 250px;
 
 	}
+	.header .full{
+		position: absolute;
+		right: 300px;
+		top: 11px;
+	}
+	.header .env{
+		position: absolute;
+		right: 350px;
+	}
+	.header .header_user:hover {
+	  cursor: pointer;
+	}
+	.header_user .el-avatar--icon{
+		outline: none;
+	}
+
 </style>
