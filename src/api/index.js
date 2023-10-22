@@ -46,7 +46,7 @@ export default {
 		return http_request.post('/user/permission/', params)
 	},
 	deletePermission(id){
-		return http_request.delete(`/interfaces/${id}/`)
+		return http_request.delete(`/user/permission/${id}/`)
 	},
 	// 登录接口
 	loginApi(params){

@@ -99,7 +99,7 @@
 			  <el-button :icon="Edit" size="small" type='primary' @click="editMenu(scope.row)">编辑</el-button
 			  >
 			  <el-button
-				@click="deleteTestCase(scope.row.id)"
+				@click="deletePermission(scope.row.id)"
 				size="small"
 				type="danger"
 			  :icon="Delete"
