@@ -55,8 +55,8 @@ export default {
 	updateRole(id, params){
 		return http_request.put(`/user/role/${id}/`, params)
 	},
-	createRole(params){
-		return http_request.post('/user/role/', params)
+	createRolePermission(params){
+		return http_request.post('/user/role_permission/', params)
 	},
 	deleteRole(id){
 		return http_request.delete(`/user/role/${id}/`)

@@ -1,12 +1,12 @@
 <template>
 	<div class='create_role'>
 		<div class='action'>
-			<el-button class='action_btn' type="primary" @click='createTestCase'>保存</el-button>
+			<el-button class='action_btn' type="primary" @click='createRolePermission'>保存</el-button>
 			<el-button class='action_btn' type="primary" @click="()=>{this.$router.push({name: 'role'})}">返回</el-button>
 		</div>
 		<el-form class='role_form'>
 			<el-form-item label="角色名">
-				<el-input placeholder="请输入角色名"></el-input>
+				<el-input v-model='name' placeholder="请输入角色名"></el-input>
 			</el-form-item>
 			<el-divider border-style='solid'/>
 			<template v-for="permission_obj, _index in permissions">
@@ -15,10 +15,10 @@
 					<div v-for="children_permission_obj, index in permission_obj.children" class='top_border'>
 						<el-checkbox @change="handleChange(permission_obj, children_permission_obj)" v-model="permissions[_index].children[index].has_permission" :label="children_permission_obj.name" size="large" />
 						<el-divider border-style='solid'/> 
-						<el-checkbox @change="handleChange(children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_read_permission" label="查看权限" size="large" />
-						<el-checkbox @change="handleChange(children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_edit_permission" label="编辑权限" size="large" />
-						<el-checkbox @change="handleChange(children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_add_permission" label="新增权限" size="large" />
-						<el-checkbox @change="handleChange(children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_delete_permission" label="删除权限" size="large" />
+						<el-checkbox @change="handleReadChange(children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_read_permission" label="查看权限" size="large" />
+						<el-checkbox @change="handleEditChange(permissions[_index].children[index].has_edit_permission, children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_edit_permission" label="编辑权限" size="large" />
+						<el-checkbox @change="handleEditChange(permissions[_index].children[index].has_add_permission, children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_add_permission" label="新增权限" size="large" />
+						<el-checkbox @change="handleEditChange(permissions[_index].children[index].has_delete_permission, children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_delete_permission" label="删除权限" size="large" />
 					</div>
 				</div>
 			</template>
@@ -36,7 +36,7 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 export default{
 	data() {
 		return {
-			indeterminate: false,
+			name: '',
 			permissions: [],
 			create_permissions: [
 				{
@@ -70,9 +70,27 @@ export default{
 			obj.has_delete_permission = value
 			obj.has_add_permission = value
 		},
+		handleReadChange(obj, parent_obj){
+			if(obj.has_read_permission == true){
+				obj.has_permission = true
+				parent_obj.has_permission = true
+			}else{
+				this.setValue(obj, false)
+			}
+		},
+		handleEditChange(value, obj, parent_obj){
+			if (value){
+				parent_obj.has_permission = true
+				obj.has_permission = true
+				obj.has_read_permission = true
+			}
+		},
 		handleChange(parent_obj, obj){
 			if(obj.has_permission === true){
-				
+				parent_obj.has_permission = true
+				this.setValue(obj, true)
+			}else{
+				this.setValue(obj, false)
 			}
 			
 		},
@@ -96,6 +114,24 @@ export default{
 					console.log(this.permissions, 444)
 
 			    }
+		},
+		async createRolePermission(){
+			for(const obj of this.permissions){
+				obj.role = {name: this.name}
+				obj.permission = obj.id
+				if (obj.has_permission){
+					const response = await this.$api.createRolePermission(obj)
+				}
+				for(const children_obj of obj.children){
+					children_obj.role = {name: this.name}
+					children_obj.permission = children_obj.id
+					if(children_obj.has_permission){
+						const response = await this.$api.createRolePermission(children_obj)
+					}
+					
+				}
+			}
+			this.$router.push({name: 'role'})
 		}
 	},
 }
