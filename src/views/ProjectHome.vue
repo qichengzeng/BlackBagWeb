@@ -31,10 +31,10 @@ export default {
 <style scoped>
 	.all{
 		height: 100vh;
-		background-color: #f5f5f5;
+		background-color: #f7f8fa;
 	}
 	.body{
-		background-color: #f5f5f5;
+		background-color: #f7f8fa;
 		padding: 5px;
 	}
 	.right{

@@ -38,6 +38,16 @@ const routes = [
 			component: () => import(/* webpackChunkName: "about" */ '../views/user/Role.vue'),
 		},
 		{
+			path: '/user/roleCreate',
+			name: 'roleCreate',
+			component: () => import(/* webpackChunkName: "about" */ '../views/user/CreateEditRole.vue'),
+		},
+		{
+			path: '/user/roleEdit',
+			name: 'roleEdit',
+			component: () => import(/* webpackChunkName: "about" */ '../views/user/CreateEditRole.vue'),
+		},
+		{
 			path: '/user/permission',
 			name: 'permission',
 			component: () => import(/* webpackChunkName: "about" */ '../views/user/Permission.vue'),

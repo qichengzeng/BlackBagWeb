@@ -48,6 +48,19 @@ export default {
 	deletePermission(id){
 		return http_request.delete(`/user/permission/${id}/`)
 	},
+	// 角色管理接口
+	getRoles(params){
+		return http_request.get('/user/role/', {params: params})
+	},
+	updateRole(id, params){
+		return http_request.put(`/user/role/${id}/`, params)
+	},
+	createRole(params){
+		return http_request.post('/user/role/', params)
+	},
+	deleteRole(id){
+		return http_request.delete(`/user/role/${id}/`)
+	},
 	// 登录接口
 	loginApi(params){
 		return http_request.post('/user/login/', params)
