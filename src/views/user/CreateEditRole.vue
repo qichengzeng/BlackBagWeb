@@ -46,7 +46,6 @@ export default{
 	created(){
 		if(this.$route.query.id){
 			this.getRole()
-			// this.getTestCase()
 		}else{
 			this.getPermissions()
 		}

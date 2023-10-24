@@ -2,23 +2,67 @@
 	<div class="user">
 	  <el-form :inline="true" :model="userSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="用户名称">
-			<el-input v-model="roleSearch.name" placeholder="请输入" clearable/>
+			<el-input v-model="userSearch.username" placeholder="请输入" clearable/>
+		</el-form-item>
+		<el-form-item label="角色名称">
+			<el-input v-model="userSearch.role" placeholder="请输入" clearable/>
+		</el-form-item>
+		<el-form-item label="邮箱">
+			<el-input v-model="userSearch.email" placeholder="请输入" clearable/>
 		</el-form-item>
 		<el-form-item>
 			<el-button type="primary" @click="reset">重置</el-button>
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="roles_list.results" class='table'>
+	  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
+		  <el-form :model="userSave" label-position='right' label-width="70px">
+			<el-form-item label="用户名">
+				<el-input v-model="userSave.username" autocomplete="off" placeholder="请输入"/>
+			</el-form-item>
+			<el-form-item label="邮箱">
+				<el-input v-model="userSave.email" autocomplete="off" placeholder="请输入"/>
+			</el-form-item>
+			<el-form-item label="密 码">
+				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入" type="password"/>
+			</el-form-item>
+			<el-form-item label="确认密码">
+				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请输入" type="password"/>
+			</el-form-item>
+			<el-form-item label="关联角色" >
+				<el-select
+					v-model="userSave.role_id"
+					placeholder="请选择"
+					filterable
+					clearable
+					  >
+						<el-option v-for="role_obj in role_names" :label='role_obj.name' :value="role_obj.id" />
+				</el-select>
+			</el-form-item>
+		  </el-form>
+		  <template #footer>
+			<span class="dialog-footer">
+			  <el-button @click="editDialogVisible = false">取消</el-button>
+			  <el-button type="primary" @click="save">
+				确认
+			  </el-button>
+			</span>
+		  </template>
+	  </el-dialog>
+	  <el-table :data="user_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="用户名称" prop="name" min-width="100"/>
-		<el-table-column label="关联用户个数" prop="users" min-width="120"/>
-		<el-table-column label="关联权限个数" prop="permissions" min-width="120"/>
+		<el-table-column label="用户名称" prop="username" min-width="100"/>
+		<el-table-column label="角色名" prop="role.name" min-width="120">
+			<template #default="scope">
+			  <el-link type="primary" @click='editRole(scope.row)'>{{ scope.row.role.name }}</el-link>
+			</template>
+		</el-table-column>
+		<el-table-column label="邮箱" prop="email" min-width="120"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 		<el-table-column align="center" min-width="180">
 			<template #header>
-			<el-button type='primary' @click="addRole">新增</el-button>
+			<el-button type='primary' @click="addUser">新增</el-button>
 			</template>
 			<template #default="scope">
 			  <el-button :icon="Edit" size="small" type='primary' @click="editRole(scope.row)">编辑</el-button
@@ -33,7 +77,7 @@
 			</template>
 		</el-table-column>
 	  </el-table>
-	  <div style="margin: 10px;">
+	  <div style="margin: 10px">
 	  	<el-pagination
 	  	  v-model:current-page="page_size_params.page"
 	  	  v-model:page-size="page_size_params.size"
@@ -43,7 +87,7 @@
 	  	  :background="background"
 	  	  :hide-on-single-page="false"
 	  	  layout="total, sizes, prev, pager, next, jumper"
-	  	  :total="roles_list.count"
+	  	  :total="user_list.count"
 	  	  @size-change="handleSizeChange"
 	  	  @current-change="handleCurrentChange"
 	  	/>
@@ -57,47 +101,31 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
 export default{
-	computed: {
-		mainMenu: function() {
-			return this.menu_list.filter((item)=>{
-				return item.level === 1
-			})
-		}
-	},
 	data() {
 		return {
-			roleSearch:{
-				name: '',
+			userSearch:{
+				username: '',
+				role: '',
+				email: ''
 			},
 			page_size_params: {
 				page: 1,
 				size: 15,
 			},
 			count: 1,
-			title: '编辑菜单权限',
+			title: '新增用户',
+			isAdd: true,
 			editDialogVisible: false,
-			menu_level: [
-				{name: '主菜单', id: 1},
-				{name: '子菜单', id: 2}
-				
-			],
-			roles_list: [],
+			user_list: [],
 			ViewVisible: false,
-			menuSearch: {
-				name: '',
-				path: '',
-				icon: '',
-				parent: '',
-				level:''
+			userSave:{
+				username: '',
+				email: '',
+				password_confirm: '',
+				password: '',
+				role_id: '',
 			},
-			menuSave: {
-				id: '',
-				name: '',
-				path: '',
-				icon: '',
-				parent: 0,
-				level:''
-			},
+			role_names: [],
 		}
 	},
 	setup() {
@@ -111,44 +139,39 @@ export default{
 	},
 	methods:{
 		handleCurrentChange(){
-			this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
+			this.getUsers(Object.assign(this.userSearch, this.page_size_params))
 		},
 		handleSizeChange(){
-			this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
-		},
-		formatterLevel(row, column, cellValue, index){
-			if (row.level === 1)
-				return '主菜单'
-			else{
-				return '子菜单'
-			}
+			this.getUsers(Object.assign(this.userSearch, this.page_size_params))
 		},
 		search(){
-			this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
+			this.getUsers(Object.assign(this.userSearch, this.page_size_params))
 		},
 		reset(){
-			for(let key in this.roleSearch){
-				this.roleSearch[key] = ''
+			for(let key in this.userSearch){
+				this.userSearch[key] = ''
 			}
 		},
 		editRole(row_data){
-			this.$router.push({path: '/user/roleEdit', query: {id: row_data.id}})
+			this.isAdd = false
 		},
-		addRole(){
-			this.$router.push({name: 'roleCreate'})
+		addUser(){
+			this.editDialogVisible = true
+			this.isAdd = true
+			this.getRoles()
 		},
 		save(){
 			this.editDialogVisible = false
-			if (this.menuSave.id){
-				this.updatePermission()
+			if (this.isAdd){
+				this.createUser()
 			}else{
-				this.createPermission()
+				this.updateUser()
 			}
 		},
-		async createPermission(params){
-			const response = await this.$api.createPermission(this.menuSave)
+		async createUser(){
+			const response = await this.$api.createUser(this.userSave)
 			if(response.status === 201){
-				this.getPermssions()
+				this.getUsers()
 			}
 		},
 		async updatePermission(){
@@ -165,15 +188,21 @@ export default{
 
 			}
 		},
+		async getUsers(params){
+			const response = await this.$api.getUsers(params)
+			if (response.status === 200){
+				this.user_list = {...response.data}
+			}
+		},
 		async getRoles(params){
 			const response = await this.$api.getRoles(params)
 			if (response.status === 200){
-				this.roles_list = {...response.data}
+				this.role_names = response.data.results
 			}
 		},
 	},
 	created() {
-		this.getRoles()
+		this.getUsers()
 	}
 }
 </script>
@@ -204,6 +233,12 @@ export default{
 	}
 	.searchForm .el-select{
 		width: 150px;
+	}
+	.dialog .el-input{
+		width: 300px;
+	}
+	.dialog .el-select{
+		width: 300px;
 	}
 	.form .el-select{
 		width: 300px;

@@ -34,7 +34,19 @@ http_request.interceptors.response.use(function(res){
 
 
 export default {
-	
+	// 用户管理接口
+	getUsers(params){
+		return http_request.get('/user/users/', {params: params})
+	},
+	updateUser(id, params){
+		return http_request.put(`/user/users/${id}/`, params)
+	},
+	createUser(params){
+		return http_request.post('/user/users/', params)
+	},
+	deleteUser(id){
+		return http_request.delete(`/user/users/${id}/`)
+	},
 	// 权限管理接口
 	getPermissions(params){
 		return http_request.get('/user/permission', {params: params})
