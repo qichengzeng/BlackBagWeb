@@ -1,7 +1,7 @@
 <template>
 	<div class='create_role'>
 		<div class='action'>
-			<el-button class='action_btn' type="primary" @click='createRolePermission'>保存</el-button>
+			<el-button class='action_btn' type="primary" @click='save'>保存</el-button>
 			<el-button class='action_btn' type="primary" @click="()=>{this.$router.push({name: 'role'})}">返回</el-button>
 		</div>
 		<el-form class='role_form'>
@@ -38,18 +38,6 @@ export default{
 		return {
 			name: '',
 			permissions: [],
-			create_permissions: [
-				{
-					name: '',
-					has_permission: false,
-					has_read_permission: false,
-					has_edit_permission: false,
-					has_add_permission: false,
-					has_delete_permission: false,
-					permission: '',
-					
-				}
-			],
 		}
 	},
 	computed:{
@@ -57,12 +45,20 @@ export default{
 	},
 	created(){
 		if(this.$route.query.id){
-			this.showEdit = true
-			this.getTestCase()
+			this.getRole()
+			// this.getTestCase()
+		}else{
+			this.getPermissions()
 		}
-		this.getPermissions()
 	},
 	methods: {
+		save(){
+			if(this.$route.query.id){
+				this.updateRolePermission(this.$route.query.id)
+			}else{
+				this.createRolePermission()
+			}
+		},
 		setValue(obj, value){
 			obj.has_permission = value
 			obj.has_read_permission = value
@@ -104,33 +100,26 @@ export default{
 					this.setValue(children_obj, false)
 				}
 			}
-				
+		},
+		async getRole(){
+			const response = await this.$api.getRole(this.$route.query.id)
+			if (response.status === 200){
+				this.permissions = response.data.result.role_permissions
+				this.name = response.data.result.name
+			}
 		},
 		async getPermissions(){
 				const response = await this.$api.getPermissions()
 			    if (response.status === 200){
 					this.permissions = response.data.result
-					// this.create_permissions = Array.from({ length: this.permissions[0].count }, () => ({ ...this.create_permissions[0] }))
-					console.log(this.permissions, 444)
-
 			    }
 		},
 		async createRolePermission(){
-			for(const obj of this.permissions){
-				obj.role = {name: this.name}
-				obj.permission = obj.id
-				if (obj.has_permission){
-					const response = await this.$api.createRolePermission(obj)
-				}
-				for(const children_obj of obj.children){
-					children_obj.role = {name: this.name}
-					children_obj.permission = children_obj.id
-					if(children_obj.has_permission){
-						const response = await this.$api.createRolePermission(children_obj)
-					}
-					
-				}
-			}
+			const response = await this.$api.createRolePermission({role_name: this.name, items: this.permissions})
+			this.$router.push({name: 'role'})
+		},
+		async updateRolePermission(id){
+			const response = await this.$api.updateRolePermission(id ,{role_name: this.name, items: this.permissions})
 			this.$router.push({name: 'role'})
 		}
 	},

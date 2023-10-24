@@ -49,6 +49,9 @@ export default {
 		return http_request.delete(`/user/permission/${id}/`)
 	},
 	// 角色管理接口
+	getRole(id){
+		return http_request.get(`/user/role/${id}/`)
+	},
 	getRoles(params){
 		return http_request.get('/user/role/', {params: params})
 	},
@@ -57,6 +60,9 @@ export default {
 	},
 	createRolePermission(params){
 		return http_request.post('/user/role_permission/', params)
+	},
+	updateRolePermission(id, params){
+		return http_request.put(`/user/role_permission/${id}/`, params)
 	},
 	deleteRole(id){
 		return http_request.delete(`/user/role/${id}/`)

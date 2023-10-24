@@ -21,10 +21,10 @@
 			<el-button type='primary' @click="addRole">新增</el-button>
 			</template>
 			<template #default="scope">
-			  <el-button :icon="Edit" size="small" type='primary' @click="editMenu(scope.row)">编辑</el-button
+			  <el-button :icon="Edit" size="small" type='primary' @click="editRole(scope.row)">编辑</el-button
 			  >
 			  <el-button
-				@click="deletePermission(scope.row.id)"
+				@click="deleteRole(scope.row.id)"
 				size="small"
 				type="danger"
 			  :icon="Delete"
@@ -131,10 +131,8 @@ export default{
 				this.roleSearch[key] = ''
 			}
 		},
-		editMenu(row_data){
-			this.editDialogVisible = true
-			this.menuSave = {...row_data}
-			
+		editRole(row_data){
+			this.$router.push({path: '/user/roleEdit', query: {id: row_data.id}})
 		},
 		addRole(){
 			this.$router.push({name: 'roleCreate'})
@@ -160,10 +158,11 @@ export default{
 				this.getPermssions()
 			}
 		},
-		async deletePermission(id){
-			const response = await this.$api.deletePermission(id)
+		async deleteRole(id){
+			const response = await this.$api.deleteRole(id)
 			if (response.status === 204){
-				this.getPermssions()
+				this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
+
 			}
 		},
 		async getRoles(params){
