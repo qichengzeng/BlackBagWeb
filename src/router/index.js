@@ -86,21 +86,21 @@ async function hasPermission(path){
 	if (['/user/login', '/user/register', '/projects', '/project/index'].includes(path)){
 		return true
 	}
-	let role_permissions = JSON.parse(window.localStorage.getItem('role_permissions'))
-	if(!role_permissions){
-		const user_id = store.state.user_id
-		const response =  await getUserPermission(user_id)
-		const role_permissions = response.data.result.role_info.role_permissions
-		window.localStorage.setItem('role_permissions', JSON.stringify(role_permissions))
-	}
-	console.log(role_permissions, 999)
+	// let role_permissions = JSON.parse(window.localStorage.getItem('role_permissions'))
+	// if(!role_permissions){
+		
+	// 	window.localStorage.setItem('role_permissions', JSON.stringify(role_permissions))
+	// }
+	const user_id = store.state.user_id
+	const response =  await getUserPermission(user_id)
+	const role_permissions = response.data.result.role_info.role_permissions
+	console.log(role_permissions, 'role_permissions')
 	const index = role_permissions.findIndex((item)=>{
-		return item.permission.path === path
+		return path.includes(item.permission.path) && item.permission.level != 1
 	})
 	if(index === -1){
 		return false
 	}
-	console.log(index, 'index')
 	if(role_permissions[index].has_permission){
 		return true
 	}

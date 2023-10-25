@@ -64,7 +64,6 @@
 			<template #header>
 				
 			<el-button v-if='permission.has_add_permission' type='primary' @click="addUser">新增</el-button>
-			<el-button v-else type='primary' @click="addUser" disabled>新增</el-button>
 			</template>
 			<template #default="scope">
 			  <el-button :icon="Edit" size="small" type='primary' @click="editUser(scope.row)">编辑</el-button
