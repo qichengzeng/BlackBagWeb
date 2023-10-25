@@ -3,7 +3,10 @@ import { createStore } from 'vuex'
 
 export default createStore({
   state: {
-	  tags: [{path: '/project/index1', name: '首页'}, {path: '/project/index2', name: '首页'}, {path: '/project/index3', name: '首页'}, {path: '/project/index3', name: '首页'}],
+	  role_id: '',
+	  user_id: '',
+	  path_permission: {},
+	  tags: [],
 	  projectInfo: '',
 	  interfaces: [],
   },
@@ -21,6 +24,16 @@ export default createStore({
 	  
   },
   mutations: {
+	  setPathPermission(state, path_permission){
+		  state.pathPermission = path_permission
+		  console.log(state.pathPermission, 1234)
+	  },
+	  saveRoleId(state, id){
+		  state.role_id = id
+	  },
+	  saveUserId(state, id){
+		  state.user_id = id
+	  },
 	  saveInterface(state, value){
 		  state.interfaces = value
 	  },
@@ -54,7 +67,13 @@ export default createStore({
 		  if (response.status === 200){
 			  return response.data
 		  }
-	  }
+	  },
+	  async getRolePermission(content, id){
+	  		  const response = await api.getRolePermission(id)
+	  		  if (response.status === 200){
+	  			  return response.data
+	  		  }
+	  },
   },
   modules: {
   }

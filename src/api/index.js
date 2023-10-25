@@ -24,10 +24,15 @@ http_request.interceptors.response.use(function(res){
 		router.push({name: 'login'})
 	}
 	if(res.status === 400){
-		ElMessage({
-		  type: 'error',
-		  message: res.data.msg,
-		})
+		for(let error_obj in res.data.result){
+			console.log(res.data.result[error_obj], 999)
+			ElMessage({
+			  type: 'error',
+			  duration: 5000,
+			  showClose: true, 
+			  message: res.data.result[error_obj][0],
+			})
+		}
 	}
 	return res
 })
@@ -37,6 +42,9 @@ export default {
 	// 用户管理接口
 	getUsers(params){
 		return http_request.get('/user/users/', {params: params})
+	},
+	getUser(id){
+		return http_request.get(`/user/users/${id}`)
 	},
 	updateUser(id, params){
 		return http_request.put(`/user/users/${id}/`, params)
@@ -69,6 +77,9 @@ export default {
 	},
 	updateRole(id, params){
 		return http_request.put(`/user/role/${id}/`, params)
+	},
+	getRolePermission(id){
+		return http_request.get(`/user/role_permission/${id}`)
 	},
 	createRolePermission(params){
 		return http_request.post('/user/role_permission/', params)

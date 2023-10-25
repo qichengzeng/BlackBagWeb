@@ -24,14 +24,14 @@
 				<el-input v-model="userSave.email" autocomplete="off" placeholder="请输入"/>
 			</el-form-item>
 			<el-form-item label="密 码">
-				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入" type="password"/>
+				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入" type="password" show-password/>
 			</el-form-item>
 			<el-form-item label="确认密码">
-				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请输入" type="password"/>
+				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请输入" type="password" show-password/>
 			</el-form-item>
 			<el-form-item label="关联角色" >
 				<el-select
-					v-model="userSave.role_id"
+					v-model="userSave.role"
 					placeholder="请选择"
 					filterable
 					clearable
@@ -52,9 +52,9 @@
 	  <el-table :data="user_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="用户名称" prop="username" min-width="100"/>
-		<el-table-column label="角色名" prop="role.name" min-width="120">
+		<el-table-column label="角色名" prop="role_name" min-width="120">
 			<template #default="scope">
-			  <el-link type="primary" @click='editRole(scope.row)'>{{ scope.row.role.name }}</el-link>
+			  <el-link type="primary" @click='editRole(scope.row)'>{{ scope.row.role_name }}</el-link>
 			</template>
 		</el-table-column>
 		<el-table-column label="邮箱" prop="email" min-width="120"/>
@@ -62,13 +62,15 @@
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 		<el-table-column align="center" min-width="180">
 			<template #header>
-			<el-button type='primary' @click="addUser">新增</el-button>
+				
+			<el-button v-if='permission.has_add_permission' type='primary' @click="addUser">新增</el-button>
+			<el-button v-else type='primary' @click="addUser" disabled>新增</el-button>
 			</template>
 			<template #default="scope">
-			  <el-button :icon="Edit" size="small" type='primary' @click="editRole(scope.row)">编辑</el-button
+			  <el-button :icon="Edit" size="small" type='primary' @click="editUser(scope.row)">编辑</el-button
 			  >
 			  <el-button
-				@click="deleteRole(scope.row.id)"
+				@click="deleteUser(scope.row.id)"
 				size="small"
 				type="danger"
 			  :icon="Delete"
@@ -101,8 +103,12 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
 export default{
+	computed:{
+		...mapState(['pathPermission']),
+	},
 	data() {
 		return {
+			permission: {},
 			userSearch:{
 				username: '',
 				role: '',
@@ -119,11 +125,12 @@ export default{
 			user_list: [],
 			ViewVisible: false,
 			userSave:{
+				id: '',
 				username: '',
 				email: '',
 				password_confirm: '',
 				password: '',
-				role_id: '',
+				role: '',
 			},
 			role_names: [],
 		}
@@ -138,6 +145,7 @@ export default{
 		}
 	},
 	methods:{
+		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getUsers(Object.assign(this.userSearch, this.page_size_params))
 		},
@@ -152,16 +160,22 @@ export default{
 				this.userSearch[key] = ''
 			}
 		},
-		editRole(row_data){
+		editUser(row_data){
 			this.isAdd = false
+			this.title = '编辑用户'
+			this.userSave = row_data
+			this.userSave.password = ''
+			this.editDialogVisible = true
+			this.getRoles()
 		},
 		addUser(){
+			this.userSave = {}
+			this.title = '新增用户'
 			this.editDialogVisible = true
 			this.isAdd = true
 			this.getRoles()
 		},
 		save(){
-			this.editDialogVisible = false
 			if (this.isAdd){
 				this.createUser()
 			}else{
@@ -171,21 +185,22 @@ export default{
 		async createUser(){
 			const response = await this.$api.createUser(this.userSave)
 			if(response.status === 201){
+				this.editDialogVisible = false
 				this.getUsers()
 			}
 		},
-		async updatePermission(){
-			const response = await this.$api.updatePermission(this.menuSave.id, this.menuSave)
+		async updateUser(){
+			const response = await this.$api.updateUser(this.userSave.id, this.userSave)
 			if(response.status === 200){
-				this.menuSave = {}
-				this.getPermssions()
+				this.editDialogVisible = false
+				this.getUsers()
 			}
 		},
-		async deleteRole(id){
-			const response = await this.$api.deleteRole(id)
+		async deleteUser(id){
+			const response = await this.$api.deleteUser(id)
 			if (response.status === 204){
-				this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
-
+				this.getRoles(Object.assign(this.userSearch, this.page_size_params))
+				this.getUsers()
 			}
 		},
 		async getUsers(params){
@@ -202,6 +217,9 @@ export default{
 		},
 	},
 	created() {
+		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+			this.permission = {...res.result}
+		})
 		this.getUsers()
 	}
 }

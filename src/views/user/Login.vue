@@ -37,10 +37,12 @@
 
 <script type='text/javascript'>
 import api from '../../api/index.js'
+import {mapMutations} from 'vuex'
 import { ElMessage } from 'element-plus'
 export default {
 	data() {
 		return {
+			role_permissions: '',
 			loginForm: {
 				username: '',
 				password: '',
@@ -64,16 +66,27 @@ export default {
 		}
 	},
 	methods: {
+		...mapMutations(['saveRoleId', 'saveUserId']),
+		async getUser(id){
+			const response = await this.$api.getUser(id)
+			if(response.status === 200){
+				console.log(response.data, 44)
+				this.role_permissions = response.data.result.role_info.role_permissions
+			}
+		},
 		async login(){
 			this.$refs['loginRef'].validate(async (valid, fields)=>{
 				if(valid){
-					if (this.loginForm.status){
-						window.localStorage.setItem('userinfo', JSON.stringify(this.loginForm))
-					}
 					const response = await api.loginApi(this.loginForm)
 					if (response.status === 200){
-						console.log(response.data)
+						const role_id = response.data.result.role_id
+						const user_id = response.data.result.user_id
+						this.saveRoleId(role_id)
+						this.saveUserId(user_id)
+						this.getUser(user_id)
+						window.localStorage.setItem('role_permissions', JSON.stringify(this.role_permissions))
 						window.localStorage.setItem('token', JSON.stringify(response.data.result.token_access))
+						window.localStorage.setItem('userinfo', JSON.stringify(this.loginForm))
 						this.$router.push({name: 'projects'})
 						ElMessage({
 						    message: '登录成功',

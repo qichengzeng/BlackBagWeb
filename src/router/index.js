@@ -1,5 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-
+import {mapState} from 'vuex'
+import store from '../store/index.js'; // 导入 Vuex 实例
+import api from '../api/index.js'
 
 const routes = [
   {
@@ -71,11 +73,54 @@ const router = createRouter({
   routes
 })
 
+
+async function getUserPermission(id){
+	const response = await api.getUser(id)
+	if (response.status === 200){
+		return response
+	}
+}
+
+
+async function hasPermission(path){
+	if (['/user/login', '/user/register', '/projects', '/project/index'].includes(path)){
+		return true
+	}
+	let role_permissions = JSON.parse(window.localStorage.getItem('role_permissions'))
+	if(!role_permissions){
+		const user_id = store.state.user_id
+		const response =  await getUserPermission(user_id)
+		const role_permissions = response.data.result.role_info.role_permissions
+		window.localStorage.setItem('role_permissions', JSON.stringify(role_permissions))
+	}
+	console.log(role_permissions, 999)
+	const index = role_permissions.findIndex((item)=>{
+		return item.permission.path === path
+	})
+	if(index === -1){
+		return false
+	}
+	console.log(index, 'index')
+	if(role_permissions[index].has_permission){
+		return true
+	}
+	return false
+}
+
 // 设置路由导航守卫ie，控制前端路由访问的权限
 router.beforeEach((to, from, next) =>{
 	const token = window.localStorage.getItem('token')
 	if(token){
-		next()
+		hasPermission(to.path).then(isHas =>{
+			console.log(isHas, 9990)
+			if(isHas){
+				console.log('2222')
+				next()
+			}else{
+				console.log('1111')
+				next(from)
+			}
+		})
 	}else if (to.name === 'login'){
 		next()
 	}else if (to.name === 'register'){
