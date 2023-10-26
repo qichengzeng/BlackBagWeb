@@ -66,11 +66,10 @@ export default {
 		}
 	},
 	methods: {
-		...mapMutations(['saveRoleId', 'saveUserId']),
+		...mapMutations(['saveRoleId', 'saveUserId', 'saveUserName']),
 		async getUser(id){
 			const response = await this.$api.getUser(id)
 			if(response.status === 200){
-				console.log(response.data, 44)
 				this.role_permissions = response.data.result.role_info.role_permissions
 			}
 		},
@@ -81,10 +80,12 @@ export default {
 					if (response.status === 200){
 						const role_id = response.data.result.role_id
 						const user_id = response.data.result.user_id
+						const username = response.data.result.user_name
 						this.saveRoleId(role_id)
 						this.saveUserId(user_id)
-						this.getUser(user_id)
-						window.localStorage.setItem('role_permissions', JSON.stringify(this.role_permissions))
+						this.saveUserName(username)
+						// this.getUser(user_id)
+						// window.localStorage.setItem('role_permissions', JSON.stringify(this.role_permissions))
 						window.localStorage.setItem('token', JSON.stringify(response.data.result.token_access))
 						window.localStorage.setItem('userinfo', JSON.stringify(this.loginForm))
 						this.$router.push({name: 'projects'})

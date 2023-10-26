@@ -18,12 +18,12 @@
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 		<el-table-column align="center" min-width="180">
 			<template #header>
-			<el-button type='primary' @click="addRole">新增</el-button>
+			<el-button v-if='permission.has_add_permission' type='primary' @click="addRole">新增</el-button>
 			</template>
 			<template #default="scope">
-			  <el-button :icon="Edit" size="small" type='primary' @click="editRole(scope.row)">编辑</el-button
+			  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editRole(scope.row)">编辑</el-button
 			  >
-			  <el-button
+			  <el-button v-if='permission.has_delete_permission'
 				@click="deleteRole(scope.row.id)"
 				size="small"
 				type="danger"
@@ -58,6 +58,7 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
 export default{
 	computed: {
+		...mapState(['pathPermission']),
 		mainMenu: function() {
 			return this.menu_list.filter((item)=>{
 				return item.level === 1
@@ -66,6 +67,7 @@ export default{
 	},
 	data() {
 		return {
+			permission: '',
 			roleSearch:{
 				name: '',
 			},
@@ -110,6 +112,7 @@ export default{
 		}
 	},
 	methods:{
+		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
 		},
@@ -172,7 +175,10 @@ export default{
 			}
 		},
 	},
-	created() {
+	created(){
+		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+			this.permission = {...res.result}
+		})
 		this.getRoles()
 	}
 }

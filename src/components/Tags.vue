@@ -27,7 +27,12 @@
 		</el-select>
 		<el-icon class='full' size='28' color="#409eff" @click="fullScreen"><FullScreen /></el-icon>
 		<el-dropdown @command="handleCommand" class='header_user' >
-			  <el-avatar :size="32" icon="UserFilled" style="background-color: #409eff;"></el-avatar>
+			  <span style="color: #409eff; line-height: 32px;">{{ user_name }}
+				  <el-icon class="el-icon--right">
+				    <arrow-down />
+				  </el-icon>
+				  <!-- <el-avatar :size="32" icon="UserFilled" style="background-color: #409eff;"></el-avatar> -->
+			  </span>
 		      <template #dropdown>
 		        <el-dropdown-menu>
 		          <el-dropdown-item command="1">选择项目</el-dropdown-item>
@@ -44,7 +49,7 @@ import {mapState, mapActions} from 'vuex'
 
 export default {
 	computed:{
-		...mapState(['tags'])
+		...mapState(['tags', 'user_name'])
 	},
 	methods: {
 		play_menu(){
@@ -122,17 +127,17 @@ export default {
 	}
 	.header .full{
 		position: absolute;
-		right: 300px;
+		right: 340px;
 		top: 11px;
 	}
 	.header .env{
 		position: absolute;
-		right: 350px;
+		right: 380px;
 	}
 	.header .header_user:hover {
 	  cursor: pointer;
 	}
-	.header_user .el-avatar--icon{
+	.header_user span{
 		outline: none;
 	}
 

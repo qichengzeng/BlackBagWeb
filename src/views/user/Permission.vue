@@ -93,12 +93,12 @@
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 		<el-table-column align="center" min-width="180">
 			<template #header>
-			<el-button type='primary' @click="addMenu">新增</el-button>
+			<el-button v-if='permission.has_add_permission' type='primary' @click="addMenu">新增</el-button>
 			</template>
 			<template #default="scope">
-			  <el-button :icon="Edit" size="small" type='primary' @click="editMenu(scope.row)">编辑</el-button
+			  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editMenu(scope.row)">编辑</el-button
 			  >
-			  <el-button
+			  <el-button v-if='permission.has_delete_permission'
 				@click="deletePermission(scope.row.id)"
 				size="small"
 				type="danger"
@@ -118,6 +118,7 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
 export default{
 	computed: {
+		...mapState(['pathPermission']),
 		mainMenu: function() {
 			return this.menu_list.filter((item)=>{
 				return item.level === 1
@@ -126,6 +127,7 @@ export default{
 	},
 	data() {
 		return {
+			permission: '',
 			title: '编辑菜单权限',
 			editDialogVisible: false,
 			menu_level: [
@@ -162,6 +164,7 @@ export default{
 		}
 	},
 	methods:{
+		...mapActions(['getRolePermission']),
 		formatterLevel(row, column, cellValue, index){
 			if (row.level === 1)
 				return '主菜单'
@@ -227,6 +230,9 @@ export default{
 		}
 	},
 	created() {
+		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+			this.permission = {...res.result}
+		})
 		this.getPermssions()
 	}
 }

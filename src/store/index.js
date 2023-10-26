@@ -5,6 +5,7 @@ export default createStore({
   state: {
 	  role_id: '',
 	  user_id: '',
+	  user_name: '',
 	  path_permission: {},
 	  tags: [],
 	  projectInfo: '',
@@ -33,6 +34,9 @@ export default createStore({
 	  },
 	  saveUserId(state, id){
 		  state.user_id = id
+	  },
+	  saveUserName(state, name){
+		  state.user_name = name
 	  },
 	  saveInterface(state, value){
 		  state.interfaces = value

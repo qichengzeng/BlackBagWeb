@@ -66,9 +66,9 @@
 			<el-button v-if='permission.has_add_permission' type='primary' @click="addUser">新增</el-button>
 			</template>
 			<template #default="scope">
-			  <el-button :icon="Edit" size="small" type='primary' @click="editUser(scope.row)">编辑</el-button
+			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editUser(scope.row)">编辑</el-button
 			  >
-			  <el-button
+			  <el-button v-if="permission.has_delete_permission"
 				@click="deleteUser(scope.row.id)"
 				size="small"
 				type="danger"
@@ -158,6 +158,9 @@ export default{
 			for(let key in this.userSearch){
 				this.userSearch[key] = ''
 			}
+		},
+		editRole(row_data){
+			this.$router.push({path: '/user/roleEdit', query: {id: row_data.role}})
 		},
 		editUser(row_data){
 			this.isAdd = false
