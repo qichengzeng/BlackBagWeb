@@ -60,6 +60,36 @@ const routes = [
 			component: () => import(/* webpackChunkName: "about" */ '../views/ProjectIndex.vue'),
 		},
 		{
+			path: '/env/env',
+			name: 'env',
+			component: () => import(/* webpackChunkName: "about" */ '../views/env/Env.vue'),
+		},
+		{
+			path: '/env/service',
+			name: 'service',
+			component: () => import(/* webpackChunkName: "about" */ '../views/env/Service.vue'),
+		},
+		{
+			path: '/env/plant',
+			name: 'plant',
+			component: () => import(/* webpackChunkName: "about" */ '../views/env/Plant.vue'),
+		},
+		{
+			path: '/env/module',
+			name: 'module',
+			component: () => import(/* webpackChunkName: "about" */ '../views/env/Module.vue'),
+		},
+		{
+			path: '/env/page',
+			name: 'page',
+			component: () => import(/* webpackChunkName: "about" */ '../views/env/Page.vue'),
+		},
+		{
+			path: '/env/db',
+			name: 'db',
+			component: () => import(/* webpackChunkName: "about" */ '../views/env/Db.vue'),
+		},
+		{
 			path: '/project/interface',
 			name: 'interface',
 			component: () => import(/* webpackChunkName: "about" */ '../views/Interface.vue'),

@@ -127,12 +127,12 @@ export default {
 	}
 	.header .full{
 		position: absolute;
-		right: 340px;
+		right: 330px;
 		top: 11px;
 	}
 	.header .env{
 		position: absolute;
-		right: 380px;
+		right: 370px;
 	}
 	.header .header_user:hover {
 	  cursor: pointer;
