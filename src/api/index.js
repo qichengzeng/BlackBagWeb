@@ -39,6 +39,22 @@ http_request.interceptors.response.use(function(res){
 
 
 export default {
+	// 环境管理接口
+	getEnvs(params){
+		return http_request.get('/env/env/', {params: params})
+	},
+	getEnv(id){
+		return http_request.get(`/env/env/${id}`)
+	},
+	updateEnv(id, params){
+		return http_request.put(`/env/env/${id}/`, params)
+	},
+	createEnv(params){
+		return http_request.post('/env/env/', params)
+	},
+	deleteEnv(id){
+		return http_request.delete(`/env/env/${id}/`)
+	},
 	// 用户管理接口
 	getUsers(params){
 		return http_request.get('/user/users/', {params: params})

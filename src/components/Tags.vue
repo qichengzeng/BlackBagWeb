@@ -19,10 +19,10 @@
 		
 		<el-select v-model="value" class="env" placeholder="请选择环境">
 			<el-option
-			  v-for="item in options"
-			  :key="item.value"
-			  :label="item.label"
-			  :value="item.value"
+			  v-for="item in env_list.results"
+			  :key="item.id"
+			  :label="item.name"
+			  :value="item.id"
 			/>
 		</el-select>
 		<el-icon class='full' size='28' color="#409eff" @click="fullScreen"><FullScreen /></el-icon>
@@ -48,8 +48,18 @@
 import {mapState, mapActions} from 'vuex'
 
 export default {
+	data() {
+		return {
+			env_list: [],
+			value: '',
+		}
+	},
+	created(){
+		this.getEnvs()
+		console.log(this.env_list, 'env-list')
+	},
 	computed:{
-		...mapState(['tags', 'user_name'])
+		...mapState(['tags', 'user_name', 'projectInfo'])
 	},
 	methods: {
 		play_menu(){
@@ -91,6 +101,12 @@ export default {
 			        }else{
 			            document.exitFullscreen()        
 			        }
+		},
+		async getEnvs(){
+			const response = await this.$api.getEnvs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.env_list = {...response.data}
+			}
 		},
 		handleCommand(command){
 			if (command === '1'){
