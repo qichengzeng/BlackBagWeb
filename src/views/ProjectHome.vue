@@ -5,7 +5,7 @@
 				<Menu></Menu>
 			</el-aside>
 			<el-container direction="vertical" class='right'>
-				<el-header height="50px" style="padding: 0; z-index: 1000;">
+				<el-header height="50px" style="padding: 0; z-index: 1000; white-space: nowrap;">
 					<Tags></Tags>
 				</el-header>
 				<el-main class='body'>

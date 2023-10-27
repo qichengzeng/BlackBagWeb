@@ -14,6 +14,8 @@
 		<el-table-column label="角色名称" prop="name" min-width="100"/>
 		<el-table-column label="关联用户个数" prop="users" min-width="120"/>
 		<el-table-column label="关联权限个数" prop="permissions" min-width="120"/>
+		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
+		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 		<el-table-column align="center" min-width="180">
@@ -114,10 +116,10 @@ export default{
 	methods:{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
-			this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
+			this.getRoles()
 		},
 		handleSizeChange(){
-			this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
+			this.getRoles()
 		},
 		formatterLevel(row, column, cellValue, index){
 			if (row.level === 1)
@@ -127,7 +129,7 @@ export default{
 			}
 		},
 		search(){
-			this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
+			this.getRoles()
 		},
 		reset(){
 			for(let key in this.roleSearch){
@@ -164,12 +166,12 @@ export default{
 		async deleteRole(id){
 			const response = await this.$api.deleteRole(id)
 			if (response.status === 204){
-				this.getRoles(Object.assign(this.roleSearch, this.page_size_params))
+				this.getRoles()
 
 			}
 		},
-		async getRoles(params){
-			const response = await this.$api.getRoles(params)
+		async getRoles(){
+			const response = await this.$api.getRoles(Object.assign(this.roleSearch, this.page_size_params))
 			if (response.status === 200){
 				this.roles_list = {...response.data}
 			}

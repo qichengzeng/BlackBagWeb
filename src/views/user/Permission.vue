@@ -89,6 +89,8 @@
 		<el-table-column label="菜单路径" prop="path" min-width="100"/>
 		<el-table-column label="菜单图标" prop="icon" min-width="100"/>
 		<el-table-column label="菜单等级" prop="level" min-width="100" :formatter="formatterLevel"/>
+		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
+		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 		<el-table-column align="center" min-width="180">

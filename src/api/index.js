@@ -55,6 +55,22 @@ export default {
 	deleteEnv(id){
 		return http_request.delete(`/env/env/${id}/`)
 	},
+	// 服务管理接口
+	getServices(params){
+		return http_request.get('/env/service/', {params: params})
+	},
+	getService(id){
+		return http_request.get(`/env/service/${id}`)
+	},
+	updateService(id, params){
+		return http_request.put(`/env/service/${id}/`, params)
+	},
+	createService(params){
+		return http_request.post('/env/service/', params)
+	},
+	deleteService(id){
+		return http_request.delete(`/env/service/${id}/`)
+	},
 	// 用户管理接口
 	getUsers(params){
 		return http_request.get('/user/users/', {params: params})

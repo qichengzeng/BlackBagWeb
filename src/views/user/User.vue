@@ -58,12 +58,13 @@
 			</template>
 		</el-table-column>
 		<el-table-column label="邮箱" prop="email" min-width="120"/>
+		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
+		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 		<el-table-column align="center" min-width="180">
 			<template #header>
-				
-			<el-button v-if='permission.has_add_permission' type='primary' @click="addUser">新增</el-button>
+				<el-button v-if='permission.has_add_permission' type='primary' @click="addUser">新增</el-button>
 			</template>
 			<template #default="scope">
 			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editUser(scope.row)">编辑</el-button

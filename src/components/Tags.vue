@@ -1,46 +1,53 @@
 <template>
 	<div class='header'>
-		<span v-for="tag in tags" class='titleTag'>
-			<el-tag v-if="$route.path==='/project/index' && tag.path ==='/project/index'" :key="tag.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-				{{ tag.name }}
-			</el-tag>
-			<el-tag v-else-if='$route.path.includes(tag.path)' :key="tag.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-				{{ tag.name }}
-			</el-tag>
-			<el-tag v-else :key="tag.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-				{{ tag.name }}
-			</el-tag>
-		</span>
-		<span class='titleTag'>
-			<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">
-				关闭所有标签
-			</el-tag>
-		</span>
-		
-		<el-select v-model="value" class="env" placeholder="请选择环境">
-			<el-option
-			  v-for="item in env_list.results"
-			  :key="item.id"
-			  :label="item.name"
-			  :value="item.id"
-			/>
-		</el-select>
-		<el-icon class='full' size='28' color="#409eff" @click="fullScreen"><FullScreen /></el-icon>
-		<el-dropdown @command="handleCommand" class='header_user' >
-			  <span style="color: #409eff; line-height: 32px;">{{ user_name }}
-				  <el-icon class="el-icon--right">
-				    <arrow-down />
-				  </el-icon>
-				  <!-- <el-avatar :size="32" icon="UserFilled" style="background-color: #409eff;"></el-avatar> -->
-			  </span>
-		      <template #dropdown>
-		        <el-dropdown-menu>
-		          <el-dropdown-item command="1">选择项目</el-dropdown-item>
-				  <el-dropdown-item command="2" divided>修改密码</el-dropdown-item>
-		          <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
-		        </el-dropdown-menu>
-		      </template>
-		</el-dropdown>
+		<div style="float: left;">
+			<el-scrollbar style="width: 1000px;">
+				<span v-for="tag in tags" class='titleTag'>
+					<el-tag v-if="$route.path==='/project/index' && tag.path ==='/project/index'" :key="tag.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+						{{ tag.name }}
+					</el-tag>
+					<el-tag v-else-if='$route.path.includes(tag.path)' :key="tag.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+						{{ tag.name }}
+					</el-tag>
+					<el-tag v-else :key="tag.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
+						{{ tag.name }}
+					</el-tag>
+				</span>
+				<span class='titleTag'>
+					<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">
+						关闭所有标签
+					</el-tag>
+				</span>
+			</el-scrollbar>
+		</div>
+		<div style="float: right; overflow-x: hidden;">
+			<el-dropdown @command="handleCommand" class='header_user' >
+				  <span style="color: #409eff; line-height: 32px;">{{ user_name }}
+					  <el-icon class="el-icon--right">
+						<arrow-down />
+					  </el-icon>
+					  <!-- <el-avatar :size="32" icon="UserFilled" style="background-color: #409eff;"></el-avatar> -->
+				  </span>
+				  <template #dropdown>
+					<el-dropdown-menu>
+					  <el-dropdown-item command="1">选择项目</el-dropdown-item>
+					  <el-dropdown-item command="2" divided>修改密码</el-dropdown-item>
+					  <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
+					</el-dropdown-menu>
+				  </template>
+			</el-dropdown>
+			<el-icon class='full' size='28' color="#409eff" @click="fullScreen"><FullScreen /></el-icon>
+			<el-select v-model="value" class="env" placeholder="请选择环境">
+				<el-option
+				  v-for="item in env_list.results"
+				  :key="item.id"
+				  :label="item.name"
+				  :value="item.id"
+				/>
+			</el-select>
+			
+			
+		</div>
 	</div>
 </template>
 
@@ -121,14 +128,15 @@ export default {
 
 <style scoped>
 	.header{
-		position: fixed;
+		clear: both;
+		height: 50px;
+		min-width: 1500px;
 		width: 100%;
-		min-width: 1200px;
+		position: fixed;
 		border-bottom: 1px solid rgb(204, 204, 204);
 		background-color: white;
 		padding: 9px 7px;
 		box-sizing: border-box;
-		overflow-x: initial;
 	}
 	.header .el-tag--large.is-closable{
 		margin-right: 7px;
@@ -137,16 +145,22 @@ export default {
 		cursor: pointer;
 	}
 	.header .header_user{
+		float: right;
 		position: absolute;
 		right: 250px;
-
+		top: 11px;
 	}
 	.header .full{
+		float: right;
 		position: absolute;
 		right: 330px;
 		top: 11px;
 	}
 	.header .env{
+		outline-color: #409eff;
+		width: 120px;
+		float: right;
+		top: 9px;
 		position: absolute;
 		right: 370px;
 	}
@@ -156,5 +170,8 @@ export default {
 	.header_user span{
 		outline: none;
 	}
-
+	/deep/ .el-scrollbar__bar.is-horizontal .el-scrollbar__thumb{
+	    width: 0px !important;
+		left: 500px !important;
+	}
 </style>
