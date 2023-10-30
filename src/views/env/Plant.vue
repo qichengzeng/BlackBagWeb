@@ -1,15 +1,417 @@
 <template>
-	<el-scrollbar>
-	    <div class="scrollbar-flex-content">
-	      <span v-for="item in 50" :key="item" class="scrollbar-demo-item" style="width: 200px;">
-	        {{ item }}
-	      </span>
-	    </div>
-	</el-scrollbar>
+	<div class="plant">
+		<el-tabs
+	      v-model="activeName"
+	      type="card"
+	      class="demo-tabs"
+	      @tab-click="handleClick">
+	      <el-tab-pane label="平台列表" name="first">
+			  <el-form :inline="true" :model="plantSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+			  		<el-form-item label="平台名称">
+			  			<el-input v-model="plantSearch.name" placeholder="请输入" clearable/>
+			  		</el-form-item>
+			  		<el-form-item>
+			  			<el-button type="primary" @click="reset">重置</el-button>
+			  			<el-button type="primary" @click="search">搜索</el-button>
+			  		</el-form-item>
+			  </el-form>
+			  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
+				  <el-form :model="plantSave" label-position='right' label-width="70px">
+					<el-form-item label="服务名称">
+						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入"/>
+					</el-form-item>
+				  </el-form>
+				  <template #footer>
+					<span class="dialog-footer">
+					  <el-button @click="editDialogVisible = false">取消</el-button>
+					  <el-button type="primary" @click="save">
+						确认
+					  </el-button>
+					</span>
+				  </template>
+			  </el-dialog>
+			  <el-table :data="plant_list.results" class='table'>
+				<el-table-column label="序号" width="70" type="index"/>
+				<el-table-column label="服务名称" prop="name" min-width="70"/>
+				<el-table-column label="创建人" prop="create_by_name"  min-width="50"/>
+				<el-table-column label="更新人" prop="update_by_name"  min-width="50"/>
+				<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
+				<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
+				<el-table-column align="center" min-width="180">
+					<template #header>
+						<el-button v-if='permission.has_add_permission' type='primary' @click="addPlant">新增</el-button>
+					</template>
+					<template #default="scope">
+					  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editPlant(scope.row)">编辑</el-button>
+					  <el-button v-if='permission.has_delete_permission'
+						@click="deletePlant(scope.row.id)"
+						size="small"
+						type="danger"
+					  :icon="Delete"
+						>删除</el-button
+					  >
+					</template>
+				</el-table-column>
+			  </el-table>
+			  <div style="margin: 10px">
+			  	<el-pagination
+			  	  v-model:current-page="page_size_params.page"
+			  	  v-model:page-size="page_size_params.size"
+			  	  :page-sizes="[15, 20, 30, 50]"
+			  	  :small="small"
+			  	  :disabled="disabled"
+			  	  :background="background"
+			  	  :hide-on-single-page="false"
+			  	  layout="total, sizes, prev, pager, next, jumper"
+			  	  :total="plant_list.count"
+			  	  @size-change="handleSizeChange"
+			  	  @current-change="handleCurrentChange"
+			  	/>
+			  </div>
+		  </el-tab-pane>
+	      <el-tab-pane label="平台环境列表" name="second">
+			<el-form :inline="true" :model="envPlantSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+					<el-form-item label="平台域名">
+						<el-input v-model="envPlantSearch.host" placeholder="请输入" clearable/>
+					</el-form-item>
+					<el-form-item label="平台名称">
+						<el-select v-model="envPlantSearch.plant" placeholder="请选择" clearable>
+							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="环境名称">
+						<el-select v-model="envPlantSearch.env" placeholder="请选择" clearable>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item>
+						<el-button type="primary" @click="resetEnv">重置</el-button>
+						<el-button type="primary" @click="searchEnv">搜索</el-button>
+					</el-form-item>
+			</el-form>
+			<el-dialog v-model="envEditDialogVisible" :title="title" style="width: 400px;" class='dialog'>
+					  <el-form :model="envPlantSave" label-position='right' label-width="70px">
+						<el-form-item label="平台域名">
+							<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="请输入"/>
+						</el-form-item>
+						<el-form-item label="平台名称">
+							<el-select v-model="envPlantSave.plant" placeholder="请选择" clearable>
+								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+							</el-select>
+						</el-form-item>
+						<el-form-item label="环境名称">
+							<el-select v-model="envPlantSave.env" placeholder="请选择" clearable>
+								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+							</el-select>
+						</el-form-item>
+					  </el-form>
+					  <template #footer>
+						<span class="dialog-footer">
+						  <el-button @click="envEditDialogVisible = false">取消</el-button>
+						  <el-button type="primary" @click="saveEnvPlant">
+							确认
+						  </el-button>
+						</span>
+					  </template>
+			</el-dialog>
+			<el-table :data="envPlantList.results" class='table'>
+					<el-table-column label="序号" width="70" type="index"/>
+					<el-table-column label="域名" prop="host" min-width="100"/>
+					<el-table-column label="所属平台" prop="plant_name" min-width="70"/>
+					<el-table-column label="所属环境" prop="env_name" min-width="70"/>
+					<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
+					<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
+					<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
+					<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
+					<el-table-column align="center" min-width="180">
+						<template #header>
+							<el-button type='primary' v-if='permission.has_add_permission' @click="addEnvPlant">新增</el-button>
+						</template>
+						<template #default="scope">
+						  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editEnvPlant(scope.row)">编辑</el-button
+						  >
+						  <el-button v-if='permission.has_delete_permission'
+							@click="deleteEnvPlant(scope.row.id)"
+							size="small"
+							type="danger"
+						  :icon="Delete"
+							>删除</el-button
+						  >
+						</template>
+					</el-table-column>
+			</el-table>
+			<div style="margin: 10px">
+				<el-pagination
+				  v-model:current-page="page_size_params.page"
+				  v-model:page-size="page_size_params.size"
+				  :page-sizes="[15, 20, 30, 50]"
+				  :small="small"
+				  :disabled="disabled"
+				  :background="background"
+				  :hide-on-single-page="false"
+				  layout="total, sizes, prev, pager, next, jumper"
+				  :total="envPlantList.count"
+				  @size-change="handleSizeChange"
+				  @current-change="handleCurrentChange"
+				/>
+			</div>
+		  </el-tab-pane>
+		</el-tabs>
+	</div>
 </template>
 
 <script>
+import {mapState, mapActions, mapGetters} from 'vuex'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+
+export default{
+	computed:{
+		...mapState(['pathPermission', 'projectInfo']),
+	},
+	data() {
+		return {
+			permission: {},
+			activeName: 'first',
+			plantSearch:{
+				name: '',
+				project: '',
+			},
+			envPlantSearch:{
+				project: '',
+				host: '',
+				env: '',
+				plant: '',
+			},
+			page_size_params: {
+				page: 1,
+				size: 15,
+			},
+			env_page_size_params: {
+				page: 1,
+				size: 15,
+			},
+			count: 1,
+			title: '新增平台',
+			envTitle: '新增环境平台',
+			isAdd: true,
+			isEnvAdd: true,
+			editDialogVisible: false,
+			envEditDialogVisible: false,
+			plant_list: [],
+			env_list: [],
+			envPlantList: [],
+			ViewVisible: false,
+			plantSave:{
+				id: '',
+				project: '',
+				name: '',
+			},
+			envPlantSave:{
+				id: '',
+				host: '',
+				env: '',
+				plant: '',
+			},
+			role_names: [],
+		}
+	},
+	setup() {
+		return {
+			Edit,
+			Delete,
+			Plus,
+			View,
+			EditPen,
+		}
+	},
+	methods:{
+		...mapActions(['getRolePermission']),
+		handleCurrentChange(){
+			this.getPlants()
+		},
+		handleSizeChange(){
+			this.getPlants()
+		},
+		search(){
+			this.getPlants()
+		},
+		reset(){
+			for(let key in this.plantSearch){
+				this.plantSearch[key] = ''
+			}
+		},
+		searchEnv(){
+			this.getEnvPlants()
+		},
+		resetEnv(){
+			for(let key in this.envPlantSearch){
+				this.envPlantSearch[key] = ''
+			}
+		},
+		editPlant(row_data){
+			this.editDialogVisible = true
+			this.isAdd = false
+			this.title = '编辑平台'
+			this.getPlant(row_data.id)
+		},
+		addPlant(){
+			this.plantSave = {}
+			this.title = '新增平台'
+			this.editDialogVisible = true
+			this.isAdd = true
+		},
+		editEnvPlant(row_data){
+			this.isAdd = false
+			this.title = '编辑环境平台'
+			this.envPlantSave = row_data
+			this.envEditDialogVisible = true
+		},
+		addEnvPlant(){
+			this.envPlantave = {}
+			this.title = '新增环境平台'
+			this.envEditDialogVisible = true
+			this.isAdd = true
+		},
+		save(){
+			if (this.isAdd){
+				this.createPlant()
+			}else{
+				this.updatePlant()
+			}
+		},
+		saveEnvPlant(){
+			if (this.isAdd){
+				this.createEnvPlant()
+			}else{
+				this.updateEnvPlant()
+			}
+		},
+		async createPlant(){
+			this.plantSave.project = this.projectInfo.id
+			const response = await this.$api.createPlant(this.plantSave)
+			if(response.status === 201){
+				this.editDialogVisible = false
+				this.getPlants()
+			}
+		},
+		async createEnvPlant(){
+			const response = await this.$api.createEnvPlant(this.envPlantSave)
+			if(response.status === 201){
+				this.envEditDialogVisible = false
+				this.getEnvPlants()
+			}
+		},
+		async updatePlant(){
+			const response = await this.$api.updatePlant(this.plantSave.id, this.plantSave)
+			if(response.status === 200){
+				this.editDialogVisible = false
+				this.getPlants()
+			}
+		},
+		async updateEnvPlant(){
+			const response = await this.$api.updateEnvPlant(this.envPlantSave.id, this.envPlantSave)
+			if(response.status === 200){
+				this.envEditDialogVisible = false
+				this.getEnvPlants()
+			}
+		},
+		async deletePlant(id){
+			const response = await this.$api.deletePlant(id)
+			if (response.status === 204){
+				this.getPlants()
+			}
+		},
+		async deleteEnvPlant(id){
+			const response = await this.$api.deleteEnvPlant(id)
+			if (response.status === 204){
+				this.getEnvPlants()
+			}
+		},
+		async getPlants(){
+			this.plantSearch.project = this.projectInfo.id
+			const response = await this.$api.getPlants(Object.assign(this.plantSearch, this.page_size_params))
+			if (response.status === 200){
+				this.plant_list = {...response.data}
+			}
+		},
+		async getEnvPlants(){
+			this.envPlantSearch.project = this.projectInfo.id
+			const response = await this.$api.getEnvPlants(Object.assign(this.envPlantSearch, this.env_page_size_params))
+			if (response.status === 200){
+				this.envPlantList = {...response.data}
+			}
+		},
+		async getEnvs(params){
+			const response = await this.$api.getEnvs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.env_list = {...response.data}
+			}
+		},
+		async getPlant(id){
+			const response = await this.$api.getPlant(id)
+			if (response.status === 200){
+				this.plantSave = {...response.data.result}
+			}
+		},
+	},
+	created() {
+		this.getPlants()
+		this.getEnvPlants()
+		this.getEnvs()
+		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+			this.permission = {...res.result}
+		})
+	}
+}
 </script>
 
-<style>
+<style scoped>
+	.plant{
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	.plant .aside_btn{
+		margin-top: 15px;
+		margin-left: 20px;
+	}
+	.plant .searchForm{
+		width: 100%;
+		flex: 1;
+		background-color: white;
+		padding: 15px 15px 0 15px;
+		margin-bottom: 5px;
+	}
+	.plant .el-form--inline .el-form-item{
+		margin-bottom: 15px;
+	}
+	.plant .table{
+		background-color: white;
+		flex: 1;
+	}
+	.searchForm .el-input{
+		width: 150px;
+	}
+	.searchForm .el-select{
+		width: 150px;
+	}
+	.dialog .el-input{
+		width: 300px;
+	}
+	.dialog .el-select{
+		width: 300px;
+	}
+	.form .el-select{
+		width: 300px;
+	}
+	.el-button{
+		width: 70px;
+	}
+	.el-icon{
+		margin-left: 10px;
+	}
+	
 </style>
+

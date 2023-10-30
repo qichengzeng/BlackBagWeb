@@ -71,6 +71,54 @@ export default {
 	deleteService(id){
 		return http_request.delete(`/env/service/${id}/`)
 	},
+	// 环境服务管理接口
+	getEnvServices(params){
+		return http_request.get('/env/env_service/', {params: params})
+	},
+	getEnvService(id){
+		return http_request.get(`/env/env_service/${id}`)
+	},
+	updateEnvService(id, params){
+		return http_request.put(`/env/env_service/${id}/`, params)
+	},
+	createEnvService(params){
+		return http_request.post('/env/env_service/', params)
+	},
+	deleteEnvService(id){
+		return http_request.delete(`/env/env_service/${id}/`)
+	},
+	// 平台管理接口
+	getPlants(params){
+		return http_request.get('/env/plant/', {params: params})
+	},
+	getPlant(id){
+		return http_request.get(`/env/plant/${id}`)
+	},
+	updatePlant(id, params){
+		return http_request.put(`/env/plant/${id}/`, params)
+	},
+	createPlant(params){
+		return http_request.post('/env/plant/', params)
+	},
+	deletePlant(id){
+		return http_request.delete(`/env/plant/${id}/`)
+	},
+	// 环境平台理接口
+	getEnvPlants(params){
+		return http_request.get('/env/env_plant/', {params: params})
+	},
+	getEnvPlant(id){
+		return http_request.get(`/env/env_plant/${id}`)
+	},
+	updateEnvPlant(id, params){
+		return http_request.put(`/env/env_plant/${id}/`, params)
+	},
+	createEnvPlant(params){
+		return http_request.post('/env/env_plant/', params)
+	},
+	deleteEnvPlant(id){
+		return http_request.delete(`/env/env_plant/${id}/`)
+	},
 	// 用户管理接口
 	getUsers(params){
 		return http_request.get('/user/users/', {params: params})

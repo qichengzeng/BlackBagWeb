@@ -8,7 +8,7 @@
 	      <el-tab-pane label="服务列表" name="first">
 			  <el-form :inline="true" :model="serviceSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 			  		<el-form-item label="服务名称">
-			  			<el-input v-model="serviceSearch.name" placeholder="请输入" clearable/>
+			  			<el-input v-model="serviceSearch.host" placeholder="请输入" clearable/>
 			  		</el-form-item>
 			  		<el-form-item>
 			  			<el-button type="primary" @click="reset">重置</el-button>
@@ -39,12 +39,12 @@
 				<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 				<el-table-column align="center" min-width="180">
 					<template #header>
-						<el-button  type='primary' @click="addService">新增</el-button>
+						<el-button v-if='permission.has_add_permission' type='primary' @click="addService">新增</el-button>
 					</template>
 					<template #default="scope">
-					  <el-button  :icon="Edit" size="small" type='primary' @click="editService(scope.row)">编辑</el-button
+					  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editService(scope.row)">编辑</el-button
 					  >
-					  <el-button 
+					  <el-button v-if='permission.has_delete_permission'
 						@click="deleteService(scope.row.id)"
 						size="small"
 						type="danger"
@@ -70,47 +70,69 @@
 			  	/>
 			  </div>
 		  </el-tab-pane>
-<!-- 	      <el-tab-pane label="服务环境列表" name="second">
-			<el-form :inline="true" :model="serviceSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+	      <el-tab-pane label="服务环境列表" name="second">
+			<el-form :inline="true" :model="envServiceSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+					<el-form-item label="服务域名">
+						<el-input v-model="envServiceSearch.host" placeholder="请输入" clearable/>
+					</el-form-item>
+					<el-form-item label="服务名称">
+						<el-select v-model="envServiceSearch.service" placeholder="请选择" clearable>
+							<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
+						</el-select>
+					</el-form-item>
 					<el-form-item label="环境名称">
-						<el-input v-model="serviceSearch.name" placeholder="请输入" clearable/>
+						<el-select v-model="envServiceSearch.env" placeholder="请选择" clearable>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
 					</el-form-item>
 					<el-form-item>
-						<el-button type="primary" @click="reset">重置</el-button>
-						<el-button type="primary" @click="search">搜索</el-button>
+						<el-button type="primary" @click="resetEnv">重置</el-button>
+						<el-button type="primary" @click="searchEnv">搜索</el-button>
 					</el-form-item>
 			</el-form>
-			<el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-					  <el-form :model="envSave" label-position='right' label-width="70px">
+			<el-dialog v-model="envEditDialogVisible" :title="title" style="width: 400px;" class='dialog'>
+					  <el-form :model="envServiceSave" label-position='right' label-width="70px">
+						<el-form-item label="服务域名">
+							<el-input v-model="envServiceSave.host" autocomplete="off" placeholder="请输入"/>
+						</el-form-item>
+						<el-form-item label="服务名称">
+							<el-select v-model="envServiceSave.service" placeholder="请选择" clearable>
+								<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
+							</el-select>
+						</el-form-item>
 						<el-form-item label="环境名称">
-							<el-input v-model="envSave.name" autocomplete="off" placeholder="请输入"/>
+							<el-select v-model="envServiceSave.env" placeholder="请选择" clearable>
+								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+							</el-select>
 						</el-form-item>
 					  </el-form>
 					  <template #footer>
 						<span class="dialog-footer">
-						  <el-button @click="editDialogVisible = false">取消</el-button>
-						  <el-button type="primary" @click="save">
+						  <el-button @click="envEditDialogVisible = false">取消</el-button>
+						  <el-button type="primary" @click="saveEnvService">
 							确认
 						  </el-button>
 						</span>
 					  </template>
 			</el-dialog>
-			<el-table :data="service_list.results" class='table'>
+			<el-table :data="envServiceList.results" class='table'>
 					<el-table-column label="序号" width="70" type="index"/>
-					<el-table-column label="服务名称" prop="name" min-width="70"/>
+					<el-table-column label="域名" prop="host" min-width="100"/>
+					<el-table-column label="所属服务" prop="service_name" min-width="70"/>
+					<el-table-column label="所属环境" prop="env_name" min-width="70"/>
 					<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
 					<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
 					<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
 					<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 					<el-table-column align="center" min-width="180">
 						<template #header>
-							<el-button type='primary' @click="addEnv">新增</el-button>
+							<el-button type='primary' v-if='permission.has_add_permission' @click="addEnvService">新增</el-button>
 						</template>
 						<template #default="scope">
-						  <el-button :icon="Edit" size="small" type='primary' @click="editEnv(scope.row)">编辑</el-button
+						  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editEnvService(scope.row)">编辑</el-button
 						  >
-						  <el-button 
-							@click="deleteEnv(scope.row.id)"
+						  <el-button v-if='permission.has_delete_permission'
+							@click="deleteEnvService(scope.row.id)"
 							size="small"
 							type="danger"
 						  :icon="Delete"
@@ -129,12 +151,12 @@
 				  :background="background"
 				  :hide-on-single-page="false"
 				  layout="total, sizes, prev, pager, next, jumper"
-				  :total="service_list.count"
+				  :total="envServiceList.count"
 				  @size-change="handleSizeChange"
 				  @current-change="handleCurrentChange"
 				/>
 			</div>
-		  </el-tab-pane> -->
+		  </el-tab-pane>
 		</el-tabs>
 	</div>
 </template>
@@ -156,20 +178,41 @@ export default{
 				name: '',
 				project: '',
 			},
+			envServiceSearch:{
+				project: '',
+				host: '',
+				env: '',
+				service: '',
+			},
 			page_size_params: {
+				page: 1,
+				size: 15,
+			},
+			env_page_size_params: {
 				page: 1,
 				size: 15,
 			},
 			count: 1,
 			title: '新增环境',
+			envTitle: '新增环境服务',
 			isAdd: true,
+			isEnvAdd: true,
 			editDialogVisible: false,
+			envEditDialogVisible: false,
 			service_list: [],
+			env_list: [],
+			envServiceList: [],
 			ViewVisible: false,
 			serviceSave:{
 				id: '',
 				project: '',
 				name: ''
+			},
+			envServiceSave:{
+				id: '',
+				host: '',
+				env: '',
+				service: '',
 			},
 			role_names: [],
 		}
@@ -199,10 +242,18 @@ export default{
 				this.serviceSearch[key] = ''
 			}
 		},
+		searchEnv(){
+			this.getEnvServices()
+		},
+		resetEnv(){
+			for(let key in this.envServiceSearch){
+				this.envServiceSearch[key] = ''
+			}
+		},
 		editService(row_data){
 			this.isAdd = false
 			this.title = '编辑服务'
-			this.serviceSave = row_data
+			this.getService(row_data.id)
 			this.editDialogVisible = true
 		},
 		addService(){
@@ -211,11 +262,30 @@ export default{
 			this.editDialogVisible = true
 			this.isAdd = true
 		},
+		editEnvService(row_data){
+			this.isAdd = false
+			this.title = '编辑环境服务'
+			this.envServiceSave = {...row_data}
+			this.envEditDialogVisible = true
+		},
+		addEnvService(){
+			this.envServiceSave = {}
+			this.title = '新增环境服务'
+			this.envEditDialogVisible = true
+			this.isAdd = true
+		},
 		save(){
 			if (this.isAdd){
 				this.createService()
 			}else{
 				this.updateService()
+			}
+		},
+		saveEnvService(){
+			if (this.isAdd){
+				this.createEnvService()
+			}else{
+				this.updateEnvService()
 			}
 		},
 		async createService(){
@@ -226,6 +296,13 @@ export default{
 				this.getServices()
 			}
 		},
+		async createEnvService(){
+			const response = await this.$api.createEnvService(this.envServiceSave)
+			if(response.status === 201){
+				this.envEditDialogVisible = false
+				this.getEnvServices()
+			}
+		},
 		async updateService(){
 			const response = await this.$api.updateService(this.serviceSave.id, this.serviceSave)
 			if(response.status === 200){
@@ -233,10 +310,29 @@ export default{
 				this.getServices()
 			}
 		},
+		async updateEnvService(){
+			const response = await this.$api.updateEnvService(this.envServiceSave.id, this.envServiceSave)
+			if(response.status === 200){
+				this.envEditDialogVisible = false
+				this.getEnvServices()
+			}
+		},
 		async deleteService(id){
 			const response = await this.$api.deleteService(id)
 			if (response.status === 204){
 				this.getServices()
+			}
+		},
+		async deleteEnvService(id){
+			const response = await this.$api.deleteEnvService(id)
+			if (response.status === 204){
+				this.getEnvServices()
+			}
+		},
+		async getService(id){
+			const response = await this.$api.getService(id)
+			if (response.status === 200){
+				this.serviceSave = {...response.data.result}
 			}
 		},
 		async getServices(){
@@ -246,19 +342,33 @@ export default{
 				this.service_list = {...response.data}
 			}
 		},
+		async getEnvServices(){
+			this.envServiceSearch.project = this.projectInfo.id
+			const response = await this.$api.getEnvServices(Object.assign(this.envServiceSearch, this.env_page_size_params))
+			if (response.status === 200){
+				this.envServiceList = {...response.data}
+			}
+		},
 		async getRoles(params){
 			const response = await this.$api.getRoles(params)
 			if (response.status === 200){
 				this.role_names = response.data.results
 			}
 		},
+		async getEnvs(params){
+			const response = await this.$api.getEnvs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.env_list = {...response.data}
+			}
+		},
 	},
 	created() {
 		this.getServices()
-		// this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
-		// 	this.permission = {...res.result}
-		// })
-		// this.getEnvs()
+		this.getEnvServices()
+		this.getEnvs()
+		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+			this.permission = {...res.result}
+		})
 	}
 }
 </script>
