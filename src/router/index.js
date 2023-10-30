@@ -124,7 +124,6 @@ async function hasPermission(path){
 	const user_id = store.state.user_id
 	const response =  await getUserPermission(user_id)
 	const role_permissions = response.data.result.role_info.role_permissions
-	console.log(role_permissions, 'role_permissions')
 	const index = role_permissions.findIndex((item)=>{
 		return path.includes(item.permission.path) && item.permission.level != 1
 	})
@@ -142,12 +141,9 @@ router.beforeEach((to, from, next) =>{
 	const token = window.localStorage.getItem('token')
 	if(token){
 		hasPermission(to.path).then(isHas =>{
-			console.log(isHas, 9990)
 			if(isHas){
-				console.log('2222')
 				next()
 			}else{
-				console.log('1111')
 				next(from)
 			}
 		})

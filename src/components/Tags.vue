@@ -77,7 +77,6 @@ export default {
 		},
 		toJump(tag) {
 			this.$router.push({path: tag.path})
-			console.log(this.tags, 666)
 		},
 		toClose(tag){
 			this.$store.commit('delTags', tag)

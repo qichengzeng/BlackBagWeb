@@ -27,7 +27,6 @@ export default createStore({
   mutations: {
 	  setPathPermission(state, path_permission){
 		  state.pathPermission = path_permission
-		  console.log(state.pathPermission, 1234)
 	  },
 	  saveRoleId(state, id){
 		  state.role_id = id
