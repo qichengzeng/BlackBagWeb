@@ -124,13 +124,13 @@ export default{
 	methods:{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
-			this.getEnvs()
+			this.getModules()
 		},
 		handleSizeChange(){
-			this.getEnvs()
+			this.getModules()
 		},
 		search(){
-			this.getEnvs()
+			this.getModules()
 		},
 		reset(){
 			for(let key in this.moduleSearch){
