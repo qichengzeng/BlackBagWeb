@@ -22,10 +22,8 @@
 		</div>
 		<div style="float: right; overflow-x: hidden;">
 			<el-dropdown @command="handleCommand" class='header_user' >
-				  <span style="color: #409eff; line-height: 32px;">{{ user_name }}
-					  <el-icon class="el-icon--right">
-						<arrow-down />
-					  </el-icon>
+				  <span style="color: #409eff; display: inline-block; vertical-align: middle; font-size: 16px; line-height: 28px;">{{ user_name }}
+					  <el-icon size="16" style="position: relative; top: 3px;"><arrow-down /></el-icon>
 					  <!-- <el-avatar :size="32" icon="UserFilled" style="background-color: #409eff;"></el-avatar> -->
 				  </span>
 				  <template #dropdown>

@@ -264,11 +264,11 @@ export default{
 		editEnvPlant(row_data){
 			this.isAdd = false
 			this.title = '编辑环境平台'
-			this.envPlantSave = row_data
 			this.envEditDialogVisible = true
+			this.getEnvPlant(row_data.id)
 		},
 		addEnvPlant(){
-			this.envPlantave = {}
+			this.envPlantSave = {}
 			this.title = '新增环境平台'
 			this.envEditDialogVisible = true
 			this.isAdd = true
@@ -352,6 +352,12 @@ export default{
 			const response = await this.$api.getPlant(id)
 			if (response.status === 200){
 				this.plantSave = {...response.data.result}
+			}
+		},
+		async getEnvPlant(id){
+			const response = await this.$api.getEnvPlant(id)
+			if (response.status === 200){
+				this.envPlantSave = {...response.data.result}
 			}
 		},
 	},

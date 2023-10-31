@@ -119,6 +119,22 @@ export default {
 	deleteEnvPlant(id){
 		return http_request.delete(`/env/env_plant/${id}/`)
 	},
+	// 模块接口
+	getModules(params){
+		return http_request.get('/env/module/', {params: params})
+	},
+	getModule(id){
+		return http_request.get(`/env/module/${id}`)
+	},
+	updateModule(id, params){
+		return http_request.put(`/env/module/${id}/`, params)
+	},
+	createModule(params){
+		return http_request.post('/env/module/', params)
+	},
+	deleteModule(id){
+		return http_request.delete(`/env/module/${id}/`)
+	},
 	// 用户管理接口
 	getUsers(params){
 		return http_request.get('/user/users/', {params: params})
