@@ -17,14 +17,14 @@
 				  <el-input v-model="loginForm.password"  placeholder="请输入密码" show-password>
 					   <template #prefix>
 					        <el-icon :size="20"><Lock /></el-icon>
-					   </template>
+					   </template> 
 				  </el-input>
 				</el-form-item>
-				<el-form-item label="记住用户" class="getUser">
+				<el-form-item label="记住用户">
 				  <el-switch v-model="loginForm.status" />
 				  <label style="color: white; position: absolute; left: 200px; font-family: Arial; font-size: 14px;">没有账号?</label>
+				  <!-- <el-link type="success">点击注册</el-link> -->
 				  <label class="to_register" @click="jumpRegister" >点击注册</label>
-				  
 				</el-form-item>
 				<el-form-item>
 				  <el-button type="primary" @click="login" style="width: 100%;">登录</el-button>
@@ -145,7 +145,7 @@ export default {
 	}
 	.login .el-link.el-link--info{
 		color: white;
-		--el-link-text-color: #fff;
+		/* --el-link-text-color: #fff; */
 		position: absolute;
 		left: 270px;
 	}
@@ -167,5 +167,9 @@ export default {
 	}
 	.to_register:hover{
 		color: royalblue;
+	}
+	
+	/deep/.el-form-item__label{
+		color: white !important;
 	}
 </style>

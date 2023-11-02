@@ -1,29 +1,269 @@
 <template>
-  <el-scrollbar>
-    <div class="scrollbar-flex-content">
-      <p v-for="item in 50" :key="item" class="scrollbar-demo-item">
-        {{ item }}
-      </p>
-    </div>
-  </el-scrollbar>
+	<div class="page">
+	  <el-form :inline="true" :model="pageSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+		<el-form-item label="页面名称">
+			<el-input v-model="pageSearch.name" placeholder="请输入" clearable/>
+		</el-form-item>
+		<el-form-item label="平台名称">
+			<el-select v-model="pageSearch.plant" placeholder="请选择" default-first-option="">
+				<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id"/>
+			</el-select>
+		</el-form-item>
+		<el-form-item label="模块名称">
+			<el-select v-model="pageSearch.module" placeholder="请选择" clearable>
+				<el-option v-for="module_obj in module_list.results" :label='module_obj.name' :value="module_obj.id" />
+			</el-select>
+		</el-form-item>
+		<el-form-item>
+			<el-button type="primary" @click="reset">重置</el-button>
+			<el-button type="primary" @click="search">搜索</el-button>
+		</el-form-item>
+	  </el-form>
+	  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
+		  <el-form :model="PageSave" label-position='right' label-width="70px">
+			<el-form-item label="模块名称">
+				<el-input v-model="PageSave.name" autocomplete="off" placeholder="请输入"/>
+			</el-form-item>
+			<el-form-item label="所属平台">
+				<el-select v-model="PageSave.plant" placeholder="请选择" clearable>
+					<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+				</el-select>
+			</el-form-item>
+		  </el-form>
+		  <template #footer>
+			<span class="dialog-footer">
+			  <el-button @click="editDialogVisible = false">取消</el-button>
+			  <el-button type="primary" @click="save">
+				确认
+			  </el-button>
+			</span>
+		  </template>
+	  </el-dialog>
+	  <el-table :data="page_list.results" class='table'>
+		<el-table-column label="序号" width="70" type="index"/>
+		<el-table-column label="页面名称" prop="name" min-width="100"/>
+		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
+		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
+		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
+		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
+		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
+		<el-table-column align="center" min-width="180">
+			<template #header>
+				<el-button v-if='permission.has_add_permission' type='primary' @click="addEnv">新增</el-button>
+			</template>
+			<template #default="scope">
+			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editEnv(scope.row)">编辑</el-button
+			  >
+			  <el-button v-if="permission.has_delete_permission"
+				@click="deletePage(scope.row.id)"
+				size="small"
+				type="danger"
+			  :icon="Delete"
+				>删除</el-button
+			  >
+			</template>
+		</el-table-column>
+	  </el-table>
+	  <div style="margin: 10px">
+	  	<el-pagination
+	  	  v-model:current-page="page_size_params.page"
+	  	  v-model:page-size="page_size_params.size"
+	  	  :page-sizes="[15, 20, 30, 50]"
+	  	  :small="small"
+	  	  :disabled="disabled"
+	  	  :background="background"
+	  	  :hide-on-single-page="false"
+	  	  layout="total, sizes, prev, pager, next, jumper"
+	  	  :total="page_list.count"
+	  	  @size-change="handleSizeChange"
+	  	  @current-change="handleCurrentChange"
+	  	/>
+	  </div>
+	</div>
 </template>
 
-<style scoped>
-.scrollbar-flex-content {
-  display: flex;
-}
-.scrollbar-demo-item {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100px;
-  height: 50px;
-  margin: 10px;
-  text-align: center;
-  border-radius: 4px;
-  background: var(--el-color-danger-light-9);
-  color: var(--el-color-danger);
-}
-</style>
+<script>
+import {mapState, mapActions, mapGetters} from 'vuex'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
+export default{
+	computed:{
+		...mapState(['pathPermission', 'projectInfo']),
+	},
+	data() {
+		return {
+			permission: {},
+			pageSearch:{
+				name: '',
+				project: '',
+				module: '',
+			},
+			page_size_params: {
+				page: 1,
+				size: 15,
+			},
+			count: 1,
+			title: '新增模块',
+			isAdd: true,
+			editDialogVisible: false,
+			page_list: [],
+			plant_list: [],
+			module_list: [],
+			ViewVisible: false,
+			PageSave:{
+				project: '',
+				name: '',
+				plant: '',
+			},
+			role_names: [],
+		}
+	},
+	setup() {
+		return {
+			Edit,
+			Delete,
+			Plus,
+			View,
+			EditPen,
+		}
+	},
+	methods:{
+		...mapActions(['getRolePermission']),
+		handleCurrentChange(){
+			this.getPages()
+		},
+		handleSizeChange(){
+			this.getPages()
+		},
+		search(){
+			this.getPages()
+		},
+		reset(){
+			for(let key in this.pageSearch){
+				this.pageSearch[key] = ''
+			}
+		},
+		editEnv(row_data){
+			this.isAdd = false
+			this.title = '编辑模块'
+			this.getPage()
+			this.editDialogVisible = true
+		},
+		addEnv(){
+			this.PageSave = {}
+			this.title = '新增模块'
+			this.editDialogVisible = true
+			this.isAdd = true
+		},
+		save(){
+			if (this.isAdd){
+				this.createPage()
+			}else{
+				this.updatePage()
+			}
+		},
+		async createPage(){
+			this.PageSave.project = this.projectInfo.id
+			const response = await this.$api.createPage(this.PageSave)
+			if(response.status === 201){
+				this.editDialogVisible = false
+				this.getPages()
+			}
+		},
+		async updatePage(){
+			this.PageSave.project = this.projectInfo.id
+			const response = await this.$api.updatePage(this.PageSave.id, this.PageSave)
+			if(response.status === 200){
+				this.editDialogVisible = false
+				this.getPages()
+			}
+		},
+		async deletePage(id){
+			const response = await this.$api.deletePage(id)
+			if (response.status === 204){
+				this.getPages()
+			}
+		},
+		async getPage(id){
+			const response = await this.$api.getPage(id)
+			if (response.status === 200){
+				this.PageSave = {...response.data.result}
+			}
+		},
+		async getPlants(){
+			const response = await this.$api.getPlants({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.plant_list = {...response.data}
+			}
+		},
+		async getModules(){
+			const response = await this.$api.getModules({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.module_list = {...response.data}
+			}
+		},
+		async getPages(){
+			this.pageSearch.project = this.projectInfo.id
+			this.PageSave.project = this.projectInfo.id
+			const response = await this.$api.getPages(Object.assign(this.pageSearch, this.page_size_params))
+			if (response.status === 200){
+				this.page_list = {...response.data}
+			}
+		},
+	},
+	created() {
+		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+			this.permission = {...res.result}
+		})
+		this.getPlants()
+		this.getPages()
+		this.getModules()
+	}
+}
+</script>
+
+<style scoped>
+	.page{
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	.page .searchForm{
+		width: 100%;
+		flex: 1;
+		background-color: white;
+		padding: 15px 15px 0 15px;
+		margin-bottom: 5px;
+	}
+	.page .el-form--inline .el-form-item{
+		margin-bottom: 15px;
+	}
+	.page .table{
+		background-color: white;
+		flex: 1;
+	}
+	.searchForm .el-input{
+		width: 150px;
+	}
+	.searchForm .el-select{
+		width: 150px;
+	}
+	.dialog .el-input{
+		width: 300px;
+	}
+	.dialog .el-select{
+		width: 300px;
+	}
+	.form .el-select{
+		width: 300px;
+	}
+	.el-button{
+		width: 70px;
+	}
+	.el-icon{
+		margin-left: 10px;
+	}
+	
+</style>

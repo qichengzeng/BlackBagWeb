@@ -135,6 +135,22 @@ export default {
 	deleteModule(id){
 		return http_request.delete(`/env/module/${id}/`)
 	},
+	// 页面接口
+	getPages(params){
+		return http_request.get('/env/page/', {params: params})
+	},
+	getPage(id){
+		return http_request.get(`/env/page/${id}`)
+	},
+	updatePage(id, params){
+		return http_request.put(`/env/page/${id}/`, params)
+	},
+	createPage(params){
+		return http_request.post('/env/page/', params)
+	},
+	deletePage(id){
+		return http_request.delete(`/env/page/${id}/`)
+	},
 	// 用户管理接口
 	getUsers(params){
 		return http_request.get('/user/users/', {params: params})
