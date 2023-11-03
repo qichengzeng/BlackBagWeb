@@ -136,6 +136,9 @@ export default {
 		return http_request.delete(`/env/module/${id}/`)
 	},
 	// 页面接口
+	getAllPlantModule(){
+		return http_request.post('/env/allPlantModule/')
+	},
 	getPages(params){
 		return http_request.get('/env/page/', {params: params})
 	},

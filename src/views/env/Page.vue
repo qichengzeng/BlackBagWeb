@@ -4,16 +4,10 @@
 		<el-form-item label="页面名称">
 			<el-input v-model="pageSearch.name" placeholder="请输入" clearable/>
 		</el-form-item>
-		<el-form-item label="平台名称">
-			<el-select v-model="pageSearch.plant" placeholder="请选择" default-first-option="">
-				<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id"/>
-			</el-select>
+		<el-form-item label="所属平台" style="margin-right: 0px;">
+			
 		</el-form-item>
-		<el-form-item label="模块名称">
-			<el-select v-model="pageSearch.module" placeholder="请选择" clearable>
-				<el-option v-for="module_obj in module_list.results" :label='module_obj.name' :value="module_obj.id" />
-			</el-select>
-		</el-form-item>
+		<el-cascader collapse-tags v-model='pageSearch.plant_module' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 		<el-form-item>
 			<el-button type="primary" @click="reset">重置</el-button>
 			<el-button type="primary" @click="search">搜索</el-button>
@@ -93,23 +87,28 @@ export default{
 	},
 	data() {
 		return {
+			props: {
+				multiple: true,
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
 			permission: {},
 			pageSearch:{
 				name: '',
 				project: '',
-				module: '',
+				plant_module: [],
 			},
 			page_size_params: {
 				page: 1,
 				size: 15,
 			},
 			count: 1,
-			title: '新增模块',
+			title: '新增页面',
 			isAdd: true,
 			editDialogVisible: false,
 			page_list: [],
-			plant_list: [],
-			module_list: [],
+			plant_module_list: [],
 			ViewVisible: false,
 			PageSave:{
 				project: '',
@@ -130,6 +129,9 @@ export default{
 	},
 	methods:{
 		...mapActions(['getRolePermission']),
+		change(value){
+			console.log(value, 'value')
+		},
 		handleCurrentChange(){
 			this.getPages()
 		},
@@ -137,6 +139,7 @@ export default{
 			this.getPages()
 		},
 		search(){
+			console.log(this.pageSearch, 'serarch')
 			this.getPages()
 		},
 		reset(){
@@ -191,16 +194,10 @@ export default{
 				this.PageSave = {...response.data.result}
 			}
 		},
-		async getPlants(){
-			const response = await this.$api.getPlants({project: this.projectInfo.id})
+		async getPlantModule(){
+			const response = await this.$api.getAllPlantModule()
 			if (response.status === 200){
-				this.plant_list = {...response.data}
-			}
-		},
-		async getModules(){
-			const response = await this.$api.getModules({project: this.projectInfo.id})
-			if (response.status === 200){
-				this.module_list = {...response.data}
+				this.plant_module_list = response.data.results
 			}
 		},
 		async getPages(){
@@ -216,9 +213,9 @@ export default{
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
-		this.getPlants()
+		this.getPlantModule()
 		this.getPages()
-		this.getModules()
+		
 	}
 }
 </script>
