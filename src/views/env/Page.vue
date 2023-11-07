@@ -5,9 +5,8 @@
 			<el-input v-model="pageSearch.name" placeholder="请输入" clearable/>
 		</el-form-item>
 		<el-form-item label="所属平台" style="margin-right: 0px;">
-			
 		</el-form-item>
-		<el-cascader collapse-tags v-model='pageSearch.plant_module' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
+		<el-cascader collapse-tags v-model='pageSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 		<el-form-item>
 			<el-button type="primary" @click="reset">重置</el-button>
 			<el-button type="primary" @click="search">搜索</el-button>
@@ -15,13 +14,11 @@
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
 		  <el-form :model="PageSave" label-position='right' label-width="70px">
-			<el-form-item label="模块名称">
+			<el-form-item label="页面名称">
 				<el-input v-model="PageSave.name" autocomplete="off" placeholder="请输入"/>
 			</el-form-item>
-			<el-form-item label="所属平台">
-				<el-select v-model="PageSave.plant" placeholder="请选择" clearable>
-					<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
-				</el-select>
+			<el-form-item label="所属模块">
+				<el-cascader collapse-tags v-model='PageSave.module' :options="plant_module_list" :props="editProps" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 			</el-form-item>
 		  </el-form>
 		  <template #footer>
@@ -37,16 +34,17 @@
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="页面名称" prop="name" min-width="100"/>
 		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
+		<el-table-column label="平台名称" prop="plant_name" min-width="100"/>
 		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
 		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
 		<el-table-column align="center" min-width="180">
 			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addEnv">新增</el-button>
+				<el-button v-if='permission.has_add_permission' type='primary' @click="addModule">新增</el-button>
 			</template>
 			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editEnv(scope.row)">编辑</el-button
+			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editModule(scope.row)">编辑</el-button
 			  >
 			  <el-button v-if="permission.has_delete_permission"
 				@click="deletePage(scope.row.id)"
@@ -93,11 +91,17 @@ export default{
 				value: 'id',
 				label: 'name',
 			},
+			editProps:{
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
 			permission: {},
 			pageSearch:{
 				name: '',
 				project: '',
-				plant_module: [],
+				module: '',
+				module_list: [],
 			},
 			page_size_params: {
 				page: 1,
@@ -109,11 +113,12 @@ export default{
 			editDialogVisible: false,
 			page_list: [],
 			plant_module_list: [],
+			module_list: [],
 			ViewVisible: false,
 			PageSave:{
 				project: '',
 				name: '',
-				plant: '',
+				module: '',
 			},
 			role_names: [],
 		}
@@ -129,9 +134,6 @@ export default{
 	},
 	methods:{
 		...mapActions(['getRolePermission']),
-		change(value){
-			console.log(value, 'value')
-		},
 		handleCurrentChange(){
 			this.getPages()
 		},
@@ -139,23 +141,27 @@ export default{
 			this.getPages()
 		},
 		search(){
-			console.log(this.pageSearch, 'serarch')
 			this.getPages()
 		},
 		reset(){
 			for(let key in this.pageSearch){
-				this.pageSearch[key] = ''
+				if(key === 'module_list'){
+					this.pageSearch[key] = []
+				}else{
+					this.pageSearch[key] = ''
+				}
+				
 			}
 		},
-		editEnv(row_data){
+		editModule(row_data){
 			this.isAdd = false
-			this.title = '编辑模块'
-			this.getPage()
+			this.title = '编辑页面'
+			this.getPage(row_data.id)
 			this.editDialogVisible = true
 		},
-		addEnv(){
+		addModule(){
 			this.PageSave = {}
-			this.title = '新增模块'
+			this.title = '新增页面'
 			this.editDialogVisible = true
 			this.isAdd = true
 		},
@@ -203,6 +209,7 @@ export default{
 		async getPages(){
 			this.pageSearch.project = this.projectInfo.id
 			this.PageSave.project = this.projectInfo.id
+			this.pageSearch.module = this.pageSearch.module_list.join(',')
 			const response = await this.$api.getPages(Object.assign(this.pageSearch, this.page_size_params))
 			if (response.status === 200){
 				this.page_list = {...response.data}
@@ -252,6 +259,9 @@ export default{
 	}
 	.dialog .el-select{
 		width: 300px;
+	}
+	/deep/ .dialog .el-input__wrapper{
+		width: 270px;
 	}
 	.form .el-select{
 		width: 300px;

@@ -154,6 +154,38 @@ export default {
 	deletePage(id){
 		return http_request.delete(`/env/page/${id}/`)
 	},
+	// 请求头
+	getHeaders(params){
+		return http_request.get('/env/header/', {params: params})
+	},
+	getHeader(id){
+		return http_request.get(`/env/header/${id}`)
+	},
+	updateHeader(id, params){
+		return http_request.put(`/env/header/${id}/`, params)
+	},
+	createHeader(params){
+		return http_request.post('/env/header/', params)
+	},
+	deleteHeader(id){
+		return http_request.delete(`/env/header/${id}/`)
+	},
+	// API接口
+	getApis(params){
+		return http_request.get('/interface/api/', {params: params})
+	},
+	getApi(id){
+		return http_request.get(`/interface/api/${id}`)
+	},
+	updateApi(id, params){
+		return http_request.put(`/interface/api/${id}/`, params)
+	},
+	createApi(params){
+		return http_request.post('/interface/api/', params)
+	},
+	deleteApi(id){
+		return http_request.delete(`/interface/api/${id}/`)
+	},
 	// 用户管理接口
 	getUsers(params){
 		return http_request.get('/user/users/', {params: params})

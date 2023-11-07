@@ -85,14 +85,29 @@ const routes = [
 			component: () => import(/* webpackChunkName: "about" */ '../views/env/Page.vue'),
 		},
 		{
+			path: '/env/header',
+			name: 'header',
+			component: () => import(/* webpackChunkName: "about" */ '../views/env/Header.vue'),
+		},
+		{
 			path: '/env/db',
 			name: 'db',
 			component: () => import(/* webpackChunkName: "about" */ '../views/env/Db.vue'),
 		},
 		{
-			path: '/project/interface',
-			name: 'interface',
-			component: () => import(/* webpackChunkName: "about" */ '../views/Interface.vue'),
+			path: '/interface/api',
+			name: 'api',
+			component: () => import(/* webpackChunkName: "about" */ '../views/interface/Api.vue'),
+		},
+		{
+			path: '/interface/apiCreate',
+			name: 'apiCreate',
+			component: () => import(/* webpackChunkName: "about" */ '../views/interface/ApiCE.vue'),
+		},
+		{
+			path: '/interface/apiEdit',
+			name: 'apiEdit',
+			component: () => import(/* webpackChunkName: "about" */ '../views/interface/ApiCE.vue'),
 		},
 	]
   }

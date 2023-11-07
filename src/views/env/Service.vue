@@ -199,6 +199,7 @@ export default{
 			isEnvAdd: true,
 			editDialogVisible: false,
 			envEditDialogVisible: false,
+			headerDialogVisible: false,
 			service_list: [],
 			env_list: [],
 			envServiceList: [],
