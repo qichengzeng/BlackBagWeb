@@ -28,7 +28,7 @@
 						<el-input v-model="apiForm.url" placeholder="url请以'/'开头" style="width: 250px;"/>
 					</el-form-item>
 					<el-form-item label="请求头">
-						<el-select v-model="apiForm.headers" clearable @change='setHeaderValue'>
+						<el-select v-model="apiForm.headers" @change='setHeaderValue'>
 							<el-option v-for="header_obj in header_list" :label='header_obj.name' :value="header_obj.id" />
 						</el-select>
 					</el-form-item>
@@ -38,10 +38,10 @@
 			<el-divider content-position="left">接口请求信息</el-divider>
 			<el-tabs :tab-position="position" class="demo-tabs">
 				<el-tab-pane label="请求头(Headers)">
-					<KeyTable :keyData='headerValue'></KeyTable>
+					<KeyTable :keyData='headerValue' :readOnly='true'></KeyTable>
 				</el-tab-pane>
 				<el-tab-pane label="查询参数(Params)">
-					<KeyTable :keyData='apiForm.params'></KeyTable>
+					<KeyTable :keyData='apiForm.params' :readOnly='false'></KeyTable>
 				</el-tab-pane>
 				<el-tab-pane label="请求体(Body)">
 					<el-radio-group v-model="bodyType">
