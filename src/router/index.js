@@ -109,6 +109,31 @@ const routes = [
 			name: 'apiEdit',
 			component: () => import(/* webpackChunkName: "about" */ '../views/interface/ApiCE.vue'),
 		},
+		{
+			path: '/python/edit',
+			name: 'python',
+			component: () => import(/* webpackChunkName: "about" */ '../views/script/Python.vue'),
+		},
+		{
+			path: '/test/case',
+			name: 'case',
+			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseList.vue'),
+		},
+		{
+			path: '/test/step',
+			name: 'step',
+			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepList.vue'),
+		},
+		{
+			path: '/test/stepCreate',
+			name: 'stepCreate',
+			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepCE.vue'),
+		},
+		{
+			path: '/test/stepEdit',
+			name: 'stepEdit',
+			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepCE.vue'),
+		},
 	]
   }
 ]

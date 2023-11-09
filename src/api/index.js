@@ -170,6 +170,22 @@ export default {
 	deleteHeader(id){
 		return http_request.delete(`/env/header/${id}/`)
 	},
+	// 脚本接口
+	getPythons(params){
+		return http_request.get('/script/python/', {params: params})
+	},
+	getPython(id){
+		return http_request.get(`/script/python/${id}`)
+	},
+	updatePython(id, params){
+		return http_request.put(`/script/python/${id}/`, params)
+	},
+	createPython(params){
+		return http_request.post('/script/python/', params)
+	},
+	deletePython(id){
+		return http_request.delete(`/script/python/${id}/`)
+	},
 	// API接口
 	getApis(params){
 		return http_request.get('/interface/api/', {params: params})

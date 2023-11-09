@@ -12,6 +12,9 @@
 				<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 			</el-select>
 		</el-form-item>
+		<el-form-item label="所属平台" style="margin-right: 0px;">
+		</el-form-item>
+		<el-cascader collapse-tags v-model='apiSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 		<el-form-item label="请求方法">
 			<el-select v-model="apiSearch.method" clearable>
 				<el-option v-for="http_method in methods" :label='method' :value="http_method" />
@@ -28,6 +31,8 @@
 		<el-table-column label="请求方法" prop="method" min-width="100"/>
 		<el-table-column label="接口地址" prop="url" min-width="100"/>
 		<el-table-column label="所属服务" prop="service_name" min-width="100"/>
+		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
+		<el-table-column label="平台名称" prop="plant_name" min-width="100"/>
 		<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
 		<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
@@ -78,6 +83,12 @@ export default{
 	},
 	data() {
 		return {
+			props: {
+				multiple: true,
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
 			methods: [
 				'GET',
 				'POST',
@@ -91,6 +102,7 @@ export default{
 				method: '',
 				url: '',
 				project: '',
+				module_list: []
 			},
 			page_size_params: {
 				page: 1,
@@ -103,10 +115,12 @@ export default{
 			api_list: [],
 			service_list: [],
 			ViewVisible: false,
+			plant_module_list: [],
 			moduleSave:{
 				project: '',
 				name: '',
 				plant: '',
+				module: '',
 			},
 			role_names: [],
 		}
@@ -133,7 +147,11 @@ export default{
 		},
 		reset(){
 			for(let key in this.apiSearch){
-				this.apiSearch[key] = ''
+				if(key === 'module_list'){
+					this.apiSearch[key] = []
+				}else{
+					this.apiSearch[key] = ''
+				}
 			}
 		},
 		editApi(row_data){
@@ -177,10 +195,16 @@ export default{
 				this.service_list = {...response.data}
 			}
 		},
+		async getPlantModule(){
+			const response = await this.$api.getAllPlantModule()
+			if (response.status === 200){
+				this.plant_module_list = response.data.results
+			}
+		},
 		async getApis(){
 			this.apiSearch.project = this.projectInfo.id
 			const data = Object.assign(this.apiSearch, this.page_size_params)
-			console.log(data, 'apis')
+			this.apiSearch.module = this.apiSearch.module_list.join(',')
 			const response = await this.$api.getApis(data)
 			if (response.status === 200){
 				this.api_list = {...response.data}
@@ -191,6 +215,7 @@ export default{
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
+		this.getPlantModule()
 		this.getServices()
 		this.getApis()
 	}

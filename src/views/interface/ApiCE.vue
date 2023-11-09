@@ -5,6 +5,7 @@
 			<div class='action'>
 				<el-form-item>
 				      <el-button type="primary" @click="()=>{this.$router.push({name: 'api'})}">返回</el-button>
+					  <el-button type="primary" @click="()=>{this.$router.push({name: 'api'})}">复制</el-button>
 				      <el-button type="primary" @click='saveApi'>保存</el-button>
 				</el-form-item>
 			</div>
@@ -18,6 +19,9 @@
 						<el-select v-model="apiForm.service" clearable>
 							<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
 						</el-select>
+					</el-form-item>
+					<el-form-item label="所属模块">
+						<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="editProps" clearable  style="width: 100%;"/>
 					</el-form-item>
 					<el-form-item label="请求方法">
 						<el-select v-model="apiForm.method" clearable>
@@ -50,40 +54,11 @@
 					</el-radio-group>
 					<BodyEdit v-model='apiForm.body'></BodyEdit>
 				</el-tab-pane>
-				<el-tab-pane label="前置脚本">
-					 <el-row>
-						 <el-col :span="20">
-							<BodyEdit lang='python' v-model='testCaseForm.setup_script'></BodyEdit>
-						 </el-col>
-						 <el-col :span="4">
-							 <el-divider>脚本模板</el-divider>
-							 <div class='script'>
-								 <div style="margin: 20px auto;"><el-button type="primary">预设全局变量</el-button></div>
-								 <div style="margin: 20px auto;"><el-button type="primary">预设局部变量</el-button></div>
-								 <div style="margin: 20px auto;"><el-button type="primary">调用全局函数</el-button></div>
-								 <div style="margin: 20px auto;"><el-button type="primary">执行SQL查询</el-button></div>
-							 </div>
-						 </el-col>
-					  </el-row>
+				<el-tab-pane label="数据提取(Extract)">
+					<Extract :keyData='apiForm.extract' :readOnly='false'></Extract>
 				</el-tab-pane>
-				<el-tab-pane label="后置脚本">
-					<el-row>
-						<el-col :span="20">
-							<BodyEdit lang='python' v-model='testCaseForm.teardown_script'></BodyEdit>
-						</el-col>
-						<el-col :span="4">
-							 <el-divider>脚本模板</el-divider>
-							 <div class='script'>
-								 <div style="margin: 20px auto;"><el-button type="primary">获取响应体</el-button></div>
-								 <div style="margin: 20px auto;"><el-button type="primary">json数据提取</el-button></div>
-								 <div style="margin: 20px auto;"><el-button type="primary">预设全局变量</el-button></div>
-								 <div style="margin: 20px auto;"><el-button type="primary">预设局部变量</el-button></div>
-								 <div style="margin: 20px auto;"><el-button type="primary">调用全局函数</el-button></div>
-								 <div style="margin: 20px auto;"><el-button type="primary">执行SQL查询</el-button></div>
-								 <div style="margin: 20px auto;"><el-button type="primary">断言状态码</el-button></div>
-							 </div>
-						</el-col>
-					</el-row>
+				<el-tab-pane label="断言(Check)">
+					<Check :keyData='apiForm.check' :readOnly='false'></Check>
 				</el-tab-pane>
 			</el-tabs>
 		  </el-form>
@@ -99,6 +74,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom} from '@element-plus/icons-vue'
 import BodyEdit from '../../components/BodyEdit.vue'
 import KeyTable from '../../components/KeyTable.vue'
+import Extract from '../../components/Extract.vue'
+import Check from '../../components/Check.vue'
 
 export default{
 	setup() {
@@ -116,18 +93,15 @@ export default{
 	components: {
 		BodyEdit,
 		KeyTable,
+		Extract,
+		Check,
 	},
 	data() {
 		return {
-			testCaseForm: {
-				id:'',
-				title: '',
-				interface: '',
-				request: '',
-				headers: '',
-				setup_script: '',
-				teardown_script: '',
-				file: '',
+			editProps:{
+				emitPath: false,
+				value: 'id',
+				label: 'name',
 			},
 			headersData: [],
 			paramsData: [],
@@ -137,6 +111,7 @@ export default{
 				'PUT',
 				'DELETE',
 			],
+			plant_module_list: [],
 			key_type: ['Str', 'Number', 'Bool'],
 			data: [],
 			json_row_data: {
@@ -155,6 +130,7 @@ export default{
 			headerValue: [],
 			apiForm:{
 				id: '',
+				module: '',
 				name: '',
 				url: '',
 				method: '',
@@ -164,6 +140,8 @@ export default{
 				data: '',
 				body: '',
 				params: [],
+				extract: [],
+				check: [],
 			},
 		}
 	},
@@ -175,7 +153,9 @@ export default{
 			const index = this.header_list.findIndex(item=>{
 				return item.id === value
 			})
-			this.headerValue = this.header_list[index].value
+			if(index != -1){
+				this.headerValue = this.header_list[index].value
+			}			
 		},
 		saveApi(){
 			if(this.bodyType === 'json'){
@@ -189,6 +169,12 @@ export default{
 				this.updateApi()
 			}else{
 				this.createApi()
+			}
+		},
+		async getPlantModule(){
+			const response = await this.$api.getAllPlantModule()
+			if (response.status === 200){
+				this.plant_module_list = response.data.results
 			}
 		},
 		async createApi(){
@@ -208,6 +194,7 @@ export default{
 			if (response.status === 200){
 				this.apiForm = response.data.result
 				this.setBody()
+				this.setHeaderValue(this.apiForm.headers)
 			}
 		},
 		setBody(){
@@ -228,15 +215,17 @@ export default{
 			const response = await this.$api.getHeaders({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.header_list = response.data.results
+				if(this.$route.query.id){
+					this.getApi(this.$route.query.id)
+				}
+				
 			}
 		}
 	},
 	created() {
+		this.getPlantModule()
 		this.getServices()
 		this.getHeaders()
-		if(this.$route.query.id){
-			this.getApi(this.$route.query.id)
-		}
 	}
 }
 
