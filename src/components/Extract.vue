@@ -13,7 +13,7 @@
   		</el-table-column>
   		<el-table-column align="center" width="400px">
 			<template #header>
-				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(json_row_data)" :disabled="readOnly">新增</el-button>
+				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly">新增</el-button>
 			</template>
   			<template #default="scope">
   			  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>

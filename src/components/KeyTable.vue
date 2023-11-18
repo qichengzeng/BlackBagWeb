@@ -1,16 +1,9 @@
 <template>
   <el-table :data="keyData">
   		<el-table-column label="序号" width="70" type="index"/>
-  		<el-table-column label="步骤描述" prop="key" align="center">
+  		<el-table-column label="参数名称" prop="key" align="center">
   			<template #default="scope">
-  				<el-input v-model="scope.row.desc" style="width: 100%; box-sizing: border-box;" :disabled="readOnly"></el-input>
-  			</template>
-  		</el-table-column>
-  		<el-table-column label="参数类型" prop="type" width="150px" align="center">
-  			<template #default="scope">
-  				<el-select v-model="scope.row.type" style="width: 100%; box-sizing: border-box;" :disabled="readOnly">
-  					<el-option v-for="key in key_type" :label='key' :value="key" />
-  				</el-select>
+  				<el-input v-model="scope.row.key" style="width: 100%; box-sizing: border-box;" :disabled="readOnly"></el-input>
   			</template>
   		</el-table-column>
   		<el-table-column label="参数值" prop="value" align="center">
@@ -20,7 +13,7 @@
   		</el-table-column>
   		<el-table-column align="center" width="400px">
 			<template #header>
-				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(json_row_data)" :disabled="readOnly">新增</el-button>
+				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly">新增</el-button>
 			</template>
   			<template #default="scope">
   			  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>
@@ -54,7 +47,6 @@ export default{
 	data() {
 		return {
 			json_row_data: {
-				desc: '',
 				key: '',
 				value: '',
 				
@@ -98,6 +90,9 @@ export default{
 
 </script>
 
-<style scoped>
+<style>
+	.el-table--border .el-table__inner-wrapper::after, .el-table--border::after, .el-table--border::before, .el-table__inner-wrapper::before{
+		background-color: white !important;
+	}
 	
 </style>

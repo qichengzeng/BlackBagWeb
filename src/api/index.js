@@ -202,6 +202,41 @@ export default {
 	deleteApi(id){
 		return http_request.delete(`/interface/api/${id}/`)
 	},
+	// 步骤接口
+	getActions(params){
+		return http_request.get('/test/actions', {params: params})
+	},
+	getSteps(params){
+		return http_request.get('/test/step/', {params: params})
+	},
+	getStep(id){
+		return http_request.get(`/test/step/${id}`)
+	},
+	updateStep(id, params){
+		return http_request.put(`/test/step/${id}/`, params)
+	},
+	createStep(params){
+		return http_request.post('/test/step/', params)
+	},
+	deleteStep(id){
+		return http_request.delete(`/test/step/${id}/`)
+	},
+	// 用例接口
+	getCases(params){
+		return http_request.get('/test/case/', {params: params})
+	},
+	getCase(id){
+		return http_request.get(`/test/case/${id}`)
+	},
+	updateCase(id, params){
+		return http_request.put(`/test/case/${id}/`, params)
+	},
+	createCase(params){
+		return http_request.post('/test/case/', params)
+	},
+	deleteCase(id){
+		return http_request.delete(`/test/case/${id}/`)
+	},
 	// 用户管理接口
 	getUsers(params){
 		return http_request.get('/user/users/', {params: params})
