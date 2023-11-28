@@ -182,7 +182,7 @@ export default{
 			this.caseForm.project = this.projectInfo.id
 			const response = await this.$api.createCase(this.caseForm)
 			if (response.status === 201){
-				this.$router.push({name: 'case'})
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async caseRun(){
@@ -205,7 +205,7 @@ export default{
 		async updateCase(){
 			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
 			if (response.status === 200){
-				this.$router.push({name: 'case'})
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async getCase(id){

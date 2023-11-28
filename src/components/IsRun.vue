@@ -74,7 +74,7 @@ export default{
 	data() {
 		return {
 			type_list: ['Str', 'Int', 'Float', "Bool", "Dynamic"],
-			and_or_list: ["Adn", "Or"],
+			and_or_list: ["And", "Or"],
 			method: [],
 			json_row_data: {
 				method: '',

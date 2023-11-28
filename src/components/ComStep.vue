@@ -7,13 +7,12 @@
 					<IsRun :keyData='edit_row_data.run' :readOnly='false'></IsRun>
 				</el-tab-pane>
 				<el-tab-pane name='For' label="循环执行(For)" >
-					<IsRun :keyData='edit_row_data.run' :readOnly='false'></IsRun>
+					<Loop :keyData='edit_row_data.loop' :readOnly='false'></Loop>
 				</el-tab-pane>
 				<el-tab-pane name='While' label="一直执行(While)" >
-					<IsRun :keyData='edit_row_data.run' :readOnly='false'></IsRun>
+					<Until :keyData='edit_row_data.until' :readOnly='false' :step_after='edit_row_data.step_after'></Until>
 				</el-tab-pane>
 			</el-tabs>
-			<!-- <IsRun :keyData='edit_row_data.run' :readOnly='false'></IsRun> -->
 		</el-tab-pane>
 		<el-tab-pane v-if='step_type === 1' label="请求头(Headers)" name='api_headers' >
 			<KeyTable :keyData='edit_row_data.api_headers' :loadHeader='loadHeader' :isShowLoadBtn='true'></KeyTable>
@@ -63,7 +62,7 @@
 				<el-button :icon="Plus" size="small" type='primary' @click="header_push" :disabled="readOnly">新增</el-button>
 			</template>
   			<template #default="scope">
-			  <el-button v-if="scope.row.key[0] ===4" :icon='Edit' size="small" type='primary' disabled @click="editApiParams(scope.$index, scope.row)">编辑</el-button>
+			  <el-button v-if="scope.row.key[0] ===4" :icon='Edit' size="small" type='primary' :disabled='readOnly' @click="editApiParams(scope.$index, scope.row)">编辑</el-button>
 			  <el-button v-if="scope.row.key[0] !=4" :icon='Edit' size="small" type='primary' :disabled="readOnly" @click="editApiParams(scope.$index, scope.row)">编辑</el-button>
   			  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>
   			  <el-button :icon="CopyDocument" size="small" type='primary' @click="copyApiParams(scope.$index, scope.row)" :disabled="readOnly" >复制</el-button>
@@ -85,6 +84,8 @@ import Extract from './Extract.vue'
 import Check from './Check.vue'
 import Args from './Args.vue'
 import IsRun from './IsRun.vue'
+import Loop from './Loop.vue'
+import Until from './Until.vue'
 export default{
 	components: {
 		BodyEdit,
@@ -94,6 +95,8 @@ export default{
 		Extract,
 		Args,
 		IsRun,
+		Loop,
+		Until,
 	},
 	setup() {
 		return {
@@ -125,11 +128,14 @@ export default{
 				key: [],
 				api_headers: [],
 				api_body: '',
+				step_after: false,
 				body_type: 'json',
 				api_params: [],
 				extract: [],
 				check: [],
 				run: [],
+				loop: [],
+				until: [],
 				params: [],
 			},
 			edit_row_data: {
@@ -137,11 +143,14 @@ export default{
 				key: [],
 				api_headers: [],
 				api_body: '',
+				step_after: false,
 				body_type: 'json',
 				api_params: [],
 				extract: [],
 				check: [],
 				run: [],
+				loop: [],
+				until: [],
 				params: [],
 			},
 			editProps:{
@@ -254,8 +263,8 @@ export default{
 			if (this.step_type === 1){
 				this.api_id = row.key[row.key.length - 1]
 			}
-			if (!this.keyData[index].run){
-				this.keyData[index].run = []
+			if (!this.keyData[index].step_after){
+				this.keyData[index].step_after = true
 			}
 			this.edit_row_data = JSON.parse(JSON.stringify(this.keyData[index]))
 			this.edit_index = index
