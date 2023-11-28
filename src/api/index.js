@@ -204,7 +204,7 @@ export default {
 	},
 	// 步骤接口
 	getActions(params){
-		return http_request.get('/test/actions', {params: params})
+		return http_request.get('/test/actions/', {params: params})
 	},
 	getSteps(params){
 		return http_request.get('/test/step/', {params: params})
@@ -222,6 +222,15 @@ export default {
 		return http_request.delete(`/test/step/${id}/`)
 	},
 	// 用例接口
+	getCheck(){
+		return http_request.get('/test/check/')
+	},
+	caseRun(params){
+		return http_request.post('/test/run/', params)
+	},
+	getCaseLogs(params){
+		return http_request.get('/test/logs/', {params: params})
+	},
 	getCases(params){
 		return http_request.get('/test/case/', {params: params})
 	},

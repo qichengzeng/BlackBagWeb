@@ -8,9 +8,21 @@
 				</el-select>
   			</template>
   		</el-table-column>
+		<el-table-column label="预期类型" prop="type" align="center" width="200px">
+			<template #default="scope">
+				<el-select v-model="scope.row.type" style="width: 100%;">
+					<el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
+				</el-select>
+			</template>
+		</el-table-column>
   		<el-table-column label="预期值" prop="exp" align="center">
   			<template #default="scope">
-  				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.exp" :disabled="readOnly" placeholder="请输入预期值"></el-input>
+  				<el-input v-if="scope.row.type ==='Str'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.exp" :disabled="readOnly" placeholder="请输入预期值"></el-input>
+				<el-input v-if="scope.row.type ==='Dynamic'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.exp" :disabled="readOnly" placeholder="请输入预期值"></el-input>
+				<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.exp" :step="1"   style="width: 100%;"/>
+				<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.exp" :precision="5" :step="1"   style="width: 100%;"/>
+				<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.exp" label="勾选代表True" size="large"/>
+
   			</template>
   		</el-table-column>
 		<el-table-column label="实际值" prop="act" align="center">
@@ -18,14 +30,10 @@
 				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.act" :disabled="readOnly" placeholder="请输入实际值"></el-input>
 			</template>
 		</el-table-column>
-		<el-table-column label="Reverse" prop="reverse" align="center" width="100px">
-			<template #default="scope">
-				<el-checkbox v-model="scope.row.reverse" :disabled="readOnly" placeholder="请输入实际值"></el-checkbox>
-			</template>
-		</el-table-column>
   		<el-table-column align="center" width="400px">
 			<template #header>
 				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly">新增</el-button>
+				<el-button :icon="Loading" size="small" type='primary' @click="loadCheck"  v-if='isShowLoadBtn === true'>加载</el-button>
 			</template>
   			<template #default="scope">
   			  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>
@@ -40,7 +48,7 @@
 
 <script>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom, Loading} from '@element-plus/icons-vue'
 
 export default{
 	setup() {
@@ -49,27 +57,35 @@ export default{
 			Delete,
 			Plus,
 			View,
+			Loading,
 			EditPen,
 			CopyDocument,
 			Top,
 			Bottom,
 		}
 	},
-	props: ['keyData', 'readOnly'],
+	props: ['keyData', 'readOnly', 'isShowLoadBtn', 'loadCheck'],
 	data() {
 		return {
-			method: ['=', '<', '>', '<=', '>=', '!='],
+			type_list: ['Str', 'Int', 'Float', "Bool", "Dynamic"],
+			method: [],
 			json_row_data: {
 				method: '',
 				exp: '',
 				act: '',
-				reverse: 'false'
+				type: 'Str'
 				
 			},
 			bodyType: 'json',
 		}
 	},
 	methods: {
+		async getCheck(){
+			const response = await this.$api.getCheck()
+			if (response.status === 200){
+				this.method = response.data.results
+			}
+		},
 		addApiParams(index){
 			const row_data = JSON.parse(JSON.stringify(this.json_row_data))
 			this.keyData.splice(index + 1, 0, row_data)
@@ -99,6 +115,7 @@ export default{
 		},
 	},
 	created() {
+		this.getCheck()
 	}
 }
 

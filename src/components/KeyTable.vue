@@ -14,6 +14,7 @@
   		<el-table-column align="center" width="400px">
 			<template #header>
 				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly">新增</el-button>
+				<el-button :icon="Loading" size="small" type='primary' @click="loadHeader"  v-if='isShowLoadBtn === true'>加载</el-button>
 			</template>
   			<template #default="scope">
   			  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>
@@ -28,7 +29,7 @@
 
 <script>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom, Loading} from '@element-plus/icons-vue'
 
 export default{
 	setup() {
@@ -41,9 +42,10 @@ export default{
 			CopyDocument,
 			Top,
 			Bottom,
+			Loading
 		}
 	},
-	props: ['keyData', 'readOnly'],
+	props: ['keyData', 'readOnly', 'isShowLoadBtn', 'loadHeader'],
 	data() {
 		return {
 			json_row_data: {

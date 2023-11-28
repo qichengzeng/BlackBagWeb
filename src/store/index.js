@@ -4,6 +4,7 @@ import { createStore } from 'vuex'
 export default createStore({
   state: {
 	  role_id: '',
+	  env_id: '',
 	  user_id: '',
 	  user_name: '',
 	  path_permission: {},
@@ -33,6 +34,9 @@ export default createStore({
 	  },
 	  saveUserId(state, id){
 		  state.user_id = id
+	  },
+	  saveEnvId(state, id){
+		  state.env_id = id
 	  },
 	  saveUserName(state, name){
 		  state.user_name = name

@@ -1,5 +1,52 @@
 <template>
-  <el-table :data="keyData" style="z-index: 1000;">
+  <el-drawer class='step' v-model="editDrawerVisible" :title="title" direction="ttb" :show-close='false' :size="600" :close-on-click-modal='false'>
+  	<el-tabs :tab-position="position" class="demo-tabs" v-model='activeTable'>
+		<el-tab-pane name='Condition' label="逻辑判断(Condition)" >
+			<el-tabs :tab-position="position" class="demo-tabs" v-model='condition_tab'>
+				<el-tab-pane name='If' label="执行条件(If)" >
+					<IsRun :keyData='edit_row_data.run' :readOnly='false'></IsRun>
+				</el-tab-pane>
+				<el-tab-pane name='For' label="循环执行(For)" >
+					<IsRun :keyData='edit_row_data.run' :readOnly='false'></IsRun>
+				</el-tab-pane>
+				<el-tab-pane name='While' label="一直执行(While)" >
+					<IsRun :keyData='edit_row_data.run' :readOnly='false'></IsRun>
+				</el-tab-pane>
+			</el-tabs>
+			<!-- <IsRun :keyData='edit_row_data.run' :readOnly='false'></IsRun> -->
+		</el-tab-pane>
+		<el-tab-pane v-if='step_type === 1' label="请求头(Headers)" name='api_headers' >
+			<KeyTable :keyData='edit_row_data.api_headers' :loadHeader='loadHeader' :isShowLoadBtn='true'></KeyTable>
+		</el-tab-pane>
+  		<el-tab-pane v-if='step_type === 1' label="查询参数(Params)" name='api_params' >
+  			<KeyTable :keyData='edit_row_data.api_params' :readOnly='false' :loadHeader='loadParams' :isShowLoadBtn='true'></KeyTable>
+  		</el-tab-pane>
+  		<el-tab-pane label="请求体(Body)" name='api_body' v-if="step_type === 1">
+  			<el-radio-group v-model="edit_row_data.body_type">
+  				<el-radio label="json">json</el-radio>
+  				<el-radio label="data">data</el-radio>
+  			</el-radio-group>
+  			<BodyEdit v-model='edit_row_data.api_body' :isShowLoadBtn='true' :loadBody="loadBody"></BodyEdit>
+  		</el-tab-pane>
+		<el-tab-pane label="函数入参(Args)" name='Args' v-if='step_type === 0 || step_type === 2 || step_type ===3'>
+			<Args :keyData='edit_row_data.params'></Args>
+		</el-tab-pane>
+  		<el-tab-pane label="数据提取(Extract)" name='extract'>
+			<Extract v-if="step_type === 1" :keyData='edit_row_data.extract' :readOnly='false' :isShowLoadBtn='true' :loadExtract="loadExtract"></Extract>
+  			<FuncExtract  v-if="step_type != 1" :keyData='edit_row_data.extract' :readOnly='false'></FuncExtract>
+  		</el-tab-pane>
+  		<el-tab-pane name='check' label="断言(Check)">
+  			<Check :keyData='edit_row_data.check' :readOnly='false' :isShowLoadBtn='true' :loadCheck="loadCheck"></Check>
+  		</el-tab-pane>
+  	</el-tabs>
+		<template #footer>
+			<span class="dialog-footer">
+				<el-button type="primary" @click="cance">取消</el-button>
+				<el-button type="primary" @click="submit">确认</el-button>
+			</span>
+		</template>
+  </el-drawer>
+  <el-table :data="keyData">
   		<el-table-column label="序号" width="70" type="index"/>
   		<el-table-column label="步骤描述" prop="desc" align="center">
   			<template #default="scope">
@@ -8,46 +55,16 @@
   		</el-table-column>
   		<el-table-column label="步骤关键字" prop="key" align="center" width="400px">
   			<template #default="scope">
-				<el-cascader collapse-tags v-model='scope.row.key' :options="actionKeys" :props="editProps" clearable style="width: 100%;"/>
+				<el-cascader collapse-tags v-model='scope.row.key' :options="actionKeys" :props="editProps" style="width: 100%;"/>
   			</template>
   		</el-table-column>
   		<el-table-column align="center" width="500px">
 			<template #header>
-				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push( JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly">新增</el-button>
+				<el-button :icon="Plus" size="small" type='primary' @click="header_push" :disabled="readOnly">新增</el-button>
 			</template>
   			<template #default="scope">
-			  <el-drawer v-model="editDrawerVisible" :title="title" direction="ttb" :show-close='false' :size="600">
-			  	<el-tabs :tab-position="position" class="demo-tabs" v-model='activeTable'>
-			  		<el-tab-pane label="更新接口查询参数" name='api_params'>
-			  			<KeyTable :keyData='scope.row.api_params' :readOnly='false'></KeyTable>
-			  		</el-tab-pane>
-			  		<el-tab-pane label="更新接口请求参数" name='api_body'>
-			  			<el-radio-group v-model="bodyType" style="position: absolute;">
-			  				<el-radio label="json">json</el-radio>
-			  				<el-radio label="data">data</el-radio>
-			  			</el-radio-group>
-			  			<BodyEdit v-model='scope.row.api_body'></BodyEdit>
-			  		</el-tab-pane>
-			  		<el-tab-pane label="新增步骤提取参数" name='extract'>
-			  			<Extract :keyData='scope.row.extract' :readOnly='false'></Extract>
-			  		</el-tab-pane>
-			  		<el-tab-pane label="新增步骤断言参数" name='check'>
-			  			<Check :keyData='scope.row.check' :readOnly='false'></Check>
-			  		</el-tab-pane>
-			  	</el-tabs>
-			  </el-drawer>
-			  <el-dropdown @command="handleCommand" class='header_user' style="margin-right: 12px; bottom: -1.2px;">
-				  <el-button :icon='ArrowDown' size="small" type='primary' :disabled="readOnly">操作</el-button>
-				  <template #dropdown>
-					<el-dropdown-menu>
-					  <el-dropdown-item command="1">更新接口查询参数</el-dropdown-item>
-					  <el-dropdown-item command="2" divided>更新接口请求参数</el-dropdown-item>
-					  <el-dropdown-item command="3" divided>新增步骤函数入参</el-dropdown-item>
-					  <el-dropdown-item command="4" divided>新增步骤提取参数</el-dropdown-item>
-					  <el-dropdown-item command="5" divided>新增步骤断言参数</el-dropdown-item>
-					</el-dropdown-menu>
-				  </template>
-			  </el-dropdown>
+			  <el-button v-if="scope.row.key[0] ===4" :icon='Edit' size="small" type='primary' disabled @click="editApiParams(scope.$index, scope.row)">编辑</el-button>
+			  <el-button v-if="scope.row.key[0] !=4" :icon='Edit' size="small" type='primary' :disabled="readOnly" @click="editApiParams(scope.$index, scope.row)">编辑</el-button>
   			  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>
   			  <el-button :icon="CopyDocument" size="small" type='primary' @click="copyApiParams(scope.$index, scope.row)" :disabled="readOnly" >复制</el-button>
   			  <el-button :icon="Top" @click="topApiParams(scope.$index)" size="small" type="primary" :disabled="readOnly">上移</el-button>
@@ -60,17 +77,23 @@
 
 <script>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom, ArrowDown} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom, ArrowDown,  Warning} from '@element-plus/icons-vue'
 import BodyEdit from './BodyEdit.vue'
 import KeyTable from './KeyTable.vue'
+import FuncExtract from './FuncExtract.vue'
 import Extract from './Extract.vue'
 import Check from './Check.vue'
+import Args from './Args.vue'
+import IsRun from './IsRun.vue'
 export default{
 	components: {
 		BodyEdit,
 		KeyTable,
-		Extract,
+		FuncExtract,
 		Check,
+		Extract,
+		Args,
+		IsRun,
 	},
 	setup() {
 		return {
@@ -83,53 +106,160 @@ export default{
 			Top,
 			ArrowDown,
 			Bottom,
+			Warning,
 		}
 	},
 	props: ['keyData', 'readOnly', 'actionKeys'],
 	data() {
 		return {
-			activeTable: 'api_params',
+			activeTable: 'Condition',
+			condition_tab: 'If',
 			editDrawerVisible: false,
+			edit_index: -1,
+			// 1: API 2: FUNCTION 3:UI 4 Steps
+			step_type: '',
+			api_id: '',
+			apiForm: '',
 			json_row_data: {
 				desc: '',
-				key: '',
+				key: [],
+				api_headers: [],
 				api_body: '',
+				body_type: 'json',
 				api_params: [],
 				extract: [],
 				check: [],
+				run: [],
 				params: [],
 			},
-			json_row_data: {
+			edit_row_data: {
 				desc: '',
-				key: '',
+				key: [],
+				api_headers: [],
 				api_body: '',
+				body_type: 'json',
 				api_params: [],
 				extract: [],
 				check: [],
+				run: [],
 				params: [],
 			},
 			editProps:{
-				emitPath: false,
+				value: 'id',
 				label: 'name',
-				value: 'name',
+				emitPath: true,
 			},
 			bodyType: 'json',
 		}
 	},
 	methods: {
-		handleCommand(command){
-			this.editDrawerVisible = true
-			if (command === '1'){
-				this.activeTable = 'api_params'
-			}else if(command === '2'){
-				this.activeTable = 'api_body'
-			}else if(command === '3'){
-				this.activeTable = 'api_params'
-			}else if(command ==='4'){
-				this.activeTable = 'extract'
-			}else if(command === '5'){
-				this.activeTable = 'check'
+		set_body(){
+			if (this.apiForm.json){
+				this.edit_row_data.body_type = 'json'
+				this.edit_row_data.api_body = this.apiForm.json
+			}else{
+				this.edit_row_data.body_type = 'data'
+				this.edit_row_data.api_body = this.apiForm.data
 			}
+		},
+		async loadExtract(){
+			if (!this.apiForm){
+				const response = await this.$api.getApi(this.api_id)
+				if (response.status === 200){
+					this.apiForm = {...response.data.result}
+					this.edit_row_data.extract = this.apiForm.extract
+				}
+			}else{
+				this.edit_row_data.extract = this.apiForm.extract
+			}
+			
+			
+		},
+		 async loadBody(){
+			if (!this.apiForm){
+				const response = await this.$api.getApi(this.api_id)
+				if (response.status === 200){
+					this.apiForm = {...response.data.result}
+					this.set_body()
+				}
+			}else{
+				this.set_body()
+			}
+			
+			
+		},
+		async loadParams(){
+			if (!this.apiForm){
+				const response = await this.$api.getApi(this.api_id)
+				if (response.status === 200){
+					this.apiForm = {...response.data.result}
+					this.edit_row_data.api_params = this.apiForm.params
+				}
+			}else{
+				this.edit_row_data.api_params = this.apiForm.params
+				
+			}
+			
+			
+		},
+		async loadCheck(){
+			if (!this.apiForm){
+				const response = await this.$api.getApi(this.api_id)
+				if (response.status === 200){
+					this.apiForm = {...response.data.result}
+					this.edit_row_data.check = this.apiForm.check
+				}
+			}else{
+				this.edit_row_data.check = this.apiForm.check
+				
+			}
+			
+			
+		},
+		async loadHeader(){
+			if (!this.apiForm){
+				const response = await this.$api.getApi(this.api_id)
+				if (response.status === 200){
+					this.apiForm = {...response.data.result}
+					this.getHeader()
+				}
+			}
+			else{
+				this.getHeader()
+			}
+			
+			
+		},
+		async getHeader(){
+			const response = await this.$api.getHeader(this.apiForm.headers)
+			if (response.status === 200){
+				this.edit_row_data.api_headers = response.data.result.value
+			}
+		},
+		
+		cance(){
+			this.editDrawerVisible = false
+			this.apiForm = ''
+		},
+		submit(){
+			this.editDrawerVisible = false
+			this.apiForm = ''
+			this.keyData[this.edit_index] = JSON.parse(JSON.stringify(this.edit_row_data))
+		},
+		header_push(){
+			this.keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))
+		},
+		editApiParams(index, row){
+			this.step_type = row.key[0]
+			if (this.step_type === 1){
+				this.api_id = row.key[row.key.length - 1]
+			}
+			if (!this.keyData[index].run){
+				this.keyData[index].run = []
+			}
+			this.edit_row_data = JSON.parse(JSON.stringify(this.keyData[index]))
+			this.edit_index = index
+			this.editDrawerVisible = true
 		},
 		addApiParams(index){
 			const row_data = JSON.parse(JSON.stringify(this.json_row_data))
@@ -137,7 +267,6 @@ export default{
 		},
 		deleteApiParams(index){
 			this.keyData.splice(index, 1)
-		
 		},
 		copyApiParams(index, value){
 			const row_data = JSON.parse(JSON.stringify(value))
@@ -148,7 +277,6 @@ export default{
 				const row_data = this.keyData[index - 1]
 				this.keyData[index - 1] = this.keyData[index]
 				this.keyData[index] = row_data
-
 			}
 		},
 		bottomApiParams(index){
@@ -166,14 +294,14 @@ export default{
 
 </script>
 
-<style scoped>
+<style>
 	el-button {
 		width: 100px;
 	}
-	/deep/ .el-drawer__header{
-		height: 0px;
-		margin-bottom: 0px;
-		padding-top: 0px;
+	.step .el-drawer__header{
+		height: 0px !important;
+		margin-bottom: 0px !important;
+		padding-top: 0px !important;
 	}
 	
 </style>

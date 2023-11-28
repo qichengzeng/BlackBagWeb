@@ -37,7 +37,6 @@
 						</el-select>
 					</el-form-item>
 				</el-form>
-				
 			</div>
 			<el-divider content-position="left">接口请求信息</el-divider>
 			<el-tabs :tab-position="position" class="demo-tabs">
@@ -218,7 +217,6 @@ export default{
 				if(this.$route.query.id){
 					this.getApi(this.$route.query.id)
 				}
-				
 			}
 		}
 	},

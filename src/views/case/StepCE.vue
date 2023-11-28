@@ -5,7 +5,6 @@
 			<div class='action'>
 				<el-form-item>
 				      <el-button type="primary" @click="()=>{this.$router.push({name: 'step'})}">返回</el-button>
-					  <el-button type="primary" @click="()=>{this.$router.push({name: 'api'})}">复制</el-button>
 				      <el-button type="primary" @click='saveStep'>保存</el-button>
 				</el-form-item>
 			</div>
@@ -66,10 +65,8 @@ export default{
 				value: 'id',
 				label: 'name',
 			},
-			headersData: [],
 			paramsData: [],
 			plant_module_list: [],
-			key_type: ['Str', 'Number', 'Bool'],
 			data: [],
 			json_row_data: {
 				key: '',
@@ -82,8 +79,6 @@ export default{
 			bodyType: 'json',
 			showEdit: false,
 			position: 'top',
-			header_list: [],
-			headerValue: [],
 			actions: [],
 			stepForm:{
 				project: '',
@@ -98,16 +93,8 @@ export default{
 		...mapState(['projectInfo']),
 	},
 	methods: {
-		setHeaderValue(value){
-			const index = this.header_list.findIndex(item=>{
-				return item.id === value
-			})
-			if(index != -1){
-				this.headerValue = this.header_list[index].value
-			}			
-		},
 		saveStep(){
-			if(this.$route.query.id){
+			if(this.$route.query.id && this.$route.name === 'stepEdit'){
 				this.updateStep()
 			}else{
 				this.createStep()
@@ -123,21 +110,19 @@ export default{
 			this.stepForm.project = this.projectInfo.id
 			const response = await this.$api.createStep(this.stepForm)
 			if (response.status === 201){
-				this.$router.push({name: 'api'})
+				this.$router.push({name: 'step'})
 			}
 		},
 		async updateStep(){
 			const response = await this.$api.updateStep(this.stepForm.id, this.stepForm)
 			if (response.status === 200){
-				this.$router.push({name: 'api'})
+				this.$router.push({name: 'step'})
 			}
 		},
 		async getStep(id){
 			const response = await this.$api.getStep(id)
 			if (response.status === 200){
 				this.stepForm = response.data.result
-				this.setBody()
-				this.setHeaderValue(this.stepForm.headers)
 			}
 		},
 		async getActions(){
@@ -148,6 +133,9 @@ export default{
 		},
 	},
 	created() {
+		if(this.$route.query.id){
+			this.getStep(this.$route.query.id)
+		}
 		this.getPlantModule()
 		this.getActions()
 	}

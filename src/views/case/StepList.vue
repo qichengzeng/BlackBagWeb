@@ -21,20 +21,14 @@
 		<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="180">
+		<el-table-column align="center" min-width="270">
 			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addApi">新增</el-button>
+				<el-button v-if='permission.has_add_permission' type='primary' @click="addStep">新增</el-button>
 			</template>
 			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editApi(scope.row)">编辑</el-button
-			  >
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteStep(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editStep(scope.row)">编辑</el-button>
+			  <el-button size='small' type="primary" @click="copy(scope.row)">复制</el-button>
+			  <el-button v-if="permission.has_delete_permission" @click="deleteStep(scope.row.id)" size="small" type="danger" :icon="Delete">删除</el-button>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -93,11 +87,8 @@ export default{
 				size: 15,
 			},
 			count: 1,
-			title: '新增模块',
-			isAdd: true,
 			editDialogVisible: false,
 			step_list: [],
-			service_list: [],
 			ViewVisible: false,
 			plant_module_list: [],
 			moduleSave:{
@@ -138,45 +129,19 @@ export default{
 				}
 			}
 		},
-		editApi(row_data){
-			this.$router.push({path: '/test/stepCreate', query: {id: row_data.id}})
+		editStep(row_data){
+			this.$router.push({path: '/test/stepEdit', query: {id: row_data.id}})
 		},
-		addApi(){
+		copy(row_data){
+			this.$router.push({path: '/test/stepCopy', query: {id: row_data.id}})
+		},
+		addStep(){
 			this.$router.push({name: 'stepCreate'})
-		},
-		save(){
-			if (this.isAdd){
-				this.createModule()
-			}else{
-				this.updateModule()
-			}
-		},
-		async createStep(){
-			this.moduleSave.project = this.projectInfo.id
-			const response = await this.$api.createStep(this.moduleSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getModules()
-			}
-		},
-		async updateModule(){
-			this.moduleSave.project = this.projectInfo.id
-			const response = await this.$api.updateModule(this.moduleSave.id, this.moduleSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getModules()
-			}
 		},
 		async deleteStep(id){
 			const response = await this.$api.deleteStep(id)
 			if (response.status === 204){
 				this.getSteps()
-			}
-		},
-		async getServices(){
-			const response = await this.$api.getServices({project: this.projectInfo.id})
-			if (response.status === 200){
-				this.service_list = {...response.data}
 			}
 		},
 		async getPlantModule(){
@@ -200,7 +165,6 @@ export default{
 			this.permission = {...res.result}
 		})
 		this.getPlantModule()
-		this.getServices()
 		this.getSteps()
 	}
 }

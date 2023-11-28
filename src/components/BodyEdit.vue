@@ -1,7 +1,8 @@
  <template>
-	<v-ace-editor :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' :theme='theme' :style="{height: height}" />
+	<v-ace-editor :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' :theme='theme' :style="{height: height}"/>
 	<el-button type="primary" size="small" @click='formatJson' v-if="lang === 'json'">JSON格式化</el-button>
 	<el-button type="primary" size="small" @click='expressJson' v-if="lang === 'json'">JSON压缩</el-button>
+	<el-button type="primary" size="small" @click='loadBody' v-if="lang === 'json' &&  isShowLoadBtn">从接口加载</el-button>
 
 </template>
  
@@ -43,12 +44,21 @@ export default{
 			}
 		}
 	},
-	emits: ['update:modelValue'],
+	emits: ['update:modelValue',],
 	props: {
+		loadBody:{
+			
+		},
+		apiId:{
+			default: -1
+		},
 		modelValue:{
 			type: String
 		},
 		readOnly: {
+			default: false
+		},
+		isShowLoadBtn: {
 			default: false
 		},
 		theme:{

@@ -120,6 +120,21 @@ const routes = [
 			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseList.vue'),
 		},
 		{
+			path: '/test/caseCreate',
+			name: 'caseCreate',
+			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseCE.vue'),
+		},
+		{
+			path: '/test/caseEdit',
+			name: 'caseEdit',
+			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseCE.vue'),
+		},
+		{
+			path: '/test/caseCopy',
+			name: 'caseCopy',
+			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseCE.vue'),
+		},
+		{
 			path: '/test/step',
 			name: 'step',
 			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepList.vue'),
@@ -132,6 +147,11 @@ const routes = [
 		{
 			path: '/test/stepEdit',
 			name: 'stepEdit',
+			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepCE.vue'),
+		},
+		{
+			path: '/test/stepCopy',
+			name: 'stepCopy',
 			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepCE.vue'),
 		},
 	]

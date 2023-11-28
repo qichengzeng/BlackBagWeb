@@ -35,7 +35,7 @@
 				  </template>
 			</el-dropdown>
 			<el-icon class='full' size='28' color="#409eff" @click="fullScreen"><FullScreen /></el-icon>
-			<el-select v-model="value" class="env" placeholder="请选择环境">
+			<el-select v-model="env_id" class="env" placeholder="请选择环境" @change="changeEnv">
 				<el-option
 				  v-for="item in env_list.results"
 				  :key="item.id"
@@ -61,12 +61,15 @@ export default {
 	},
 	created(){
 		this.getEnvs()
-		console.log(this.env_list, 'env-list')
 	},
 	computed:{
-		...mapState(['tags', 'user_name', 'projectInfo'])
+		...mapState(['tags', 'user_name', 'projectInfo', 'env_id'])
 	},
 	methods: {
+		changeEnv(value){
+			console.log(value, '1111')
+			this.$store.commit('saveEnvId', value)
+		},
 		play_menu(){
 			document.getElementById('home_menu').style='display:block;'
 		},
