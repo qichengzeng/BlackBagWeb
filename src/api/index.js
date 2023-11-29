@@ -103,6 +103,22 @@ export default {
 	deletePlant(id){
 		return http_request.delete(`/env/plant/${id}/`)
 	},
+	// 元素管理接口
+	getElements(params){
+		return http_request.get('/element/', {params: params})
+	},
+	getElement(id){
+		return http_request.get(`/element/${id}`)
+	},
+	updateElement(id, params){
+		return http_request.put(`/element/${id}/`, params)
+	},
+	createElement(params){
+		return http_request.post('/element/', params)
+	},
+	deleteElement(id){
+		return http_request.delete(`/element/${id}/`)
+	},
 	// 环境平台理接口
 	getEnvPlants(params){
 		return http_request.get('/env/env_plant/', {params: params})
@@ -138,6 +154,9 @@ export default {
 	// 页面接口
 	getAllPlantModule(){
 		return http_request.post('/env/allPlantModule/')
+	},
+	getAllModulePage(){
+		return http_request.post('/env/allModulePage/')
 	},
 	getPages(params){
 		return http_request.get('/env/page/', {params: params})

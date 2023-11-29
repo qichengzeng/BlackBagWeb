@@ -125,6 +125,11 @@ const routes = [
 			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseCE.vue'),
 		},
 		{
+			path: '/element/list',
+			name: 'element',
+			component: () => import(/* webpackChunkName: "about" */ '../views/element/Element.vue'),
+		},
+		{
 			path: '/test/caseEdit',
 			name: 'caseEdit',
 			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseCE.vue'),
