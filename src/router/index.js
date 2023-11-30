@@ -120,6 +120,11 @@ const routes = [
 			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseList.vue'),
 		},
 		{
+			path: '/test/tag',
+			name: 'tag',
+			component: () => import(/* webpackChunkName: "about" */ '../views/case/TagList.vue'),
+		},
+		{
 			path: '/test/caseCreate',
 			name: 'caseCreate',
 			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseCE.vue'),

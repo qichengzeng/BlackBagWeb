@@ -101,7 +101,7 @@ export default{
 			}
 		},
 		async getPlantModule(){
-			const response = await this.$api.getAllPlantModule()
+			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.plant_module_list = response.data.results
 			}

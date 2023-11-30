@@ -152,11 +152,14 @@ export default {
 		return http_request.delete(`/env/module/${id}/`)
 	},
 	// 页面接口
-	getAllPlantModule(){
-		return http_request.post('/env/allPlantModule/')
+	getAllPlantModule(params){
+		return http_request.get('/env/allPlantModule/', {params: params})
 	},
-	getAllModulePage(){
-		return http_request.post('/env/allModulePage/')
+	getAllModulePage(params){
+		return http_request.get('/env/allModulePage/', {params: params})
+	},
+	getAllPlantElement(params){
+		return http_request.get('/env/allPlantElement/', {params: params})
 	},
 	getPages(params){
 		return http_request.get('/env/page/', {params: params})
@@ -244,6 +247,9 @@ export default {
 	getCheck(){
 		return http_request.get('/test/check/')
 	},
+	getFuncParams(params){
+		return http_request.get('/test/func_params/', {params: params})
+	},
 	caseRun(params){
 		return http_request.post('/test/run/', params)
 	},
@@ -264,6 +270,22 @@ export default {
 	},
 	deleteCase(id){
 		return http_request.delete(`/test/case/${id}/`)
+	},
+	//标签
+	getTags(params){
+		return http_request.get('/test/tag/', {params: params})
+	},
+	getTag(id){
+		return http_request.get(`/test/tag/${id}`)
+	},
+	updateTag(id, params){
+		return http_request.put(`/test/tag/${id}/`, params)
+	},
+	createTag(params){
+		return http_request.post('/test/tag/', params)
+	},
+	deleteTag(id){
+		return http_request.delete(`/test/tag/${id}/`)
 	},
 	// 用户管理接口
 	getUsers(params){

@@ -220,7 +220,7 @@ export default{
 			}
 		},
 		async getModulePage(){
-			const response = await this.$api.getAllModulePage()
+			const response = await this.$api.getAllModulePage({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.module_page_list = response.data.results
 			}

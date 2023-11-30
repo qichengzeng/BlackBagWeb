@@ -83,7 +83,7 @@
 	  	<el-pagination
 	  	  v-model:current-page="page_size_params.page"
 	  	  v-model:page-size="page_size_params.size"
-	  	  :page-sizes="[15, 20, 30, 50]"
+	  	  :page-sizes="[10, 20, 30, 50]"
 	  	  :small="small"
 	  	  :disabled="disabled"
 	  	  :background="background"
@@ -147,13 +147,13 @@ export default{
 	methods:{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
-			this.getUsers(Object.assign(this.userSearch, this.page_size_params))
+			this.getUsers()
 		},
 		handleSizeChange(){
-			this.getUsers(Object.assign(this.userSearch, this.page_size_params))
+			this.getUsers()
 		},
 		search(){
-			this.getUsers(Object.assign(this.userSearch, this.page_size_params))
+			this.getUsers()
 		},
 		reset(){
 			for(let key in this.userSearch){
@@ -206,8 +206,8 @@ export default{
 				this.getUsers()
 			}
 		},
-		async getUsers(params){
-			const response = await this.$api.getUsers(params)
+		async getUsers(){
+			const response = await this.$api.getUsers(Object.assign(this.userSearch, this.page_size_params))
 			if (response.status === 200){
 				this.user_list = {...response.data}
 			}

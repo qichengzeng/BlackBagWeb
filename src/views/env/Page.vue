@@ -17,6 +17,9 @@
 			<el-form-item label="页面名称">
 				<el-input v-model="PageSave.name" autocomplete="off" placeholder="请输入"/>
 			</el-form-item>
+			<el-form-item label="页面地址">
+				<el-input v-model="PageSave.url" autocomplete="off" placeholder="请输入"/>
+			</el-form-item>
 			<el-form-item label="所属模块">
 				<el-cascader collapse-tags v-model='PageSave.module' :options="plant_module_list" :props="editProps" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 			</el-form-item>
@@ -33,6 +36,7 @@
 	  <el-table :data="page_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="页面名称" prop="name" min-width="100"/>
+		<el-table-column label="页面地址" prop="url" min-width="100"/>
 		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
 		<el-table-column label="平台名称" prop="plant_name" min-width="100"/>
 		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
@@ -117,6 +121,7 @@ export default{
 			ViewVisible: false,
 			PageSave:{
 				project: '',
+				url: '',
 				name: '',
 				module: '',
 			},
@@ -201,7 +206,7 @@ export default{
 			}
 		},
 		async getPlantModule(){
-			const response = await this.$api.getAllPlantModule()
+			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.plant_module_list = response.data.results
 			}

@@ -9,6 +9,11 @@
 				<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
 			</el-select>
 		</el-form-item>
+		<el-form-item label="用例标签">
+			<el-select v-model="caseSearch.tag" placeholder="请选择用例标签" clearable>
+				<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
+			</el-select>
+		</el-form-item>
 		<el-form-item label="所属模块" style="margin-right: 0px;">
 		</el-form-item>
 		<el-cascader collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
@@ -21,6 +26,7 @@
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="用例名称" prop="name" min-width="100"/>
 		<el-table-column label="用例类型" prop="type_name" min-width="100"/>
+		<el-table-column label="用例标签" prop="tag_name" min-width="100" :formatter="formatter_tag"/>
 		<el-table-column label="平台名称" prop="plant_name" min-width="100"/>
 		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
 		<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
@@ -83,6 +89,7 @@ export default{
 					label: 'UI',
 				},
 			],
+			tag_list: '',
 			props: {
 				multiple: true,
 				emitPath: false,
@@ -102,6 +109,8 @@ export default{
 				method: '',
 				url: '',
 				project: '',
+				tag_list: [],
+				tag: '',
 				module_list: []
 			},
 			page_size_params: {
@@ -148,6 +157,18 @@ export default{
 		copy(row_data){
 			this.$router.push({path: '/test/caseCopy', query: {id: row_data.id}})
 		},
+		formatter_tag(row, column, cellValue, index){
+			if (row.tag_name.length !=0){
+				var tags = []
+				for (var i = 0; i < row.tag_name.length; i++) {  
+				  tags[i] = row.tag_name[i].name
+				}
+				return tags.join('/')
+			}else{
+				return '-'
+			}
+			
+		},
 		reset(){
 			for(let key in this.caseSearch){
 				if(key === 'module_list'){
@@ -170,7 +191,7 @@ export default{
 			}
 		},
 		async getPlantModule(){
-			const response = await this.$api.getAllPlantModule()
+			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.plant_module_list = response.data.results
 			}
@@ -184,6 +205,12 @@ export default{
 				this.case_list = {...response.data}
 			}
 		},
+		async getTags(){
+			const response = await this.$api.getTags({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.tag_list = response.data.results
+			}
+		},
 	},
 	created() {
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
@@ -191,6 +218,7 @@ export default{
 		})
 		this.getPlantModule()
 		this.getCases()
+		this.getTags()
 	}
 }
 </script>

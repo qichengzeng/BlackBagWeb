@@ -45,6 +45,11 @@
 							<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
 						</el-select>
 					</el-form-item>
+					<el-form-item label="用例标签">
+						<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
+							<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
+						</el-select>
+					</el-form-item>
 					<el-form-item label="所属模块">
 						<el-cascader collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="editProps" clearable  style="width: 100%;"/>
 					</el-form-item>
@@ -120,6 +125,7 @@ export default{
 				label: 'name',
 			},
 			paramsData: [],
+			tag_list: [],
 			plant_module_list: [],
 			data: [],
 			json_row_data: {
@@ -143,6 +149,7 @@ export default{
 				module: '',
 				name: '',
 				type: '',
+				tag: '',
 				steps: [],
 				params: [],
 				setup: [],
@@ -173,7 +180,7 @@ export default{
 			}
 		},
 		async getPlantModule(){
-			const response = await this.$api.getAllPlantModule()
+			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.plant_module_list = response.data.results
 			}
@@ -220,6 +227,12 @@ export default{
 				this.actions = response.data.results
 			}
 		},
+		async getTags(){
+			const response = await this.$api.getTags({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.tag_list = response.data.results
+			}
+		},
 	},
 	created() {
 		if(this.$route.query.id){
@@ -227,6 +240,7 @@ export default{
 		}
 		this.getPlantModule()
 		this.getActions()
+		this.getTags()
 	}
 }
 

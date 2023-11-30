@@ -4,7 +4,10 @@
 		<el-table-column label="参数类型" prop="type" align="center" width="200px">
 			<template #default="scope">
 				<el-select v-model="scope.row.type" style="width: 100%;">
-					<el-option v-for="type in type_list" :label="value" :value="type" ></el-option>
+					<template  v-for="value in type_list">
+						<el-option  v-if="(step_type === 3 && scope.$index ===0  && value === 'Obj')|| (step_type === 3 &&scope.$index !=0 && value != 'Obj')" :label="value" :value="value" ></el-option>
+						<el-option  v-if="(step_type != 3 && value != 'Obj')" :label="value" :value="value" ></el-option>
+					</template>
 				</el-select>
 			</template>
 		</el-table-column>
@@ -15,7 +18,7 @@
 				<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
 				<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
 				<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
-
+				<el-cascader v-if="scope.row.type ==='Obj' && scope.$index === 0" collapse-tags v-model='scope.row.value' :options="loc_list" :props="editProps" clearable style="width: 100%;"/>
   			</template>
   		</el-table-column>
   		<el-table-column align="center" width="400px">
@@ -37,8 +40,12 @@
 <script>
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom, Loading} from '@element-plus/icons-vue'
+import {mapState, mapActions, mapGetters} from 'vuex'
 
 export default{
+	computed:{
+		...mapState(['projectInfo']),
+	},
 	setup() {
 		return {
 			Edit,
@@ -52,10 +59,16 @@ export default{
 			Bottom,
 		}
 	},
-	props: ['keyData'],
+	props: ['keyData', 'step_type'],
 	data() {
 		return {
-			type_list: ['Str', 'Int', 'Float', "Bool", "Dynamic"],
+			editProps:{
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
+			loc_list: [],
+			type_list: ['Str', 'Int', 'Float', "Bool", "Dynamic", 'Obj'],
 			method: [],
 			json_row_data: {
 				value: '',
@@ -66,6 +79,13 @@ export default{
 		}
 	},
 	methods: {
+		async getPlantElement(){
+			console.log(this.step_type, 'type')
+			const response = await this.$api.getAllPlantElement({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.loc_list = response.data.results
+			}
+		},
 		addApiParams(index){
 			const row_data = JSON.parse(JSON.stringify(this.json_row_data))
 			this.keyData.splice(index + 1, 0, row_data)
@@ -95,6 +115,7 @@ export default{
 		},
 	},
 	created() {
+		this.getPlantElement()
 	}
 }
 

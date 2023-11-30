@@ -27,8 +27,21 @@
   			</el-radio-group>
   			<BodyEdit v-model='edit_row_data.api_body' :isShowLoadBtn='true' :loadBody="loadBody"></BodyEdit>
   		</el-tab-pane>
-		<el-tab-pane label="函数入参(Args)" name='Args' v-if='step_type === 0 || step_type === 2 || step_type ===3'>
-			<Args :keyData='edit_row_data.params'></Args>
+		<el-tab-pane name='Args' v-if='step_type === 0 || step_type === 2 || step_type ===3'>
+			<template #label>
+				<span class="custom-tabs-label">
+				  <el-tooltip effect="dark">
+					  <template #content>
+						  <el-row v-for='params_txt in content'>
+						  	 <el-text type="success">{{ params_txt }}</el-text>
+						  </el-row>
+					  </template>
+					  <span>函数入参(Args)</span>
+					  <el-icon style="top: 2.3px; left: 2px"><Warning /></el-icon>
+				  </el-tooltip>
+				</span>
+			</template>
+			<Args :keyData='edit_row_data.params' :step_type='step_type'></Args>
 		</el-tab-pane>
   		<el-tab-pane label="数据提取(Extract)" name='extract'>
 			<Extract v-if="step_type === 1" :keyData='edit_row_data.extract' :readOnly='false' :isShowLoadBtn='true' :loadExtract="loadExtract"></Extract>
@@ -54,7 +67,10 @@
   		</el-table-column>
   		<el-table-column label="步骤关键字" prop="key" align="center" width="400px">
   			<template #default="scope">
-				<el-cascader collapse-tags v-model='scope.row.key' :options="actionKeys" :props="editProps" style="width: 100%;"/>
+				<el-tooltip effect="dark" content="Bottom Center prompts info" placement="bottom">
+					<el-cascader collapse-tags v-model='scope.row.key' :options="actionKeys" :props="editProps" style="width: 100%;"/>
+				</el-tooltip>
+				
   			</template>
   		</el-table-column>
   		<el-table-column align="center" width="500px">
@@ -118,6 +134,8 @@ export default{
 			activeTable: 'Condition',
 			condition_tab: 'If',
 			editDrawerVisible: false,
+			func_doc: '',
+			content: '',
 			edit_index: -1,
 			// 1: API 2: FUNCTION 3:UI 4 Steps
 			step_type: '',
@@ -245,7 +263,12 @@ export default{
 				this.edit_row_data.api_headers = response.data.result.value
 			}
 		},
-		
+		async getFuncParams(step_type, step_key){
+			const response = await this.$api.getFuncParams({step_type: step_type})
+			if (response.status === 200){
+				this.content = response.data.result[step_key]
+			}
+		},
 		cance(){
 			this.editDrawerVisible = false
 			this.apiForm = ''
@@ -260,6 +283,10 @@ export default{
 		},
 		editApiParams(index, row){
 			this.step_type = row.key[0]
+			const step_key = row.key[row.key.length - 1]
+			if (this.step_type ===0 || this.step_type ===3){
+				this.getFuncParams(this.step_type, step_key)
+			}
 			if (this.step_type === 1){
 				this.api_id = row.key[row.key.length - 1]
 			}
