@@ -164,6 +164,16 @@ const routes = [
 			name: 'stepCopy',
 			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepCE.vue'),
 		},
+		{
+			path: '/suite/list',
+			name: 'suite',
+			component: () => import(/* webpackChunkName: "about" */ '../views/suite/SuiteList.vue'),
+		},
+		{
+			path: '/report/list',
+			name: 'report',
+			component: () => import(/* webpackChunkName: "about" */ '../views/report/ReportList.vue'),
+		},
 	]
   }
 ]

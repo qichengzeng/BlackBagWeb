@@ -384,5 +384,34 @@ export default {
 	deleteTestCase(id){
 		return http_request.delete(`/test_steps/${id}/`)
 	},
+	//套件管理模块中的接口
+	getSuite(id){
+		return http_request.get(`suite/${id}/`)
+	},
+	getSuites(params){
+		return http_request.get('suite/', {params: params})
+	},
+	runSuite(params){
+		return http_request.post('/suite/run/', params)
+	},
+	createSuite(params){
+		return http_request.post('/suite/', params)
+	},
+	updateSuite(id, params){
+		return http_request.put(`/suite/${id}/`, params)
+	},
+	deleteSuite(id){
+		return http_request.delete(`/suite/${id}/`)
+	},
+	//报告管理模块中的接口
+	getReport(id){
+		return http_request.get(`report/${id}/`)
+	},
+	getReports(params){
+		return http_request.get('report/', {params: params})
+	},
+	deleteReport(id){
+		return http_request.delete(`/report/${id}/`)
+	},
 	
 }
