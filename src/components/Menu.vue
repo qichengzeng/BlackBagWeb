@@ -42,14 +42,14 @@ export default {
   	}
   },
   computed: {
-  	...mapState(['role_id', 'path_permission'])
+  	...mapState(['role_id', 'pathPermission'])
   },
   methods: {
 	  ...mapMutations(['addTags', 'setPathPermission']),
 	  addTag(path, name, role_permission_id){
 		  const newPathPermission = {}
 		  newPathPermission[path] = role_permission_id
-		  this.setPathPermission(Object.assign(this.path_permission, newPathPermission))
+		  this.setPathPermission(Object.assign(this.pathPermission, newPathPermission))
 		  this.addTags({path: path, name: name})
 	  },
 	  async getRole(){

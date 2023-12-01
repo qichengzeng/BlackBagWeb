@@ -52,7 +52,7 @@
 	  	<el-pagination
 	  	  v-model:current-page="page_size_params.page"
 	  	  v-model:page-size="page_size_params.size"
-	  	  :page-sizes="[15, 20, 30, 50]"
+	  	  :page-sizes="[10, 20, 30, 50]"
 	  	  :small="small"
 	  	  :disabled="disabled"
 	  	  :background="background"
@@ -84,7 +84,7 @@ export default{
 			},
 			page_size_params: {
 				page: 1,
-				size: 15,
+				size: 10,
 			},
 			count: 1,
 			title: '新增环境',

@@ -7,7 +7,7 @@ export default createStore({
 	  env_id: '',
 	  user_id: '',
 	  user_name: '',
-	  path_permission: {},
+	  pathPermission: {},
 	  tags: [],
 	  projectInfo: '',
 	  interfaces: [],

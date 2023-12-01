@@ -75,7 +75,7 @@ export default{
 			},
 			page_size_params: {
 				page: 1,
-				size: 15,
+				size: 10,
 			},
 			count: 1,
 			title: '编辑菜单权限',
@@ -178,6 +178,7 @@ export default{
 		},
 	},
 	created(){
+		console.log(this.pathPermission, 'path', this.$route.path)
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})

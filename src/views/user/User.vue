@@ -116,7 +116,7 @@ export default{
 			},
 			page_size_params: {
 				page: 1,
-				size: 15,
+				size: 10,
 			},
 			count: 1,
 			title: '新增用户',
