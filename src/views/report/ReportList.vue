@@ -9,27 +9,10 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-drawer v-model="editDialogVisible" direction="ttb" :show-close="false" :title="title" :size="600">
-		  <el-form :model="SuiteSave" label-position='top' label-width="100px">
-		  			<el-form-item label="套件名称">
-		  				<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入"/>
-		  			</el-form-item>
-		  			<el-form-item label="套件条件">
-		  				<SuiteCondition :keyData='SuiteSave.conditions'></SuiteCondition>
-		  			</el-form-item>
-		  </el-form>
-		  <template #footer>
-		  			<span class="dialog-footer">
-		  			  <el-button @click="editDialogVisible = false">取消</el-button>
-		  			  <el-button type="primary" @click="save">
-		  				确认
-		  			  </el-button>
-		  			</span>
-		  </template>
-	  </el-drawer>
 	  <el-table :data="report_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="报告名称" prop="name" min-width="100"/>
+		<el-table-column label="执行环境" prop="run_env_name" min-width="100"/>
 		<el-table-column label="用例总数" prop="all_case_number" min-width="100"/>
 		<el-table-column label="成功用例数" prop="success_case_number" min-width="100"/>
 		<el-table-column label="失败用例数" prop="fail_case_number" min-width="100"/>
@@ -39,14 +22,7 @@
 		<el-table-column label="用例结束时间" prop="update_time" sortable min-width="150"/>
 		<el-table-column align="center" min-width="270">
 			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editSuite(scope.row)">编辑</el-button>
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteSuite(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-button v-if="permission.has_edit_permission" :icon="View" size="small" type='primary' @click="view(scope.row)">查看</el-button>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -71,7 +47,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, Cpu} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 import SuiteCondition from '../../components/SuiteCondition.vue'
 
 export default{
@@ -93,7 +69,6 @@ export default{
 				size: 10,
 			},
 			count: 1,
-			title: '新增请求头',
 			isAdd: true,
 			editDialogVisible: false,
 			report_list: [],
@@ -119,7 +94,6 @@ export default{
 			Plus,
 			View,
 			EditPen,
-			Cpu
 		}
 	},
 	methods:{
@@ -130,30 +104,15 @@ export default{
 		handleSizeChange(){
 			this.getReports()
 		},
+		view(row){
+			this.$router.push({path: '/report/listView', query: {id: row.id}})
+		},
 		search(){
 			this.getReports()
 		},
 		reset(){
 			for(let key in this.reportSearch){
 				this.reportSearch[key] = ''
-			}
-		},
-		editSuite(row_data){
-			this.isAdd = false
-			this.title = '编辑套件'
-			this.getSuite(row_data.id)
-			this.editDialogVisible = true
-		},
-		addSuite(){
-			this.title = '新增套件'
-			this.editDialogVisible = true
-			this.isAdd = true
-		},
-		save(){
-			if (this.isAdd){
-				this.createSuite()
-			}else{
-				this.updateSuite()
 			}
 		},
 		async createSuite(){

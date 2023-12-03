@@ -174,6 +174,11 @@ const routes = [
 			name: 'report',
 			component: () => import(/* webpackChunkName: "about" */ '../views/report/ReportList.vue'),
 		},
+		{
+			path: '/report/listView',
+			name: 'reportViewDetail',
+			component: () => import(/* webpackChunkName: "about" */ '../views/report/ReportDetail.vue'),
+		},
 	]
   }
 ]
