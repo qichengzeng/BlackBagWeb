@@ -20,7 +20,13 @@
 		<el-table-column label="执行人" prop="create_by_name"  min-width="70"/>
 		<el-table-column label="用例开始时间" prop="create_time" sortable min-width="150"/>
 		<el-table-column label="用例结束时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="270">
+		<el-table-column label="执行进度"  align="left" min-width="150">
+			<template #default="scope">
+				  <el-tag v-if='(scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number === 1' effect="dark">已完成</el-tag>
+			      <el-progress v-else :percentage="((scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number * 100).toFixed(2)"  :stroke-width="10" striped striped-flow/>
+			</template>
+		</el-table-column>
+		<el-table-column align="center" min-width="100">
 			<template #default="scope">
 			  <el-button v-if="permission.has_edit_permission" :icon="View" size="small" type='primary' @click="view(scope.row)">查看</el-button>
 			</template>
