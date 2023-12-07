@@ -14,15 +14,37 @@ const routes = [
     name: 'login',
     component: () => import(/* webpackChunkName: "about" */ '../views/user/Login.vue')
   },
+  // {
+  //   path: '/user/register',
+  //   name: 'register',
+  //   component: () => import(/* webpackChunkName: "about" */ '../views/Register.vue')
+  // },
   {
-    path: '/user/register',
-    name: 'register',
-    component: () => import(/* webpackChunkName: "about" */ '../views/Register.vue')
-  },
-  {
-    path: '/projects',
-    name: 'projects',
-    component: () => import(/* webpackChunkName: "about" */ '../views/Project.vue')
+    path: '/projectManager',
+    name: 'projectManager',
+    component: () => import(/* webpackChunkName: "about" */ '../views/user/Projects.vue'),
+	children: [
+		{
+			path: '/myProjects',
+			name: 'myProject',
+			component: () => import(/* webpackChunkName: "about" */ '../views/user/MyProject.vue'),
+		},
+		{
+			path: '/project/list',
+			name: 'projectList',
+			component: () => import(/* webpackChunkName: "about" */ '../views/user/ProjectList.vue'),
+		},
+		{
+			path: '/project/appeal',
+			name: 'projectAppeal',
+			component: () => import(/* webpackChunkName: "about" */ '../views/user/ProjectAppeal.vue'),
+		},
+		{
+			path: '/project/myAppeal',
+			name: 'myAppeal',
+			component: () => import(/* webpackChunkName: "about" */ '../views/user/ProjectMyAppeal.vue'),
+		},
+	]
   },
   {
 	path: '/project',
@@ -198,7 +220,7 @@ async function getUserPermission(id){
 
 
 async function hasPermission(path){
-	if (['/user/login', '/user/register', '/projects', '/project/index'].includes(path)){
+	if (['/user/login', '/user/register', '/projectManager', '/project/index', '/myProjects', '/project/list', '/project/appeal', '/project/myAppeal'].includes(path)){
 		return true
 	}
 	// let role_permissions = JSON.parse(window.localStorage.getItem('role_permissions'))

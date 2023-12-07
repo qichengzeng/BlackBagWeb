@@ -5,7 +5,8 @@ import router from '../router/index.js'
 
 
 const http_request = axios.create({
-	baseURL: 'http://127.0.0.1:9999',
+    baseURL: 'http://39.101.141.162:8000',
+//	baseURL: 'http://127.0.0.1:9999',
 	validateStatus: function(status){
 		return true
 	}
@@ -343,6 +344,9 @@ export default {
 		return http_request.post('/user/login/', params)
 	},
 	// 项目管理模块中的接口
+	getProject(id){
+		return http_request.get(`/projects/${id}/`)
+	},
 	getProjects(params){
 		return http_request.get('/projects/', {params: params})
 	},
@@ -354,6 +358,16 @@ export default {
 	},
 	updateProject(id, params){
 		return http_request.put(`/projects/${id}/`, params)
+	},
+	// 项目管理模块中的接口
+	getProjectAppeals(params){
+		return http_request.get('/project_appeal/', {params: params})
+	},
+	updateProjectAppeal(id, params){
+		return http_request.put(`/project_appeal/${id}/`, params)
+	},
+	createProjectAppeal(params){
+		return http_request.post('/project_appeal/', params)
 	},
 	//接口管理模块中的接口
 	getInterfaces(params){

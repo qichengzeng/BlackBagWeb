@@ -88,7 +88,7 @@ export default {
 						// window.localStorage.setItem('role_permissions', JSON.stringify(this.role_permissions))
 						window.localStorage.setItem('token', JSON.stringify(response.data.result.token_access))
 						window.localStorage.setItem('userinfo', JSON.stringify(this.loginForm))
-						this.$router.push({name: 'projects'})
+						this.$router.push({name: 'myProject'})
 						ElMessage({
 						    message: '登录成功',
 						    type: 'success',

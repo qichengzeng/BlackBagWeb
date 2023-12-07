@@ -43,8 +43,6 @@
 				  :value="item.id"
 				/>
 			</el-select>
-			
-			
 		</div>
 	</div>
 </template>
@@ -67,7 +65,6 @@ export default {
 	},
 	methods: {
 		changeEnv(value){
-			console.log(value, '1111')
 			this.$store.commit('saveEnvId', value)
 		},
 		play_menu(){
@@ -96,7 +93,7 @@ export default {
 			this.$store.commit('addTags', {path: '/project/index', name: '项目首页'})
 		},
 		toProjects(){
-			this.$router.push({name: 'projects'})
+			this.$router.push({name: 'myProject'})
 		},
 		exitLogin(){
 			this.$router.push({name: 'login'})
