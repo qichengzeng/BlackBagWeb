@@ -22,9 +22,9 @@
 				</el-form-item>
 				<el-form-item label="记住用户">
 				  <el-switch v-model="loginForm.status" />
-				  <label style="color: white; position: absolute; left: 200px; font-family: Arial; font-size: 14px;">没有账号?</label>
+<!-- 				  <label style="color: white; position: absolute; left: 200px; font-family: Arial; font-size: 14px;">没有账号?</label> -->
 				  <!-- <el-link type="success">点击注册</el-link> -->
-				  <label class="to_register" @click="jumpRegister" >点击注册</label>
+<!-- 				  <label class="to_register" @click="jumpRegister" >点击注册</label> -->
 				</el-form-item>
 				<el-form-item>
 				  <el-button type="primary" @click="login" style="width: 100%;">登录</el-button>

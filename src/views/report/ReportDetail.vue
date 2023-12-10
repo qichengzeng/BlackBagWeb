@@ -409,7 +409,7 @@ export default{
 		margin-left: 0px;
 	}
 	/deep/.el-descriptions__label.el-descriptions__cell.is-bordered-label{
-		background-color: white !important;
+		/* background-color: white !important; */
 		width: 60px !important;
 	}
 	.report_detail .el-progress{

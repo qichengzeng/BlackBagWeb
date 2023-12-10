@@ -3,20 +3,10 @@
 		<div style="float: left;">
 			<el-scrollbar style="width: 1000px;">
 				<span v-for="tag in tags" class='titleTag'>
-					<el-tag v-if="$route.path==='/project/index' && tag.path ==='/project/index'" :key="tag.name" class="mx-1" effect="dark" size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-						{{ tag.name }}
-					</el-tag>
-					<el-tag v-else-if='$route.path.includes(tag.path)' :key="tag.name" class="mx-1" effect="dark" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-						{{ tag.name }}
-					</el-tag>
-					<el-tag v-else :key="tag.name" class="mx-1" effect="light" closable size="large" round type="" @click="toJump(tag)" @close='toClose(tag)'>
-						{{ tag.name }}
-					</el-tag>
+					<el-tag :key="tag.name" :effect="getTagEffect(tag)" closable size="large" round @click="toJump(tag)" @close='toClose(tag)'>{{ tag.name }}</el-tag>
 				</span>
 				<span class='titleTag'>
-					<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">
-						关闭所有标签
-					</el-tag>
+					<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">关闭所有标签</el-tag>
 				</span>
 			</el-scrollbar>
 		</div>
@@ -61,9 +51,19 @@ export default {
 		this.getEnvs()
 	},
 	computed:{
-		...mapState(['tags', 'user_name', 'projectInfo', 'env_id'])
+		...mapState(['tags', 'user_name', 'projectInfo', 'env_id']),
+		currentPath() {
+		      return this.$route.path;  
+		},
 	},
 	methods: {
+		getTagEffect(tag) {  
+		      if (this.currentPath.includes(tag.path)) {  
+		        return 'dark';   
+		      } else {  
+		        return 'light';  
+		      }  
+		},  
 		changeEnv(value){
 			this.$store.commit('saveEnvId', value)
 		},
@@ -150,7 +150,7 @@ export default {
 	.header .full{
 		float: right;
 		position: absolute;
-		right: 330px;
+		right: 380px;
 		top: 11px;
 	}
 	.header .env{
@@ -159,7 +159,7 @@ export default {
 		float: right;
 		top: 9px;
 		position: absolute;
-		right: 370px;
+		right: 430px;
 	}
 	.header .header_user:hover {
 	  cursor: pointer;

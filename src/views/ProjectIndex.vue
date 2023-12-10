@@ -1,94 +1,173 @@
 <template>
 	<div class='projectIndex'>
 		<div class='data base_info'>
-			<el-descriptions
-			    class="margin-top"
-			    title="基本信息"
-			    :column="5"
-			    :size="size"
-			    border
-			  >
-			    <el-descriptions-item>
-			      <template #label>
-			        <div class="cell-item">
-			          项目名称
-			        </div>
-			      </template>
-			      {{ projectInfo.name }}
-			    </el-descriptions-item>
-			    <el-descriptions-item>
-			      <template #label>
-			        <div class="cell-item">
-			          项目负责人
-			        </div>
-			      </template>
-			      {{ projectInfo.leader }}
-			    </el-descriptions-item>
-			    <el-descriptions-item>
-			      <template #label>
-			        <div class="cell-item">
-			          项目描述
-			        </div>
-			      </template>
-			      {{ projectInfo.desc }}
-			    </el-descriptions-item>
-			    <el-descriptions-item>
-			      <template #label>
-			        <div class="cell-item">
-			          创建时间
-			        </div>
-			      </template>
-			      {{ projectInfo.create_time }}
-			    </el-descriptions-item>
-				<el-descriptions-item>
-				  <template #label>
-				    <div class="cell-item">
-				      更新时间
-				    </div>
-				  </template>
-				  {{ projectInfo.update_time }}
-				</el-descriptions-item>
-			  </el-descriptions>
+			<el-descriptions :column="3" border title="项目基本信息">
+				 <el-descriptions-item min-width="200px" label="项目名称" label-align='center'>{{ projectDetail.name }}</el-descriptions-item>
+				 <el-descriptions-item min-width="200px" label="项目描述" label-align='center'>{{ projectDetail.desc }}</el-descriptions-item>
+				 <el-descriptions-item min-width="200px" label="消息推送地址" label-align='center'>{{ projectDetail.url }}</el-descriptions-item>
+				 <el-descriptions-item min-width="200px" label="创建人" label-align='center'>{{ projectDetail.create_by_name }}</el-descriptions-item>
+				 <el-descriptions-item min-width="200px" label="项目创建时间" label-align='center'>{{ projectDetail.create_time }}</el-descriptions-item>
+				 <el-descriptions-item min-width="200px" label="项目更新时间" label-align='center'>{{ projectDetail.update_time }}</el-descriptions-item>
+				 <el-descriptions-item min-width="200px" label="项目成员" label-align='center'>
+					<el-tag v-for="item in projectDetail.user_names"  effect="dark" round style="margin-right: 5px;">{{ item.username }}</el-tag>
+				 </el-descriptions-item>
+			</el-descriptions>
 		</div>
 		<div class='data interface_info'>
-			<el-descriptions
-			    class="margin-top"
-			    title="数据看板"
-			    :column="4"
-			    :size="size"
-			    border
-			  >
-				<div  v-for="item in projectInfo.info">
-					<el-descriptions-item>
-					    <template #label>
-					      <div class="cell-item">
-					        {{ item.name }}
+			<el-descriptions title="数据看板"></el-descriptions>
+			<el-row>
+				<el-col :span="24" style="text-align: center; padding-left: 10px;">
+					<el-card class="card">
+					   <template #header>
+					     <div style="text-align: center;  color: #00FF00;">
+					       <span>环境个数</span>
+					     </div>
+					   </template>
+					   <div style="text-align: center; color: #00FF00;">{{ projectDetail.env_number }}</div>
+					 </el-card>
+					 <el-card class="card">
+					    <template #header>
+					      <div style="text-align: center; color: #00FF00;">
+					        <span>服务个数</span>
 					      </div>
 					    </template>
-					    {{ item.value }}
-					  </el-descriptions-item>
-				</div>
-			</el-descriptions>
+					    <div style="text-align: center; color: #00FF00;">{{ projectDetail.service_number }}</div>
+					  </el-card>
+					  <el-card class="card">
+					     <template #header>
+					       <div style="text-align: center; color: #00FF00;">
+					         <span>平台个数</span>
+					       </div>
+					     </template>
+					     <div style="text-align: center; color: #00FF00;">{{ projectDetail.plant_number }}</div>
+					   </el-card>
+					   <el-card class="card">
+					      <template #header>
+					        <div style="text-align: center; color: #00FF00;">
+					          <span>模块个数</span>
+					        </div>
+					      </template>
+					      <div style="text-align: center; color: #00FF00;">{{ projectDetail.module_number }}</div>
+					    </el-card>
+						<el-card class="card">
+						   <template #header>
+						     <div style="text-align: center;  color: #00FF00;">
+						       <span>页面个数</span>
+						     </div>
+						   </template>
+						   <div style="text-align: center; color: #00FF00;">{{ projectDetail.page_number }}</div>
+						 </el-card>
+						 <el-card class="card">
+						    <template #header>
+						      <div style="text-align: center;  color: #00FF00;">
+						        <span>元素个数</span>
+						      </div>
+						    </template>
+						    <div style="text-align: center; color: #00FF00;">{{ projectDetail.element_number }}</div>
+						  </el-card>
+						  <el-card class="card">
+						     <template #header>
+						       <div style="text-align: center;  color: #00FF00;">
+						         <span>接口个数</span>
+						       </div>
+						     </template>
+						     <div style="text-align: center; color: #00FF00;">{{ projectDetail.interface_number }}</div>
+						   </el-card>
+						   <el-card class="card">
+						      <template #header>
+						        <div style="text-align: center;  color: #00FF00;">
+						          <span>用例个数</span>
+						        </div>
+						      </template>
+						      <div style="text-align: center; color: #00FF00;">{{ projectDetail.case_number }}</div>
+						    </el-card>
+						 <el-card class="card">
+						    <template #header>
+						      <div style="text-align: center;  color: #00FF00;">
+						        <span>UI用例数</span>
+						      </div>
+						    </template>
+						    <div style="text-align: center; color: #00FF00;">{{ projectDetail.ui_case_number }}</div>
+						  </el-card>
+						  <el-card class="card" style="width: 120px;">
+						     <template #header>
+						       <div style="text-align: center;  color: #00FF00;">
+						         <span>API用例数</span>
+						       </div>
+						     </template>
+						     <div style="text-align: center; color: #00FF00;">{{ projectDetail.api_case_number }}</div>
+						   </el-card>
+						   <el-card class="card">
+						      <template #header>
+						        <div style="text-align: center;  color: #00FF00;">
+						          <span>步骤个数</span>
+						        </div>
+						      </template>
+						      <div style="text-align: center; color: #00FF00;">{{ projectDetail.step_number }}</div>
+						    </el-card>
+						    <el-card class="card">
+						       <template #header>
+						         <div style="text-align: center;  color: #00FF00;">
+						           <span>标签个数</span>
+						         </div>
+						       </template>
+						       <div style="text-align: center; color: #00FF00;">{{ projectDetail.tag_number }}</div>
+						    </el-card>
+							<el-card class="card">
+							   <template #header>
+							     <div style="text-align: center;  color: #00FF00;">
+							       <span>套件个数</span>
+							     </div>
+							   </template>
+							   <div style="text-align: center; color: #00FF00;">{{ projectDetail.suite_number }}</div>
+							</el-card>
+							<el-card class="card">
+							   <template #header>
+							     <div style="text-align: center;  color: #00FF00;">
+							       <span>脚本个数</span>
+							     </div>
+							   </template>
+							   <div style="text-align: center; color: #00FF00;">{{ projectDetail.script_number }}</div>
+							</el-card>
+							<el-card class="card">
+							   <template #header>
+							     <div style="text-align: center;  color: #00FF00;">
+							       <span>报告个数</span>
+							     </div>
+							   </template>
+							   <div style="text-align: center; color: #00FF00;">{{ projectDetail.report_number }}</div>
+							</el-card>
+				</el-col>
+			</el-row>
 		</div>
-		<div class='data bug_info'>
-			<el-descriptions
-			    class="margin-top"
-			    title="Bug状态"
-			    :column="4"
-			    :size="size"
-			    border
-			  >
-				<div  v-for="item in projectInfo.bugs">
-					<el-descriptions-item>
-					    <template #label>
-					      <div class="cell-item">
-					        {{ item.name }}
-					      </div>
-					    </template>
-					    {{ item.value }}
-					  </el-descriptions-item>
-				</div>
-			</el-descriptions>
+		<div class='data caes_info'>
+			<el-descriptions title="用例看板"></el-descriptions>
+			<el-row>
+				<el-col :span="12">
+					<el-table :data="projectDetail.module_detail" class='table'>
+							<el-table-column label="模块名称"  min-width="150" align="center">
+								<template #default="scope">
+								  <el-tag  effect="dark" round>{{ scope.row.module__plant__name }}_{{ scope.row.module__name }}</el-tag>
+								</template>
+							</el-table-column>
+							<el-table-column label="用例总数" prop="count" min-width="80" align="center"/>
+							<el-table-column label="API用例总数" prop="api_count" min-width="80" align="center" />
+							<el-table-column label="UI用例总数" prop="ui_count" min-width="80" align="center"/>
+					</el-table>
+				</el-col>
+				<el-col :span="12">
+					<el-table :data="projectDetail.tag_detail" class='table'>
+							<el-table-column label="用例标签"  min-width="100" align="center">
+								<template #default="scope">
+								  <el-tag  effect="dark" round>{{ scope.row.tag__name }}</el-tag>
+								</template>
+							</el-table-column>
+							<el-table-column label="用例总数" prop="count" min-width="80" align="center"/>
+							<el-table-column label="API用例总数" prop="api_count" min-width="80" align="center"/>
+							<el-table-column label="UI用例总数" prop="ui_count" min-width="80" align="center"/>
+					</el-table>
+				</el-col>
+			</el-row>
 			    
 		</div>
 	</div>
@@ -99,29 +178,47 @@ import {mapState} from 'vuex'
 export default {
 	data() {
 		return {
+			projectDetail: '',
 		}
+	},
+	methods:{
+		async getProject(){
+			const response = await this.$api.getProject(this.projectInfo.id)
+			if (response.status === 200){
+				this.projectDetail = {...response.data.result}
+			}
+		},
+		
 	},
 	computed: {
 		...mapState(['projectInfo'])
 		
 	},
 	created() {
-		
+		this.getProject()
 	}
 }
 </script>
 
 <style scoped>
 	.projectIndex{
-		margin: 10px;
-		background-color: ghostwhite;
-	}
+			margin: 10px;
+			background-color: ghostwhite;
+		}
 	.data {
 		padding: 10px;
 		background-color: white;
 		margin-bottom: 10px;
 	}
-	
+	.projectIndex .card{
+		width: 120px;
+		height: 120px;
+		float: left;
+		margin: 10px 20px;
+	}
+	.table {
+		height: calc(100vh - 700px);
+	}
 
 		
 </style>

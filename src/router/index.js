@@ -12,7 +12,7 @@ const routes = [
   {
     path: '/user/login',
     name: 'login',
-    component: () => import(/* webpackChunkName: "about" */ '../views/user/Login.vue')
+    component: () => import(/* webpackChunkName: "login" */ '../views/user/Login.vue')
   },
   // {
   //   path: '/user/register',
@@ -22,99 +22,99 @@ const routes = [
   {
     path: '/projectManager',
     name: 'projectManager',
-    component: () => import(/* webpackChunkName: "about" */ '../views/user/Projects.vue'),
+    component: () => import(/* webpackChunkName: "projects" */ '../views/user/Projects.vue'),
 	children: [
 		{
 			path: '/myProjects',
 			name: 'myProject',
-			component: () => import(/* webpackChunkName: "about" */ '../views/user/MyProject.vue'),
+			component: () => import(/* webpackChunkName: "myProject" */ '../views/user/MyProject.vue'),
 		},
 		{
 			path: '/project/list',
 			name: 'projectList',
-			component: () => import(/* webpackChunkName: "about" */ '../views/user/ProjectList.vue'),
+			component: () => import(/* webpackChunkName: "projectList" */ '../views/user/ProjectList.vue'),
 		},
 		{
 			path: '/project/appeal',
 			name: 'projectAppeal',
-			component: () => import(/* webpackChunkName: "about" */ '../views/user/ProjectAppeal.vue'),
+			component: () => import(/* webpackChunkName: "projectAppeal" */ '../views/user/ProjectAppeal.vue'),
 		},
 		{
 			path: '/project/myAppeal',
 			name: 'myAppeal',
-			component: () => import(/* webpackChunkName: "about" */ '../views/user/ProjectMyAppeal.vue'),
+			component: () => import(/* webpackChunkName: "myAppeal" */ '../views/user/ProjectMyAppeal.vue'),
 		},
 	]
   },
   {
 	path: '/project',
 	name: 'projectHome',
-	component: () => import(/* webpackChunkName: "about" */ '../views/ProjectHome.vue'),
+	component: () => import(/* webpackChunkName: "projectHome" */ '../views/ProjectHome.vue'),
 	children: [
 		{
 			path: '/user/list',
 			name: 'user',
-			component: () => import(/* webpackChunkName: "about" */ '../views/user/User.vue'),
+			component: () => import(/* webpackChunkName: "user" */ '../views/user/User.vue'),
 		},
 		{
 			path: '/user/role',
 			name: 'role',
-			component: () => import(/* webpackChunkName: "about" */ '../views/user/Role.vue'),
+			component: () => import(/* webpackChunkName: "role" */ '../views/user/Role.vue'),
 		},
 		{
 			path: '/user/roleCreate',
 			name: 'roleCreate',
-			component: () => import(/* webpackChunkName: "about" */ '../views/user/CreateEditRole.vue'),
+			component: () => import(/* webpackChunkName: "createEditRole" */ '../views/user/CreateEditRole.vue'),
 		},
 		{
 			path: '/user/roleEdit',
 			name: 'roleEdit',
-			component: () => import(/* webpackChunkName: "about" */ '../views/user/CreateEditRole.vue'),
+			component: () => import(/* webpackChunkName: "createEditRole" */ '../views/user/CreateEditRole.vue'),
 		},
 		{
 			path: '/user/permission',
 			name: 'permission',
-			component: () => import(/* webpackChunkName: "about" */ '../views/user/Permission.vue'),
+			component: () => import(/* webpackChunkName: "permission" */ '../views/user/Permission.vue'),
 		},
 		{
 			path: '/project/index',
 			name: 'index',
-			component: () => import(/* webpackChunkName: "about" */ '../views/ProjectIndex.vue'),
+			component: () => import(/* webpackChunkName: "projectIndex" */ '../views/ProjectIndex.vue'),
 		},
 		{
 			path: '/env/env',
 			name: 'env',
-			component: () => import(/* webpackChunkName: "about" */ '../views/env/Env.vue'),
+			component: () => import(/* webpackChunkName: "env" */ '../views/env/Env.vue'),
 		},
 		{
 			path: '/env/service',
 			name: 'service',
-			component: () => import(/* webpackChunkName: "about" */ '../views/env/Service.vue'),
+			component: () => import(/* webpackChunkName: "service" */ '../views/env/Service.vue'),
 		},
 		{
 			path: '/env/plant',
 			name: 'plant',
-			component: () => import(/* webpackChunkName: "about" */ '../views/env/Plant.vue'),
+			component: () => import(/* webpackChunkName: "plant" */ '../views/env/Plant.vue'),
 		},
 		{
 			path: '/env/module',
 			name: 'module',
-			component: () => import(/* webpackChunkName: "about" */ '../views/env/Module.vue'),
+			component: () => import(/* webpackChunkName: "module" */ '../views/env/Module.vue'),
 		},
 		{
 			path: '/env/page',
 			name: 'page',
-			component: () => import(/* webpackChunkName: "about" */ '../views/env/Page.vue'),
+			component: () => import(/* webpackChunkName: "page" */ '../views/env/Page.vue'),
 		},
 		{
 			path: '/env/header',
 			name: 'header',
-			component: () => import(/* webpackChunkName: "about" */ '../views/env/Header.vue'),
+			component: () => import(/* webpackChunkName: "header" */ '../views/env/Header.vue'),
 		},
 		{
 			path: '/env/db',
 			name: 'db',
-			component: () => import(/* webpackChunkName: "about" */ '../views/env/Db.vue'),
+			component: () => import(/* webpackChunkName: "db" */ '../views/env/Db.vue'),
 		},
 		{
 			path: '/interface/api',
@@ -124,82 +124,82 @@ const routes = [
 		{
 			path: '/interface/apiCreate',
 			name: 'apiCreate',
-			component: () => import(/* webpackChunkName: "about" */ '../views/interface/ApiCE.vue'),
+			component: () => import(/* webpackChunkName: "apiCE" */ '../views/interface/ApiCE.vue'),
 		},
 		{
 			path: '/interface/apiEdit',
 			name: 'apiEdit',
-			component: () => import(/* webpackChunkName: "about" */ '../views/interface/ApiCE.vue'),
+			component: () => import(/* webpackChunkName: "apiCE" */ '../views/interface/ApiCE.vue'),
 		},
 		{
 			path: '/python/edit',
 			name: 'python',
-			component: () => import(/* webpackChunkName: "about" */ '../views/script/Python.vue'),
+			component: () => import(/* webpackChunkName: "python" */ '../views/script/Python.vue'),
 		},
 		{
 			path: '/test/case',
 			name: 'case',
-			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseList.vue'),
+			component: () => import(/* webpackChunkName: "CaseList" */ '../views/case/CaseList.vue'),
 		},
 		{
 			path: '/test/tag',
 			name: 'tag',
-			component: () => import(/* webpackChunkName: "about" */ '../views/case/TagList.vue'),
+			component: () => import(/* webpackChunkName: "TagList" */ '../views/case/TagList.vue'),
 		},
 		{
 			path: '/test/caseCreate',
 			name: 'caseCreate',
-			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseCE.vue'),
+			component: () => import(/* webpackChunkName: "caseCE" */ '../views/case/CaseCE.vue'),
 		},
 		{
 			path: '/element/list',
 			name: 'element',
-			component: () => import(/* webpackChunkName: "about" */ '../views/element/Element.vue'),
+			component: () => import(/* webpackChunkName: "element" */ '../views/element/Element.vue'),
 		},
 		{
 			path: '/test/caseEdit',
 			name: 'caseEdit',
-			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseCE.vue'),
+			component: () => import(/* webpackChunkName: "caseCE" */ '../views/case/CaseCE.vue'),
 		},
 		{
 			path: '/test/caseCopy',
 			name: 'caseCopy',
-			component: () => import(/* webpackChunkName: "about" */ '../views/case/CaseCE.vue'),
+			component: () => import(/* webpackChunkName: "caseCE" */ '../views/case/CaseCE.vue'),
 		},
 		{
 			path: '/test/step',
 			name: 'step',
-			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepList.vue'),
+			component: () => import(/* webpackChunkName: "stepList" */ '../views/case/StepList.vue'),
 		},
 		{
 			path: '/test/stepCreate',
 			name: 'stepCreate',
-			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepCE.vue'),
+			component: () => import(/* webpackChunkName: "stepCE" */ '../views/case/StepCE.vue'),
 		},
 		{
 			path: '/test/stepEdit',
 			name: 'stepEdit',
-			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepCE.vue'),
+			component: () => import(/* webpackChunkName: "stepCE" */ '../views/case/StepCE.vue'),
 		},
 		{
 			path: '/test/stepCopy',
 			name: 'stepCopy',
-			component: () => import(/* webpackChunkName: "about" */ '../views/case/StepCE.vue'),
+			component: () => import(/* webpackChunkName: "stepCE" */ '../views/case/StepCE.vue'),
 		},
 		{
 			path: '/suite/list',
 			name: 'suite',
-			component: () => import(/* webpackChunkName: "about" */ '../views/suite/SuiteList.vue'),
+			component: () => import(/* webpackChunkName: "suiteList" */ '../views/suite/SuiteList.vue'),
 		},
 		{
 			path: '/report/list',
 			name: 'report',
-			component: () => import(/* webpackChunkName: "about" */ '../views/report/ReportList.vue'),
+			component: () => import(/* webpackChunkName: "reportList" */ '../views/report/ReportList.vue'),
 		},
 		{
 			path: '/report/listView',
 			name: 'reportViewDetail',
-			component: () => import(/* webpackChunkName: "about" */ '../views/report/ReportDetail.vue'),
+			component: () => import(/* webpackChunkName: "reportDetail" */ '../views/report/ReportDetail.vue'),
 		},
 	]
   }
@@ -254,12 +254,13 @@ router.beforeEach((to, from, next) =>{
 				next(from)
 			}
 		})
-	}else if (to.name === 'login'){
-		next()
-	}else if (to.name === 'register'){
-		next()
 	}else{
-		next({name: 'login'})
+		if (to.name === 'login'){
+			next()
+		}else{
+			next({name: 'login'})
+		}
+		
 	}
 })
 export default router

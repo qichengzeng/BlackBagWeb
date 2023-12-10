@@ -9,7 +9,7 @@
 					<Tags></Tags>
 				</el-header>
 				<el-main class='body'>
-					<router-view></router-view>
+					<router-view :key="$route.path"></router-view>
 				</el-main>
 			</el-container>
 		</el-container>

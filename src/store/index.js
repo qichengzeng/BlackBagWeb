@@ -9,6 +9,7 @@ export default createStore({
 	  user_name: '',
 	  pathPermission: {},
 	  tags: [],
+	  cur_path: '',
 	  projectInfo: '',
 	  interfaces: [],
   },
@@ -35,6 +36,9 @@ export default createStore({
 	  saveUserId(state, id){
 		  state.user_id = id
 	  },
+	  saveCurPath(state, path){
+	  		  state.cur_path = path
+	  },
 	  saveEnvId(state, id){
 		  state.env_id = id
 	  },
@@ -54,6 +58,7 @@ export default createStore({
 		  if(!obj){
 			 state.tags.push(obj_item)
 		  }
+		  console.log(state.tags, 'tags')
 	  },
 	  delTags(state, item){
 		  const index = state.tags.findIndex((to)=>{
