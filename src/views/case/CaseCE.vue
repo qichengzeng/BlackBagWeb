@@ -196,12 +196,9 @@ export default{
 			this.caseRunForm.env_id = this.env_id
 			this.caseRunForm.case_id = this.$route.query.id
 			const response = await this.$api.caseRun(this.caseRunForm)
-			if (response.status ===200){
-				ElMessage({message: "【" + this.caseForm.name + '】' + '执行完成', type: 'success'})
-			}else{
-				ElMessage({message: "【" + this.caseForm.name + '】' + '执行完成', type: 'error'})
+			if (response.status === 200){
+				ElMessage({message: "【" + this.caseForm.name + '】' + '用例执行中，请等待...', type: 'success'})
 			}
-			
 		},
 		async getCaseLogs(){
 			const response = await this.$api.getCaseLogs({case: this.$route.query.id})

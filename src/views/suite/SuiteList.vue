@@ -136,7 +136,7 @@ export default{
 			this.runSuiteForm.env_id = this.env_id
 			this.runSuiteForm.suite_id = obj.id
 			const response = await this.$api.runSuite(this.runSuiteForm)
-			ElMessage({message: "【" + obj.name + '】' + '执行完成', type: 'success'})
+			ElMessage({message: "【" + obj.name + '套件】' + '执行中，可在报告模块查看进度', type: 'success'})
 		},
 		handleCurrentChange(){
 			this.getSuites()

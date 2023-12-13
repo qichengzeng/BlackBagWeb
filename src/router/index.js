@@ -192,6 +192,11 @@ const routes = [
 			component: () => import(/* webpackChunkName: "suiteList" */ '../views/suite/SuiteList.vue'),
 		},
 		{
+			path: '/suite/task',
+			name: 'task',
+			component: () => import(/* webpackChunkName: "taskPlan" */ '../views/suite/TaskPlan.vue'),
+		},
+		{
 			path: '/report/list',
 			name: 'report',
 			component: () => import(/* webpackChunkName: "reportList" */ '../views/report/ReportList.vue'),

@@ -19,123 +19,123 @@
 				<el-col :span="24" style="text-align: center; padding-left: 10px;">
 					<el-card class="card">
 					   <template #header>
-					     <div style="text-align: center;  color: #00FF00;">
+					     <div style="text-align: center;  color: #409eff;">
 					       <span>环境个数</span>
 					     </div>
 					   </template>
-					   <div style="text-align: center; color: #00FF00;">{{ projectDetail.env_number }}</div>
+					   <div style="text-align: center; color: #409eff;">{{ projectDetail.env_number }}</div>
 					 </el-card>
 					 <el-card class="card">
 					    <template #header>
-					      <div style="text-align: center; color: #00FF00;">
+					      <div style="text-align: center; color: #409eff;">
 					        <span>服务个数</span>
 					      </div>
 					    </template>
-					    <div style="text-align: center; color: #00FF00;">{{ projectDetail.service_number }}</div>
+					    <div style="text-align: center; color: #409eff;">{{ projectDetail.service_number }}</div>
 					  </el-card>
 					  <el-card class="card">
 					     <template #header>
-					       <div style="text-align: center; color: #00FF00;">
+					       <div style="text-align: center; color: #409eff;">
 					         <span>平台个数</span>
 					       </div>
 					     </template>
-					     <div style="text-align: center; color: #00FF00;">{{ projectDetail.plant_number }}</div>
+					     <div style="text-align: center; color: #409eff;">{{ projectDetail.plant_number }}</div>
 					   </el-card>
 					   <el-card class="card">
 					      <template #header>
-					        <div style="text-align: center; color: #00FF00;">
+					        <div style="text-align: center; color: #409eff;">
 					          <span>模块个数</span>
 					        </div>
 					      </template>
-					      <div style="text-align: center; color: #00FF00;">{{ projectDetail.module_number }}</div>
+					      <div style="text-align: center; color: #409eff;">{{ projectDetail.module_number }}</div>
 					    </el-card>
 						<el-card class="card">
 						   <template #header>
-						     <div style="text-align: center;  color: #00FF00;">
+						     <div style="text-align: center;  color: #409eff;">
 						       <span>页面个数</span>
 						     </div>
 						   </template>
-						   <div style="text-align: center; color: #00FF00;">{{ projectDetail.page_number }}</div>
+						   <div style="text-align: center; color: #409eff;">{{ projectDetail.page_number }}</div>
 						 </el-card>
 						 <el-card class="card">
 						    <template #header>
-						      <div style="text-align: center;  color: #00FF00;">
+						      <div style="text-align: center;  color: #409eff;">
 						        <span>元素个数</span>
 						      </div>
 						    </template>
-						    <div style="text-align: center; color: #00FF00;">{{ projectDetail.element_number }}</div>
+						    <div style="text-align: center; color: #409eff;">{{ projectDetail.element_number }}</div>
 						  </el-card>
 						  <el-card class="card">
 						     <template #header>
-						       <div style="text-align: center;  color: #00FF00;">
+						       <div style="text-align: center;  color: #409eff;">
 						         <span>接口个数</span>
 						       </div>
 						     </template>
-						     <div style="text-align: center; color: #00FF00;">{{ projectDetail.interface_number }}</div>
+						     <div style="text-align: center; color: #409eff;">{{ projectDetail.interface_number }}</div>
 						   </el-card>
 						   <el-card class="card">
 						      <template #header>
-						        <div style="text-align: center;  color: #00FF00;">
+						        <div style="text-align: center;  color: #409eff;">
 						          <span>用例个数</span>
 						        </div>
 						      </template>
-						      <div style="text-align: center; color: #00FF00;">{{ projectDetail.case_number }}</div>
+						      <div style="text-align: center; color: #409eff;">{{ projectDetail.case_number }}</div>
 						    </el-card>
 						 <el-card class="card">
 						    <template #header>
-						      <div style="text-align: center;  color: #00FF00;">
+						      <div style="text-align: center;  color: #409eff;">
 						        <span>UI用例数</span>
 						      </div>
 						    </template>
-						    <div style="text-align: center; color: #00FF00;">{{ projectDetail.ui_case_number }}</div>
+						    <div style="text-align: center; color: #409eff;">{{ projectDetail.ui_case_number }}</div>
 						  </el-card>
 						  <el-card class="card" style="width: 120px;">
 						     <template #header>
-						       <div style="text-align: center;  color: #00FF00;">
+						       <div style="text-align: center;  color: #409eff;">
 						         <span>API用例数</span>
 						       </div>
 						     </template>
-						     <div style="text-align: center; color: #00FF00;">{{ projectDetail.api_case_number }}</div>
+						     <div style="text-align: center; color: #409eff;">{{ projectDetail.api_case_number }}</div>
 						   </el-card>
 						   <el-card class="card">
 						      <template #header>
-						        <div style="text-align: center;  color: #00FF00;">
+						        <div style="text-align: center;  color: #409eff;">
 						          <span>步骤个数</span>
 						        </div>
 						      </template>
-						      <div style="text-align: center; color: #00FF00;">{{ projectDetail.step_number }}</div>
+						      <div style="text-align: center; color: #409eff;">{{ projectDetail.step_number }}</div>
 						    </el-card>
 						    <el-card class="card">
 						       <template #header>
-						         <div style="text-align: center;  color: #00FF00;">
+						         <div style="text-align: center;  color: #409eff;">
 						           <span>标签个数</span>
 						         </div>
 						       </template>
-						       <div style="text-align: center; color: #00FF00;">{{ projectDetail.tag_number }}</div>
+						       <div style="text-align: center; color: #409eff;">{{ projectDetail.tag_number }}</div>
 						    </el-card>
 							<el-card class="card">
 							   <template #header>
-							     <div style="text-align: center;  color: #00FF00;">
+							     <div style="text-align: center;  color: #409eff;">
 							       <span>套件个数</span>
 							     </div>
 							   </template>
-							   <div style="text-align: center; color: #00FF00;">{{ projectDetail.suite_number }}</div>
+							   <div style="text-align: center; color: #409eff;">{{ projectDetail.suite_number }}</div>
 							</el-card>
 							<el-card class="card">
 							   <template #header>
-							     <div style="text-align: center;  color: #00FF00;">
+							     <div style="text-align: center;  color: #409eff;">
 							       <span>脚本个数</span>
 							     </div>
 							   </template>
-							   <div style="text-align: center; color: #00FF00;">{{ projectDetail.script_number }}</div>
+							   <div style="text-align: center; color: #409eff;">{{ projectDetail.script_number }}</div>
 							</el-card>
 							<el-card class="card">
 							   <template #header>
-							     <div style="text-align: center;  color: #00FF00;">
+							     <div style="text-align: center;  color: #409eff;">
 							       <span>报告个数</span>
 							     </div>
 							   </template>
-							   <div style="text-align: center; color: #00FF00;">{{ projectDetail.report_number }}</div>
+							   <div style="text-align: center; color: #409eff;">{{ projectDetail.report_number }}</div>
 							</el-card>
 				</el-col>
 			</el-row>

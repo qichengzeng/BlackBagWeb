@@ -417,6 +417,21 @@ export default {
 	deleteSuite(id){
 		return http_request.delete(`/suite/${id}/`)
 	},
+	getTask(id){
+		return http_request.get(`task/${id}/`)
+	},
+	getTasks(params){
+		return http_request.get('task/', {params: params})
+	},
+	createTask(params){
+		return http_request.post('/task/', params)
+	},
+	updateTask(id, params){
+		return http_request.put(`/task/${id}/`, params)
+	},
+	deleteTask(id){
+		return http_request.delete(`/task/${id}/`)
+	},
 	//报告管理模块中的接口
 	getReport(id){
 		return http_request.get(`report/${id}/`)
