@@ -68,9 +68,8 @@
   		<el-table-column label="步骤关键字" prop="key" align="center" width="400px">
   			<template #default="scope">
 				<el-tooltip effect="dark" content="Bottom Center prompts info" placement="bottom">
-					<el-cascader collapse-tags v-model='scope.row.key' :options="actionKeys" :props="editProps" style="width: 100%;"/>
+					<el-cascader collapse-tags v-model='scope.row.key' :options="actionKeys" :props="editProps" style="width: 100%;" filterable/>
 				</el-tooltip>
-				
   			</template>
   		</el-table-column>
   		<el-table-column align="center" width="500px">

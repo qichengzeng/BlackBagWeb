@@ -201,7 +201,7 @@ export default{
 			}
 		},
 		async getCaseLogs(){
-			const response = await this.$api.getCaseLogs({case: this.$route.query.id})
+			const response = await this.$api.getCaseLogs({case: this.$route.query.id, size: 20})
 			if (response.status === 200){
 				this.case_logs = response.data.results
 			}

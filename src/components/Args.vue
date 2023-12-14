@@ -5,7 +5,7 @@
 			<template #default="scope">
 				<el-select v-model="scope.row.type" style="width: 100%;">
 					<template  v-for="value in type_list">
-						<el-option  v-if="(step_type === 3 && scope.$index ===0  && value === 'Obj')|| (step_type === 3 &&scope.$index !=0 && value != 'Obj')" :label="value" :value="value" ></el-option>
+						<el-option  v-if="(step_type === 3 && scope.$index ===0  && value === 'Obj')|| (step_type === 3 &&scope.$index !=0)" :label="value" :value="value" ></el-option>
 						<el-option  v-if="(step_type != 3 && value != 'Obj')" :label="value" :value="value" ></el-option>
 					</template>
 				</el-select>
@@ -18,12 +18,12 @@
 				<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
 				<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
 				<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
-				<el-cascader v-if="scope.row.type ==='Obj' && scope.$index === 0" collapse-tags v-model='scope.row.value' :options="loc_list" :props="editProps" clearable style="width: 100%;"/>
+				<el-cascader v-if="scope.row.type ==='Obj'" collapse-tags v-model='scope.row.value' :options="loc_list" :props="editProps" clearable style="width: 100%;" filterable/>
   			</template>
   		</el-table-column>
   		<el-table-column align="center" width="400px">
 			<template #header>
-				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly">新增</el-button>
+				<el-button :icon="Plus" size="small" type='primary' @click="pushData" :disabled="readOnly">新增</el-button>
 				<el-button :icon="Loading" size="small" type='primary' @click="loadCheck"  v-if='isShowLoadBtn === true'>加载</el-button>
 			</template>
   			<template #default="scope">
@@ -79,8 +79,14 @@ export default{
 		}
 	},
 	methods: {
+		pushData(){
+			const data = JSON.parse(JSON.stringify(this.json_row_data))
+			if (this.keyData.length === 0 && this.step_type === 3){
+				data.type = 'Obj'
+			}
+			this.keyData.push(data)
+		},
 		async getPlantElement(){
-			console.log(this.step_type, 'type')
 			const response = await this.$api.getAllPlantElement({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.loc_list = response.data.results
@@ -88,6 +94,9 @@ export default{
 		},
 		addApiParams(index){
 			const row_data = JSON.parse(JSON.stringify(this.json_row_data))
+			if (this.keyData.length === 0 && this.step_type === 3){
+				row_data.type = 'Obj'
+			}
 			this.keyData.splice(index + 1, 0, row_data)
 		},
 		deleteApiParams(index){
