@@ -140,7 +140,7 @@ export default{
 		editEnv(row_data){
 			this.isAdd = false
 			this.title = '编辑模块'
-			this.getModule()
+			this.getModule(row_data.id)
 			this.editDialogVisible = true
 		},
 		addEnv(){

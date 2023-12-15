@@ -12,7 +12,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-drawer v-model="editDrawerVisible" :title="title" :direction="direction" :show-close='false' :size="500">
+	  <el-drawer v-model="editDrawerVisible" :title="title" :direction="direction" :show-close='false' :size="900">
 		  <el-form :model="PythonSave" label-position='top' label-width="70px">
 			  <el-form-item label="所属模块">
 			  	<el-cascader collapse-tags v-model='PythonSave.module' :options="plant_module_list" :props="editProps" clearable style="width: 100%;"/>
@@ -20,7 +20,16 @@
 			<el-form-item label="函数名称">
 				<el-input v-model="PythonSave.name" autocomplete="off" placeholder="函数名称请与函数方法里的函数名保持一致"/>
 			</el-form-item>
-			<el-form-item label="函数体"></el-form-item>
+			<el-form-item label="函数体">
+				<ul>
+					<li>导入Python自带模块必须在函数内部导入</li>
+					<li>param_obj和log_obj必须是函数最后两个参数且顺序不可颠倒，调用的时候这两个参数不用传递</li>
+					<li>param_obj可以通过setattr(param_obj, name, value)来设置变量</li>
+					<li>log_obj可以通过log_obj.result=1 来设置用例状态，1:成功 2:失败 3:错误</li>
+					<li>log_obj可以通过log_obj.logs.append(formatter_log('error/warning/error/failed/success', msg))来追加用例的日志记录</li>
+					<li></li>
+				</ul>
+			</el-form-item>
 			<BodyEdit v-model='PythonSave.script' lang='python'></BodyEdit>
 		  </el-form>
 		  <template #footer>
@@ -123,7 +132,7 @@ export default{
 				project: '',
 				name: '',
 				module: '',
-				script: 'def functionName():\n    pass'
+				script: 'def functionName(param_obj, log_obj):\n    pass'
 			},
 			role_names: [],
 		}
