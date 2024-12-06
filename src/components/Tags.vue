@@ -51,7 +51,7 @@ export default {
 		this.getEnvs()
 	},
 	computed:{
-		...mapState(['tags', 'user_name', 'projectInfo', 'env_id']),
+		...mapState(['tags', 'user_name', 'projectInfo', 'env_id',]),
 		currentPath() {
 		      return this.$route.path;  
 		},

@@ -37,7 +37,7 @@ export default createStore({
 		  state.user_id = id
 	  },
 	  saveCurPath(state, path){
-	  		  state.cur_path = path
+	  	  state.cur_path = path
 	  },
 	  saveEnvId(state, id){
 		  state.env_id = id

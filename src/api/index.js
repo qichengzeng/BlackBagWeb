@@ -6,7 +6,7 @@ import router from '../router/index.js'
 
 const http_request = axios.create({
     // baseURL: 'http://39.101.141.162:8000',
-	baseURL: 'http://127.0.0.1:9999',
+	baseURL: 'http://127.0.0.1:8000',
 	validateStatus: function(status){
 		return true
 	}
@@ -55,6 +55,22 @@ export default {
 	},
 	deleteEnv(id){
 		return http_request.delete(`/env/env/${id}/`)
+	},
+	// 变量管理接口
+	getPars(params){
+		return http_request.get('/env/params/', {params: params})
+	},
+	getPar(id){
+		return http_request.get(`/env/params/${id}`)
+	},
+	updatePar(id, params){
+		return http_request.put(`/env/params/${id}/`, params)
+	},
+	createPar(params){
+		return http_request.post('/env/params/', params)
+	},
+	deletePar(id){
+		return http_request.delete(`/env/params/${id}/`)
 	},
 	// 服务管理接口
 	getServices(params){
