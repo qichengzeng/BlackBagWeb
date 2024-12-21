@@ -264,8 +264,8 @@ export default {
 	getCheck(){
 		return http_request.get('/test/check/')
 	},
-	getFuncParams(params){
-		return http_request.get('/test/func_params/', {params: params})
+	getSystemFunctionDoc(params){
+		return http_request.get('/test/system_function_doc/', {params: params})
 	},
 	caseRun(params){
 		return http_request.post('/test/run/', params)

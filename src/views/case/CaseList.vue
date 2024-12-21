@@ -86,7 +86,15 @@ export default{
 				},
 				{
 					value: 2,
-					label: 'UI',
+					label: 'WEB UI',
+				},
+				{
+					value: 3,
+					label: 'ANDROID UI',
+				},
+				{
+					value: 4,
+					label: 'IOS UI',
 				},
 			],
 			tag_list: '',

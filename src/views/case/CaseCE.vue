@@ -35,31 +35,73 @@
 				</el-form-item>
 			</div>
 			<div class='interface_info'>
-				<el-divider content-position="left">用例基本信息</el-divider>
-				<el-form :inline="true">
-					<el-form-item label="用例名称">
-						<el-input v-model="caseForm.name"></el-input>
-					</el-form-item>
-					<el-form-item label="用例类型">
-						<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable>
-							<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
-						</el-select>
-					</el-form-item>
-					<el-form-item label="用例标签">
-						<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
-							<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
-						</el-select>
-					</el-form-item>
-					<el-form-item label="所属模块">
-						<el-cascader collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="editProps" clearable  style="width: 100%;"/>
-					</el-form-item>
-				</el-form>
+				<el-divider content-position="left">
+					<b>用例基本信息</b>
+				</el-divider>
+				<el-tabs>
+					<el-tab-pane label="用例基础信息" >
+						<el-form :inline="false">
+							<el-row :gutter="20">
+							    <el-col :span="12">
+									<el-form-item label="用例名称:">
+										<el-input v-model="caseForm.name"></el-input>
+									</el-form-item>
+								</el-col>
+							    <el-col :span="12">
+									<el-form-item label="所属模块:">
+										<el-cascader collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="editProps" clearable  style="width: 100%;"/>
+									</el-form-item>
+								</el-col>
+							</el-row>
+							<el-row :gutter="20">
+								<el-col :span="8">
+									<el-form-item label="用例类型:">
+										<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable>
+											<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+										</el-select>
+									</el-form-item>
+								</el-col>
+								<el-col :span="8">
+									<el-form-item label="用例标签:">
+										<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
+											<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
+										</el-select>
+									</el-form-item>
+								</el-col>
+								<el-col :span="8">
+									<el-form-item label="是否可作为造数用例:">
+										<el-tooltip placement="right" effect="light">
+										    <template #content> 建议正常场景的用例可开启开关用来测试数据构造</template>
+										    <el-icon color='green'><InfoFilled /></el-icon>
+										</el-tooltip>
+										<el-switch v-model="caseForm.is_data_factory" />
+									</el-form-item>
+								</el-col>
+								<el-col :span="8">
+									
+								</el-col>
+							</el-row>
+						</el-form>
+					</el-tab-pane>
+					<el-tab-pane label="用例执行配置">
+						<span>待完成</span>
+						<!-- <ComStep :keyData='caseForm.setup' :actionKeys='actions'></ComStep> -->
+					</el-tab-pane>
+					<el-tab-pane label="用例局部变量">
+						<KeyTable :keyData='caseForm.params' :readOnly='false'></KeyTable>
+					</el-tab-pane>
+					<!-- <el-tab-pane label="用例测试步骤">
+						<ComStep :keyData='caseForm.steps' :actionKeys='actions'></ComStep>
+					</el-tab-pane>
+					<el-tab-pane label="用例后置步骤">
+						<ComStep :keyData='caseForm.teardown' :actionKeys='actions'></ComStep>
+					</el-tab-pane> -->
+				</el-tabs>
 			</div>
-			<el-divider content-position="left">用例详细信息</el-divider>
+			<el-divider content-position="left">
+				<b>测试用例步骤</b>
+			</el-divider>
 			<el-tabs>
-				<el-tab-pane label="用例全局变量" >
-					<KeyTable :keyData='caseForm.params' :readOnly='false'></KeyTable>
-				</el-tab-pane>
 				<el-tab-pane label="用例前置步骤">
 					<ComStep :keyData='caseForm.setup' :actionKeys='actions'></ComStep>
 				</el-tab-pane>
@@ -116,7 +158,15 @@ export default{
 				},
 				{
 					value: 2,
-					label: 'UI',
+					label: 'WEB UI',
+				},
+				{
+					value: 3,
+					label: 'ANDROID UI',
+				},
+				{
+					value: 4,
+					label: 'IOS UI',
 				},
 			],
 			editProps:{
@@ -154,6 +204,7 @@ export default{
 				params: [],
 				setup: [],
 				teardown: [],
+				is_data_factory: false
 			},
 		}
 	},
