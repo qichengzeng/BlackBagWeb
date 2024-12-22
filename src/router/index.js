@@ -149,7 +149,7 @@ const routes = [
 		{
 			path: '/test/caseCreate',
 			name: 'caseCreate',
-			component: () => import(/* webpackChunkName: "caseCE" */ '../views/case/CaseCE.vue'),
+			component: () => import(/* webpackChunkName: "caseCreate" */ '../views/case/CaseCreate.vue'),
 		},
 		{
 			path: '/element/list',

@@ -267,6 +267,9 @@ export default {
 	getSystemFunctionDoc(params){
 		return http_request.get('/test/system_function_doc/', {params: params})
 	},
+	singleRunFunction(params){
+		return http_request.post('/test/run_system_function/', params)
+	},
 	caseRun(params){
 		return http_request.post('/test/run/', params)
 	},

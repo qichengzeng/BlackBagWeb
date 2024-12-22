@@ -15,7 +15,7 @@
 				  </el-tooltip>
 				</span>
 			</template>
-			<Args :keyData='edit_row_data.params' :step_type='step_type'></Args>
+			<Args :keyData='edit_row_data.params' :step_type='step_type' :function_name='edit_row_data.function_name'></Args>
 		</el-tab-pane>
 		<el-tab-pane v-if='step_type === StepType.Request' label="请求头(Headers)" name='api_headers' >
 			<KeyTable :keyData='edit_row_data.api_headers' :loadHeader='loadHeader' :isShowLoadBtn='true'></KeyTable>
@@ -161,6 +161,7 @@ export default{
 				loop: [],
 				until: [],
 				params: [],
+				function_name: '',
 			},
 			edit_row_data: {
 				desc: '',
@@ -176,6 +177,7 @@ export default{
 				loop: [],
 				until: [],
 				params: [],
+				function_name: '',
 			},
 			editProps:{
 				value: 'id',
@@ -272,7 +274,8 @@ export default{
 		async getSystemFunctionDoc(step_type, step_key){
 			const response = await this.$api.getSystemFunctionDoc({step_key: step_key})
 			if (response.status === 200){
-				this.content = response.data.results
+				this.content = response.data.result.doc
+				this.edit_row_data.params = response.data.result.params
 			}
 		},
 		cance(){
@@ -290,7 +293,8 @@ export default{
 		editApiParams(index, row){
 			this.step_type = row.key[0]
 			const step_key = row.key[row.key.length - 1]
-			if (this.step_type === this.StepType.PlatformSystemFunction){
+			console.log(this.edit_row_data.params, 'hehe')
+			if (this.step_type === this.StepType.PlatformSystemFunction && this.edit_row_data.params.length ==0){
 				this.getSystemFunctionDoc(this.step_type, step_key)
 			}
 			if (this.step_type === this.StepType.Request){
@@ -300,6 +304,7 @@ export default{
 				this.keyData[index].step_after = true
 			}
 			this.edit_row_data = JSON.parse(JSON.stringify(this.keyData[index]))
+			this.edit_row_data.function_name = step_key
 			this.edit_index = index
 			this.editDrawerVisible = true
 		},

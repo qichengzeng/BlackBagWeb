@@ -1,45 +1,67 @@
 <template>
-	<el-table :data="keyData">
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="参数类型" prop="type" align="center" width="200px">
-			<template #default="scope">
-				<el-select v-model="scope.row.type" style="width: 100%;">
-					<template  v-for="value in type_list">
-						<el-option  v-if="(step_type === StepType.Selenium && scope.$index ===0  && value === 'Obj')|| (step_type === StepType.Selenium &&scope.$index !=0)" :label="value" :value="value" ></el-option>
-						<el-option  v-if="(step_type != StepType.Selenium && value != 'Obj')" :label="value" :value="value" ></el-option>
-					</template>
-				</el-select>
-			</template>
-		</el-table-column>
-		<el-table-column label="参数值" prop="exp" align="center">
-			<template #default="scope">
-				<el-input v-if="scope.row.type ==='Str'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
-				<el-input v-if="scope.row.type ==='Dynamic'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
-				<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
-				<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
-				<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
-				<el-cascader v-if="scope.row.type ==='Obj'" collapse-tags v-model='scope.row.value' :options="loc_list" :props="editProps" clearable style="width: 100%;" filterable/>
-			</template>
-		</el-table-column>
-		<el-table-column align="center" width="400px">
-			<template #header>
-				<el-button :icon="VideoPause" size="small" type='primary' @click="pushData" :disabled="readOnly">单独运行函数</el-button>
-				<el-button :icon="Loading" size="small" type='primary' @click="loadCheck"  v-if='isShowLoadBtn === true'>加载</el-button>
-				<label></label>
-				<el-tooltip placement="right" effect="light">
-				    <template #content> 鼠标悬浮函数入参Tab标题可查看函数功能介绍</template>
-				    <el-icon color='#409eff' style='float:right'><InfoFilled /></el-icon>
-				</el-tooltip>
-			</template>
-			<template #default="scope">
-			  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>
-			  <el-button :icon="CopyDocument" size="small" type='primary' @click="copyApiParams(scope.$index, scope.row)" :disabled="readOnly" >复制</el-button>
-			  <el-button :icon="Top" @click="topApiParams(scope.$index)" size="small" type="primary" :disabled="readOnly">上移</el-button>
-			  <el-button :icon="Bottom" @click="bottomApiParams(scope.$index)" size="small" type="primary" :disabled="readOnly">下移</el-button>
-			  <el-button :icon="Delete" @click="deleteApiParams(scope.$index)" size="small" type="danger" :disabled="readOnly">删除</el-button>
-			</template>
-		</el-table-column>
-	</el-table>
+	 <el-row>
+	    <el-col :span="16">
+			<el-table :data="keyData" empty-text="该函数无入参">
+					<el-table-column label="序号" width="70" type="index"/>
+					<el-table-column label="参数类型" prop="type" align="center" width="200px">
+						<template #default="scope">
+							<el-select v-model="scope.row.type" style="width: 100%;">
+								<template  v-for="value in type_list">
+									<el-option  v-if="(step_type === StepType.Selenium && scope.$index ===0  && value === 'Obj')|| (step_type === StepType.Selenium &&scope.$index !=0)" :label="value" :value="value" ></el-option>
+									<el-option  v-if="(step_type != StepType.Selenium && value != 'Obj')" :label="value" :value="value" ></el-option>
+								</template>
+							</el-select>
+						</template>
+					</el-table-column>
+					<el-table-column label="参数值" prop="exp" align="center">
+						<template #default="scope">
+							<el-input v-if="scope.row.type ==='Str'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
+							<el-input v-if="scope.row.type ==='Dynamic'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
+							<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
+							<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
+							<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
+							<el-cascader v-if="scope.row.type ==='Obj'" collapse-tags v-model='scope.row.value' :options="loc_list" :props="editProps" clearable style="width: 100%;" filterable/>
+						</template>
+					</el-table-column>
+					<!-- <el-table-column align="center" width="400px">
+						<template #header>
+							<el-button :icon="Loading" size="small" type='primary' @click="loadCheck"  v-if='isShowLoadBtn === true'>加载</el-button>
+						</template>
+						<template #default="scope">
+						  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>
+						  <el-button :icon="CopyDocument" size="small" type='primary' @click="copyApiParams(scope.$index, scope.row)" :disabled="readOnly" >复制</el-button>
+						  <el-button :icon="Top" @click="topApiParams(scope.$index)" size="small" type="primary" :disabled="readOnly">上移</el-button>
+						  <el-button :icon="Bottom" @click="bottomApiParams(scope.$index)" size="small" type="primary" :disabled="readOnly">下移</el-button>
+						  <el-button :icon="Delete" @click="deleteApiParams(scope.$index)" size="small" type="danger" :disabled="readOnly">删除</el-button>
+						</template>
+					</el-table-column> -->
+				</el-table>
+		</el-col>
+	    <el-col :span='8'>
+			<el-row>
+				<el-col :span='24'>
+					<el-button :icon="VideoPause" size="small" type='primary' @click="singleRunFunction" :disabled="readOnly">单独运行函数</el-button>
+					<el-tooltip placement="right" effect="light">
+					    <template #content> 鼠标悬浮函数入参Tab标题可查看函数功能介绍</template>
+					    <el-icon color='#409eff' style='float:right'><InfoFilled /></el-icon>
+					</el-tooltip>
+				</el-col>
+			</el-row>
+			<el-row>
+				<el-col :span='24'>
+					<el-divider style='margin: 14px 0px'/>
+					<el-input
+						class="no-border"
+					    v-model="func_run_result"
+					    autosize
+					    type="textarea"
+						style='height: 400px'
+					    placeholder="点击单独运行函数显示执行结果"
+					  />
+				</el-col>
+			</el-row>
+		</el-col>
+	  </el-row>
 </template>
 
 <script>
@@ -64,7 +86,7 @@ export default{
 			Bottom,
 		}
 	},
-	props: ['keyData', 'step_type'],
+	props: ['keyData', 'step_type', 'function_name'],
 	data() {
 		return {
 			StepType:{
@@ -81,6 +103,7 @@ export default{
 				label: 'name',
 			},
 			loc_list: [],
+			func_run_result: '',
 			type_list: ['Str', 'Int', 'Float', "Bool", "Dynamic", 'Obj'],
 			method: [],
 			json_row_data: {
@@ -92,6 +115,13 @@ export default{
 		}
 	},
 	methods: {
+		async singleRunFunction(){
+			console.log(this.keyData, '11111')
+			const response = await this.$api.singleRunFunction({function_name: this.function_name, params: this.keyData})
+			if (response.status === 200){
+				this.func_run_result = response.data.result
+			}
+		},
 		pushData(){
 			const data = JSON.parse(JSON.stringify(this.json_row_data))
 			if (this.keyData.length === 0 && this.step_type === this.StepType.Selenium){
@@ -144,5 +174,9 @@ export default{
 </script>
 
 <style scoped>
-	
+	:deep(.el-textarea__inner){
+	  border: none;
+	  box-shadow: none;
+	}
+
 </style>
