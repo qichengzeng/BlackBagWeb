@@ -63,7 +63,7 @@
 			  		   </el-tab-pane>
 			  	    <el-tab-pane label="用例测试步骤" name="step_info">
 						<div style="margin-bottom: 20px">
-							<el-button :icon="Plus" size="small" type='primary' @click="handleTabsEdit" style='margin-left:20px'>新增用例步骤</el-button>
+							<el-button :icon="Plus" size="small" type='primary' @click="addStepTab" style='margin-left:20px'>新增用例步骤</el-button>
 						</div>
 						<el-tabs tab-position="left" class="demo-tabs" style='height:calc(100vh - 200px)' v-model="step_active_tab">
 							<el-tab-pane v-for="step, index in caseForm.steps" :key="index" :label="step.desc" :name="index">
@@ -78,53 +78,63 @@
 								  				</el-col>
 								  			    <el-col :span="12">
 								  					<el-form-item label="步骤关键字:">
-														<el-cascader collapse-tags v-model='step.key' :options="actions" :props="editProps" style="width: 100%;" filterable @change="editApiParams(scope.$index, scope.row)"/>
+														<el-cascader collapse-tags v-model='step.key' :options="actions" :props="editProps" style="width: 100%;" filterable @change="actionChange(index, step.key)"/>
 								  					</el-form-item>
-								  				</el-col>
-								  			</el-row>
-								  			<el-row :gutter="20">
-								  				<el-col :span="8">
-								  					<el-form-item label="用例类型:">
-								  						<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable>
-								  							<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
-								  						</el-select>
-								  					</el-form-item>
-								  				</el-col>
-								  				<el-col :span="8">
-								  					<el-form-item label="用例标签:">
-								  						<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
-								  							<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
-								  						</el-select>
-								  					</el-form-item>
-								  				</el-col>
-								  				<el-col :span="8">
-								  					<el-form-item label="是否可作为造数用例:">
-								  						<el-tooltip placement="right" effect="light">
-								  						    <template #content> 建议正常场景的用例可开启开关用来测试数据构造</template>
-								  						    <el-icon color='green'><InfoFilled /></el-icon>
-								  						</el-tooltip>
-								  						<el-switch v-model="caseForm.is_data_factory" />
-								  					</el-form-item>
-								  				</el-col>
-								  				<el-col :span="8">
-								  					
 								  				</el-col>
 								  			</el-row>
 								  		</el-form>
+										<el-tabs class="demo-tabs" v-model='args_active_tab'>
+											<el-tab-pane name='Args' v-if='step.key[0] === StepType.PlatformSystemFunction || step.key[0] === StepType.Selenium || step.key[0] ===StepType.UserCustomizeFunction'>
+												<template #label>
+													<span class="custom-tabs-label">
+													  <el-tooltip effect="light">
+														  <template #content>
+															  <el-row v-for='params_txt in step.function_desc'>
+															  	 <el-text type='primary'>{{ params_txt }}</el-text>
+															  </el-row>
+														  </template>
+														  <span>函数入参</span>
+														  <el-icon style="top: 2.3px; left: 2px"><Warning /></el-icon>
+													  </el-tooltip>
+													</span>
+												</template>
+												<Args :keyData='step.params' :step_type='step.key[0]' :function_name='step.key[step.key.length - 1]'></Args>
+											</el-tab-pane>
+											<el-tab-pane v-if='step_type === StepType.Request' label="请求头(Headers)" name='api_headers' >
+												<KeyTable :keyData='edit_row_data.api_headers' :loadHeader='loadHeader' :isShowLoadBtn='true'></KeyTable>
+											</el-tab-pane>
+											<el-tab-pane v-if='step_type === StepType.Request' label="查询参数(Params)" name='api_params' >
+												<KeyTable :keyData='edit_row_data.api_params' :readOnly='false' :loadHeader='loadParams' :isShowLoadBtn='true'></KeyTable>
+											</el-tab-pane>
+											<el-tab-pane label="请求体(Body)" name='api_body' v-if="step_type === StepType.Request">
+												<el-radio-group v-model="edit_row_data.body_type">
+													<el-radio label="json">json</el-radio>
+													<el-radio label="data">data</el-radio>
+												</el-radio-group>
+												<BodyEdit v-model='edit_row_data.api_body' :isShowLoadBtn='true' :loadBody="loadBody"></BodyEdit>
+											</el-tab-pane>
+											<el-tab-pane label="数据提取(Extract)" name='extract'>
+												<Extract v-if="step_type === StepType.Request" :keyData='step.extract' :readOnly='false' :isShowLoadBtn='true' :loadExtract="loadExtract"></Extract>
+												<FuncExtract  v-if="step_type != StepType.Request" :keyData='step.extract' :readOnly='false'></FuncExtract>
+											</el-tab-pane>
+										</el-tabs>
 								  	</el-tab-pane>
-								  	<el-tab-pane label="用例执行配置">
-								  		<span>待完成</span>
-								  		<!-- <ComStep :keyData='caseForm.setup' :actionKeys='actions'></ComStep> -->
+								  	<el-tab-pane label="步骤执行条件设置" name='Condition'>
+								  		<el-tabs :tab-position="position" class="demo-tabs" v-model='condition_tab'>
+								  			<el-tab-pane name='If' label="执行条件(If)" >
+								  				<IsRun :keyData='step.run' :readOnly='false'></IsRun>
+								  			</el-tab-pane>
+								  			<el-tab-pane name='For' label="循环执行(For)" >
+								  				<Loop :keyData='step.loop' :readOnly='false'></Loop>
+								  			</el-tab-pane>
+								  			<el-tab-pane name='While' label="一直执行(While)" >
+								  				<Until :keyData='step.until' :readOnly='false' :step_after='step.step_after'></Until>
+								  			</el-tab-pane>
+								  		</el-tabs>
 								  	</el-tab-pane>
-								  	<el-tab-pane label="用例局部变量">
-								  		<KeyTable :keyData='caseForm.params' :readOnly='false'></KeyTable>
-								  	</el-tab-pane>
-								  	<!-- <el-tab-pane label="用例测试步骤">
-								  		<ComStep :keyData='caseForm.steps' :actionKeys='actions'></ComStep>
-								  	</el-tab-pane>
-								  	<el-tab-pane label="用例后置步骤">
-								  		<ComStep :keyData='caseForm.teardown' :actionKeys='actions'></ComStep>
-								  	</el-tab-pane> -->
+									<el-tab-pane name='check' label="步骤断言设置">
+										<Check :keyData='step.check' :readOnly='false' :isShowLoadBtn='true' :loadCheck="loadCheck"></Check>
+									</el-tab-pane>
 								  </el-tabs>
 								  <template #label>
 									  <span style='text-align: left'>
@@ -170,7 +180,10 @@ import BodyEdit from '../../components/BodyEdit.vue'
 import KeyTable from '../../components/KeyTable.vue'
 import Extract from '../../components/Extract.vue'
 import Check from '../../components/Check.vue'
-import ComStep from '../../components/ComStep.vue'
+import Args from '../../components/Args.vue'
+import IsRun from '../../components/IsRun.vue'
+import Loop from '../../components/Loop.vue'
+import Until from '../../components/Until.vue'
 
 export default{
 	setup() {
@@ -190,12 +203,25 @@ export default{
 		KeyTable,
 		Extract,
 		Check,
-		ComStep,
+		Extract,
+		Args,
+		IsRun,
+		Loop,
+		Until,
 	},
 	data() {
 		return {
+			StepType:{
+				PlatformSystemFunction: -1,   
+				UserCustomizeFunction: 1,     
+				Request: 1,                  
+				Selenium: 2,                  
+				ComStep:3,                 
+				UserCustomizeScript: 4
+			},
 			active_tab: 'case_info',
 			step_active_tab: 0, //步骤Tab默认的Tab名称
+			args_active_tab: '', //关键字对应的默认Tab
 			case_logs: [],
 			editDrawerVisible: false,
 			caseType:[
@@ -217,7 +243,7 @@ export default{
 				},
 			],
 			editProps:{
-				emitPath: false,
+				emitPath: true,
 				value: 'id',
 				label: 'name',
 			},
@@ -254,8 +280,9 @@ export default{
 				run: [],//是否执行参数
 				loop: [],//循环执行参数
 				until: [],
-				params: [],//用例局部变量
+				params: [],//函数入参
 				function_name: '', //函数名称
+				function_desc: '', //函数说明文档
 			},
 			caseForm:{
 				project: '',
@@ -265,7 +292,7 @@ export default{
 				type: '',
 				tag: '',
 				steps: [],
-				params: [],
+				params: [],//用例局部变量
 				is_data_factory: false
 			},
 		}
@@ -274,7 +301,32 @@ export default{
 		...mapState(['projectInfo', 'env_id']),
 	},
 	methods: {
-		handleTabsEdit(tag_name, action){
+		//关键字步骤值改变时回调函数
+		actionChange(index, key){
+			const step_type = key[0] //获取步骤的类型
+			const step_key = key[key.length - 1]  //获取步骤的关键字
+			if (step_type === this.StepType.PlatformSystemFunction){
+				this.getSystemFunctionDoc(index, step_key)
+			}
+			// if (this.step_type === this.StepType.Request){
+			// 	this.api_id = row.key[row.key.length - 1]
+			// }
+			// if (!this.keyData[index].step_after){
+			// 	this.keyData[index].step_after = true
+			// }
+			// this.edit_row_data = JSON.parse(JSON.stringify(this.keyData[index]))
+			// this.edit_row_data.function_name = step_key
+		},
+		async getSystemFunctionDoc(index, step_key){
+			const response = await this.$api.getSystemFunctionDoc({step_key: step_key})
+			if (response.status === 200){
+				this.caseForm.steps[index].function_desc = response.data.result.doc
+				this.caseForm.steps[index].params = response.data.result.params
+				this.args_active_tab = 'Args'
+			}
+		},
+		//增加一个步骤
+		addStepTab(){
 			this.caseForm.steps.push(JSON.parse(JSON.stringify(this.step_params)))
 		},
 		look_logs(){
@@ -354,6 +406,7 @@ export default{
 		this.getPlantModule()
 		this.getActions()
 		this.getTags()
+		this.addStepTab()
 	}
 }
 

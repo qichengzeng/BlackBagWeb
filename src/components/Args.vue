@@ -3,6 +3,11 @@
 	    <el-col :span="16">
 			<el-table :data="keyData" empty-text="该函数无入参">
 					<el-table-column label="序号" width="70" type="index"/>
+					<el-table-column label="参数名" prop="type" align="center" width="200px">
+						<template #default="scope">
+							<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.params_name" disabled></el-input>
+						</template>
+					</el-table-column>
 					<el-table-column label="参数类型" prop="type" align="center" width="200px">
 						<template #default="scope">
 							<el-select v-model="scope.row.type" style="width: 100%;">
@@ -47,9 +52,9 @@
 					</el-tooltip>
 				</el-col>
 			</el-row>
-			<el-row>
+			<el-row style='background-color: white;'>
 				<el-col :span='24'>
-					<el-divider style='margin: 14px 0px'/>
+					<el-divider style='margin: 15px 0px'/>
 					<el-input
 						class="no-border"
 					    v-model="func_run_result"
