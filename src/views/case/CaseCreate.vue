@@ -65,8 +65,8 @@
 						<div style="margin-bottom: 20px">
 							<el-button :icon="Plus" size="small" type='primary' @click="handleTabsEdit" style='margin-left:20px'>新增用例步骤</el-button>
 						</div>
-						<el-tabs tab-position="left" class="demo-tabs" style='height:calc(100vh - 200px)'>
-							<el-tab-pane v-for="step, index in caseForm.steps" :key="step.desc" :label="step.desc" :name="step.name">
+						<el-tabs tab-position="left" class="demo-tabs" style='height:calc(100vh - 200px)' v-model="step_active_tab">
+							<el-tab-pane v-for="step, index in caseForm.steps" :key="index" :label="step.desc" :name="index">
 								  <el-tabs>
 								  	<el-tab-pane label="步骤基础信息" >
 								  		<el-form :inline="false">
@@ -77,8 +77,8 @@
 								  					</el-form-item>
 								  				</el-col>
 								  			    <el-col :span="12">
-								  					<el-form-item label="所属模块:">
-								  						<el-cascader collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="editProps" clearable  style="width: 100%;"/>
+								  					<el-form-item label="步骤关键字:">
+														<el-cascader collapse-tags v-model='step.key' :options="actions" :props="editProps" style="width: 100%;" filterable @change="editApiParams(scope.$index, scope.row)"/>
 								  					</el-form-item>
 								  				</el-col>
 								  			</el-row>
@@ -195,6 +195,7 @@ export default{
 	data() {
 		return {
 			active_tab: 'case_info',
+			step_active_tab: 0, //步骤Tab默认的Tab名称
 			case_logs: [],
 			editDrawerVisible: false,
 			caseType:[
