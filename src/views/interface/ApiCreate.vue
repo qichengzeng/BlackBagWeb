@@ -15,50 +15,49 @@
 			  </template>
 			  <el-form :model="caseForm" style='margin:0'>
 			  	<el-tabs v-model="active_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-			  	    <el-tab-pane label="接口基础信息" name="api_info">
-			  			   <el-form :inline="false">
-			  			   	<el-row :gutter="20">
-			  			   	    <el-col :span="10">
-			  			   			<el-form-item label="接口名称:">
-			  			   				<el-input v-model="apiForm.name"></el-input>
-			  			   			</el-form-item>
-			  			   		</el-col>
-			  			   	    <el-col :span="4">
-			  			   			<el-form-item label="所属服务:">
-			  			   				<el-select v-model="apiForm.service" clearable>
-			  			   					<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
-			  			   				</el-select>
-			  			   			</el-form-item>
-			  			   		</el-col>
-								<el-col :span="10">
-									<el-form-item label="所属模块:">
-										<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="editProps" clearable  style="width: 100%;"/>
-									</el-form-item>
-								</el-col>
-			  			   	</el-row>
-			  			   	<el-row :gutter="20">
-			  			   		<el-col :span="3">
-									<el-form-item label="请求方法:">
-										<el-select v-model="apiForm.method" clearable>
-											<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
-										</el-select>
-									</el-form-item>
-			  			   		</el-col>
-			  			   		<el-col :span="16">
-			  			   			<el-form-item label="接口地址:">
-			  			   				<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
-			  			   			</el-form-item>
-			  			   		</el-col>
-			  			   		<el-col :span="5">
-			  			   			<el-form-item label="请求头">
-			  			   				<el-select v-model="apiForm.headers" @change='setHeaderValue'>
-			  			   					<el-option v-for="header_obj in header_list" :label='header_obj.name' :value="header_obj.id" />
-			  			   				</el-select>
-			  			   			</el-form-item>
-			  			   		</el-col>
-			  			   	</el-row>
-			  			   </el-form>
-			  		   </el-tab-pane>
+			  	    <el-tab-pane label="接口基础信息" name="api_base_info">
+						<el-row :gutter="20">
+							<el-col :span="12">
+								<el-form-item label="接口名称:">
+									<el-input v-model="apiForm.name"></el-input>
+								</el-form-item>
+							</el-col>
+							<el-col :span="12">
+								<el-form-item label="所属模块:">
+									<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="editProps" clearable  style="width: 100%;"/>
+								</el-form-item>
+							</el-col>
+						</el-row>
+						<el-row :gutter="20">
+							<el-col :span="4">
+								<el-form-item label="所属服务:">
+									<el-select v-model="apiForm.service" clearable>
+										<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<el-col :span="4">
+								<el-form-item label="请求方法:">
+									<el-select v-model="apiForm.method" clearable>
+										<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<el-col :span="12">
+								<el-form-item label="接口地址:">
+									<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
+								</el-form-item>
+							</el-col>
+							<el-col :span="4">
+								<el-form-item label="请求头:">
+									<el-select v-model="apiForm.headers" @change='setHeaderValue'>
+										<el-option v-for="header_obj in header_list" :label='header_obj.name' :value="header_obj.id" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+						</el-row>
+						<el-tab-pane label="接口请求信息" name="api_request_info"></el-tab-pane>
+			  		</el-tab-pane>
 			  	</el-tabs>
 			  </el-form>
 			</el-page-header>
@@ -110,7 +109,7 @@ export default{
 				'PUT',
 				'DELETE',
 			],
-			active_tab: 'api_info',
+			active_tab: 'api_base_info',
 			step_active_tab: 0, //步骤Tab默认的Tab名称
 			editProps:{
 				emitPath: true,
