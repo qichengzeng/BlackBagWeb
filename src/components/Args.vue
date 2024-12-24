@@ -1,5 +1,5 @@
 <template>
-	 <el-row>
+	 <el-row style='background-color: white;'>
 	    <el-col :span="16">
 			<el-table :data="keyData" empty-text="该函数无入参">
 					<el-table-column label="序号" width="70" type="index"/>
@@ -42,10 +42,10 @@
 					</el-table-column> -->
 				</el-table>
 		</el-col>
-	    <el-col :span='8'>
+	    <el-col :span='8' style='margin-top: 10px;'>
 			<el-row>
 				<el-col :span='24'>
-					<el-button :icon="VideoPause" size="small" type='primary' @click="singleRunFunction" :disabled="readOnly">单独运行函数</el-button>
+					<el-button :icon="VideoPause" size="small" type='primary' @click="singleRunFunction" :disabled="readOnly">单独调试函数</el-button>
 					<el-tooltip placement="right" effect="light">
 					    <template #content> 鼠标悬浮函数入参Tab标题可查看函数功能介绍</template>
 					    <el-icon color='#409eff' style='float:right'><InfoFilled /></el-icon>
@@ -54,14 +54,13 @@
 			</el-row>
 			<el-row style='background-color: white;'>
 				<el-col :span='24'>
-					<el-divider style='margin: 15px 0px'/>
+					<el-divider style='margin: 5px 0px'/>
 					<el-input
 						class="no-border"
 					    v-model="func_run_result"
-					    autosize
 					    type="textarea"
-						style='height: 400px'
-					    placeholder="点击单独运行函数显示执行结果"
+						:rows="22"
+					    placeholder="点击单独调试函数显示执行结果"
 					  />
 				</el-col>
 			</el-row>
