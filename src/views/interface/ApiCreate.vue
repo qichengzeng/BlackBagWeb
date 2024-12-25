@@ -55,8 +55,18 @@
 									</el-select>
 								</el-form-item>
 							</el-col>
+							<div class='api_request_info'>
+								<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+									<el-tab-pane label="Headers" name="headers"></el-tab-pane>
+									<el-tab-pane label="Params" name="params"></el-tab-pane>
+									<el-tab-pane label="Json" name="json">
+										<Json :tableData='apiForm.json'></Json>
+									</el-tab-pane>
+									<el-tab-pane label="Data" name="data"></el-tab-pane>
+								</el-tabs>
+							</div>
 						</el-row>
-						<el-tab-pane label="接口请求信息" name="api_request_info"></el-tab-pane>
+						<el-tab-pane label="接口执行配置" name="api_run_config"></el-tab-pane>
 			  		</el-tab-pane>
 			  	</el-tabs>
 			  </el-form>
@@ -76,6 +86,7 @@ import Args from '../../components/Args.vue'
 import IsRun from '../../components/IsRun.vue'
 import Loop from '../../components/Loop.vue'
 import Until from '../../components/Until.vue'
+import Json from '../../components/Json.vue'
 
 export default{
 	setup() {
@@ -100,6 +111,7 @@ export default{
 		IsRun,
 		Loop,
 		Until,
+		Json,
 	},
 	data() {
 		return {
@@ -110,7 +122,7 @@ export default{
 				'DELETE',
 			],
 			active_tab: 'api_base_info',
-			step_active_tab: 0, //步骤Tab默认的Tab名称
+			active_request_tab: 'json',
 			editProps:{
 				emitPath: true,
 				value: 'id',
@@ -130,9 +142,9 @@ export default{
 				url: '',
 				method: '',
 				service: '',
-				headers: '',
-				json: '',
-				data: '',
+				headers: [],
+				json: [],
+				data: [],
 				body: '',
 				params: [],
 				extract: [],
