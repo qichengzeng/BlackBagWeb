@@ -8,9 +8,7 @@
 			  </template>
 			  <template #extra>
 			    <div class="flex items-center">
-			      <el-button v-if="$route.name === 'caseEdit'" type="primary" @click="run">执行</el-button>
-			      <el-button v-if="$route.name === 'caseEdit'" type="primary" @click="look_logs">查看</el-button>
-			      <el-button type="primary" @click='saveCase' style='margin-right:30px'>保存</el-button>
+			      <el-button type="primary" @click='saveCase' style='margin-right:30px' >保存</el-button>
 			    </div>
 			  </template>
 			  <el-form :model="caseForm" style='margin:0'>
