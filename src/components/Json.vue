@@ -1,9 +1,9 @@
 <template>
-	<el-table :data="tableData" row-key="id" :default-expand-all='default_expand_all' :row-style="rowStyle">
-		<el-table-column width="60" align="center"></el-table-column>
+	<el-table :data="tableData" row-key="id" :default-expand-all='default_expand_all'>
+		<el-table-column width="30" align="center"></el-table-column>
 		<el-table-column label="参数名" prop="name" align="center" width="300px">
 			<template #default="scope">
-				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.name" placeholder="请输入参数名称"></el-input>
+				<el-input style="box-sizing: border-box;" v-model="scope.row.name" placeholder="请输入参数名称"></el-input>
 			</template>
 		</el-table-column>
 		<el-table-column label="参数类型" prop="type" align="center" width="200px">
@@ -25,7 +25,7 @@
 				<el-cascader v-if="scope.row.type ==='Obj'" collapse-tags v-model='scope.row.value' :options="loc_list" :props="editProps" clearable style="width: 100%;" filterable/>
 			</template>
 		</el-table-column>
-		<el-table-column label="参数描述" prop="desc" align="center" min-width="500px" >
+		<el-table-column label="参数描述" prop="desc" align="center" min-width="500px" :show-overflow-tooltip='show_overflow_tooltip'>
 			<template #default="scope">
 				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.desc" placeholder="请输入参数描述"></el-input>
 			</template>
@@ -41,10 +41,10 @@
 			</template>
 			<template #default="scope">
 			  <el-tooltip content="新增">
-				  <el-button v-if="scope.row.type !='Dict' && scope.row.type != 'List'" :icon="Plus" size="small" @click="addJsonParams(scope.$index)"></el-button>
+				  <el-button v-if="scope.row.type !='Dict' && scope.row.type != 'List'" :icon="Plus" size="small" @click="addJsonParams(scope.$index, scope.row)"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="新增子字段">
-				  <el-button v-if="scope.row.type === 'Dict' || scope.row.type === 'List'" :icon="Connection" size="small" @click="addSubJsonParams(scope.$index)"></el-button>
+				  <el-button v-if="scope.row.type === 'Dict' || scope.row.type === 'List'" :icon="Connection" size="small" @click="addSubJsonParams(scope.$index, scope.row)"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="删除">
 				  <el-button :icon="Delete" @click="deleteJsonParams(scope.$index)" size="small"></el-button>
@@ -78,6 +78,7 @@ export default{
 	props: ['tableData'],
 	data() {
 		return {
+			show_overflow_tooltip: true,
 			editProps:{
 				emitPath: false,
 				value: 'id',
@@ -90,7 +91,6 @@ export default{
 				desc: '', //参数描述
 				type: 'Str',//参数类型
 				value: '' ,//参数值
-				level: 1,//层级
 			},
 			type_list: ['Str', 'Int', 'Float', "Bool", 'Dict', 'List', 'Dynamic'],
 			method: [],
@@ -98,30 +98,55 @@ export default{
 		}
 	},
 	methods: {
-		rowStyle({row, rowIndex}){
-			let styleJson = {}
-			const space = row.level * 20
-			styleJson = {
-				'margin-left': space.toString() + 'px;'
-			}
-			return styleJson
+		findParentAndIndex(data, childData) {
+		  for (let i = 0; i < data.length; i++) {
+		    const item = data[i];
+		    if (item.children && item.children.length > 0) {
+		      const result = findInChildren(item.children, childData);
+		      if (result) {
+		        return {
+		          parentRow: item,
+		          index: result.index
+		        };
+		      }
+		    }
+		    if (item.id === childData.id) {
+		      return {
+		        parentRow: item,
+		        index: i
+		      };
+		    }
+		  }
+		  return null;
 		},
 		pushJsonParams(){
 			this.tableData.push(JSON.parse(JSON.stringify(this.json_params)))
 		},
-		addJsonParams(index){
-			this.tableData.splice(index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
-		},
-		addSubJsonParams(index){
+		addJsonParams(index, row){
 			this.json_params.id = this.json_params.id + 1
-			if (this.tableData[index].hasOwnProperty("children")){
-				this.tableData[index].children.push(JSON.parse(JSON.stringify(this.json_params)))
+			const obj = this.findParentAndIndex(this.tableData, row)
+			if (obj.parentRow === this.tableData){
+				this.tableData.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
 			}else{
-				this.json_params.level = this.json_params.level + 1
-				this.tableData[index].children = []
-				this.tableData[index].children.push(JSON.parse(JSON.stringify(this.json_params)))
-				
+				obj.parentRow.children.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
 			}
+		},
+		addSubJsonParams(index, row){
+			this.json_params.id = this.json_params.id + 1
+			const parentRow = this.findParentAndIndex(this.tableData, row)
+			if (parentRow === this.tableData){
+				row.children = []
+				row.children.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
+				
+			}else{
+				if (parentRow.hasOwnProperty("children")){
+					obj.parentRow.children.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
+				}else{
+					obj.parentRow.children = []
+					obj.parentRow.children.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
+				}
+			}
+			
 		},
 		async singleRunFunction(){
 			const response = await this.$api.singleRunFunction({function_name: this.function_name, params: this.keyData})
