@@ -1,7 +1,6 @@
 <template>
-	<el-table :data="tableData" row-key="id">
-		<el-table-column label="序号" width="60" align="center" type='index'>
-		</el-table-column>
+	<el-table :data="tableData" row-key="id" :default-expand-all='default_expand_all' :row-style="rowStyle">
+		<el-table-column width="60" align="center"></el-table-column>
 		<el-table-column label="参数名" prop="name" align="center" width="300px">
 			<template #default="scope">
 				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.name" placeholder="请输入参数名称"></el-input>
@@ -91,12 +90,22 @@ export default{
 				desc: '', //参数描述
 				type: 'Str',//参数类型
 				value: '' ,//参数值
+				level: 1,//层级
 			},
 			type_list: ['Str', 'Int', 'Float', "Bool", 'Dict', 'List', 'Dynamic'],
 			method: [],
+			default_expand_all: true
 		}
 	},
 	methods: {
+		rowStyle({row, rowIndex}){
+			let styleJson = {}
+			const space = row.level * 20
+			styleJson = {
+				'margin-left': space.toString() + 'px;'
+			}
+			return styleJson
+		},
 		pushJsonParams(){
 			this.tableData.push(JSON.parse(JSON.stringify(this.json_params)))
 		},
@@ -108,13 +117,13 @@ export default{
 			if (this.tableData[index].hasOwnProperty("children")){
 				this.tableData[index].children.push(JSON.parse(JSON.stringify(this.json_params)))
 			}else{
+				this.json_params.level = this.json_params.level + 1
 				this.tableData[index].children = []
 				this.tableData[index].children.push(JSON.parse(JSON.stringify(this.json_params)))
 				
 			}
 		},
 		async singleRunFunction(){
-			console.log(this.keyData, '11111')
 			const response = await this.$api.singleRunFunction({function_name: this.function_name, params: this.keyData})
 			if (response.status === 200){
 				if (response.data.result){
