@@ -171,8 +171,6 @@ export default{
 	},
 	created() {
 		this.getPlantElement()
-		this.tableData.push(this.json_params)
-		console.log(this.tableData, '22')
 	}
 }
 
