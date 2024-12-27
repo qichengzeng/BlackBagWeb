@@ -100,7 +100,7 @@ export default{
 	},
 	methods: {
 		computedStyle(row){
-			const width = 300 - row.level * 20
+			const width = 250 - row.level * 20
 			return {
 				"box-sizing": "border-box",
 				"float": "right",
@@ -142,14 +142,13 @@ export default{
 		},
 		addSubJsonParams(index, row){
 			this.json_params.id  = this.json_params.id + 1
-			this.json_params.level = this.json_params.level + 1
+			this.json_params.level = row.level + 1
 			if (row.hasOwnProperty("children")){
 				row.children.splice(index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
 			}else{
 				row.children = []
 				row.children.splice(index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
 			}	
-			console.log(this.tableData, '111')
 		},
 		async singleRunFunction(){
 			const response = await this.$api.singleRunFunction({function_name: this.function_name, params: this.keyData})
