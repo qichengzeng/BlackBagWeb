@@ -1,9 +1,39 @@
 <template>
+	<el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body'>
+	    <el-input
+	        v-model="edit_row.explain"
+	        autosize
+	        type="textarea"
+	        placeholder="请输入参数说明"
+	      />
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button type="primary" @click="saveExplainValue">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
+	<el-dialog v-model="exampleVisible" title="编辑参数示例" width="500" append-to-body='append_to_body'>
+	    <el-input
+	        v-model="edit_row.example"
+	        autosize
+	        type="textarea"
+	        placeholder="请输入参数示例"
+	      />
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button type="primary" @click="saveExampleValue">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
 	<el-table :data="tableData" row-key="id" :default-expand-all='default_expand_all'>
-		<!-- <el-table-column width="50" align="center"></el-table-column> -->
-		<el-table-column label="参数名" prop="name" align="center" width="300px">
+		<el-table-column label="参数名" prop="name" align="center" width="390px">
 			<template #default="scope">
 				<el-input :style="computedStyle(scope.row)" v-model="scope.row.name" placeholder="请输入参数名称"></el-input>
+			</template>
+		</el-table-column>
+		<el-table-column width="60" align="center" label="必填" prop='is_required'>
+			<template #default="scope">
+				<el-checkbox :v-model="scope.row.is_required" :checked='scope.row.is_required'/>
 			</template>
 		</el-table-column>
 		<el-table-column label="参数类型" prop="type" align="center" width="150px">
@@ -15,7 +45,7 @@
 				</el-select>
 			</template>
 		</el-table-column>
-		<el-table-column label="参数值" prop="value" align="center" width="400px">
+		<el-table-column label="参数值" prop="value" align="center" width="300px">
 			<template #default="scope">
 				<el-input v-if="scope.row.type ==='Str'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" placeholder="请输入参数值"></el-input>
 				<el-input v-if="scope.row.type ==='Dynamic'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" placeholder="请输入预期值"></el-input>
@@ -25,12 +55,25 @@
 				<el-cascader v-if="scope.row.type ==='Obj'" collapse-tags v-model='scope.row.value' :options="loc_list" :props="editProps" clearable style="width: 100%;" filterable/>
 			</template>
 		</el-table-column>
-		<el-table-column label="参数描述" prop="desc" align="center" min-width="500px" :show-overflow-tooltip='show_overflow_tooltip'>
+		<el-table-column label="参数说明" prop="explain" align="center" min-width="300px" :show-overflow-tooltip='show_overflow_tooltip'>
 			<template #default="scope">
-				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.desc" placeholder="请输入参数描述"></el-input>
+				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.explain" placeholder="请输入参数说明">
+					 <template #append>
+					    <el-button :icon="EditPen" @click="setExplainValue(scope.row)" />
+					 </template>
+				</el-input>
 			</template>
 		</el-table-column>
-		<el-table-column align="left" width="200px">
+		<el-table-column label="参数示例" prop="example" align="center" min-width="300px" :show-overflow-tooltip='show_overflow_tooltip'>
+			<template #default="scope">
+				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.example" placeholder="请输入参数示例">
+					<template #append>
+					       <el-button :icon="EditPen" @click="setExampleValue(scope.row)"/>
+					</template>
+				</el-input>
+			</template>
+		</el-table-column>
+		<el-table-column align="left" width="120px">
 			<template #header>
 				 <el-tooltip content="新增">
 					 <el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
@@ -47,7 +90,7 @@
 				  <el-button v-if="scope.row.type === 'Dict' || scope.row.type === 'List'" :icon="Connection" size="small" @click="addSubJsonParams(scope.$index, scope.row)"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="删除">
-				  <el-button :icon="Delete" @click="deleteJsonParams(scope.$index)" size="small"></el-button>
+				  <el-button :icon="Delete" @click="delJsonParams(scope.$index, scope.row)" size="small"></el-button>
 			  </el-tooltip>
 			</template>
 		</el-table-column>
@@ -58,6 +101,7 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, UploadFilled} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
+
 
 export default{
 	computed:{
@@ -78,6 +122,10 @@ export default{
 	props: ['tableData'],
 	data() {
 		return {
+			append_to_body: true,
+			exampleVisible: false,
+			explainVisible: false,
+			edit_row: {},
 			show_overflow_tooltip: true,
 			editProps:{
 				emitPath: false,
@@ -86,9 +134,11 @@ export default{
 			},
 			loc_list: [],
 			json_params:{
-				id: 1,
+				id: 0,
+				is_required: true, //是否必填
 				name: '' ,//参数名称
-				desc: '', //参数描述
+				explain: '', //参数说明
+				example: '',//参数示例
 				type: 'Str',//参数类型
 				value: '' ,//参数值
 				level: 0,
@@ -100,54 +150,87 @@ export default{
 	},
 	methods: {
 		computedStyle(row){
-			const width = 250 - row.level * 20
+			const width = 350 - row.level * 20
 			return {
 				"box-sizing": "border-box",
 				"float": "right",
 				"width": width.toString() + 'px'
 			}
 		},
-		findParentAndIndex(data, childData) {
-		  for (let i = 0; i < data.length; i++) {
-		    const item = data[i];
-		    if (item.children && item.children.length > 0) {
-		      const result = findInChildren(item.children, childData);
-		      if (result) {
-		        return {
-		          parentRow: item,
-		          index: result.index
-		        };
-		      }
+		setExplainValue(row){
+			this.explainVisible = true
+			this.edit_row = row
+		},
+		saveExplainValue(){
+			this.explainVisible = false
+			this.edit_row = {}
+		},
+		setExampleValue(row){
+			this.exampleVisible = true
+			this.edit_row = row
+		},
+		saveExampleValue(){
+			this.exampleVisible = false
+			this.edit_row = {}
+		},
+		_addJsonParams(data, index, row, add_row) {
+			for (let index = 0; index < data.length; index++) {
+				const item = data[index]
+				if(item.id === row.id){
+					//非顶层数据
+					if(data.children){
+						data.children.splice(index + 1, 0, add_row)
+					}else{
+						data.splice(index + 1, 0, add_row)
+					}
+				}else{
+					if(item.children && item.children.length > 0) {
+						this._addJsonParams(item.children, index, row, add_row)
+					}
+				}
 		    }
-		    if (item.id === childData.id) {
-		      return {
-		        parentRow: item,
-		        index: i
-		      };
+		},
+		_delJsonParams(data, index, row) {
+			for (let index = 0; index < data.length; index++) {
+				const item = data[index]
+				console.log(item, 'data', row)
+				if(item.id === row.id){
+					//非顶层数据
+					if(data.children){
+						data.children.splice(index, 1)
+						return;
+					}else{
+						data.splice(index, 1)
+						return;
+					}
+				}else{
+					if(item.children && item.children.length > 0) {
+						this._delJsonParams(item.children, index, row)
+					}
+				}
 		    }
-		  }
-		  return null;
 		},
 		pushJsonParams(){
+			this.json_params.id = this.json_params.id + 1
+			this.json_params.level = 0
 			this.tableData.push(JSON.parse(JSON.stringify(this.json_params)))
+		},
+		delJsonParams(index, row){
+			this._delJsonParams(this.tableData, index, row)
 		},
 		addJsonParams(index, row){
 			this.json_params.id = this.json_params.id + 1
-			const obj = this.findParentAndIndex(this.tableData, row)
-			if (obj.parentRow === this.tableData){
-				this.tableData.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
-			}else{
-				obj.parentRow.children.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
-			}
+			this.json_params.level = row.level
+			this._addJsonParams(this.tableData, index, row, JSON.parse(JSON.stringify(this.json_params)))
 		},
 		addSubJsonParams(index, row){
 			this.json_params.id  = this.json_params.id + 1
 			this.json_params.level = row.level + 1
 			if (row.hasOwnProperty("children")){
-				row.children.splice(index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
+				row.children.push(JSON.parse(JSON.stringify(this.json_params)))
 			}else{
 				row.children = []
-				row.children.splice(index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
+				row.children.splice(index, 0, JSON.parse(JSON.stringify(this.json_params)))
 			}	
 		},
 		async singleRunFunction(){
@@ -172,36 +255,6 @@ export default{
 			const response = await this.$api.getAllPlantElement({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.loc_list = response.data.results
-			}
-		},
-		addApiParams(index){
-			const row_data = JSON.parse(JSON.stringify(this.json_row_data))
-			if (this.keyData.length === 0 && this.step_type === this.StepType.Selenium){
-				row_data.type = 'Obj'
-			}
-			this.keyData.splice(index + 1, 0, row_data)
-		},
-		deleteApiParams(index){
-			this.keyData.splice(index, 1)
-		},
-		copyApiParams(index, value){
-			const row_data = JSON.parse(JSON.stringify(value))
-			this.keyData.splice(index + 1, 0, row_data)
-		},
-		topApiParams(index){
-			if(index !=0){
-				const row_data = this.keyData[index - 1]
-				this.keyData[index - 1] = this.keyData[index]
-				this.keyData[index] = row_data
-
-			}
-		},
-		bottomApiParams(index){
-			if(index != this.keyData.length - 1){
-				const row_data = this.keyData[index + 1]
-				this.keyData[index + 1] = this.keyData[index]
-				this.keyData[index] = row_data
-			
 			}
 		},
 	},

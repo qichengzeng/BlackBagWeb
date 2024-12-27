@@ -53,17 +53,18 @@
 									</el-select>
 								</el-form-item>
 							</el-col>
-							<div class='api_request_info'>
-								<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-									<el-tab-pane label="Headers" name="headers"></el-tab-pane>
-									<el-tab-pane label="Params" name="params"></el-tab-pane>
-									<el-tab-pane label="Json" name="json">
-										<Json :tableData='apiForm.json'></Json>
-									</el-tab-pane>
-									<el-tab-pane label="Data" name="data"></el-tab-pane>
-								</el-tabs>
-							</div>
 						</el-row>
+						<div class='api_request_info'>
+							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+								<el-tab-pane label="Headers" name="headers"></el-tab-pane>
+								<el-tab-pane label="Params" name="params"></el-tab-pane>
+								<el-tab-pane label="Json" name="json">
+									<Json :tableData='apiForm.json'></Json>
+								</el-tab-pane>
+								<el-tab-pane label="Data" name="data"></el-tab-pane>
+								<el-tab-pane label="Response" name="data"></el-tab-pane>
+							</el-tabs>
+						</div>
 						<el-tab-pane label="接口执行配置" name="api_run_config"></el-tab-pane>
 			  		</el-tab-pane>
 			  	</el-tabs>
