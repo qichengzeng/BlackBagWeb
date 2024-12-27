@@ -1,12 +1,12 @@
 <template>
 	<el-table :data="tableData" row-key="id" :default-expand-all='default_expand_all'>
-		<el-table-column width="30" align="center"></el-table-column>
+		<!-- <el-table-column width="50" align="center"></el-table-column> -->
 		<el-table-column label="参数名" prop="name" align="center" width="300px">
 			<template #default="scope">
-				<el-input style="box-sizing: border-box;" v-model="scope.row.name" placeholder="请输入参数名称"></el-input>
+				<el-input :style="computedStyle(scope.row)" v-model="scope.row.name" placeholder="请输入参数名称"></el-input>
 			</template>
 		</el-table-column>
-		<el-table-column label="参数类型" prop="type" align="center" width="200px">
+		<el-table-column label="参数类型" prop="type" align="center" width="150px">
 			<template #default="scope">
 				<el-select v-model="scope.row.type" style="width: 100%;">
 					<template  v-for="value in type_list">
@@ -30,7 +30,7 @@
 				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.desc" placeholder="请输入参数描述"></el-input>
 			</template>
 		</el-table-column>
-		<el-table-column align="left" width="250px">
+		<el-table-column align="left" width="200px">
 			<template #header>
 				 <el-tooltip content="新增">
 					 <el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
@@ -91,6 +91,7 @@ export default{
 				desc: '', //参数描述
 				type: 'Str',//参数类型
 				value: '' ,//参数值
+				level: 0,
 			},
 			type_list: ['Str', 'Int', 'Float', "Bool", 'Dict', 'List', 'Dynamic'],
 			method: [],
@@ -98,6 +99,14 @@ export default{
 		}
 	},
 	methods: {
+		computedStyle(row){
+			const width = 300 - row.level * 20
+			return {
+				"box-sizing": "border-box",
+				"float": "right",
+				"width": width.toString() + 'px'
+			}
+		},
 		findParentAndIndex(data, childData) {
 		  for (let i = 0; i < data.length; i++) {
 		    const item = data[i];
@@ -132,21 +141,15 @@ export default{
 			}
 		},
 		addSubJsonParams(index, row){
-			this.json_params.id = this.json_params.id + 1
-			const parentRow = this.findParentAndIndex(this.tableData, row)
-			if (parentRow === this.tableData){
-				row.children = []
-				row.children.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
-				
+			this.json_params.id  = this.json_params.id + 1
+			this.json_params.level = this.json_params.level + 1
+			if (row.hasOwnProperty("children")){
+				row.children.splice(index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
 			}else{
-				if (parentRow.hasOwnProperty("children")){
-					obj.parentRow.children.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
-				}else{
-					obj.parentRow.children = []
-					obj.parentRow.children.splice(obj.index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
-				}
-			}
-			
+				row.children = []
+				row.children.splice(index + 1, 0, JSON.parse(JSON.stringify(this.json_params)))
+			}	
+			console.log(this.tableData, '111')
 		},
 		async singleRunFunction(){
 			const response = await this.$api.singleRunFunction({function_name: this.function_name, params: this.keyData})
