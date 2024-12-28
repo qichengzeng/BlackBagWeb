@@ -129,7 +129,7 @@ const routes = [
 		{
 			path: '/interface/apiEdit',
 			name: 'apiEdit',
-			component: () => import(/* webpackChunkName: "apiCE" */ '../views/interface/ApiCE.vue'),
+			component: () => import(/* webpackChunkName: "ApiCreate" */ '../views/interface/ApiCreate.vue'),
 		},
 		{
 			path: '/python/edit',

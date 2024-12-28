@@ -17,7 +17,7 @@
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
 				  <el-form :model="plantSave" label-position='right' label-width="70px">
-					<el-form-item label="服务名称">
+					<el-form-item label="平台名称">
 						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入"/>
 					</el-form-item>
 				  </el-form>
@@ -32,7 +32,7 @@
 			  </el-dialog>
 			  <el-table :data="plant_list.results" class='table'>
 				<el-table-column label="序号" width="70" type="index"/>
-				<el-table-column label="服务名称" prop="name" min-width="70"/>
+				<el-table-column label="平台名称" prop="name" min-width="70"/>
 				<el-table-column label="创建人" prop="create_by_name"  min-width="50"/>
 				<el-table-column label="更新人" prop="update_by_name"  min-width="50"/>
 				<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>

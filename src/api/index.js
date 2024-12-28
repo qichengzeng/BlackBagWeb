@@ -26,12 +26,12 @@ http_request.interceptors.response.use(function(res){
 	}
 	if(res.status === 400){
 		for(let error_obj in res.data.result){
-			console.log(res.data.result[error_obj], 999)
+			console.log(error_obj, 'obj')
 			ElMessage({
 			  type: 'error',
 			  duration: 5000,
 			  showClose: true, 
-			  message: res.data.result[error_obj][0],
+			  message: error_obj + res.data.result[error_obj][0],
 			})
 		}
 	}
@@ -244,6 +244,9 @@ export default {
 	// 步骤接口
 	getActions(params){
 		return http_request.get('/test/actions/', {params: params})
+	},
+	getFuncs(params){
+		return http_request.get('/test/funcs/', {params: params})
 	},
 	getSteps(params){
 		return http_request.get('/test/step/', {params: params})

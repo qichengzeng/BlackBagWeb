@@ -123,12 +123,7 @@ export default{
 			console.log(this.keyData, '11111')
 			const response = await this.$api.singleRunFunction({function_name: this.function_name, params: this.keyData})
 			if (response.status === 200){
-				if (response.data.result){
-					this.func_run_result = response.data.result
-				}
-				else{
-					this.func_run_result = response.data.results
-				}
+				this.func_run_result = response.data.result.result
 			}
 		},
 		pushData(){

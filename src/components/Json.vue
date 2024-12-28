@@ -1,5 +1,30 @@
 <template>
-	<el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body'>
+	<el-dialog v-model="funcVisible" title="函数Debug" width="1000" append-to-body='append_to_body' :show-close='show_close' style="height: 800px;">
+		<el-tabs class="demo-tabs" v-model='args_active_tab' v-if='Object.keys(this.edit_row).length !=0'>
+			<el-tab-pane name='Args' v-if='this.edit_row.value[0] === StepType.PlatformSystemFunction'>
+				<template #label>
+					<span class="custom-tabs-label">
+					  <el-tooltip effect="light">
+						  <template #content>
+							  <el-row v-for='params_txt in this.edit_row.function_desc'>
+							  	 <el-text type='primary'>{{ params_txt }}</el-text>
+							  </el-row>
+						  </template>
+						  <span>{{ this.edit_row.value[this.edit_row.value.length - 1] }}</span>
+						  <el-icon style="top: 2.3px; left: 2px"><Warning /></el-icon>
+					  </el-tooltip>
+					</span>
+				</template>
+				<Args :keyData='this.edit_row.params' :step_type='this.edit_row.value[0]' :function_name='this.edit_row.value[this.edit_row.value.length - 1]'></Args>
+			</el-tab-pane>
+		</el-tabs>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button type="primary" @click="saveFuncValue">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
+	<el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body' :show-close='show_close'>
 	    <el-input
 	        v-model="edit_row.explain"
 	        autosize
@@ -12,7 +37,7 @@
 	      </div>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="exampleVisible" title="编辑参数示例" width="500" append-to-body='append_to_body'>
+	<el-dialog v-model="exampleVisible" title="编辑参数示例" width="500" append-to-body='append_to_body' :show-close='show_close'>
 	    <el-input
 	        v-model="edit_row.example"
 	        autosize
@@ -26,7 +51,7 @@
 	    </template>
 	</el-dialog>
 	<el-table :data="tableData" row-key="id" :default-expand-all='default_expand_all'>
-		<el-table-column label="参数名" prop="name" align="center" width="390px">
+		<el-table-column label="参数名" prop="name" align="center" width="350px">
 			<template #default="scope">
 				<el-input :style="computedStyle(scope.row)" v-model="scope.row.name" placeholder="请输入参数名称"></el-input>
 			</template>
@@ -38,7 +63,7 @@
 		</el-table-column>
 		<el-table-column label="参数类型" prop="type" align="center" width="150px">
 			<template #default="scope">
-				<el-select v-model="scope.row.type" style="width: 100%;">
+				<el-select v-model="scope.row.type" style="width: 100%;" @change='typeChange(scope.row)'>
 					<template  v-for="value in type_list">
 						<el-option :label="value" :value="value" ></el-option>
 					</template>
@@ -48,11 +73,11 @@
 		<el-table-column label="参数值" prop="value" align="center" width="300px">
 			<template #default="scope">
 				<el-input v-if="scope.row.type ==='Str'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" placeholder="请输入参数值"></el-input>
-				<el-input v-if="scope.row.type ==='Dynamic'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" placeholder="请输入预期值"></el-input>
 				<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
 				<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
 				<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
-				<el-cascader v-if="scope.row.type ==='Obj'" collapse-tags v-model='scope.row.value' :options="loc_list" :props="editProps" clearable style="width: 100%;" filterable/>
+				<el-cascader @change="actionChange(scope.row)" v-if="scope.row.type ==='Dynamic'" collapse-tags v-model='scope.row.value' :options="funcs" :props="editProps" style="width: 230px; border-radius: 0 !important;" filterable/>
+				<el-button @click="setFuncValue(scope.row)" class='no-focus-border' :icon="EditPen" v-if="scope.row.type ==='Dynamic'" style="background-color: #f5f7fa; color:#909399;"/>
 			</template>
 		</el-table-column>
 		<el-table-column label="参数说明" prop="explain" align="center" min-width="300px" :show-overflow-tooltip='show_overflow_tooltip'>
@@ -99,8 +124,9 @@
 
 <script>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, UploadFilled} from '@element-plus/icons-vue'
+import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, UploadFilled, Setting} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
+import Args from './Args.vue'
 
 
 export default{
@@ -116,19 +142,34 @@ export default{
 			Connection,
 			Top,
 			Bottom,
-			UploadFilled
+			UploadFilled,
+			Setting
 		}
+	},
+	components: {
+		Args
 	},
 	props: ['tableData'],
 	data() {
 		return {
+			StepType:{
+				PlatformSystemFunction: -1,   
+				UserCustomizeFunction: 1,     
+				Request: 1,                  
+				Selenium: 2,                  
+				ComStep:3,                 
+				UserCustomizeScript: 4
+			},
+			args_active_tab: 'Args',
+			show_close: false,
 			append_to_body: true,
 			exampleVisible: false,
 			explainVisible: false,
+			funcVisible: false,
 			edit_row: {},
 			show_overflow_tooltip: true,
 			editProps:{
-				emitPath: false,
+				emitPath: true,
 				value: 'id',
 				label: 'name',
 			},
@@ -139,30 +180,73 @@ export default{
 				name: '' ,//参数名称
 				explain: '', //参数说明
 				example: '',//参数示例
-				type: 'Str',//参数类型
-				value: '' ,//参数值
+				type: 'Dynamic',//参数类型
+				value: [] ,//参数值
 				level: 0,
+				//type=Dynamic 时,函数的入参
+				params: [],
+				//函数描述文档
+				function_desc: []
 			},
 			type_list: ['Str', 'Int', 'Float', "Bool", 'Dict', 'List', 'Dynamic'],
 			method: [],
-			default_expand_all: true
+			default_expand_all: true,
+			funcs: []
+			
 		}
 	},
 	methods: {
 		computedStyle(row){
-			const width = 350 - row.level * 20
+			const width = 300 - row.level * 20
 			return {
 				"box-sizing": "border-box",
 				"float": "right",
 				"width": width.toString() + 'px'
 			}
 		},
+		async getSystemFunctionDoc(step_key){
+			const response = await this.$api.getSystemFunctionDoc({step_key: step_key})
+			if (response.status === 200){
+				this.edit_row.function_desc = response.data.result.doc
+				this.edit_row.params = response.data.result.params
+				console.log(this.edit_row, 'row')
+			}
+		},
+		actionChange(row){
+			console.log(row, 'rwo')
+			const step_type = row.value[0]
+			const function_name = row.value[row.value.length - 1]
+			this.edit_row = row
+			if (step_type === this.StepType.PlatformSystemFunction){
+				this.getSystemFunctionDoc(function_name)
+			}
+			this.funcVisible = true
+		},
+		async getfuncs(){
+			const response = await this.$api.getFuncs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.funcs = response.data.results
+			}
+		},
+		typeChange(row){
+			if (row.type === "Dict" || row.type === "List" || row.type!="Dynamic"){
+				row.value = ''
+			}
+		},
 		setExplainValue(row){
 			this.explainVisible = true
 			this.edit_row = row
 		},
+		setFuncValue(row){
+			this.funcVisible = true
+			this.edit_row = row
+		},
 		saveExplainValue(){
 			this.explainVisible = false
+			this.edit_row = {}
+		},
+		saveFuncValue(){
+			this.funcVisible = false
 			this.edit_row = {}
 		},
 		setExampleValue(row){
@@ -260,12 +344,23 @@ export default{
 	},
 	created() {
 		this.getPlantElement()
+		this.getfuncs()
 	}
 }
 
 </script>
 
 <style scoped>
+	.no-focus-border {
+	  border-radius: 0 !important;
+	  border-color: #dcdfe6;
+	  border-left: none;
+	  background-color: transparent;
+	  color: inherit;
+	  display: inline-block;
+	  outline:1
+	  
+	}
 	:deep(.el-textarea__inner){
 	  border: none;
 	  box-shadow: none;

@@ -93,7 +93,7 @@
 															  	 <el-text type='primary'>{{ params_txt }}</el-text>
 															  </el-row>
 														  </template>
-														  <span>函数入参</span>
+														  <span>{{ step.key[step.key.length - 1] }}</span>
 														  <el-icon style="top: 2.3px; left: 2px"><Warning /></el-icon>
 													  </el-tooltip>
 													</span>

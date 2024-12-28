@@ -8,7 +8,7 @@
 			  </template>
 			  <template #extra>
 			    <div class="flex items-center">
-			      <el-button type="primary" @click='saveCase' style='margin-right:30px' >保存</el-button>
+			      <el-button type="primary" @click='saveApi' style='margin-right:30px' >保存</el-button>
 			    </div>
 			  </template>
 			  <el-form :model="caseForm" style='margin:0'>
@@ -22,7 +22,7 @@
 							</el-col>
 							<el-col :span="12">
 								<el-form-item label="所属模块:">
-									<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="editProps" clearable  style="width: 100%;"/>
+									<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
 								</el-form-item>
 							</el-col>
 						</el-row>
@@ -56,13 +56,21 @@
 						</el-row>
 						<div class='api_request_info'>
 							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-								<el-tab-pane label="Headers" name="headers"></el-tab-pane>
-								<el-tab-pane label="Params" name="params"></el-tab-pane>
+								<el-tab-pane label="Headers" name="headers">
+									<KeyTable :keyData='headerValue' :readOnly='true'></KeyTable>
+								</el-tab-pane>
+								<el-tab-pane label="Params" name="params">
+									<KeyTable :keyData='apiForm.params' :readOnly='false'></KeyTable>
+								</el-tab-pane>
 								<el-tab-pane label="Json" name="json">
 									<Json :tableData='apiForm.json'></Json>
 								</el-tab-pane>
-								<el-tab-pane label="Data" name="data"></el-tab-pane>
-								<el-tab-pane label="Response" name="data"></el-tab-pane>
+								<el-tab-pane label="Data" name="data">
+									<Json :tableData='apiForm.data'></Json>
+								</el-tab-pane>
+								<el-tab-pane label="Response" name="response">
+									<Response :tableData='apiForm.response'></Response>
+								</el-tab-pane>
 							</el-tabs>
 						</div>
 						<el-tab-pane label="接口执行配置" name="api_run_config"></el-tab-pane>
@@ -86,6 +94,7 @@ import IsRun from '../../components/IsRun.vue'
 import Loop from '../../components/Loop.vue'
 import Until from '../../components/Until.vue'
 import Json from '../../components/Json.vue'
+import Response from '../../components/Response.vue'
 
 export default{
 	setup() {
@@ -111,6 +120,7 @@ export default{
 		Loop,
 		Until,
 		Json,
+		Response
 	},
 	data() {
 		return {
@@ -122,12 +132,18 @@ export default{
 			],
 			active_tab: 'api_base_info',
 			active_request_tab: 'json',
+			moduleProps:{
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
 			editProps:{
 				emitPath: true,
 				value: 'id',
 				label: 'name',
 			},
 			header_list: [],
+			headerValue: [],
 			service_list: [],
 			paramsData: [],
 			tag_list: [],
@@ -148,6 +164,7 @@ export default{
 				params: [],
 				extract: [],
 				check: [],
+				response: []
 			},
 		}
 	},
@@ -155,6 +172,14 @@ export default{
 		...mapState(['projectInfo', 'env_id']),
 	},
 	methods: {
+		setHeaderValue(value){
+			const index = this.header_list.findIndex(item=>{
+				return item.id === value
+			})
+			if(index != -1){
+				this.headerValue = this.header_list[index].value
+			}			
+		},
 		async getPlantModule(){
 			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
 			if (response.status === 200){
@@ -165,6 +190,33 @@ export default{
 			const response = await this.$api.getServices({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.service_list = response.data.results
+			}
+		},
+		async createApi(){
+			const response = await this.$api.createApi(this.apiForm)
+			if (response.status === 201){
+				this.$router.push({name: 'api'})
+			}
+		},
+		async updateApi(){
+			const response = await this.$api.updateApi(this.apiForm.id, this.apiForm)
+			if (response.status === 200){
+				this.$router.push({name: 'api'})
+			}
+		},
+		saveApi(){
+			if(this.$route.query.id){
+				this.updateApi()
+			}else{
+				this.createApi()
+			}
+		},
+		async getApi(id){
+			const response = await this.$api.getApi(id)
+			if (response.status === 200){
+				this.apiForm = response.data.result
+				// this.setBody()
+				this.setHeaderValue(this.apiForm.headers)
 			}
 		},
 		async getHeaders(){
@@ -179,7 +231,7 @@ export default{
 	},
 	created() {
 		if(this.$route.query.id){
-			this.getCase(this.$route.query.id)
+			this.getApi(this.$route.query.id)
 		}
 		this.getServices()
 		this.getHeaders()
