@@ -1,4 +1,13 @@
 <template>
+	<el-dialog v-model="loadApiVisible" title="从接口加载Json" width="500" append-to-body='append_to_body'>
+	    <span>从接口导入Json会覆盖已经设置好的参数值，确认执行该操作？</span>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="loadApiVisible = false">取消</el-button>
+	        <el-button @click="loadApi()">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
 	<el-dialog v-model="funcVisible" title="函数Debug" width="1000" append-to-body='append_to_body' :show-close='show_close' style="height: 800px;">
 		<el-tabs class="demo-tabs" v-model='args_active_tab' v-if='Object.keys(this.edit_row).length !=0'>
 			<el-tab-pane name='Args' v-if='this.edit_row.value[0] === StepType.PlatformSystemFunction'>
@@ -51,7 +60,7 @@
 	    </template>
 	</el-dialog>
 	<el-table :data="tableData" row-key="id" :default-expand-all='default_expand_all'>
-		<el-table-column label="参数名" prop="name" align="center" width="350px">
+		<el-table-column label="参数名" prop="name" align="center" width="370px">
 			<template #default="scope">
 				<el-input :style="computedStyle(scope.row)" v-model="scope.row.name" placeholder="请输入参数名称"></el-input>
 			</template>
@@ -61,7 +70,7 @@
 				<el-checkbox :v-model="scope.row.is_required" :checked='scope.row.is_required'/>
 			</template>
 		</el-table-column>
-		<el-table-column label="参数类型" prop="type" align="center" width="150px">
+		<el-table-column label="参数类型" prop="type" align="center" width="130px">
 			<template #default="scope">
 				<el-select v-model="scope.row.type" style="width: 100%;" @change='typeChange(scope.row)'>
 					<template  v-for="value in type_list">
@@ -80,7 +89,7 @@
 				<el-button @click="setFuncValue(scope.row)" class='no-focus-border' :icon="EditPen" v-if="scope.row.type ==='Dynamic'" style="background-color: #f5f7fa; color:#909399;"/>
 			</template>
 		</el-table-column>
-		<el-table-column label="参数说明" prop="explain" align="center" min-width="300px" :show-overflow-tooltip='show_overflow_tooltip'>
+		<el-table-column label="参数说明" prop="explain" align="center" min-width="200px" :show-overflow-tooltip='show_overflow_tooltip'>
 			<template #default="scope">
 				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.explain" placeholder="请输入参数说明">
 					 <template #append>
@@ -89,7 +98,7 @@
 				</el-input>
 			</template>
 		</el-table-column>
-		<el-table-column label="参数示例" prop="example" align="center" min-width="300px" :show-overflow-tooltip='show_overflow_tooltip'>
+		<el-table-column label="参数示例" prop="example" align="center" min-width="200px" :show-overflow-tooltip='show_overflow_tooltip'>
 			<template #default="scope">
 				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.example" placeholder="请输入参数示例">
 					<template #append>
@@ -104,7 +113,10 @@
 					 <el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
 				 </el-tooltip>
 				 <el-tooltip content="导入">
-				 	 <el-button :icon="UploadFilled" size="small"  @click="pushJsonParams"></el-button>
+				 	 <el-button v-if='isApi === true' :icon="UploadFilled" size="small"  @click="pushJsonParams"></el-button>
+				 </el-tooltip>
+				 <el-tooltip content="从接口加载">
+				 	 <el-button v-if='isApi === false' :icon="Loading" size="small"  @click="loadApiVisible = true"></el-button>
 				 </el-tooltip>
 			</template>
 			<template #default="scope">
@@ -124,9 +136,12 @@
 
 <script>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, UploadFilled, Setting} from '@element-plus/icons-vue'
+import {v4 as uuidv4} from 'uuid'
+import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import Args from './Args.vue'
+import { List } from 'echarts'
+import api from '@/api'
 
 
 export default{
@@ -142,27 +157,41 @@ export default{
 			Connection,
 			Top,
 			Bottom,
+			CopyDocument,
 			UploadFilled,
-			Setting
+			Setting,
+			Loading
 		}
 	},
 	components: {
 		Args
 	},
-	props: ['tableData'],
+	props: {
+		'tableData': {
+			type: List
+		},
+		'isApi':{
+			default: true
+		},
+		'apiJson':{
+			type: List,
+		}
+	},
 	data() {
 		return {
 			StepType:{
 				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
-				Request: 1,                  
+				Request: 5,                  
 				Selenium: 2,                  
 				ComStep:3,                 
 				UserCustomizeScript: 4
 			},
+			apiLoadValue: 1,
 			args_active_tab: 'Args',
 			show_close: false,
 			append_to_body: true,
+			loadApiVisible: false,
 			exampleVisible: false,
 			explainVisible: false,
 			funcVisible: false,
@@ -204,16 +233,24 @@ export default{
 				"width": width.toString() + 'px'
 			}
 		},
+		loadApi(){
+			this.loadApiVisible = false
+			this.copyJsonParams(this.tableData, this.apiJson)
+		},
+		//更新参数名和参数值
+		copyJsonParams(tableData, apiJson){
+			for (let index = 0; index < apiJson.length; index++) {
+				tableData[index] = JSON.parse(JSON.stringify(apiJson[index]))
+			}
+		},
 		async getSystemFunctionDoc(step_key){
 			const response = await this.$api.getSystemFunctionDoc({step_key: step_key})
 			if (response.status === 200){
 				this.edit_row.function_desc = response.data.result.doc
 				this.edit_row.params = response.data.result.params
-				console.log(this.edit_row, 'row')
 			}
 		},
 		actionChange(row){
-			console.log(row, 'rwo')
 			const step_type = row.value[0]
 			const function_name = row.value[row.value.length - 1]
 			this.edit_row = row
@@ -295,20 +332,20 @@ export default{
 		    }
 		},
 		pushJsonParams(){
-			this.json_params.id = this.json_params.id + 1
+			this.json_params.id = uuidv4()
 			this.json_params.level = 0
 			this.tableData.push(JSON.parse(JSON.stringify(this.json_params)))
 		},
 		delJsonParams(index, row){
-			this._delJsonParams(this.tableData, index, row)
+			this._delJsonParams(this.tableData, index, JSON.parse(JSON.stringify(row)))
 		},
 		addJsonParams(index, row){
-			this.json_params.id = this.json_params.id + 1
+			this.json_params.id = uuidv4()
 			this.json_params.level = row.level
-			this._addJsonParams(this.tableData, index, row, JSON.parse(JSON.stringify(this.json_params)))
+			this._addJsonParams(this.tableData, index, JSON.parse(JSON.stringify(row)), JSON.parse(JSON.stringify(this.json_params)))
 		},
 		addSubJsonParams(index, row){
-			this.json_params.id  = this.json_params.id + 1
+			this.json_params.id  = uuidv4()
 			this.json_params.level = row.level + 1
 			if (row.hasOwnProperty("children")){
 				row.children.push(JSON.parse(JSON.stringify(this.json_params)))

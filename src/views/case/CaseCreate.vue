@@ -63,7 +63,12 @@
 			  		   </el-tab-pane>
 			  	    <el-tab-pane label="用例测试步骤" name="step_info">
 						<div style="margin-bottom: 20px">
-							<el-button :icon="Plus" size="small" type='primary' @click="addStepTab" style='margin-left:20px'>新增用例步骤</el-button>
+							<el-button type="primary" @click="addStepTab" style='margin-left:20px'>新增</el-button>
+							<el-button type="primary" @click="addStep(step_active_tab)" style='margin-left:20px'>插入</el-button>
+							<el-button type="primary" @click="topStep(step_active_tab)" style='margin-left:20px'>上移</el-button>
+							<el-button type="primary" @click="bomStep(step_active_tab)" style='margin-left:20px'>下移</el-button>
+							<el-button type="primary" @click="copyStep(step_active_tab)" style='margin-left:20px'>复制</el-button>
+							<el-button type="primary" @click="delStep(step_active_tab)" style='margin-left:20px'>删除</el-button>
 						</div>
 						<el-tabs tab-position="left" class="demo-tabs" style='height:calc(100vh - 200px)' v-model="step_active_tab">
 							<el-tab-pane v-for="step, index in caseForm.steps" :key="index" :label="step.desc" :name="index">
@@ -82,9 +87,30 @@
 								  					</el-form-item>
 								  				</el-col>
 								  			</el-row>
+											<el-row :gutter="20" v-if='step.key[0] === StepType.Request'>
+												<el-col :span="6">
+													<el-form-item label="所属服务:">
+														<el-input v-model="step.api_service" disabled></el-input>
+													</el-form-item>
+												</el-col>
+												<el-col :span="6">
+													<el-form-item label="所属模块:">
+														<el-input v-model="step.api_module" disabled></el-input>
+													</el-form-item>
+												</el-col>
+												<el-col :span="12">
+													<el-input v-model="step.api_uri" disabled>
+													      <template #prepend>
+													        <el-select v-model="step.api_method" disabled style="width: 100px;">
+													        	<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
+													        </el-select>
+													      </template>
+													</el-input>
+												</el-col>
+											</el-row>
 								  		</el-form>
 										<el-tabs class="demo-tabs" v-model='args_active_tab'>
-											<el-tab-pane name='Args' v-if='step.key[0] === StepType.PlatformSystemFunction || step.key[0] === StepType.Selenium || step.key[0] ===StepType.UserCustomizeFunction'>
+											<el-tab-pane name='args' v-if='step.key[0] === StepType.PlatformSystemFunction || step.key[0] === StepType.Selenium || step.key[0] ===StepType.UserCustomizeFunction'>
 												<template #label>
 													<span class="custom-tabs-label">
 													  <el-tooltip effect="light">
@@ -100,22 +126,24 @@
 												</template>
 												<Args :keyData='step.params' :step_type='step.key[0]' :function_name='step.key[step.key.length - 1]'></Args>
 											</el-tab-pane>
-											<el-tab-pane v-if='step_type === StepType.Request' label="请求头(Headers)" name='api_headers' >
-												<KeyTable :keyData='edit_row_data.api_headers' :loadHeader='loadHeader' :isShowLoadBtn='true'></KeyTable>
+											<el-tab-pane v-if='step.key[0] === StepType.Request' label="Headers" name='headers' >
+												<KeyTable :keyData='step.api_headers' :readOnly='true'></KeyTable>
 											</el-tab-pane>
-											<el-tab-pane v-if='step_type === StepType.Request' label="查询参数(Params)" name='api_params' >
-												<KeyTable :keyData='edit_row_data.api_params' :readOnly='false' :loadHeader='loadParams' :isShowLoadBtn='true'></KeyTable>
+											<el-tab-pane v-if='step.key[0] === StepType.Request' label="Params" name='params' >
+												<KeyTable :keyData='step.api_params' :readOnly='false'></KeyTable>
 											</el-tab-pane>
-											<el-tab-pane label="请求体(Body)" name='api_body' v-if="step_type === StepType.Request">
-												<el-radio-group v-model="edit_row_data.body_type">
-													<el-radio label="json">json</el-radio>
-													<el-radio label="data">data</el-radio>
-												</el-radio-group>
-												<BodyEdit v-model='edit_row_data.api_body' :isShowLoadBtn='true' :loadBody="loadBody"></BodyEdit>
+											<el-tab-pane label="Json" name='json' v-if="step.key[0] === StepType.Request">
+												<el-scrollbar max-height="calc(100vh - 400px)">
+													<Json :tableData='step.api_json' :isApi="false" :apiJson='step.api_all.json'></Json>
+												</el-scrollbar>
 											</el-tab-pane>
-											<el-tab-pane label="数据提取(Extract)" name='extract'>
-												<Extract v-if="step_type === StepType.Request" :keyData='step.extract' :readOnly='false' :isShowLoadBtn='true' :loadExtract="loadExtract"></Extract>
-												<FuncExtract  v-if="step_type != StepType.Request" :keyData='step.extract' :readOnly='false'></FuncExtract>
+											<el-tab-pane label="Data" name='data' v-if="step.key[0] === StepType.Request">
+												<el-scrollbar max-height="calc(100vh - 400px)">
+													<Json :tableData='step.api_data' :isApi="false" :apiJson='step.api_all.data'></Json>
+												</el-scrollbar>
+											</el-tab-pane>
+											<el-tab-pane label="Response" name='response' v-if='step.key[0] === StepType.Request'>
+												<Response :tableData='step.api_response'></Response>
 											</el-tab-pane>
 										</el-tabs>
 								  	</el-tab-pane>
@@ -140,22 +168,22 @@
 									  <span style='text-align: left'>
 										<span>
 											<span style='margin-right: 10px'>{{ index + 1}}.</span>
-											<el-tooltip v-if='step.desc.length <= 14' effect="dark" :content="step.desc" placement="top-start">
+											<el-tooltip v-if='step.desc.length <= 5' effect="dark" :content="step.desc" placement="top-start">
 												<span>{{ step.desc }}</span>
 											</el-tooltip>
-											<el-tooltip v-if='step.desc.length > 14' effect="dark" :content="step.desc" placement="top-start">
-												<span>{{ step.desc.slice(0, 14) }}...</span>
+											<el-tooltip v-if='step.desc.length > 5' effect="dark" :content="step.desc" placement="top-start">
+												<span>{{ step.desc.slice(0, 5) }}...</span>
 											</el-tooltip>
 										</span>
-										<el-dropdown>
+										<el-dropdown @command="stepCommand">
 											<el-icon style='margin:3px 3px'><arrow-down /></el-icon>
 											<template #dropdown>
 											  <el-dropdown-menu>													
-												<el-dropdown-item>新增</el-dropdown-item>
-												<el-dropdown-item>复制</el-dropdown-item>
-												<el-dropdown-item>上移</el-dropdown-item>
-												<el-dropdown-item>下移</el-dropdown-item>
-												<el-dropdown-item>删除</el-dropdown-item>
+												<el-dropdown-item :command="{type: 1, index: index}">插入</el-dropdown-item>
+												<el-dropdown-item :command="{type: 2, index: index}">复制</el-dropdown-item>
+												<el-dropdown-item :command="{type: 3, index: index}">上移</el-dropdown-item>
+												<el-dropdown-item :command="{type: 4, index: index}">下移</el-dropdown-item>
+												<el-dropdown-item :command="{type: 5, index: index}">删除</el-dropdown-item>
 											  </el-dropdown-menu>
 											</template>
 										  </el-dropdown>
@@ -178,12 +206,13 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom} from '@element-plus/icons-vue'
 import BodyEdit from '../../components/BodyEdit.vue'
 import KeyTable from '../../components/KeyTable.vue'
-import Extract from '../../components/Extract.vue'
+import Json from '../../components/Json.vue'
 import Check from '../../components/Check.vue'
 import Args from '../../components/Args.vue'
 import IsRun from '../../components/IsRun.vue'
 import Loop from '../../components/Loop.vue'
 import Until from '../../components/Until.vue'
+import Response from '../../components/Response.vue'
 
 export default{
 	setup() {
@@ -201,20 +230,26 @@ export default{
 	components: {
 		BodyEdit,
 		KeyTable,
-		Extract,
+		Json,
 		Check,
-		Extract,
 		Args,
 		IsRun,
 		Loop,
 		Until,
+		Response
 	},
 	data() {
 		return {
+			methods: [
+				'GET',
+				'POST',
+				'PUT',
+				'DELETE',
+			],
 			StepType:{
 				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
-				Request: 1,                  
+				Request: 5,                  
 				Selenium: 2,                  
 				ComStep:3,                 
 				UserCustomizeScript: 4
@@ -270,11 +305,16 @@ export default{
 			step_params: {
 				desc: '您好呀！请输入测试步骤的描述', //步骤名称
 				key: [],//步骤关键字值
-				api_headers: [],
-				api_body: '',
+				api_all: '',//返回的api总数据
+				api_service: '', //api所属服务
+				api_method: '', //api请求方法
+				api_uri: '',//api请求网址
+				api_headers: [], //api 请求头
+				api_json: [], //api 请求体
+				api_data: [],//api 请求体 form-data
+				api_response: [], //api返回体
+				api_params: [],//api查询参数
 				step_after: false,
-				body_type: 'json',
-				api_params: [],
 				extract: [],//数据提取参数
 				check: [],//断言参数
 				run: [],//是否执行参数
@@ -301,16 +341,45 @@ export default{
 		...mapState(['projectInfo', 'env_id']),
 	},
 	methods: {
+		copyFromApi(){
+			console.log(112233)
+		},
+		async getApi(id, index){
+			const response = await this.$api.getApi(id)
+			if (response.status === 200){
+				this.caseForm.steps[index].api_all = JSON.parse(JSON.stringify(response.data.result))
+				console.log(this.caseForm.steps[index].api_all, 'api_all')
+				if(this.$route.name === 'caseCreate'){
+					this.caseForm.steps[index].api_json = JSON.parse(JSON.stringify(response.data.result.json))
+					this.caseForm.steps[index].api_data = JSON.parse(JSON.stringify(response.data.result.data))
+					this.caseForm.steps[index].api_response = JSON.parse(JSON.stringify(response.data.result.response))
+					this.caseForm.steps[index].api_params = JSON.parse(JSON.stringify(response.data.result.params))
+				}
+				this.caseForm.steps[index].api_method = response.data.result.method
+				this.caseForm.steps[index].api_uri = response.data.result.url
+				this.caseForm.steps[index].api_service = response.data.result.service_name
+				this.caseForm.steps[index].api_module = response.data.result.plant_name + '/' + response.data.result.module_name
+				this.getHeader(response.data.result.headers, index)
+			}
+		},
+		async getHeader(id, index){
+			const response = await this.$api.getHeader(id)
+			if (response.status === 200){
+				this.caseForm.steps[index].api_headers = response.data.result.value
+			}
+		},
 		//关键字步骤值改变时回调函数
 		actionChange(index, key){
 			const step_type = key[0] //获取步骤的类型
 			const step_key = key[key.length - 1]  //获取步骤的关键字
 			if (step_type === this.StepType.PlatformSystemFunction){
+				this.args_active_tab = 'args'
 				this.getSystemFunctionDoc(index, step_key)
 			}
-			// if (this.step_type === this.StepType.Request){
-			// 	this.api_id = row.key[row.key.length - 1]
-			// }
+			if (step_type === this.StepType.Request){
+				this.args_active_tab = 'json'
+				this.getApi(step_key, index)
+			}
 			// if (!this.keyData[index].step_after){
 			// 	this.keyData[index].step_after = true
 			// }
@@ -322,12 +391,54 @@ export default{
 			if (response.status === 200){
 				this.caseForm.steps[index].function_desc = response.data.result.doc
 				this.caseForm.steps[index].params = response.data.result.params
-				this.args_active_tab = 'Args'
 			}
 		},
 		//增加一个步骤
 		addStepTab(){
 			this.caseForm.steps.push(JSON.parse(JSON.stringify(this.step_params)))
+			this.step_active_tab = this.caseForm.steps.length - 1
+		},
+		addStep(index){
+			this.caseForm.steps.splice(index + 1, 0, JSON.parse(JSON.stringify(this.step_params)))
+			this.step_active_tab = index + 1
+		},
+		copyStep(index){
+			this.caseForm.steps.splice(index + 1, 0, JSON.parse(JSON.stringify(this.caseForm.steps[index])))
+			this.step_active_tab = index + 1
+		},
+		topStep(index){
+			if(index != 0){
+				const row_data = this.caseForm.steps[index - 1]
+				this.caseForm.steps[index - 1] = this.caseForm.steps[index]
+				this.caseForm.steps[index] = row_data
+				this.step_active_tab = index - 1
+				
+			}
+		},
+		botStep(index){
+			if(index != this.caseForm.steps.length - 1){
+				const row_data = this.caseForm.steps[index + 1]
+				this.caseForm.steps[index + 1] = this.caseForm.steps[index]
+				this.caseForm.steps[index] = row_data
+				this.step_active_tab = index + 1
+			}
+		},
+		delStep(index){
+			this.caseForm.steps.splice(index, 1)
+			this.step_active_tab = index - 1
+		},
+		stepCommand(command){
+			if(command.type === 1){
+				this.addStep(command.index)
+			}else if(command.type ===2){
+				this.copyStep(command.index)
+			}else if(command.type === 3){
+				this.topStep(command.index)
+			}else if (command.type === 4){
+				this.botStep(command.index)
+			}else{
+				this.delStep(command.index)
+			}
 		},
 		look_logs(){
 			this.editDrawerVisible = true

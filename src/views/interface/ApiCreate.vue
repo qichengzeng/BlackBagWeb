@@ -3,7 +3,7 @@
 		<el-page-header @back="()=>{this.$router.push({name: 'api'})}" style='min-width: 400px'>
 			  <template #content>
 			    <div>
-				  <span>新增接口</span>
+				  <span>{{ title }}</span>
 			    </div>
 			  </template>
 			  <template #extra>
@@ -124,6 +124,7 @@ export default{
 	},
 	data() {
 		return {
+			title: '新增接口',
 			methods: [
 				'GET',
 				'POST',
@@ -215,7 +216,6 @@ export default{
 			const response = await this.$api.getApi(id)
 			if (response.status === 200){
 				this.apiForm = response.data.result
-				// this.setBody()
 				this.setHeaderValue(this.apiForm.headers)
 			}
 		},
@@ -231,6 +231,7 @@ export default{
 	},
 	created() {
 		if(this.$route.query.id){
+			this.title = '编辑接口'
 			this.getApi(this.$route.query.id)
 		}
 		this.getServices()

@@ -31,7 +31,7 @@ http_request.interceptors.response.use(function(res){
 			  type: 'error',
 			  duration: 5000,
 			  showClose: true, 
-			  message: error_obj + res.data.result[error_obj][0],
+			  message: res.data.result[error_obj][0],
 			})
 		}
 	}
