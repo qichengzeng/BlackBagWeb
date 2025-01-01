@@ -1,4 +1,14 @@
 <template>
+	<el-dialog v-model="exportApiVisible" title="导入Json" width="800" append-to-body='append_to_body'>
+		<span>导入格式为{"key1": "value1", "key2": "value2"}</span>
+	    <v-ace-editor v-model:value='exportJson' lang='json' theme='chrome' style="height: 400px" :options='editOption'/>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="exportApiVisible = false">取消</el-button>
+	        <el-button @click="exportJsonFunc">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
 	<el-dialog v-model="loadApiVisible" title="从接口加载Json" width="500" append-to-body='append_to_body'>
 	    <span>从接口导入Json会覆盖已经设置好的参数值，确认执行该操作？</span>
 	    <template #footer>
@@ -113,7 +123,7 @@
 					 <el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
 				 </el-tooltip>
 				 <el-tooltip content="导入">
-				 	 <el-button v-if='isApi === true' :icon="UploadFilled" size="small"  @click="pushJsonParams"></el-button>
+				 	 <el-button v-if='isApi === true' :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
 				 </el-tooltip>
 				 <el-tooltip content="从接口加载">
 				 	 <el-button v-if='isApi === false' :icon="Loading" size="small"  @click="loadApiVisible = true"></el-button>
@@ -135,18 +145,44 @@
 </template>
 
 <script>
+import {VAceEditor} from 'vue3-ace-editor';
+import 'ace-builds/src-noconflict/snippets/json';
+import 'ace-builds/src-noconflict/mode-json';
+import 'ace-builds/src-noconflict/snippets/python';
+import 'ace-builds/src-noconflict/mode-python';
+import 'ace-builds/src-noconflict/theme-chrome';
+import 'ace-builds/src-noconflict/theme-monokai';
+import 'ace-builds/src-noconflict/ext-language_tools';
+import ace from 'ace-builds';
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import Args from './Args.vue'
+import JsonExport from './JsonExport.vue'
 import { List } from 'echarts'
 import api from '@/api'
+ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 
 
 export default{
 	computed:{
 		...mapState(['projectInfo']),
+		editOption(){
+			return {
+				enablesBasicAutocompletion: true,
+				enableSnippets: true,
+				enableLiveAutocompletion: true,
+				tabSize: 4,
+				fontSize: 18,
+				useworker: true,
+				ShowPrintMargin: false,
+				enableMultiselect: true,
+				showFoldwidgets: true,
+				fadeFoldwidgets: true,
+				wrap:true,
+			}
+		},
 	},
 	setup() {
 		return {
@@ -164,17 +200,18 @@ export default{
 		}
 	},
 	components: {
-		Args
+		Args,
+		VAceEditor,
 	},
 	props: {
 		'tableData': {
-			type: List
+			type: Array
 		},
 		'isApi':{
 			default: true
 		},
 		'apiJson':{
-			type: List,
+			type: Array,
 		}
 	},
 	data() {
@@ -187,8 +224,10 @@ export default{
 				ComStep:3,                 
 				UserCustomizeScript: 4
 			},
+			exportJson: '',
 			apiLoadValue: 1,
 			args_active_tab: 'Args',
+			exportApiVisible: false,
 			show_close: false,
 			append_to_body: true,
 			loadApiVisible: false,
@@ -232,6 +271,82 @@ export default{
 				"float": "right",
 				"width": width.toString() + 'px'
 			}
+		},
+		exportJsonFunc(){
+			// try{
+				const jsonData = JSON.parse(this.exportJson)
+				this.tableData.splice(0, this.tableData.length)
+				this._exportJsonFunc(this.tableData, jsonData, 0)
+				this.exportApiVisible = false
+			// }catch (e){
+			// 	ElMessage({
+			// 	  type: 'error',
+			// 	  message: 'JSON格式错误',
+			// 	})
+			// }
+		},
+		async json_to_list(){
+			const response = await this.$api.json_to_list({json_data: this.exportJson, json_params: this.json_params})
+			if (response.status === 200){
+				this.tableData = response.data.results
+			}
+		},
+		_exportJsonFunc(tableData, dataObj, level) {		
+		  for (const key in dataObj) {
+		    if (dataObj.hasOwnProperty(key)){
+		      const value = dataObj[key];
+		      const dataType = typeof value;
+		
+		      // 创建新对象，并设置基本属性
+		      const data = {
+					id: uuidv4(),
+					is_required: true,
+					name: key,
+					explain: '',
+					example: '',
+					type: 'Dynamic',
+					value: '',
+					level: level,
+					params: [],
+					function_desc: []
+		      };
+		
+		      // 根据值的类型设置相应的属性和值
+		      if (dataType === 'object' && value !== null) {
+		        data.children = [];
+		        data.type = Array.isArray(value) ? 'List' : 'Dict';
+		        this._exportJsonFunc(data.children, value, level + 1); // 递归处理子对象
+		      } else {
+		        // 处理简单值
+		        switch (dataType) {
+		          case 'string':
+		            data.type = 'Str';
+		            break;
+		          case 'number':
+		            data.type = Number.isInteger(value) ? 'Int' : 'Float';
+		            break;
+		          case 'boolean':
+		            data.type = 'Bool';
+		            break;
+		          case 'object':
+		            // 这里不会执行，因为我们已经检查了 value !== null
+		            break;
+		          default:
+		            data.type = 'null';
+		            // 对于 null 值，我们可以选择不设置 data.value，或者将其设置为 null
+		            // data.value = null;
+		            break;
+		        }
+		        // 对于非对象/数组值，直接设置 value
+		        if (data.type !== 'null') {
+		          data.value = value;
+		        }
+		      }
+		
+		      // 将处理好的数据添加到 tableData 中
+		      tableData.push(data);
+		    }
+		  }
 		},
 		loadApi(){
 			this.loadApiVisible = false
@@ -314,7 +429,6 @@ export default{
 		_delJsonParams(data, index, row) {
 			for (let index = 0; index < data.length; index++) {
 				const item = data[index]
-				console.log(item, 'data', row)
 				if(item.id === row.id){
 					//非顶层数据
 					if(data.children){

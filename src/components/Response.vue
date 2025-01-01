@@ -1,4 +1,22 @@
 <template>
+	<el-dialog v-model="loadApiVisible" title="导入Json" width="500" append-to-body='append_to_body'>
+	    <span>从接口导入数据会覆盖已经设置好的参数值，确认执行该操作？</span>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="loadApiVisible = false">取消</el-button>
+	        <el-button @click="loadApi()">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
+	<el-dialog v-model="loadApiVisible" title="从接口加载数据" width="500" append-to-body='append_to_body'>
+	    <span>从接口导入数据会覆盖已经设置好的参数值，确认执行该操作？</span>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="loadApiVisible = false">取消</el-button>
+	        <el-button @click="loadApi()">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
 	<el-dialog v-model="funcVisible" title="函数Debug" width="1000" append-to-body='append_to_body' :show-close='show_close' style="height: 800px;">
 		<el-tabs class="demo-tabs" v-model='args_active_tab' v-if='Object.keys(this.edit_row).length !=0'>
 			<el-tab-pane name='Args' v-if='this.edit_row.value[0] === StepType.PlatformSystemFunction'>
@@ -56,11 +74,6 @@
 				<el-input :style="computedStyle(scope.row)" v-model="scope.row.name" placeholder="请输入参数名称"></el-input>
 			</template>
 		</el-table-column>
-		<el-table-column width="60" align="center" label="必填" prop='is_required'>
-			<template #default="scope">
-				<el-checkbox :v-model="scope.row.is_required" :checked='scope.row.is_required'/>
-			</template>
-		</el-table-column>
 		<el-table-column label="参数类型" prop="type" align="center" width="150px">
 			<template #default="scope">
 				<el-select v-model="scope.row.type" style="width: 100%;" @change='typeChange(scope.row)'>
@@ -84,15 +97,6 @@
 					 <template #append>
 					    <el-button :icon="EditPen" @click="setExplainValue(scope.row)" />
 					 </template>
-				</el-input>
-			</template>
-		</el-table-column>
-		<el-table-column label="参数示例" prop="example" align="center" min-width="300px" :show-overflow-tooltip='show_overflow_tooltip'>
-			<template #default="scope">
-				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.example" placeholder="请输入参数示例">
-					<template #append>
-					       <el-button :icon="EditPen" @click="setExampleValue(scope.row)"/>
-					</template>
 				</el-input>
 			</template>
 		</el-table-column>
@@ -125,7 +129,7 @@
 
 <script>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, UploadFilled, Setting} from '@element-plus/icons-vue'
+import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import Args from './Args.vue'
 import {v4 as uuidv4} from 'uuid'
@@ -145,13 +149,24 @@ export default{
 			Top,
 			Bottom,
 			UploadFilled,
-			Setting
+			Setting,
+			Loading
 		}
 	},
 	components: {
 		Args
 	},
-	props: ['tableData'],
+	props: {
+		'tableData': {
+			type: Array
+		},
+		'isApi':{
+			default: true
+		},
+		'apiJson':{
+			type: Array,
+		}
+	},
 	data() {
 		return {
 			StepType:{
@@ -165,6 +180,7 @@ export default{
 			args_active_tab: 'Args',
 			show_close: false,
 			append_to_body: true,
+			loadApiVisible: false,
 			exampleVisible: false,
 			explainVisible: false,
 			funcVisible: false,
@@ -204,6 +220,16 @@ export default{
 				"box-sizing": "border-box",
 				"float": "right",
 				"width": width.toString() + 'px'
+			}
+		},
+		loadApi(){
+			this.loadApiVisible = false
+			this.copyJsonParams(this.tableData, this.apiJson)
+		},
+		//更新参数名和参数值
+		copyJsonParams(tableData, apiJson){
+			for (let index = 0; index < apiJson.length; index++) {
+				tableData[index] = JSON.parse(JSON.stringify(apiJson[index]))
 			}
 		},
 		async getSystemFunctionDoc(step_key){

@@ -395,6 +395,9 @@ export default {
 	getInterfaces(params){
 		return http_request.get('interfaces/', {params: params})
 	},
+	json_to_list(params){
+		return http_request.post('/json_to_list/', params)
+	},
 	createInterface(params){
 		return http_request.post('/interfaces/', params)
 	},

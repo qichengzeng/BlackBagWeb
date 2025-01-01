@@ -143,7 +143,9 @@
 												</el-scrollbar>
 											</el-tab-pane>
 											<el-tab-pane label="Response" name='response' v-if='step.key[0] === StepType.Request'>
-												<Response :tableData='step.api_response'></Response>
+												<el-scrollbar max-height="calc(100vh - 400px)">
+													<Response :tableData='step.api_response' :isApi="false" :apiJson='step.api_all.response'></Response>
+												</el-scrollbar>
 											</el-tab-pane>
 										</el-tabs>
 								  	</el-tab-pane>
