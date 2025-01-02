@@ -1,11 +1,12 @@
 <template>
-	<el-dialog v-model="exportApiVisible" title="导入Json" width="800" append-to-body='append_to_body'>
+	<el-dialog v-model="exportApiVisible" title="导入Json" width="800" append-to-body='append_to_body' :show-close='show_close'>
 		<span>导入格式为{"key1": "value1", "key2": "value2"}</span>
 	    <v-ace-editor v-model:value='exportJson' lang='json' theme='chrome' style="height: 400px" :options='editOption'/>
 	    <template #footer>
 	      <div class="dialog-footer">
-	        <el-button @click="exportApiVisible = false">取消</el-button>
-	        <el-button @click="exportJsonFunc">确定</el-button>
+	        <el-button v-if='exportVisible === false' @click="exportApiVisible = false">取消</el-button>
+	        <el-button v-if='exportVisible === false' @click="exportJsonFunc">确定</el-button>
+			<el-button v-show='exportVisible === true'>导入中..请耐心等待</el-button>
 	      </div>
 	    </template>
 	</el-dialog>
@@ -91,12 +92,11 @@
 		</el-table-column>
 		<el-table-column label="参数值" prop="value" align="center" width="300px">
 			<template #default="scope">
-				<el-input v-if="scope.row.type ==='Str'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" placeholder="请输入参数值"></el-input>
-				<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
-				<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
-				<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
-				<el-cascader @change="actionChange(scope.row)" v-if="scope.row.type ==='Dynamic'" collapse-tags v-model='scope.row.value' :options="funcs" :props="editProps" style="width: 230px; border-radius: 0 !important;" filterable/>
-				<el-button @click="setFuncValue(scope.row)" class='no-focus-border' :icon="EditPen" v-if="scope.row.type ==='Dynamic'" style="background-color: #f5f7fa; color:#909399;"/>
+				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" placeholder="请输入参数值"></el-input>
+				<!-- <el-input-number v-if="scope.row.type ==='number'" v-model="scope.row.value" :step="1"   :precision="5" style="width: 100%;"/> -->
+				<!-- <el-checkbox v-if="scope.row.type ==='boolean'" v-model="scope.row.value" label="勾选代表True" size="large"/>
+				<el-cascader @change="actionChange(scope.row)" v-if="scope.row.type ==='faker'" collapse-tags v-model='scope.row.value' :options="funcs" :props="editProps" style="width: 230px; border-radius: 0 !important;" filterable/>
+				<el-button @click="setFuncValue(scope.row)" class='no-focus-border' :icon="EditPen" v-if="scope.row.type ==='faker'" style="background-color: #f5f7fa; color:#909399;"/> -->
 			</template>
 		</el-table-column>
 		<el-table-column label="参数说明" prop="explain" align="center" min-width="200px" :show-overflow-tooltip='show_overflow_tooltip'>
@@ -131,10 +131,10 @@
 			</template>
 			<template #default="scope">
 			  <el-tooltip content="新增">
-				  <el-button v-if="scope.row.type !='Dict' && scope.row.type != 'List'" :icon="Plus" size="small" @click="addJsonParams(scope.$index, scope.row)"></el-button>
+				  <el-button v-if="scope.row.type !='object' && scope.row.type != 'array'" :icon="Plus" size="small" @click="addJsonParams(scope.$index, scope.row)"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="新增子字段">
-				  <el-button v-if="scope.row.type === 'Dict' || scope.row.type === 'List'" :icon="Connection" size="small" @click="addSubJsonParams(scope.$index, scope.row)"></el-button>
+				  <el-button v-if="scope.row.type === 'object' || scope.row.type === 'array'" :icon="Connection" size="small" @click="addSubJsonParams(scope.$index, scope.row)"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="删除">
 				  <el-button :icon="Delete" @click="delJsonParams(scope.$index, scope.row)" size="small"></el-button>
@@ -225,8 +225,10 @@ export default{
 				UserCustomizeScript: 4
 			},
 			exportJson: '',
+			show_close: false,
 			apiLoadValue: 1,
 			args_active_tab: 'Args',
+			exportVisible: false,
 			exportApiVisible: false,
 			show_close: false,
 			append_to_body: true,
@@ -248,7 +250,7 @@ export default{
 				name: '' ,//参数名称
 				explain: '', //参数说明
 				example: '',//参数示例
-				type: 'Dynamic',//参数类型
+				type: 'string',//参数类型
 				value: [] ,//参数值
 				level: 0,
 				//type=Dynamic 时,函数的入参
@@ -256,7 +258,7 @@ export default{
 				//函数描述文档
 				function_desc: []
 			},
-			type_list: ['Str', 'Int', 'Float', "Bool", 'Dict', 'List', 'Dynamic'],
+			type_list: ['string', 'boolean', 'array', "object", 'number', 'null'],
 			method: [],
 			default_expand_all: true,
 			funcs: []
@@ -273,17 +275,21 @@ export default{
 			}
 		},
 		exportJsonFunc(){
-			// try{
+			// this.exportVisible = true
+			try{
 				const jsonData = JSON.parse(this.exportJson)
 				this.tableData.splice(0, this.tableData.length)
-				this._exportJsonFunc(this.tableData, jsonData, 0)
+				console.time('start')
+				this._exportJsonFunc(this.tableData, jsonData, 0, 0)
+				console.timeEnd('end')
+				// this.exportVisible = false
 				this.exportApiVisible = false
-			// }catch (e){
-			// 	ElMessage({
-			// 	  type: 'error',
-			// 	  message: 'JSON格式错误',
-			// 	})
-			// }
+			}catch (e){
+				ElMessage({
+				  type: 'error',
+				  message: 'JSON格式错误',
+				})
+			}
 		},
 		async json_to_list(){
 			const response = await this.$api.json_to_list({json_data: this.exportJson, json_params: this.json_params})
@@ -291,61 +297,34 @@ export default{
 				this.tableData = response.data.results
 			}
 		},
-		_exportJsonFunc(tableData, dataObj, level) {		
+		_exportJsonFunc(tableData, dataObj, level, index) {		
 		  for (const key in dataObj) {
-		    if (dataObj.hasOwnProperty(key)){
+			  index = index + 1
 		      const value = dataObj[key];
 		      const dataType = typeof value;
 		
 		      // 创建新对象，并设置基本属性
 		      const data = {
-					id: uuidv4(),
+					id: index,
 					is_required: true,
 					name: key,
 					explain: '',
 					example: '',
-					type: 'Dynamic',
+					type: dataType,
 					value: '',
 					level: level,
-					params: [],
-					function_desc: []
 		      };
 		
 		      // 根据值的类型设置相应的属性和值
 		      if (dataType === 'object' && value !== null) {
 		        data.children = [];
-		        data.type = Array.isArray(value) ? 'List' : 'Dict';
-		        this._exportJsonFunc(data.children, value, level + 1); // 递归处理子对象
-		      } else {
-		        // 处理简单值
-		        switch (dataType) {
-		          case 'string':
-		            data.type = 'Str';
-		            break;
-		          case 'number':
-		            data.type = Number.isInteger(value) ? 'Int' : 'Float';
-		            break;
-		          case 'boolean':
-		            data.type = 'Bool';
-		            break;
-		          case 'object':
-		            // 这里不会执行，因为我们已经检查了 value !== null
-		            break;
-		          default:
-		            data.type = 'null';
-		            // 对于 null 值，我们可以选择不设置 data.value，或者将其设置为 null
-		            // data.value = null;
-		            break;
-		        }
-		        // 对于非对象/数组值，直接设置 value
-		        if (data.type !== 'null') {
+		        data.type = Array.isArray(value) ? 'array' : 'object';
+		        this._exportJsonFunc(data.children, value, level + 1, index); // 递归处理子对象
+		      } else{
 		          data.value = value;
-		        }
 		      }
-		
-		      // 将处理好的数据添加到 tableData 中
 		      tableData.push(data);
-		    }
+		    
 		  }
 		},
 		loadApi(){
