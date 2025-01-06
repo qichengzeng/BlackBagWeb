@@ -154,7 +154,6 @@ import 'ace-builds/src-noconflict/theme-chrome';
 import 'ace-builds/src-noconflict/theme-monokai';
 import 'ace-builds/src-noconflict/ext-language_tools';
 import ace from 'ace-builds';
-import XEUtils from 'xe-utils'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
@@ -264,8 +263,8 @@ export default {
 		this.tableData.push({...this.json_params})
 	},
 	delJsonParams(row){
-		for (var childrenRow of this.tableData.filter((item)=>{item.parentId === row.id})) {
-		  const childrenIndex = this.findIndexById(this.tableData, childrenRow.id)
+		const chirlrenIndexs = this.tableData.map((item, index) => ({ item, index })).filter(obj => obj.item.parentId === row.id).map(obj => obj.index);
+		for (var childrenIndex of chirlrenIndexs) {
 		  this.tableData.splice(childrenIndex, 1)
 		}
 		const index = this.findIndexById(this.tableData, row.id)
@@ -291,7 +290,7 @@ export default {
 		const index = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(index + 1, 0, {...this.json_params})
 		// this.treeConfig.expandRowKeys.push(row.id)
-		// this.$refs.tableRef.setTreeExpand(row, true)
+		this.$refs.tableRef.setTreeExpand(row, true)
 	},
 	_exportJsonFunc(parentId, dataObj, level) {
 	  for (const key in dataObj) {
