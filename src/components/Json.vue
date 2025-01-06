@@ -262,10 +262,19 @@ export default {
 		this.json_params.parentId = null
 		this.tableData.push({...this.json_params})
 	},
+	findAllChildrenIndexes(data, parentId, indexes = []) {
+	  data.forEach((item, index) => {
+	    if (item.parentId === parentId) {
+	      indexes.push(index);
+	      this.findAllChildrenIndexes(data, item.id, indexes);
+	    }
+	  });
+	  return indexes;
+	},
 	delJsonParams(row){
-		const chirlrenIndexs = this.tableData.map((item, index) => ({ item, index })).filter(obj => obj.item.parentId === row.id).map(obj => obj.index);
-		for (var childrenIndex of chirlrenIndexs) {
-		  this.tableData.splice(childrenIndex, 1)
+		const chirlrenIndexs = this.findAllChildrenIndexes(this.tableData, row.id)
+		for (let index = chirlrenIndexs.length - 1; index >= 0; index--) {
+			this.tableData.splice(index, 1)
 		}
 		const index = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(index, 1)
@@ -284,34 +293,36 @@ export default {
 		if (row.type !=='array'){
 			row.type = 'object'
 		}
+		const $table = this.$refs.tableRef
 		this.json_params.id  = uuidv4()
 		this.json_params.level = row.level + 1
 		this.json_params.parentId = row.id
 		const index = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(index + 1, 0, {...this.json_params})
-		// this.treeConfig.expandRowKeys.push(row.id)
-		this.$refs.tableRef.setTreeExpand(row, true)
+		$table.setTreeExpand(row, true)
+		
+		
 	},
 	_exportJsonFunc(parentId, dataObj, level) {
 	  for (const key in dataObj) {
 	      const value = dataObj[key];
 	      const dataType = typeof value;
-	      
-		  this.json_params.id = uuidv4()
-		  this.json_params.parentId = parentId
-		  this.json_params.name = key
-		  this.json_params.type = dataType
-		  this.json_params.level = level
 		  const data = {...this.json_params}
-	
-	      // 根据值的类型设置相应的属性和值
+	      
+		  data.id = uuidv4()
+		  data.parentId = parentId
+		  data.name = key
+		  data.type = dataType
+		  data.level = level
 	      if (dataType === 'object' && value !== null) {
 	        data.type = Array.isArray(value) ? 'array' : 'object';
+			this.tableData.push(data)
 	        this._exportJsonFunc(data.id, value, level + 1); // 递归处理子对象
 	      } else{
 	          data.value = value;
+			  this.tableData.push(data)
 	      }
-	      this.tableData.push(data)
+	      
 	  }
 	},
 	exportJsonFunc(){
