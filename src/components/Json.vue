@@ -89,13 +89,17 @@
           <vxe-column field="type" title="参数类型" width="150" >
             <template #default="{ row }">
               <el-select v-model="row.type" @change='typeChange(row)'>
-                <el-option v-for="value in type_list" :key='key' :label="value" :value="value" ></el-option>
+                <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
           </vxe-column>
           <vxe-column field="value" title="参数值" width="300" >
             <template #default="{ row }">
-               <el-input v-model="row.value"></el-input>
+               <el-input v-model="row.value">
+				   <template #append>
+				   		<el-button :icon="Menu" @click="setExplainValue(row)" />
+				   </template>
+			   </el-input>
             </template>
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="285">
@@ -158,7 +162,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import Args from './Args.vue'
-import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
+import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 export default {
   computed:{
@@ -206,7 +210,8 @@ export default {
   		CopyDocument,
   		UploadFilled,
   		Setting,
-  		Loading
+  		Loading,
+		Menu
   	}
   },
   data () {
@@ -251,6 +256,12 @@ export default {
     }
   },
   methods: {
+	 getInsertEvent () {
+	      const $table = this.$refs.tableRef
+	      if ($table) {
+	        const insertRecords = $table.getInsertRecords()
+	      }
+	},
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
 			row.value = ''
@@ -273,11 +284,13 @@ export default {
 	},
 	delJsonParams(row){
 		const chirlrenIndexs = this.findAllChildrenIndexes(this.tableData, row.id)
+		// chirlrenIndexs.push(parentIndex)
+		// chirlrenIndexs.sort((a, b) => a - b);
 		for (let index = chirlrenIndexs.length - 1; index >= 0; index--) {
-			this.tableData.splice(index, 1)
+			this.tableData.splice(chirlrenIndexs[index], 1)
 		}
-		const index = this.findIndexById(this.tableData, row.id)
-		this.tableData.splice(index, 1)
+		const parentIndex = this.findIndexById(this.tableData, row.id)
+		this.tableData.splice(parentIndex, 1)
 	},
 	addJsonParams(row){
 		this.json_params.id = uuidv4()
@@ -289,7 +302,7 @@ export default {
 	findIndexById(items, id) {
 	  return items.findIndex(item => item.id === id);
 	},
-	addSubJsonParams(row){
+	async addSubJsonParams(row){
 		if (row.type !=='array'){
 			row.type = 'object'
 		}
@@ -298,9 +311,10 @@ export default {
 		this.json_params.level = row.level + 1
 		this.json_params.parentId = row.id
 		const index = this.findIndexById(this.tableData, row.id)
-		this.tableData.splice(index + 1, 0, {...this.json_params})
-		$table.setTreeExpand(row, true)
-		
+		await this.tableData.splice(index + 1, 0, {...this.json_params})
+		if ($table) {
+			await $table.setTreeExpand(row, true)
+		}
 		
 	},
 	_exportJsonFunc(parentId, dataObj, level) {
