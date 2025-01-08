@@ -46,17 +46,17 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)
 }
 
-VxeUI.use(VxeUIPluginRenderElement)
-VxeUI.setConfig({
-  table: {
-    scrollX: {
-      enabled: true,
-      gt: 60
-    },
-    scrollY: {
-      enabled: true,
-      gt: 100
-    }
-  }
-})
+// VxeUI.use(VxeUIPluginRenderElement)
+// VxeUI.setConfig({
+//   table: {
+//     scrollX: {
+//       enabled: true,
+//       gt: 60
+//     },
+//     scrollY: {
+//       enabled: true,
+//       gt: 100
+//     }
+//   }
+// })
 app.use(store).use(router).use(VxeUI).use(VxeUITable).mount('#app')

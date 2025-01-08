@@ -18,9 +18,9 @@
         </div>
       </template>
   </el-dialog>
-  <el-dialog v-model="funcVisible" title="函数Debug" width="1000" append-to-body='append_to_body' :show-close='show_close' style="height: 800px;">
-  	<el-tabs class="demo-tabs" v-model='args_active_tab' v-if='Object.keys(this.edit_row).length !=0'>
-  		<el-tab-pane name='Args' v-if='this.edit_row.value[0] === StepType.PlatformSystemFunction'>
+  <el-dialog v-model="funcVisible" title="动态数据设置" width="1000" append-to-body='append_to_body' :show-close='show_close' style="height: 800px;">
+  	<el-tabs v-model='getDynamicData'>
+  		<el-tab-pane name='args'>
   			<template #label>
   				<span class="custom-tabs-label">
   				  <el-tooltip effect="light">
@@ -70,6 +70,11 @@
       </template>
   </el-dialog>
   <div>
+	 <el-form-item label="JSON 根类型:">
+		<el-select v-model="json_type" style='width: 200px;'>
+		   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+		</el-select>
+	 </el-form-item>
      <vxe-table
 		  ref="tableRef"
 		  header-align="center"
@@ -97,7 +102,15 @@
             <template #default="{ row }">
                <el-input v-model="row.value">
 				   <template #append>
-				   		<el-button :icon="Menu" @click="setExplainValue(row)" />
+						 <el-dropdown @command="handleCommand">
+							 <el-button :icon="Menu" />
+						    <template #dropdown>
+						      <el-dropdown-menu>
+						        <el-dropdown-item command="func_generate">参数构造器</el-dropdown-item>
+						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
+						      </el-dropdown-menu>
+						    </template>
+						  </el-dropdown>
 				   </template>
 			   </el-input>
             </template>
@@ -216,7 +229,10 @@ export default {
   },
   data () {
     return {
+	  josn_root_type: ['object', 'array'],
+	  json_type: 'object',
 	  controls: false,
+	  getDynamicData: 'args',
 	  showOverflow: true,
 	  exampleVisible: false,
 	  explainVisible: false,
@@ -256,6 +272,11 @@ export default {
     }
   },
   methods: {
+	 handleCommand(command){
+	   if(command === 'func_generate'){
+		   this.setFuncValue()
+	   }
+	 },
 	 getInsertEvent () {
 	      const $table = this.$refs.tableRef
 	      if ($table) {
