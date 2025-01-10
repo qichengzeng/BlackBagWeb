@@ -19,24 +19,8 @@
       </template>
   </el-dialog>
   <el-dialog v-model="funcVisible" title="动态数据设置" width="1000" append-to-body='append_to_body' :show-close='show_close' style="height: 800px;">
-  	<el-tabs v-model='getDynamicData'>
-  		<el-tab-pane name='args'>
-  			<template #label>
-  				<span class="custom-tabs-label">
-  				  <el-tooltip effect="light">
-  					  <template #content>
-  						  <el-row v-for='params_txt in this.edit_row.function_desc'>
-  						  	 <el-text type='primary'>{{ params_txt }}</el-text>
-  						  </el-row>
-  					  </template>
-  					  <span>{{ this.edit_row.value[this.edit_row.value.length - 1] }}</span>
-  					  <el-icon style="top: 2.3px; left: 2px"><Warning /></el-icon>
-  				  </el-tooltip>
-  				</span>
-  			</template>
-  			<Args :keyData='this.edit_row.params' :step_type='this.edit_row.value[0]' :function_name='this.edit_row.value[this.edit_row.value.length - 1]'></Args>
-  		</el-tab-pane>
-  	</el-tabs>
+	  <div>test</div>
+  	  <!-- <Args :keyData='this.edit_row.params' :step_type='this.edit_row.value[0]' :function_name='this.edit_row.value[this.edit_row.value.length - 1]'></Args> -->
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="saveFuncValue">确定</el-button>
@@ -106,8 +90,8 @@
 							 <el-button :icon="Menu" />
 						    <template #dropdown>
 						      <el-dropdown-menu>
-						        <el-dropdown-item command="func_generate">参数构造器</el-dropdown-item>
-						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
+						        <el-dropdown-item :command="{type: 'func_generate', row: row}">参数构造器</el-dropdown-item>
+						        <el-dropdown-item :command="{type: 'bind_env_params', row: row}">绑定变量</el-dropdown-item>
 						      </el-dropdown-menu>
 						    </template>
 						  </el-dropdown>
@@ -273,8 +257,9 @@ export default {
   },
   methods: {
 	 handleCommand(command){
-	   if(command === 'func_generate'){
-		   this.setFuncValue()
+	   if(command.type === 'func_generate'){
+		   console.log(command)
+		   this.setFuncValue(row)
 	   }
 	 },
 	 getInsertEvent () {
