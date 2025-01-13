@@ -18,12 +18,13 @@
         </div>
       </template>
   </el-dialog>
-  <el-dialog v-model="funcVisible" title="动态数据设置" width="1000" append-to-body='append_to_body' :show-close='show_close' style="height: 800px;">
-	  <div>test</div>
-  	  <!-- <Args :keyData='this.edit_row.params' :step_type='this.edit_row.value[0]' :function_name='this.edit_row.value[this.edit_row.value.length - 1]'></Args> -->
+  <el-dialog v-model="funcVisible" title="动态数据设置" width="1100" append-to-body='append_to_body' :show-close='show_close' >
+	  <FuncDynamic></FuncDynamic>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="saveFuncValue">确定</el-button>
+		  <el-button @click="funcVisible = false">取消</el-button>
+          <el-button type="primary" @click="saveFuncValue">插入静态处理结果</el-button>
+		  <el-button type="primary" @click="saveFuncValue">插入动态处理结果</el-button>
         </div>
       </template>
   </el-dialog>
@@ -84,14 +85,14 @@
           </vxe-column>
           <vxe-column field="value" title="参数值" width="300" >
             <template #default="{ row }">
-               <el-input v-model="row.value">
+               <el-input v-model="row.value" >
 				   <template #append>
 						 <el-dropdown @command="handleCommand">
 							 <el-button :icon="Menu" />
 						    <template #dropdown>
 						      <el-dropdown-menu>
 						        <el-dropdown-item :command="{type: 'func_generate', row: row}">参数构造器</el-dropdown-item>
-						        <el-dropdown-item :command="{type: 'bind_env_params', row: row}">绑定变量</el-dropdown-item>
+						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
 						      </el-dropdown-menu>
 						    </template>
 						  </el-dropdown>
@@ -158,7 +159,7 @@ import ace from 'ace-builds';
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
-import Args from './Args.vue'
+import FuncDynamic from './FuncDynamic.vue'
 import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 export default {
@@ -181,7 +182,7 @@ export default {
   	},
   },
   components: {
-  	Args,
+  	FuncDynamic,
   	VAceEditor,
   },
   props: {
@@ -213,6 +214,14 @@ export default {
   },
   data () {
     return {
+	  StepType:{
+	  	PlatformSystemFunction: -1,   
+	  	UserCustomizeFunction: 1,     
+	  	Request: 5,                  
+	  	Selenium: 2,                  
+	  	ComStep:3,                 
+	  	UserCustomizeScript: 4
+	  },
 	  josn_root_type: ['object', 'array'],
 	  json_type: 'object',
 	  controls: false,
@@ -224,7 +233,11 @@ export default {
 	  exportVisible: false,
 	  exportApiVisible: false,
 	  show_close: false,
+	  //编辑参数说明和参数示例的临时变量
 	  edit_row: {},
+	  func_list: [],
+	  func_values: [],
+	  //设置动态函数时的临时变量
 	  exportApiVisible: false,
 	  show_close: false,
 	  boolean_list: [true, false],
@@ -238,6 +251,11 @@ export default {
 		expandAll: true,
 		expandRowKeys: []
 	  },
+	  editProps:{
+	   	emitPath: true,
+	   	value: 'id',
+	   	label: 'name',
+	  },
 	  json_params:{
 	  	id: 0,
 	  	is_required: true, //是否必填
@@ -248,18 +266,24 @@ export default {
 	  	value: '',//参数值
 	  	level: 0,
 		parentId: null,
-	  	// //type=Dynamic 时,函数的入参
-	  	// params: [],
-	  	// //函数描述文档
-	  	// function_desc: []
+	  	//type=Dynamic 时,函数的入参
+	  	params: [],
+	  	//函数描述文档
+	  	function_desc: []
 	  },
     }
   },
   methods: {
-	 handleCommand(command){
+	actionChange(){
+		const step_type = this.func_values[0]
+		const function_name = this.func_values[this.func_values.length - 1]
+		if (step_type === this.StepType.PlatformSystemFunction){
+			this.getSystemFunctionDoc(function_name)
+		}
+	},
+	handleCommand(command){
 	   if(command.type === 'func_generate'){
-		   console.log(command)
-		   this.setFuncValue(row)
+		   this.funcVisible = true		   
 	   }
 	 },
 	 getInsertEvent () {
@@ -328,7 +352,6 @@ export default {
 	      const value = dataObj[key];
 	      const dataType = typeof value;
 		  const data = {...this.json_params}
-	      
 		  data.id = uuidv4()
 		  data.parentId = parentId
 		  data.name = key
@@ -368,10 +391,6 @@ export default {
 		this.explainVisible = true
 		this.edit_row = row
 	},
-	setFuncValue(row){
-		this.funcVisible = true
-		this.edit_row = row
-	},
 	saveExplainValue(){
 		this.explainVisible = false
 		this.edit_row = {}
@@ -394,12 +413,6 @@ export default {
 	        $table.setAllTreeExpand(true)
 	      }
 	},
-	async getfuncs(){
-		const response = await this.$api.getFuncs({project: this.projectInfo.id})
-		if (response.status === 200){
-			this.funcs = response.data.results
-		}
-	},
 	async getPlantElement(){
 		const response = await this.$api.getAllPlantElement({project: this.projectInfo.id})
 		if (response.status === 200){
@@ -409,7 +422,13 @@ export default {
   },
   created() {
   	this.getPlantElement()
-  	this.getfuncs()
   }
 }
 </script>
+<style scoped>
+	:deep(.el-textarea__inner){
+	  border: none;
+	  box-shadow: none;
+	}
+
+</style>
