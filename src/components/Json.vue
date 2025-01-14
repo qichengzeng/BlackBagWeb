@@ -18,16 +18,7 @@
         </div>
       </template>
   </el-dialog>
-  <el-dialog v-model="funcVisible" title="动态数据设置" width="1100" append-to-body='append_to_body' :show-close='show_close' >
-	  <FuncDynamic></FuncDynamic>
-      <template #footer>
-        <div class="dialog-footer">
-		  <el-button @click="funcVisible = false">取消</el-button>
-          <el-button type="primary" @click="saveFuncValue">插入静态处理结果</el-button>
-		  <el-button type="primary" @click="saveFuncValue">插入动态处理结果</el-button>
-        </div>
-      </template>
-  </el-dialog>
+  <FuncDynamic :funcVisible='funcVisible'></FuncDynamic>
   <el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body' :show-close='show_close'>
       <el-input
           v-model="edit_row.explain"
@@ -274,16 +265,10 @@ export default {
     }
   },
   methods: {
-	actionChange(){
-		const step_type = this.func_values[0]
-		const function_name = this.func_values[this.func_values.length - 1]
-		if (step_type === this.StepType.PlatformSystemFunction){
-			this.getSystemFunctionDoc(function_name)
-		}
-	},
 	handleCommand(command){
 	   if(command.type === 'func_generate'){
 		   this.funcVisible = true		   
+		   this.edit_row = command.row
 	   }
 	 },
 	 getInsertEvent () {
@@ -393,10 +378,6 @@ export default {
 	},
 	saveExplainValue(){
 		this.explainVisible = false
-		this.edit_row = {}
-	},
-	saveFuncValue(){
-		this.funcVisible = false
 		this.edit_row = {}
 	},
 	setExampleValue(row){
