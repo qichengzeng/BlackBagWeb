@@ -77,14 +77,17 @@ export default{
 			set(value){
 				this.$emit('update:funcVisible', value)
 			}
-		}
+		},
 	},
-	emits: ['update:funcVisible',],
+	emits: ['update:funcVisible'],
 	props: {
 		'funcVisible': {
 			type: Boolean,
 			default: false
 		},
+		'edit_row':{
+			type: Object,
+		}
 	},
 	setup() {
 		return {
@@ -125,6 +128,9 @@ export default{
 		}
 	},
 	methods: {
+		updateEditRow(key, value) {
+		      this.$emit('updateEditRow', key, value);
+		},
 		insertStaticResult(){
 			if (this.func_run_result === ''){
 				ElMessage({
@@ -132,13 +138,21 @@ export default{
 				  message: '请先执行函数获取执行结果',
 				})
 			}else{
-				this.$emit(this.funcVisible, false)
+				this.updateEditRow('value', this.func_run_result)
+				this.$emit('update:funcVisible', false)
 			}
-			
 		},
 		insertDynamicResult(){
-			this.funcVisible = false
-			this.edit_row = {}
+			if (this.func_values.length !==0){
+				this.updateEditRow('value', this.func_run_result)
+				this.$emit('update:funcVisible', false)
+			}else{
+				ElMessage({
+				  type: 'error',
+				  message: '请先选择函数',
+				})
+			}
+			
 		},
 		actionChange(){
 			const step_type = this.func_values[0]

@@ -18,7 +18,7 @@
         </div>
       </template>
   </el-dialog>
-  <FuncDynamic v-model:funcVisible='funcVisible'></FuncDynamic>
+  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow'></FuncDynamic>
   <el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body' :show-close='show_close'>
       <el-input
           v-model="edit_row.explain"
@@ -265,6 +265,9 @@ export default {
     }
   },
   methods: {
+	updateEditRow(key, value){
+		this.edit_row[key] = value
+	},
 	handleCommand(command){
 	   if(command.type === 'func_generate'){
 		   this.funcVisible = true		   
