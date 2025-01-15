@@ -1,5 +1,5 @@
 <template>
-	<el-dialog :v-model="funcVisible" title="动态数据设置" width="1100" append-to-body='append_to_body' :show-close='show_close' >
+	<el-dialog v-model="funcVisible" title="动态数据设置" width="1100" append-to-body='append_to_body' :show-close='show_close' >
 		<el-row style='background-color: white;'>
 		   <el-col :span="14">
 			   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">
@@ -39,23 +39,24 @@
 					</el-col>
 				</el-row>
 				<el-row style='background-color: white;'>
-					<el-col :span='24'>
-						<el-input
-							class="no-border"
-							v-model="func_desc_or_result"
-							type="textarea"
-							:rows="10"
-							readonly='true'
-						  />
+					<el-col :span=24>
+						<el-collapse v-model="activeNames" style="margin-top: 15px;">
+						      <el-collapse-item title="函数说明" name="1">
+								<div>{{ func_desc }}</div>
+						      </el-collapse-item>
+							  <el-collapse-item title="函数运行结果" name="2">
+								  <div>{{ func_run_result }}</div>
+							  </el-collapse-item>
+						</el-collapse>
 					</el-col>
 				</el-row>
 		   </el-col>
 		</el-row>
 	    <template #footer>
 	      <div class="dialog-footer">
-			  <el-button @click="funcVisible = false">取消</el-button>
-	        <el-button type="primary" @click="insertStaticResult">插入静态处理结果</el-button>
-			  <el-button type="primary" @click="insertDynamicResult">插入动态处理结果</el-button>
+			<el-button @click="funcVisible = false">取消</el-button>
+	        <el-button type="primary" @click="insertStaticResult()">插入静态处理结果</el-button>
+			<el-button type="primary" @click="insertDynamicResult()">插入动态处理结果</el-button>
 	      </div>
 	    </template>
 	</el-dialog>
@@ -69,7 +70,16 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 export default{
 	computed:{
 		...mapState(['projectInfo']),
+		funcVisible: {
+			get(){
+				return this.funcVisible
+			},
+			set(value){
+				this.$emit('update:funcVisible', value)
+			}
+		}
 	},
+	emits: ['update:funcVisible',],
 	props: {
 		'funcVisible': {
 			type: Boolean,
@@ -105,9 +115,10 @@ export default{
 			 	value: 'id',
 			 	label: 'name',
 			},
+			show_close: false,
 			func_list: [],
 			func_values: [],
-			func_desc_or_result: [],
+			func_desc: "",
 			func_params: [],
 			func_run_result: '',
 			type_list: ['Str', 'Int', 'Float', "Dict", "List", 'Bool'],
@@ -115,8 +126,15 @@ export default{
 	},
 	methods: {
 		insertStaticResult(){
-			this.funcVisible = false
-			this.edit_row = {}
+			if (this.func_run_result === ''){
+				ElMessage({
+				  type: 'error',
+				  message: '请先执行函数获取执行结果',
+				})
+			}else{
+				this.$emit(this.funcVisible, false)
+			}
+			
 		},
 		insertDynamicResult(){
 			this.funcVisible = false
@@ -132,16 +150,24 @@ export default{
 		async getSystemFunctionDoc(step_key){
 			const response = await this.$api.getSystemFunctionDoc({step_key: step_key, docs_type: true})
 			if (response.status === 200){
-				this.func_desc_or_result = response.data.result.doc
+				this.func_desc = response.data.result.doc
 				this.func_params = response.data.result.params
 			}
 		},
 		async singleRunFunction(){
-			const function_name = this.func_values[this.func_values.length - 1]
-			const response = await this.$api.singleRunFunction({function_name: function_name, params: this.func_params})
-			if (response.status === 200){
-				this.func_desc_or_result = response.data.result.result
+			if (this.func_values.length !==0){
+				const function_name = this.func_values[this.func_values.length - 1]
+				const response = await this.$api.singleRunFunction({function_name: function_name, params: this.func_params})
+				if (response.status === 200){
+					this.func_run_result = response.data.result.result
+				}
+			}else{
+				ElMessage({
+				  type: 'error',
+				  message: '请先选择函数',
+				})
 			}
+			
 		},
 		async getfuncs(){
 			const response = await this.$api.getFuncs({project: this.projectInfo.id})
@@ -149,6 +175,14 @@ export default{
 				this.func_list = response.data.results
 			}
 		},
+		funcVisible: {
+			get(){
+				return this.modelValue
+			},
+			set(value){
+				this.$emit('update:modelValue', value)
+			}
+		}
 	},
 	created() {
 		this.getfuncs()
