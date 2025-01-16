@@ -144,7 +144,35 @@ export default{
 		},
 		insertDynamicResult(){
 			if (this.func_values.length !==0){
-				this.updateEditRow('value', this.func_run_result)
+				let paramsKeyParts = [];
+				for (let param of this.func_params) {
+				  let formattedParam;
+				  switch (param.type) {
+				    case "Str":
+				      formattedParam = `Str(${param.value})`;
+				      break;
+				    case "Int":
+				      formattedParam = `Int(${param.value})`;
+				      break;
+				    case "Float":
+				      formattedParam = `Float(${param.value})`;
+				      break;
+				    case "Dict":
+				      formattedParam = `Dict(${param.value})`;
+				      break;
+				    case "List":
+				      formattedParam = `List(${param.value})`;
+				      break;
+				    default:
+				      formattedParam = `Bool(${param.value})`;
+				      break;
+				  }
+				  paramsKeyParts.push(formattedParam);
+				}
+				const params_key = paramsKeyParts.join(',');
+
+				const function_name = this.func_values[this.func_values.length - 1]
+				this.updateEditRow('value', `f{${function_name},${params_key}}`)
 				this.$emit('update:funcVisible', false)
 			}else{
 				ElMessage({
