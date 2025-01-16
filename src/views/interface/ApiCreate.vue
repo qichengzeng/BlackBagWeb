@@ -60,7 +60,7 @@
 									<KeyTable :keyData='headerValue' :readOnly='true'></KeyTable>
 								</el-tab-pane>
 								<el-tab-pane label="Params" name="params">
-									<KeyTable :keyData='apiForm.params' :readOnly='false'></KeyTable>
+									<Params :tableData='apiForm.params'></Params>
 								</el-tab-pane>
 								<el-tab-pane label="Json" name="json">
 									<Json :tableData='apiForm.json'></Json>
@@ -87,6 +87,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom} from '@element-plus/icons-vue'
 import BodyEdit from '../../components/BodyEdit.vue'
 import KeyTable from '../../components/KeyTable.vue'
+import Params from '../../components/Params.vue'
 import Extract from '../../components/Extract.vue'
 import Check from '../../components/Check.vue'
 import Args from '../../components/Args.vue'
@@ -112,6 +113,7 @@ export default{
 	components: {
 		BodyEdit,
 		KeyTable,
+		Params,
 		Extract,
 		Check,
 		Extract,
