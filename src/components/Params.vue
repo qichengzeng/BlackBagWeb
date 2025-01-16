@@ -5,7 +5,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="exportApiVisible = false">取消</el-button>
-          <el-button @click="exportJsonFunc">确定</el-button>
+          <el-button @click="exportParamsFunc">确定</el-button>
         </div>
       </template>
   </el-dialog>
@@ -55,9 +55,9 @@
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="400" tree-node align="right" >
+          <vxe-column field="name" title="参数名称" width="200" tree-node align="right" >
             <template #default="{ row, rowIndex }">
-				<el-input v-model="row.name" placeholder="参数名称" :style="computedStyle(row)"></el-input>
+				<el-input v-model="row.name" placeholder="参数名称"></el-input>
             </template>
           </vxe-column>
           <vxe-column field="is_required" title="必填" width="80" type='checkbox'>
@@ -69,7 +69,7 @@
               </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" width="300" >
+          <vxe-column field="value" title="参数值" width="400" >
             <template #default="{ row }">
                <el-input v-model="row.value" >
 				   <template #append>
@@ -327,44 +327,31 @@ export default {
 		}
 		
 	},
-	_exportJsonFunc(parentId, dataObj, level) {
-	  for (const key in dataObj) {
-	      const value = dataObj[key];
-	      const dataType = typeof value;
-		  const data = {...this.json_params}
-		  data.id = uuidv4()
-		  data.parentId = parentId
-		  data.name = key
-		  data.type = dataType
-		  data.level = level
-	      if (dataType === 'object' && value !== null) {
-	        data.type = Array.isArray(value) ? 'array' : 'object';
-			this.tableData.push(data)
-	        this._exportJsonFunc(data.id, value, level + 1); // 递归处理子对象
-	      } else{
-	          data.value = value;
-			  this.tableData.push(data)
-	      }
-	      
-	  }
-	},
-	exportJsonFunc(){
+	exportParamsFunc(){
 		try{
-			const jsonData = JSON.parse(this.exportJson)
+			const params = this.exportJson.split('&');
 			this.tableData.splice(0, this.tableData.length)
-			this._exportJsonFunc(null, jsonData, 0)
+			params.forEach(param => {
+			        // 如果参数不为空，则以'='分割得到键和值
+			        if (param) {
+			            const [key, value] = param.split('=');
+			            const dataType = typeof value;
+			            const data = {...this.json_params}
+			            data.id = uuidv4()
+			            data.parentId = 0
+			            data.name = key
+			            data.type = dataType
+			            data.level = 0
+						data.value = value
+						this.tableData.push(data)
+			        }
+			});
 			this.exportApiVisible = false
 		}catch (e){
 			ElMessage({
 			  type: 'error',
-			  message: 'JSON格式错误',
+			  message: '格式错误',
 			})
-		}
-	},
-	computedStyle(row){
-		const width = 350 - row.level * 20
-		return {
-			"width": width.toString() + 'px'
 		}
 	},
 	setExplainValue(row){
