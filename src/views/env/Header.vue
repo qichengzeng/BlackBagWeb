@@ -1,4 +1,20 @@
 <template>
+	<el-dialog v-model="editDialogVisible" :title="title" width="1000" append-to-body='append_to_body' :show-close='show_close'>
+	    <el-form :model="HeaderSave" label-position='top' label-width="100px">
+			<el-form-item label="请求头名称">
+				<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入" style="width: 900px;"/>
+			</el-form-item>
+			<el-form-item label="请求头参数">
+				<Header :tableData='HeaderSave.value'></Header>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+			<span class="dialog-footer">
+				<el-button @click="editDialogVisible = false">取消</el-button>
+				<el-button type="primary" @click="save">确认</el-button>
+			</span>
+	    </template>
+	</el-dialog>
 	<div class="header">
 	  <el-form :inline="true" :model="headerSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="请求头名称">
@@ -9,24 +25,6 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-drawer v-model="editDialogVisible" direction="ttb" :show-close="false" :title="title" :size="400">
-		  <el-form :model="HeaderSave" label-position='top' label-width="100px">
-		  			<el-form-item label="请求头名称">
-		  				<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入"/>
-		  			</el-form-item>
-		  			<el-form-item label="请求头参数">
-		  				<KeyTable :keyData='HeaderSave.value'></KeyTable>
-		  			</el-form-item>
-		  </el-form>
-		  <template #footer>
-		  			<span class="dialog-footer">
-		  			  <el-button @click="editDialogVisible = false">取消</el-button>
-		  			  <el-button type="primary" @click="save">
-		  				确认
-		  			  </el-button>
-		  			</span>
-		  </template>
-	  </el-drawer>
 	  <el-table :data="header_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="请求头名称" prop="name" min-width="100"/>
@@ -73,17 +71,18 @@
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
-import KeyTable from '../../components/KeyTable.vue'
+import Header from '../../components/Header.vue'
 
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
 	},
 	components: {
-		KeyTable
+		Header
 	},
 	data() {
 		return {
+			show_close: false,
 			permission: {},
 			headerSearch:{
 				name: '',
@@ -136,12 +135,12 @@ export default{
 		},
 		editHeader(row_data){
 			this.isAdd = false
-			this.title = '编辑请求头配置'
+			this.title = '编辑请求头'
 			this.getHeader(row_data.id)
 			this.editDialogVisible = true
 		},
 		addHeader(){
-			this.title = '新增请求头配置'
+			this.title = '新增请求头'
 			this.editDialogVisible = true
 			this.isAdd = true
 		},

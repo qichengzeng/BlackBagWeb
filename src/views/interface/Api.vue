@@ -94,6 +94,9 @@ export default{
 				'POST',
 				'PUT',
 				'DELETE',
+				'HEAD',
+				'OPTIONS',
+				'PATCH'
 			],
 			permission: {},
 			apiSearch:{

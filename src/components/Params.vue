@@ -50,12 +50,17 @@
 		  ref="tableRef"
 		  header-align="center"
 		  height="800"
-		  :row-config="{height: 45}"
+		  :row-drag-config="{isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
+		  :row-config="{height: 45, drag:true}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="200" tree-node align="right" >
+		  <vxe-column width="50" align="center" drag-sort>
+		    <template #default="{ row, rowIndex }">
+		    </template>
+		  </vxe-column>
+          <vxe-column field="name" title="参数名称" width="300" tree-node align="right" >
             <template #default="{ row, rowIndex }">
 				<el-input v-model="row.name" placeholder="参数名称"></el-input>
             </template>
@@ -69,7 +74,7 @@
               </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" width="400" >
+          <vxe-column field="value" title="参数值" width="300" >
             <template #default="{ row }">
                <el-input v-model="row.value" >
 				   <template #append>
@@ -335,13 +340,10 @@ export default {
 			        // 如果参数不为空，则以'='分割得到键和值
 			        if (param) {
 			            const [key, value] = param.split('=');
-			            const dataType = typeof value;
 			            const data = {...this.json_params}
 			            data.id = uuidv4()
-			            data.parentId = 0
 			            data.name = key
-			            data.type = dataType
-			            data.level = 0
+			            data.type = 'string'
 						data.value = value
 						this.tableData.push(data)
 			        }

@@ -57,7 +57,7 @@
 						<div class='api_request_info'>
 							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
 								<el-tab-pane label="Headers" name="headers">
-									<KeyTable :keyData='headerValue' :readOnly='true'></KeyTable>
+									<Header :tableData='headerValue' :disabled="true"></Header>
 								</el-tab-pane>
 								<el-tab-pane label="Params" name="params">
 									<Params :tableData='apiForm.params'></Params>
@@ -88,6 +88,7 @@ import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom} from '@el
 import BodyEdit from '../../components/BodyEdit.vue'
 import KeyTable from '../../components/KeyTable.vue'
 import Params from '../../components/Params.vue'
+import Header from '../../components/Header.vue'
 import Extract from '../../components/Extract.vue'
 import Check from '../../components/Check.vue'
 import Args from '../../components/Args.vue'
@@ -115,6 +116,7 @@ export default{
 		KeyTable,
 		Params,
 		Extract,
+		Header,
 		Check,
 		Extract,
 		Args,
@@ -132,6 +134,9 @@ export default{
 				'POST',
 				'PUT',
 				'DELETE',
+				'HEAD',
+				'OPTIONS',
+				'PATCH'
 			],
 			active_tab: 'api_base_info',
 			active_request_tab: 'json',
