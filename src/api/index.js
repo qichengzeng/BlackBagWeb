@@ -172,6 +172,10 @@ export default {
 	getAllPlantModule(params){
 		return http_request.get('/env/allPlantModule/', {params: params})
 	},
+	// 页面接口
+	getAllPlantModuleTwo(params){
+		return http_request.get('/env/allPlantModuleTwo/', {params: params})
+	},
 	getAllModulePage(params){
 		return http_request.get('/env/allModulePage/', {params: params})
 	},
