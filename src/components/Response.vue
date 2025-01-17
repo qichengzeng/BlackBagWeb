@@ -55,7 +55,7 @@
 		  ref="tableRef"
 		  header-align="center"
 		  height="800"
-		  :row-drag-config="{isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
+		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
 		  :row-config="{height: 45, drag:true}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
           show-overflow

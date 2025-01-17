@@ -55,16 +55,12 @@
 		  ref="tableRef"
 		  header-align="center"
 		  height="800"
-		  :row-drag-config="{isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
+		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
 		  :row-config="{height: 45, drag:true}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-		  <vxe-column width="50" align="center" drag-sort>
-		    <template #default="{ row, rowIndex }">
-		    </template>
-		  </vxe-column>
           <vxe-column field="name" title="参数名称" width="400" tree-node align="right" >
             <template #default="{ row, rowIndex }">
 				<el-input v-model="row.name" placeholder="参数名称" :style="computedStyle(row)"></el-input>
