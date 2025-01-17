@@ -2,7 +2,7 @@
 	<el-dialog v-model="editDialogVisible" :title="title" width="1000" append-to-body='append_to_body' :show-close='show_close'>
 	    <el-form :model="HeaderSave" label-position='top' label-width="100px">
 			<el-form-item label="请求头名称">
-				<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入" style="width: 900px;"/>
+				<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入" style="width: 960px;"/>
 			</el-form-item>
 			<el-form-item label="请求头参数">
 				<Header :tableData='HeaderSave.value'></Header>

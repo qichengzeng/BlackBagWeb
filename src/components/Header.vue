@@ -1,11 +1,11 @@
 <template>
   <el-dialog v-model="exportApiVisible" title="导入Header" width="800" append-to-body='append_to_body' :show-close='show_close'>
-  	<span>导入格式为 key=value&key=value&key=value</span>
+  	<span>导入格式为 key:value，多条之间使用换行间隔</span>
       <v-ace-editor v-model:value='exportJson' lang='json' theme='chrome' style="height: 400px" :options='editOption'/>
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="exportApiVisible = false">取消</el-button>
-          <el-button @click="exportParamsFunc">确定</el-button>
+          <el-button @click="exportHeaderFunc">确定</el-button>
         </div>
       </template>
   </el-dialog>
@@ -30,7 +30,7 @@
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" min-width="300" tree-node align="right">
+          <vxe-column field="name" title="参数名称" min-width="350" tree-node align="right">
             <template #default="{ row, rowIndex }">
 				<el-select
 				    :disabled='disabled'
@@ -57,7 +57,7 @@
               </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" min-width="300" >
+          <vxe-column field="value" title="参数值" min-width="350" >
             <template #default="{ row }">
                <el-input v-model="row.value" :disabled='disabled'>
 				   <template #append>
@@ -298,14 +298,14 @@ export default {
 		}
 		
 	},
-	exportParamsFunc(){
+	exportHeaderFunc(){
 		try{
-			const params = this.exportJson.split('&');
+			const params = this.exportJson.split('\n');
 			this.tableData.splice(0, this.tableData.length)
 			params.forEach(param => {
 			        // 如果参数不为空，则以'='分割得到键和值
 			        if (param) {
-			            const [key, value] = param.split('=');
+			            const [key, value] = param.split(':');
 			            const data = {...this.json_params}
 			            data.id = uuidv4()
 			            data.name = key
