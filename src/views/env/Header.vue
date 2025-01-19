@@ -1,12 +1,21 @@
 <template>
 	<el-dialog v-model="editDialogVisible" :title="title" width="1000" append-to-body='append_to_body' :show-close='show_close'>
-	    <el-form :model="HeaderSave" label-position='top' label-width="100px">
-			<el-form-item label="请求头名称">
-				<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入" style="width: 960px;"/>
-			</el-form-item>
-			<el-form-item label="请求头参数">
-				<Header :tableData='HeaderSave.value'></Header>
-			</el-form-item>
+	    <el-form :model="HeaderSave" label-width="100px">
+			<el-row :gutter="20">
+				<el-col :span="12">
+					<el-form-item label="请求头名称:">
+						<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入" style="width: 960px;"/>
+					</el-form-item>
+				</el-col>
+				<el-col :span="12">
+					<el-form-item label="所属服务:">
+						<el-select v-model="HeaderSave.service" clearable>
+							<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+			</el-row>
+			<Header :tableData='HeaderSave.value'></Header>
 	    </el-form>
 	    <template #footer>
 			<span class="dialog-footer">
@@ -28,6 +37,7 @@
 	  <el-table :data="header_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="请求头名称" prop="name" min-width="100"/>
+		<el-table-column label="所属服务" prop="service_name" min-width="100"/>
 		<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
 		<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
@@ -94,6 +104,7 @@ export default{
 			},
 			count: 1,
 			title: '新增请求头',
+			service_list: [],
 			isAdd: true,
 			editDialogVisible: false,
 			header_list: [],
@@ -103,6 +114,7 @@ export default{
 			HeaderSave:{
 				project: '',
 				name: '',
+				service: '',
 				value: [],
 			},
 			role_names: [],
@@ -143,6 +155,12 @@ export default{
 			this.title = '新增请求头'
 			this.editDialogVisible = true
 			this.isAdd = true
+		},
+		async getServices(){
+			const response = await this.$api.getServices({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.service_list = response.data.results
+			}
 		},
 		save(){
 			if (this.isAdd){
@@ -193,6 +211,7 @@ export default{
 			this.permission = {...res.result}
 		})
 		this.getHeaders()
+		this.getServices()
 		
 	}
 }
