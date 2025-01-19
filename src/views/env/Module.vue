@@ -13,8 +13,8 @@
 			         parent-field="parent_id"
 			         :data="moduleTree">
 					 <template #title="{ node }">
-						     <vxe-icon status="primary" name="folder"></vxe-icon>
-					         <span>{{ node.name }}</span>
+						 <vxe-icon status="primary" name="folder"></vxe-icon>
+						 <span>{{ node.name }}</span>
 					 </template>
 			    </vxe-tree>
 		  </el-aside>
@@ -194,7 +194,6 @@ export default{
 		},
 		async createModule(){
 			//=-1代表是平台非模块
-			console.log(this.currentNode, 'node')
 			if (this.currentNode.parent_id === 0){
 				this.moduleSave.plant = -this.currentNode.id
 				this.moduleSave.parent = null

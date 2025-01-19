@@ -26,6 +26,7 @@
 		  header-align="center"
 		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
 		  :row-config="{height: 45, drag:true}"
+		  :checkbox-config="{checkField: 'is_required'}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
           show-overflow
 		  :tree-config="treeConfig"

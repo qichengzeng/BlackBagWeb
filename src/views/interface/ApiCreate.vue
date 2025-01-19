@@ -1,5 +1,29 @@
 <template>
 	<div>
+		<el-dialog v-model="responseStatusVisible" title="新增响应返回体" width="300" append-to-body='append_to_body' :show-close='show_close'>
+		    <el-select
+		        :disabled='disabled'
+		        v-model="response_status"
+		        filterable
+		        allow-create
+		        default-first-option
+		        :reserve-keyword="false"
+		        placeholder="请选择或输入响应状态码"
+		      >
+		        <el-option
+		          v-for="item in http_status"
+		          :key="item"
+		          :label="item"
+		          :value="item"
+		        />
+		      </el-select>
+		    <template #footer>
+		      <div class="dialog-footer">
+		        <el-button @click="responseStatusVisible = false">取消</el-button>
+		        <el-button @click="saveResponse">确定</el-button>
+		      </div>
+		    </template>
+		</el-dialog>
 		<el-page-header @back="()=>{this.$router.push({name: 'api'})}" style='min-width: 400px'>
 			  <template #content>
 			    <div>
@@ -69,7 +93,11 @@
 									<Json :tableData='apiForm.data'></Json>
 								</el-tab-pane>
 								<el-tab-pane label="Response" name="response">
-									<Response :tableData='apiForm.response'></Response>
+									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
+									    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
+									       <Response :tableData='item.response_data'></Response>
+									    </el-tab-pane>
+									</el-tabs>
 								</el-tab-pane>
 							</el-tabs>
 						</div>
@@ -139,7 +167,9 @@ export default{
 				'PATCH'
 			],
 			active_tab: 'api_base_info',
+			responseStatusVisible: false,
 			active_request_tab: 'json',
+			response_tab_active: 0,
 			moduleProps:{
 				emitPath: false,
 				value: 'id',
@@ -156,6 +186,8 @@ export default{
 			paramsData: [],
 			tag_list: [],
 			plant_module_list: [],
+			response_status: '',
+			http_status: [200, 403, 404, 410, 422, 500, 502, 503, 504],
 			data: [],
 			position: 'top',			
 			apiForm:{
@@ -172,7 +204,10 @@ export default{
 				params: [],
 				extract: [],
 				check: [],
-				response: []
+				response: [{
+					'response_status': 200,
+					'response_data': [],
+				},]
 			},
 		}
 	},
@@ -180,6 +215,21 @@ export default{
 		...mapState(['projectInfo', 'env_id']),
 	},
 	methods: {
+		addResponseTab(index, action){
+			if (action==='remove'){
+				this.apiForm.response.splice(index, 1)
+			}else{
+				this.responseStatusVisible = true
+				
+			}
+		},
+		saveResponse(){
+			this.apiForm.response.push({
+				'response_status': this.response_status,
+				'response_data': [],
+			},)
+			this.responseStatusVisible = false
+		},
 		setHeaderValue(value){
 			const index = this.header_list.findIndex(item=>{
 				return item.id === value

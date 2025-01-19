@@ -8,8 +8,7 @@
 			  </template>
 			  <template #extra>
 			    <div class="flex items-center">
-			      <el-button v-if="$route.name === 'caseEdit'" type="primary" @click="run">执行</el-button>
-			      <el-button v-if="$route.name === 'caseEdit'" type="primary" @click="look_logs">查看</el-button>
+				  <el-button v-if="$route.name === 'caseEdit'" type="primary" @click="run">执行</el-button>
 			      <el-button type="primary" @click='saveCase' style='margin-right:30px'>保存</el-button>
 			    </div>
 			  </template>
@@ -25,7 +24,7 @@
 			  			   		</el-col>
 			  			   	    <el-col :span="12">
 			  			   			<el-form-item label="所属模块:">
-			  			   				<el-cascader collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="editProps" clearable  style="width: 100%;"/>
+			  			   				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
 			  			   			</el-form-item>
 			  			   		</el-col>
 			  			   	</el-row>
@@ -76,29 +75,25 @@
 								  	<el-tab-pane label="步骤基础信息" >
 								  		<el-form :inline="false">
 								  			<el-row :gutter="20">
-								  			    <el-col :span="12">
+								  			    <el-col :span="8">
 								  					<el-form-item label="步骤名称:">
 								  						<el-input v-model="step.desc"></el-input>
 								  					</el-form-item>
 								  				</el-col>
-								  			    <el-col :span="12">
+								  			    <el-col :span="16">
 								  					<el-form-item label="步骤关键字:">
-														<el-cascader collapse-tags v-model='step.key' :options="actions" :props="editProps" style="width: 100%;" filterable @change="actionChange(index, step.key)"/>
+														<el-cascader placeholder="请选择或输入关键字名称" collapse-tags v-model='step.key' :options="actions" :props="editProps" style="width: 100%;" filterable @change="actionChange(index, step.key)"/>
 								  					</el-form-item>
 								  				</el-col>
 								  			</el-row>
 											<el-row :gutter="20" v-if='step.key[0] === StepType.Request'>
-												<el-col :span="6">
+												<el-col :span="8">
 													<el-form-item label="所属服务:">
 														<el-input v-model="step.api_service" disabled></el-input>
 													</el-form-item>
 												</el-col>
-												<el-col :span="6">
-													<el-form-item label="所属模块:">
-														<el-input v-model="step.api_module" disabled></el-input>
-													</el-form-item>
-												</el-col>
-												<el-col :span="12">
+					
+												<el-col :span="16">
 													<el-input v-model="step.api_uri" disabled>
 													      <template #prepend>
 													        <el-select v-model="step.api_method" disabled style="width: 100px;">
@@ -127,10 +122,10 @@
 												<Args :keyData='step.params' :step_type='step.key[0]' :function_name='step.key[step.key.length - 1]'></Args>
 											</el-tab-pane>
 											<el-tab-pane v-if='step.key[0] === StepType.Request' label="Headers" name='headers' >
-												<KeyTable :keyData='step.api_headers' :readOnly='true'></KeyTable>
+												<Header :tableData='step.api_headers' :disabled="true"></Header>
 											</el-tab-pane>
 											<el-tab-pane v-if='step.key[0] === StepType.Request' label="Params" name='params' >
-												<KeyTable :keyData='step.api_params' :readOnly='false'></KeyTable>
+												<Params :tableData='step.api_params' :isApi="false"></Params>
 											</el-tab-pane>
 											<el-tab-pane label="Json" name='json' v-if="step.key[0] === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
@@ -207,7 +202,8 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom} from '@element-plus/icons-vue'
 import BodyEdit from '../../components/BodyEdit.vue'
-import KeyTable from '../../components/KeyTable.vue'
+import Header from '../../components/Header.vue'
+import Params from '../../components/Params.vue'
 import Json from '../../components/Json.vue'
 import Check from '../../components/Check.vue'
 import Args from '../../components/Args.vue'
@@ -231,7 +227,8 @@ export default{
 	},
 	components: {
 		BodyEdit,
-		KeyTable,
+		Header,
+		Params,
 		Json,
 		Check,
 		Args,
@@ -281,6 +278,11 @@ export default{
 			],
 			editProps:{
 				emitPath: true,
+				value: 'id',
+				label: 'name',
+			},
+			moduleEditProps:{
+				emitPath: false,
 				value: 'id',
 				label: 'name',
 			},
@@ -350,17 +352,15 @@ export default{
 			const response = await this.$api.getApi(id)
 			if (response.status === 200){
 				this.caseForm.steps[index].api_all = JSON.parse(JSON.stringify(response.data.result))
-				console.log(this.caseForm.steps[index].api_all, 'api_all')
-				if(this.$route.name === 'caseCreate'){
-					this.caseForm.steps[index].api_json = JSON.parse(JSON.stringify(response.data.result.json))
-					this.caseForm.steps[index].api_data = JSON.parse(JSON.stringify(response.data.result.data))
-					this.caseForm.steps[index].api_response = JSON.parse(JSON.stringify(response.data.result.response))
-					this.caseForm.steps[index].api_params = JSON.parse(JSON.stringify(response.data.result.params))
-				}
+				// if(this.$route.name === 'caseCreate'){
+				// 	this.caseForm.steps[index].api_json = JSON.parse(JSON.stringify(response.data.result.json))
+				// 	this.caseForm.steps[index].api_data = JSON.parse(JSON.stringify(response.data.result.data))
+				// 	this.caseForm.steps[index].api_response = JSON.parse(JSON.stringify(response.data.result.response))
+				// 	this.caseForm.steps[index].api_params = JSON.parse(JSON.stringify(response.data.result.params))
+				// }
 				this.caseForm.steps[index].api_method = response.data.result.method
 				this.caseForm.steps[index].api_uri = response.data.result.url
 				this.caseForm.steps[index].api_service = response.data.result.service_name
-				this.caseForm.steps[index].api_module = response.data.result.plant_name + '/' + response.data.result.module_name
 				this.getHeader(response.data.result.headers, index)
 			}
 		},
@@ -470,6 +470,7 @@ export default{
 			this.caseForm.project = this.projectInfo.id
 			const response = await this.$api.createCase(this.caseForm)
 			if (response.status === 201){
+				this.$router.push({name: 'case'})
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
@@ -490,6 +491,7 @@ export default{
 		async updateCase(){
 			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
 			if (response.status === 200){
+				this.$router.push({name: 'case'})
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},

@@ -5,7 +5,8 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="exportApiVisible = false">取消</el-button>
-          <el-button @click="exportJsonFunc">确定</el-button>
+          <el-button @click="exportJsonFuncDoc" v-if='isApi===true'>确定</el-button>
+          <el-button @click="exportJsonFunc" v-if='isApi===false'>确定</el-button>
         </div>
       </template>
   </el-dialog>
@@ -32,21 +33,8 @@
         </div>
       </template>
   </el-dialog>
-  <el-dialog v-model="exampleVisible" title="编辑参数示例" width="500" append-to-body='append_to_body' :show-close='show_close'>
-      <el-input
-          v-model="edit_row.example"
-          autosize
-          type="textarea"
-          placeholder="请输入参数示例"
-        />
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="saveExampleValue">确定</el-button>
-        </div>
-      </template>
-  </el-dialog>
   <div>
-	 <el-form-item label="JSON 根类型:">
+	 <el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 		<el-select v-model="json_type" style='width: 200px;'>
 		   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 		</el-select>
@@ -55,27 +43,44 @@
 		  ref="tableRef"
 		  header-align="center"
 		  height="800"
+		  :checkbox-config="{checkField: 'is_required'}"
 		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
 		  :row-config="{height: 45, drag:true}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="400" tree-node align="right" >
+          <vxe-column field="name" title="参数名称" width="350" tree-node align="right" >
             <template #default="{ row, rowIndex }">
 				<el-input v-model="row.name" placeholder="参数名称" :style="computedStyle(row)"></el-input>
             </template>
           </vxe-column>
-          <vxe-column field="is_required" title="必填" width="80" type='checkbox'>
+          <vxe-column title="必含" width="80" type='checkbox'>
           </vxe-column>
-          <vxe-column field="type" title="参数类型" width="150" >
+		  <vxe-column title="校验类型" width="110" field='check_type'>
+			  <template #header>
+			  	<vxe-checkbox v-model="check_type_all" @change='headCheck' style='font-size: 1.1em' :class="{'not-fully-selected': false}"></vxe-checkbox>
+				校验类型
+			  </template>
+			  <template #default="{ row }">
+			    <vxe-checkbox v-model="row.check_type" @change='rowCheck(row)' style='font-size: 1.1em'></vxe-checkbox>
+			  </template>
+		  </vxe-column>
+          <vxe-column field="type" title="参数类型" width="120" >
             <template #default="{ row }">
               <el-select v-model="row.type" @change='typeChange(row)'>
                 <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" width="300" >
+		  <vxe-column field="check_method" title="校验方式" width="150">
+		    <template #default="{ row, rowIndex }">
+		       <el-select v-model="row.check_method">
+		         <el-option v-for="value in check_method" :label="value" :value="value" ></el-option>
+		       </el-select>
+		    </template>
+		  </vxe-column>
+          <vxe-column field="value" title="预期结果" width="250" >
             <template #default="{ row }">
                <el-input v-model="row.value" >
 				   <template #append>
@@ -92,7 +97,7 @@
 			   </el-input>
             </template>
           </vxe-column>
-		  <vxe-column field="explain" title="参数说明" min-width="285">
+		  <vxe-column field="explain" title="参数说明" min-width="250">
 		    <template #default="{ row }">
 		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明">
 					 <template #append>
@@ -101,22 +106,13 @@
 		       </el-input>
 		    </template>
 		  </vxe-column>
-		  <vxe-column field="example" title="参数示例" min-width="285">
-		    <template #default="{ row, rowIndex }">
-		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.example" placeholder="参数示例">
-					<template #append>
-						<el-button :icon="EditPen" @click="setExampleValue(row)"/>
-					</template>
-		       </el-input>
-		    </template>
-		  </vxe-column>
-		  <vxe-column title="操作" width="180">
+		  <vxe-column title="操作" width="180" header-align="left">
 			  <template #header>
 				  <el-tooltip content="新增">
 				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
 				  </el-tooltip>
 				  <el-tooltip content="导入">
-				  	 <el-button v-if='isApi === true' :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
+				  	 <el-button :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
 				  </el-tooltip>
 				  <el-tooltip content="从接口加载">
 				  	 <el-button v-if='isApi === false' :icon="Loading" size="small"  @click="loadApiVisible = true"></el-button>
@@ -214,6 +210,7 @@ export default {
 	  	ComStep:3,                 
 	  	UserCustomizeScript: 4
 	  },
+	  check_type_all: false,
 	  josn_root_type: ['object', 'array'],
 	  json_type: 'object',
 	  controls: false,
@@ -234,6 +231,7 @@ export default {
 	  show_close: false,
 	  boolean_list: [true, false],
 	  type_list: ['string', 'boolean', 'array', 'object', 'number', 'null'],
+	  check_method: ['no_check', 'check_equal'],
 	  treeConfig: {
 		transform: true,
 		rowField: 'id',
@@ -250,22 +248,42 @@ export default {
 	  },
 	  json_params:{
 	  	id: 0,
-	  	is_required: true, //是否必填
+	  	is_required: true, //是否必返回
+		check_type: true, //是否校验类型
 	  	name: '' ,//参数名称
 	  	explain: '', //参数说明
-	  	example: '',//参数示例
 	  	type: 'string',//参数类型
-	  	value: '',//参数值
+		check_method: 'no_check',//校验方式
+	  	value: '',//预期值
 	  	level: 0,
 		parentId: null,
-	  	//type=Dynamic 时,函数的入参
-	  	params: [],
-	  	//函数描述文档
-	  	function_desc: []
 	  },
     }
   },
   methods: {
+	headCheck(obj){
+		if(obj.checked){
+			for (let index = 0; index < this.tableData.length; index++) {
+				this.tableData[index].check_type = true
+			}
+		}else{
+			for (let index = 0; index < this.tableData.length; index++) {
+				this.tableData[index].check_type = false
+			}
+		}
+	},
+	rowCheck(row){
+		const chirlrenIndexs = this.findAllChildrenIndexes(this.tableData, row.id)
+		if(row.check_type){
+			for (let index = chirlrenIndexs.length - 1; index >= 0; index--) {
+				this.tableData[chirlrenIndexs[index]].check_type = true
+			}
+		}else{
+			for (let index = chirlrenIndexs.length - 1; index >= 0; index--) {
+				this.tableData[chirlrenIndexs[index]].check_type = false
+			}
+		}
+	},
 	updateEditRow(key, value){
 		this.edit_row[key] = value
 	},
@@ -357,6 +375,34 @@ export default {
 	      
 	  }
 	},
+	_exportJsonFuncDoc(parentId, dataObj, level) {
+	  for (const key in dataObj) {
+	      const value = dataObj[key];
+	      const dataType = typeof value;
+		  const data = {...this.json_params}
+		  data.id = uuidv4()
+		  data.parentId = parentId
+		  data.name = key
+		  data.type = dataType
+		  data.level = level
+	      if (dataType === 'object' && value !== null) {
+	        data.type = Array.isArray(value) ? 'array' : 'object';
+			if (Array.isArray(dataObj) && data.type==='object'){
+				this._exportJsonFuncDoc(parentId, value, level); // 递归处理子对象
+			}else{
+				this.tableData.push(data)
+				this._exportJsonFuncDoc(data.id, value, level + 1); // 递归处理子对象
+			}
+	      } else{
+	          data.value = value;
+			  this.tableData.push(data)
+	      }
+		  if(Array.isArray(dataObj)){
+			  break
+		  }
+	      
+	  }
+	},
 	exportJsonFunc(){
 		try{
 			const jsonData = JSON.parse(this.exportJson)
@@ -370,8 +416,21 @@ export default {
 			})
 		}
 	},
+	exportJsonFuncDoc(){
+		try{
+			const jsonData = JSON.parse(this.exportJson)
+			this.tableData.splice(0, this.tableData.length)
+			this._exportJsonFuncDoc(null, jsonData, 0)
+			this.exportApiVisible = false
+		}catch (e){
+			ElMessage({
+			  type: 'error',
+			  message: 'JSON格式错误',
+			})
+		}
+	},
 	computedStyle(row){
-		const width = 350 - row.level * 20
+		const width = 300 - row.level * 20
 		return {
 			"width": width.toString() + 'px'
 		}

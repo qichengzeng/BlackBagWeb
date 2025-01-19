@@ -5,7 +5,8 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="exportApiVisible = false">取消</el-button>
-          <el-button @click="exportJsonFunc">确定</el-button>
+          <el-button @click="exportJsonFuncDoc" v-if='isApi===true'>确定</el-button>
+		  <el-button @click="exportJsonFunc" v-if='isApi===false'>确定</el-button>
         </div>
       </template>
   </el-dialog>
@@ -32,21 +33,8 @@
         </div>
       </template>
   </el-dialog>
-  <el-dialog v-model="exampleVisible" title="编辑参数示例" width="500" append-to-body='append_to_body' :show-close='show_close'>
-      <el-input
-          v-model="edit_row.example"
-          autosize
-          type="textarea"
-          placeholder="请输入参数示例"
-        />
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="saveExampleValue">确定</el-button>
-        </div>
-      </template>
-  </el-dialog>
   <div>
-	 <el-form-item label="JSON 根类型:">
+	 <el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 		<el-select v-model="json_type" style='width: 200px;'>
 		   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 		</el-select>
@@ -58,6 +46,7 @@
 		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
 		  :row-config="{height: 45, drag:true}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
+		  :checkbox-config="{checkField: 'is_required'}"
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
@@ -75,7 +64,7 @@
               </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" width="300" >
+          <vxe-column field="value" title="参数值" width="400" >
             <template #default="{ row }">
                <el-input v-model="row.value" >
 				   <template #append>
@@ -101,22 +90,13 @@
 		       </el-input>
 		    </template>
 		  </vxe-column>
-		  <vxe-column field="example" title="参数示例" min-width="285">
-		    <template #default="{ row, rowIndex }">
-		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.example" placeholder="参数示例">
-					<template #append>
-						<el-button :icon="EditPen" @click="setExampleValue(row)"/>
-					</template>
-		       </el-input>
-		    </template>
-		  </vxe-column>
-		  <vxe-column title="操作" width="180">
+		  <vxe-column title="操作" width="180" header-align="left">
 			  <template #header>
 				  <el-tooltip content="新增">
 				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
 				  </el-tooltip>
 				  <el-tooltip content="导入">
-				  	 <el-button v-if='isApi === true' :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
+				  	 <el-button :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
 				  </el-tooltip>
 				  <el-tooltip content="从接口加载">
 				  	 <el-button v-if='isApi === false' :icon="Loading" size="small"  @click="loadApiVisible = true"></el-button>
@@ -240,8 +220,6 @@ export default {
 		parentField: 'parentId',
 		iconOpen: 'vxe-icon-square-minus',
 		iconClose: 'vxe-icon-square-plus',
-		expandAll: true,
-		expandRowKeys: []
 	  },
 	  editProps:{
 	   	emitPath: true,
@@ -253,15 +231,10 @@ export default {
 	  	is_required: true, //是否必填
 	  	name: '' ,//参数名称
 	  	explain: '', //参数说明
-	  	example: '',//参数示例
 	  	type: 'string',//参数类型
 	  	value: '',//参数值
 	  	level: 0,
 		parentId: null,
-	  	//type=Dynamic 时,函数的入参
-	  	params: [],
-	  	//函数描述文档
-	  	function_desc: []
 	  },
     }
   },
@@ -336,6 +309,34 @@ export default {
 		}
 		
 	},
+	_exportJsonFuncDoc(parentId, dataObj, level) {
+	  for (const key in dataObj) {
+	      const value = dataObj[key];
+	      const dataType = typeof value;
+		  const data = {...this.json_params}
+		  data.id = uuidv4()
+		  data.parentId = parentId
+		  data.name = key
+		  data.type = dataType
+		  data.level = level
+	      if (dataType === 'object' && value !== null) {
+	        data.type = Array.isArray(value) ? 'array' : 'object';
+			if (Array.isArray(dataObj) && data.type==='object'){
+				this._exportJsonFuncDoc(parentId, value, level); // 递归处理子对象
+			}else{
+				this.tableData.push(data)
+				this._exportJsonFuncDoc(data.id, value, level + 1); // 递归处理子对象
+			}
+	      } else{
+	          data.value = value;
+			  this.tableData.push(data)
+	      }
+		  if(Array.isArray(dataObj)){
+			  break
+		  }
+	      
+	  }
+	},
 	_exportJsonFunc(parentId, dataObj, level) {
 	  for (const key in dataObj) {
 	      const value = dataObj[key];
@@ -362,6 +363,19 @@ export default {
 			const jsonData = JSON.parse(this.exportJson)
 			this.tableData.splice(0, this.tableData.length)
 			this._exportJsonFunc(null, jsonData, 0)
+			this.exportApiVisible = false
+		}catch (e){
+			ElMessage({
+			  type: 'error',
+			  message: 'JSON格式错误',
+			})
+		}
+	},
+	exportJsonFuncDoc(){
+		try{
+			const jsonData = JSON.parse(this.exportJson)
+			this.tableData.splice(0, this.tableData.length)
+			this._exportJsonFuncDoc(null, jsonData, 0)
 			this.exportApiVisible = false
 		}catch (e){
 			ElMessage({

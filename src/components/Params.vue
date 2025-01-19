@@ -32,19 +32,6 @@
         </div>
       </template>
   </el-dialog>
-  <el-dialog v-model="exampleVisible" title="编辑参数示例" width="500" append-to-body='append_to_body' :show-close='show_close'>
-      <el-input
-          v-model="edit_row.example"
-          autosize
-          type="textarea"
-          placeholder="请输入参数示例"
-        />
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="saveExampleValue">确定</el-button>
-        </div>
-      </template>
-  </el-dialog>
   <div>
      <vxe-table
 		  ref="tableRef"
@@ -52,6 +39,7 @@
 		  height="800"
 		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
 		  :row-config="{height: 45, drag:true}"
+		  :checkbox-config="{checkField: 'is_required'}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
           show-overflow
 		  :tree-config="treeConfig"
@@ -96,22 +84,13 @@
 		       </el-input>
 		    </template>
 		  </vxe-column>
-		  <vxe-column field="example" title="参数示例" min-width="285">
-		    <template #default="{ row, rowIndex }">
-		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.example" placeholder="参数示例">
-					<template #append>
-						<el-button :icon="EditPen" @click="setExampleValue(row)"/>
-					</template>
-		       </el-input>
-		    </template>
-		  </vxe-column>
-		  <vxe-column title="操作" width="110">
+		  <vxe-column title="操作" width="180" header-align="left">
 			  <template #header>
 				  <el-tooltip content="新增">
 				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
 				  </el-tooltip>
 				  <el-tooltip content="导入">
-				  	 <el-button v-if='isApi === true' :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
+				  	 <el-button :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
 				  </el-tooltip>
 				  <el-tooltip content="从接口加载">
 				  	 <el-button v-if='isApi === false' :icon="Loading" size="small"  @click="loadApiVisible = true"></el-button>
@@ -245,15 +224,10 @@ export default {
 	  	is_required: true, //是否必填
 	  	name: '' ,//参数名称
 	  	explain: '', //参数说明
-	  	example: '',//参数示例
 	  	type: 'string',//参数类型
 	  	value: '',//参数值
 	  	level: 0,
 		parentId: null,
-	  	//type=Dynamic 时,函数的入参
-	  	params: [],
-	  	//函数描述文档
-	  	function_desc: []
 	  },
     }
   },
