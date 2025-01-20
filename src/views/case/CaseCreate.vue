@@ -122,10 +122,10 @@
 												<Args :keyData='step.params' :step_type='step.key[0]' :function_name='step.key[step.key.length - 1]'></Args>
 											</el-tab-pane>
 											<el-tab-pane v-if='step.key[0] === StepType.Request' label="Headers" name='headers' >
-												<Header :tableData='step.api_headers' :disabled="true"></Header>
+												<Header :tableData='step.api_headers' :isApi="false"  :apiJson='step.api_all.headers'></Header>
 											</el-tab-pane>
 											<el-tab-pane v-if='step.key[0] === StepType.Request' label="Params" name='params' >
-												<Params :tableData='step.api_params' :isApi="false"></Params>
+												<Params :tableData='step.api_params' :isApi="false" :apiJson='step.api_all.params'></Params>
 											</el-tab-pane>
 											<el-tab-pane label="Json" name='json' v-if="step.key[0] === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
@@ -352,22 +352,9 @@ export default{
 			const response = await this.$api.getApi(id)
 			if (response.status === 200){
 				this.caseForm.steps[index].api_all = JSON.parse(JSON.stringify(response.data.result))
-				// if(this.$route.name === 'caseCreate'){
-				// 	this.caseForm.steps[index].api_json = JSON.parse(JSON.stringify(response.data.result.json))
-				// 	this.caseForm.steps[index].api_data = JSON.parse(JSON.stringify(response.data.result.data))
-				// 	this.caseForm.steps[index].api_response = JSON.parse(JSON.stringify(response.data.result.response))
-				// 	this.caseForm.steps[index].api_params = JSON.parse(JSON.stringify(response.data.result.params))
-				// }
 				this.caseForm.steps[index].api_method = response.data.result.method
 				this.caseForm.steps[index].api_uri = response.data.result.url
 				this.caseForm.steps[index].api_service = response.data.result.service_name
-				this.getHeader(response.data.result.headers, index)
-			}
-		},
-		async getHeader(id, index){
-			const response = await this.$api.getHeader(id)
-			if (response.status === 200){
-				this.caseForm.steps[index].api_headers = response.data.result.value
 			}
 		},
 		//关键字步骤值改变时回调函数

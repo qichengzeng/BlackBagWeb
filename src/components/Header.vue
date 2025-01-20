@@ -9,8 +9,8 @@
         </div>
       </template>
   </el-dialog>
-  <el-dialog v-model="loadApiVisible" title="从接口加载Json" width="500" append-to-body='append_to_body'>
-      <span>从接口导入Json会覆盖已经设置好的参数值，确认执行该操作？</span>
+  <el-dialog v-model="loadApiVisible" title="从接口加载Headers" width="500" append-to-body='append_to_body'>
+      <span>从接口导入Headers会覆盖已经设置好的参数值，确认执行该操作？</span>
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="loadApiVisible = false">取消</el-button>
@@ -74,13 +74,16 @@
 			   </el-input>
             </template>
           </vxe-column>
-		  <vxe-column title="操作" width="110">
+		  <vxe-column title="操作" width="180"  header-align="left">
 			  <template #header>
 				  <el-tooltip content="新增">
 				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
 				  </el-tooltip>
 				  <el-tooltip content="导入">
 				  	 <el-button :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
+				  </el-tooltip>
+				  <el-tooltip content="从接口加载">
+				  	 <el-button v-if='isApi === false' :icon="Loading" size="small"  @click="loadApiVisible = true"></el-button>
 				  </el-tooltip>
 			  </template>
 			  <template #default="{ row, rowIndex }">
@@ -139,12 +142,15 @@ export default {
   	'tableData': {
   		type: Array
   	},
-  	'disabled':{
-  		default: false
+  	'isApi':{
+  		default: true
   	},
   	'height':{
   		default: 500,
-  	}
+  	},
+	'apiJson':{
+		type: Array,
+	}
   },
   setup() {
   	return {
@@ -195,6 +201,7 @@ export default {
 	  exportApiVisible: false,
 	  show_close: false,
 	  boolean_list: [true, false],
+	  loadApiVisible: false,
 	  type_list: ['string', 'boolean', 'array', 'object', 'number', 'null'],
 	  treeConfig: {
 		transform: true,
@@ -228,6 +235,13 @@ export default {
     }
   },
   methods: {
+	loadApi(){
+	  	this.loadApiVisible = false
+	  	this.tableData.splice(0, this.tableData.length)
+	  	for (const key in this.apiJson) {
+	  		this.tableData.push({...this.apiJson[key]})
+	  	}
+	},
 	updateEditRow(key, value){
 		this.edit_row[key] = value
 	},

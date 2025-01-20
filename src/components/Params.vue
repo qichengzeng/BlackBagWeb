@@ -9,8 +9,8 @@
         </div>
       </template>
   </el-dialog>
-  <el-dialog v-model="loadApiVisible" title="从接口加载Json" width="500" append-to-body='append_to_body'>
-      <span>从接口导入Json会覆盖已经设置好的参数值，确认执行该操作？</span>
+  <el-dialog v-model="loadApiVisible" title="从接口加载Params" width="500" append-to-body='append_to_body'>
+      <span>从接口导入Params会覆盖已经设置好的参数值，确认执行该操作？</span>
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="loadApiVisible = false">取消</el-button>
@@ -191,6 +191,7 @@ export default {
 	  getDynamicData: 'args',
 	  showOverflow: true,
 	  exampleVisible: false,
+	  loadApiVisible: false,
 	  explainVisible: false,
 	  funcVisible: false,
 	  exportVisible: false,
@@ -232,6 +233,13 @@ export default {
     }
   },
   methods: {
+	loadApi(){
+	  	this.loadApiVisible = false
+	  	this.tableData.splice(0, this.tableData.length)
+	  	for (const key in this.apiJson) {
+	  		this.tableData.push({...this.apiJson[key]})
+	  	}
+	},
 	updateEditRow(key, value){
 		this.edit_row[key] = value
 	},

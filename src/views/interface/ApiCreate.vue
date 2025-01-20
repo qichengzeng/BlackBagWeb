@@ -81,7 +81,7 @@
 						<div class='api_request_info'>
 							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
 								<el-tab-pane label="Headers" name="headers">
-									<Header :tableData='headerValue'></Header>
+									<Header :tableData='apiForm.headers'></Header>
 								</el-tab-pane>
 								<el-tab-pane label="Params" name="params">
 									<Params :tableData='apiForm.params'></Params>

@@ -199,6 +199,7 @@ export default {
 	  controls: false,
 	  getDynamicData: 'args',
 	  showOverflow: true,
+	  loadApiVisible: false,
 	  exampleVisible: false,
 	  explainVisible: false,
 	  funcVisible: false,
@@ -257,6 +258,13 @@ export default {
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
 			row.value = ''
+		}
+	},
+	loadApi(){
+		this.loadApiVisible = false
+		this.tableData.splice(0, this.tableData.length)
+		for (const key in this.apiJson) {
+			this.tableData.push({...this.apiJson[key]})
 		}
 	},
 	pushJsonParams(){
