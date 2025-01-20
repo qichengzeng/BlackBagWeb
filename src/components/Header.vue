@@ -31,7 +31,7 @@
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" min-width="350" tree-node align="right">
+          <vxe-column field="name" title="参数名称" min-width="300" tree-node align="right">
             <template #default="{ row, rowIndex }">
 				<el-select
 				    v-model="row.name"
@@ -57,7 +57,7 @@
               </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" min-width="350" >
+          <vxe-column field="value" title="参数值" min-width="300" >
             <template #default="{ row }">
                <el-input v-model="row.value">
 				   <template #append>

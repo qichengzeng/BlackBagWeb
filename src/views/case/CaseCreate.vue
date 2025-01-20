@@ -92,8 +92,7 @@
 														<el-input v-model="step.api_service" disabled></el-input>
 													</el-form-item>
 												</el-col>
-					
-												<el-col :span="16">
+												<el-col :span="15">
 													<el-input v-model="step.api_uri" disabled>
 													      <template #prepend>
 													        <el-select v-model="step.api_method" disabled style="width: 100px;">
@@ -102,9 +101,14 @@
 													      </template>
 													</el-input>
 												</el-col>
+												<el-col :span="1">
+													<el-tooltip content="编辑用例数据时,Headers,Params,Json,Data,Response从接口加载需先点击该按钮才能从接口获取最新API数据">
+														 <el-button :icon="Loading" type="primary" @click='getApi(step.key[step.key.length - 1], index)'></el-button>
+													</el-tooltip>
+												</el-col>
 											</el-row>
 								  		</el-form>
-										<el-tabs class="demo-tabs" v-model='args_active_tab'>
+										<el-tabs class="demo-tabs" v-model='step.args_active_tab'>
 											<el-tab-pane name='args' v-if='step.key[0] === StepType.PlatformSystemFunction || step.key[0] === StepType.Selenium || step.key[0] ===StepType.UserCustomizeFunction'>
 												<template #label>
 													<span class="custom-tabs-label">
@@ -200,7 +204,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom, Loading} from '@element-plus/icons-vue'
 import BodyEdit from '../../components/BodyEdit.vue'
 import Header from '../../components/Header.vue'
 import Params from '../../components/Params.vue'
@@ -223,6 +227,7 @@ export default{
 			CopyDocument,
 			Top,
 			Bottom,
+			Loading
 		}
 	},
 	components: {
@@ -255,7 +260,6 @@ export default{
 			},
 			active_tab: 'case_info',
 			step_active_tab: 0, //步骤Tab默认的Tab名称
-			args_active_tab: '', //关键字对应的默认Tab
 			case_logs: [],
 			editDrawerVisible: false,
 			caseType:[
@@ -307,6 +311,7 @@ export default{
 			},
 			// 步骤参数
 			step_params: {
+				args_active_tab: '',
 				desc: '您好呀！请输入测试步骤的描述', //步骤名称
 				key: [],//步骤关键字值
 				api_all: '',//返回的api总数据
@@ -351,6 +356,7 @@ export default{
 		async getApi(id, index){
 			const response = await this.$api.getApi(id)
 			if (response.status === 200){
+				this.caseForm.steps[index].api_json = response.data.result.json
 				this.caseForm.steps[index].api_all = JSON.parse(JSON.stringify(response.data.result))
 				this.caseForm.steps[index].api_method = response.data.result.method
 				this.caseForm.steps[index].api_uri = response.data.result.url
@@ -362,11 +368,11 @@ export default{
 			const step_type = key[0] //获取步骤的类型
 			const step_key = key[key.length - 1]  //获取步骤的关键字
 			if (step_type === this.StepType.PlatformSystemFunction){
-				this.args_active_tab = 'args'
+				this.caseForm.steps[index].args_active_tab = 'args'
 				this.getSystemFunctionDoc(index, step_key)
 			}
 			if (step_type === this.StepType.Request){
-				this.args_active_tab = 'json'
+				this.caseForm.steps[index].args_active_tab = 'json'
 				this.getApi(step_key, index)
 			}
 			// if (!this.keyData[index].step_after){
