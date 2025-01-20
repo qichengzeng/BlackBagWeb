@@ -34,7 +34,6 @@
           <vxe-column field="name" title="参数名称" min-width="350" tree-node align="right">
             <template #default="{ row, rowIndex }">
 				<el-select
-				    :disabled='disabled'
 				    v-model="row.name"
 				    filterable
 				    allow-create
@@ -53,14 +52,14 @@
           </vxe-column>
           <vxe-column field="type" title="参数类型" width="150" >
             <template #default="{ row }">
-              <el-select v-model="row.type" @change='typeChange(row)' :disabled='disabled'>
+              <el-select v-model="row.type" @change='typeChange(row)'>
                 <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
           </vxe-column>
           <vxe-column field="value" title="参数值" min-width="350" >
             <template #default="{ row }">
-               <el-input v-model="row.value" :disabled='disabled'>
+               <el-input v-model="row.value">
 				   <template #append>
 						 <el-dropdown @command="handleCommand">
 							 <el-button :icon="Menu" />
@@ -78,18 +77,18 @@
 		  <vxe-column title="操作" width="110">
 			  <template #header>
 				  <el-tooltip content="新增">
-				  	<el-button :icon="Plus" size="small" @click="pushJsonParams" :disabled='disabled'></el-button>
+				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
 				  </el-tooltip>
 				  <el-tooltip content="导入">
-				  	 <el-button :disabled='disabled' :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
+				  	 <el-button :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
 				  </el-tooltip>
 			  </template>
 			  <template #default="{ row, rowIndex }">
 				<el-tooltip content="新增">
-					<el-button :icon="Plus" size="small" @click="addJsonParams(row)" :disabled='disabled'></el-button>
+					<el-button :icon="Plus" size="small" @click="addJsonParams(row)"></el-button>
 				</el-tooltip>
 				<el-tooltip content="删除">
-					<el-button :icon="Delete" @click="delJsonParams(row)" size="small" :disabled='disabled'></el-button>
+					<el-button :icon="Delete" @click="delJsonParams(row)" size="small"></el-button>
 				</el-tooltip>
 			  </template>
 		  </vxe-column>

@@ -39,12 +39,12 @@
 			  	<el-tabs v-model="active_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
 			  	    <el-tab-pane label="接口基础信息" name="api_base_info">
 						<el-row :gutter="20">
-							<el-col :span="12">
+							<el-col :span="8">
 								<el-form-item label="接口名称:">
 									<el-input v-model="apiForm.name"></el-input>
 								</el-form-item>
 							</el-col>
-							<el-col :span="12">
+							<el-col :span="16">
 								<el-form-item label="所属模块:">
 									<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
 								</el-form-item>
@@ -65,23 +65,23 @@
 									</el-select>
 								</el-form-item>
 							</el-col>
-							<el-col :span="12">
+							<el-col :span="16">
 								<el-form-item label="接口地址:">
 									<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
 								</el-form-item>
 							</el-col>
-							<el-col :span="4">
+							<!-- <el-col :span="4">
 								<el-form-item label="请求头:">
 									<el-select v-model="apiForm.headers" @change='setHeaderValue'>
 										<el-option v-for="header_obj in header_list" :label='header_obj.name' :value="header_obj.id" />
 									</el-select>
 								</el-form-item>
-							</el-col>
+							</el-col> -->
 						</el-row>
 						<div class='api_request_info'>
 							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
 								<el-tab-pane label="Headers" name="headers">
-									<Header :tableData='headerValue' :disabled="true"></Header>
+									<Header :tableData='headerValue'></Header>
 								</el-tab-pane>
 								<el-tab-pane label="Params" name="params">
 									<Params :tableData='apiForm.params'></Params>
