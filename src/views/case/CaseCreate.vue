@@ -1,4 +1,19 @@
 <template>
+	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="500" append-to-body='append_to_body'>
+	    <el-checkbox-group v-model="loadTypeList">
+	        <el-checkbox label="Headers" />
+	        <el-checkbox label="Params" />
+	        <el-checkbox label="Json" />
+	        <el-checkbox label="Data"/>
+	        <el-checkbox label="Response"/>
+	      </el-checkbox-group>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="loadApiVisible = false">取消</el-button>
+	        <el-button @click="loadApi()">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
 	<div>
 		<el-page-header @back="()=>{this.$router.push({name: 'case'})}" style='min-width: 400px'>
 			  <template #content>
@@ -92,7 +107,7 @@
 														<el-input v-model="step.api_service" disabled></el-input>
 													</el-form-item>
 												</el-col>
-												<el-col :span="15">
+												<el-col :span="14">
 													<el-input v-model="step.api_uri" disabled>
 													      <template #prepend>
 													        <el-select v-model="step.api_method" disabled style="width: 100px;">
@@ -101,10 +116,8 @@
 													      </template>
 													</el-input>
 												</el-col>
-												<el-col :span="1">
-													<el-tooltip content="编辑用例数据时,Headers,Params,Json,Data,Response从接口加载需先点击该按钮才能从接口获取最新API数据">
-														 <el-button :icon="Loading" type="primary" @click='getApi(step.key[step.key.length - 1], index)'></el-button>
-													</el-tooltip>
+												<el-col :span="2">
+													<el-button type="primary" @click='setApiVisible(step.key[step.key.length - 1], index)'>从接口同步</el-button>
 												</el-col>
 											</el-row>
 								  		</el-form>
@@ -250,6 +263,10 @@ export default{
 				'PUT',
 				'DELETE',
 			],
+			loadTypeList: [],
+			loadApiVisible: false,
+			loadApiId: '',
+			loadApiIndex: '',
 			StepType:{
 				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
@@ -352,6 +369,29 @@ export default{
 	methods: {
 		copyFromApi(){
 			console.log(112233)
+		},
+		loadApi(){
+			if (this.loadTypeList.includes('Headers')){
+				this.caseForm.steps[this.loadApiIndex].api_headers = this.caseForm.steps[this.loadApiIndex].api_all.headers
+			}
+			if (this.loadTypeList.includes('Params')){
+				this.caseForm.steps[this.loadApiIndex].api_params = this.caseForm.steps[this.loadApiIndex].api_all.params
+			}
+			if (this.loadTypeList.includes('Json')){
+				this.caseForm.steps[this.loadApiIndex].api_json = this.caseForm.steps[this.loadApiIndex].api_all.json
+			}
+			if (this.loadTypeList.includes('Data')){
+				this.caseForm.steps[this.loadApiIndex].api_data = this.caseForm.steps[this.loadApiIndex].api_all.data
+			}
+			if (this.loadTypeList.includes('Response')){
+				// this.caseForm.steps[this.loadApiIndex].api_response = this.caseForm.steps[this.loadApiIndex].api_all.response
+			}
+		},
+		setApiVisible(api_id, index){
+			this.loadApiVisible = true
+			this.loadApiId = api_id
+			this.loadApiIndex = index
+			this.getApi(api_id, index)
 		},
 		async getApi(id, index){
 			const response = await this.$api.getApi(id)

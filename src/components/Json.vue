@@ -10,15 +10,6 @@
         </div>
       </template>
   </el-dialog>
-  <el-dialog v-model="loadApiVisible" title="从接口加载Json" width="500" append-to-body='append_to_body'>
-      <span>从接口导入Json会覆盖已经设置好的参数值，确认执行该操作？</span>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="loadApiVisible = false">取消</el-button>
-          <el-button @click="loadApi()">确定</el-button>
-        </div>
-      </template>
-  </el-dialog>
   <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow'></FuncDynamic>
   <el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body' :show-close='show_close'>
       <el-input
