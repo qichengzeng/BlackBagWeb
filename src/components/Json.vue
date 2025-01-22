@@ -243,6 +243,9 @@ export default {
 	        const insertRecords = $table.getInsertRecords()
 	      }
 	},
+	deleteExtraData(){
+		
+	},
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
 			row.value = ''
