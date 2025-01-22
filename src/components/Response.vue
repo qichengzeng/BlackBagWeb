@@ -114,9 +114,6 @@
 				  <el-tooltip content="导入">
 				  	 <el-button :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
 				  </el-tooltip>
-				  <el-tooltip content="从接口加载">
-				  	 <el-button v-if='isApi === false' :icon="Loading" size="small"  @click="loadApiVisible = true"></el-button>
-				  </el-tooltip>
 			  </template>
 			  <template #default="{ row, rowIndex }">
 				<el-tooltip content="新增">
@@ -180,9 +177,6 @@ export default {
   	'isApi':{
   		default: true
   	},
-  	'apiJson':{
-  		type: Array,
-  	}
   },
   setup() {
   	return {

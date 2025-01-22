@@ -1,11 +1,13 @@
 <template>
-	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="500" append-to-body='append_to_body'>
+	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" append-to-body='append_to_body'>
 	    <el-checkbox-group v-model="loadTypeList">
 	        <el-checkbox label="Headers" />
 	        <el-checkbox label="Params" />
 	        <el-checkbox label="Json" />
 	        <el-checkbox label="Data"/>
-	        <el-checkbox label="Response"/>
+			<el-select v-model="loadResponseIndex" placeholder="Response" style="width: 130px; margin-left: 25px; margin-bottom: 15px;" size="small" clearable>
+				<el-option v-for="(item, index) in this.caseForm.steps[this.loadApiIndex].api_all.response" :label="`Response[${item.response_status}]`" :value="index" />
+			</el-select>
 	      </el-checkbox-group>
 	    <template #footer>
 	      <div class="dialog-footer">
@@ -264,6 +266,7 @@ export default{
 				'DELETE',
 			],
 			loadTypeList: [],
+			loadResponseIndex: '',
 			loadApiVisible: false,
 			loadApiId: '',
 			loadApiIndex: '',
@@ -383,20 +386,19 @@ export default{
 			if (this.loadTypeList.includes('Data')){
 				this.caseForm.steps[this.loadApiIndex].api_data = this.caseForm.steps[this.loadApiIndex].api_all.data
 			}
-			if (this.loadTypeList.includes('Response')){
-				// this.caseForm.steps[this.loadApiIndex].api_response = this.caseForm.steps[this.loadApiIndex].api_all.response
+			if (this.loadResponseIndex !== ''){
+				this.caseForm.steps[this.loadApiIndex].api_response = this.caseForm.steps[this.loadApiIndex].api_all.response[this.loadResponseIndex].response_data
 			}
+			this.loadApiVisible = false
 		},
 		setApiVisible(api_id, index){
 			this.loadApiVisible = true
-			this.loadApiId = api_id
 			this.loadApiIndex = index
 			this.getApi(api_id, index)
 		},
 		async getApi(id, index){
 			const response = await this.$api.getApi(id)
 			if (response.status === 200){
-				this.caseForm.steps[index].api_json = response.data.result.json
 				this.caseForm.steps[index].api_all = JSON.parse(JSON.stringify(response.data.result))
 				this.caseForm.steps[index].api_method = response.data.result.method
 				this.caseForm.steps[index].api_uri = response.data.result.url
@@ -412,6 +414,8 @@ export default{
 				this.getSystemFunctionDoc(index, step_key)
 			}
 			if (step_type === this.StepType.Request){
+				this.loadApiVisible = true
+				this.loadApiIndex = index
 				this.caseForm.steps[index].args_active_tab = 'json'
 				this.getApi(step_key, index)
 			}

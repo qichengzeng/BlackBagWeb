@@ -35,7 +35,7 @@
 		  header-align="center"
 		  height="800"
 		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
-		  :row-config="{height: 45, drag:true}"
+		  :row-config="{height: 50, drag:true}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
 		  :checkbox-config="{checkField: 'is_required'}"
           show-overflow
@@ -81,16 +81,13 @@
 		       </el-input>
 		    </template>
 		  </vxe-column>
-		  <vxe-column title="操作" width="180" header-align="left">
+		  <vxe-column title="操作" width="160" header-align="left">
 			  <template #header>
 				  <el-tooltip content="新增">
 				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
 				  </el-tooltip>
 				  <el-tooltip content="导入">
 				  	 <el-button :icon="UploadFilled" size="small"  @click="exportApiVisible = true; this.exportJson =''"></el-button>
-				  </el-tooltip>
-				  <el-tooltip content="从接口加载">
-				  	 <el-button v-if='isApi === false' :icon="Loading" size="small"  @click="loadApiVisible = true"></el-button>
 				  </el-tooltip>
 			  </template>
 			  <template #default="{ row, rowIndex }">
