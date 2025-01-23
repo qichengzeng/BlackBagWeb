@@ -1,13 +1,11 @@
 <template>
-	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" append-to-body='append_to_body'>
+	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="500" append-to-body='append_to_body'>
 	    <el-checkbox-group v-model="loadTypeList">
 	        <el-checkbox label="Headers" />
 	        <el-checkbox label="Params" />
 	        <el-checkbox label="Json" />
 	        <el-checkbox label="Data"/>
-			<el-select v-model="loadResponseIndex" placeholder="Response" style="width: 130px; margin-left: 25px; margin-bottom: 15px;" size="small" clearable>
-				<el-option v-for="(item, index) in this.caseForm.steps[this.loadApiIndex].api_all.response" :label="`Response[${item.response_status}]`" :value="index" />
-			</el-select>
+	        <el-checkbox label="Response"/>
 	      </el-checkbox-group>
 	    <template #footer>
 	      <div class="dialog-footer">
@@ -63,7 +61,9 @@
 			  			   		<el-col :span="8">
 			  			   			<el-form-item label="是否可作为造数用例:">
 			  			   				<el-tooltip placement="right" effect="light">
-			  			   				    <template #content> 建议正常场景的用例可开启开关用来测试数据构造</template>
+			  			   				    <template #content>
+												建议正常场景的用例可开启开关用来测试数据构造
+											</template>
 			  			   				    <el-icon color='green'><InfoFilled /></el-icon>
 			  			   				</el-tooltip>
 			  			   				<el-switch v-model="caseForm.is_data_factory" />
@@ -92,18 +92,20 @@
 								  	<el-tab-pane label="步骤基础信息" >
 								  		<el-form :inline="false">
 								  			<el-row :gutter="20">
-								  			    <el-col :span="8">
+								  			    <el-col :span="10">
 								  					<el-form-item label="步骤名称:">
 								  						<el-input v-model="step.desc"></el-input>
 								  					</el-form-item>
 								  				</el-col>
-								  			    <el-col :span="16">
+								  			    <el-col :span="5">
 								  					<el-form-item label="步骤关键字:">
-														<el-cascader placeholder="请选择或输入关键字名称" collapse-tags v-model='step.key' :options="actions" :props="editProps" style="width: 100%;" filterable @change="actionChange(index, step.key)"/>
+														<el-select v-model="step.type" placeholder="请选择步骤类型">
+															<el-option v-for="(value, type, index) in StepType" :label='type' :value="value" />
+														</el-select>
 								  					</el-form-item>
 								  				</el-col>
 								  			</el-row>
-											<el-row :gutter="20" v-if='step.key[0] === StepType.Request'>
+											<el-row :gutter="20" v-if='step.type === StepType.Request'>
 												<el-col :span="8">
 													<el-form-item label="所属服务:">
 														<el-input v-model="step.api_service" disabled></el-input>
@@ -124,7 +126,10 @@
 											</el-row>
 								  		</el-form>
 										<el-tabs class="demo-tabs" v-model='step.args_active_tab'>
-											<el-tab-pane name='args' v-if='step.key[0] === StepType.PlatformSystemFunction || step.key[0] === StepType.Selenium || step.key[0] ===StepType.UserCustomizeFunction'>
+											<el-tab-pane name='args'
+											 v-if='step.type === StepType.PlatformSystemFunction 
+											 || step.type === StepType.Selenium
+											 || step.type ===StepType.UserCustomizeFunction'>
 												<template #label>
 													<span class="custom-tabs-label">
 													  <el-tooltip effect="light">
@@ -138,25 +143,25 @@
 													  </el-tooltip>
 													</span>
 												</template>
-												<Args :keyData='step.params' :step_type='step.key[0]' :function_name='step.key[step.key.length - 1]'></Args>
+												<Args :keyData='step.params' :step_type='step.type' :function_name='step.key[step.key.length - 1]'></Args>
 											</el-tab-pane>
-											<el-tab-pane v-if='step.key[0] === StepType.Request' label="Headers" name='headers' >
+											<el-tab-pane v-if='step.type === StepType.Request' label="Headers" name='headers' >
 												<Header :tableData='step.api_headers' :isApi="false"  :apiJson='step.api_all.headers'></Header>
 											</el-tab-pane>
-											<el-tab-pane v-if='step.key[0] === StepType.Request' label="Params" name='params' >
+											<el-tab-pane v-if='step.type === StepType.Request' label="Params" name='params' >
 												<Params :tableData='step.api_params' :isApi="false" :apiJson='step.api_all.params'></Params>
 											</el-tab-pane>
-											<el-tab-pane label="Json" name='json' v-if="step.key[0] === StepType.Request">
+											<el-tab-pane label="Json" name='json' v-if="step.type === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
 													<Json :tableData='step.api_json' :isApi="false" :apiJson='step.api_all.json'></Json>
 												</el-scrollbar>
 											</el-tab-pane>
-											<el-tab-pane label="Data" name='data' v-if="step.key[0] === StepType.Request">
+											<el-tab-pane label="Data" name='data' v-if="step.type === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
 													<Json :tableData='step.api_data' :isApi="false" :apiJson='step.api_all.data'></Json>
 												</el-scrollbar>
 											</el-tab-pane>
-											<el-tab-pane label="Response" name='response' v-if='step.key[0] === StepType.Request'>
+											<el-tab-pane label="Response" name='response' v-if='step.type === StepType.Request'>
 												<el-scrollbar max-height="calc(100vh - 400px)">
 													<Response :tableData='step.api_response' :isApi="false" :apiJson='step.api_all.response'></Response>
 												</el-scrollbar>
@@ -266,7 +271,6 @@ export default{
 				'DELETE',
 			],
 			loadTypeList: [],
-			loadResponseIndex: '',
 			loadApiVisible: false,
 			loadApiId: '',
 			loadApiIndex: '',
@@ -330,10 +334,11 @@ export default{
 				case_id: '',
 			},
 			// 步骤参数
-			step_params: {
+			step: {
 				args_active_tab: '',
 				desc: '您好呀！请输入测试步骤的描述', //步骤名称
-				key: [],//步骤关键字值
+				type: '', //步骤类型
+				keyword: '',//步骤关键字
 				api_all: '',//返回的api总数据
 				api_service: '', //api所属服务
 				api_method: '', //api请求方法
@@ -386,19 +391,20 @@ export default{
 			if (this.loadTypeList.includes('Data')){
 				this.caseForm.steps[this.loadApiIndex].api_data = this.caseForm.steps[this.loadApiIndex].api_all.data
 			}
-			if (this.loadResponseIndex !== ''){
-				this.caseForm.steps[this.loadApiIndex].api_response = this.caseForm.steps[this.loadApiIndex].api_all.response[this.loadResponseIndex].response_data
+			if (this.loadTypeList.includes('Response')){
+				// this.caseForm.steps[this.loadApiIndex].api_response = this.caseForm.steps[this.loadApiIndex].api_all.response
 			}
-			this.loadApiVisible = false
 		},
 		setApiVisible(api_id, index){
 			this.loadApiVisible = true
+			this.loadApiId = api_id
 			this.loadApiIndex = index
 			this.getApi(api_id, index)
 		},
 		async getApi(id, index){
 			const response = await this.$api.getApi(id)
 			if (response.status === 200){
+				this.caseForm.steps[index].api_json = response.data.result.json
 				this.caseForm.steps[index].api_all = JSON.parse(JSON.stringify(response.data.result))
 				this.caseForm.steps[index].api_method = response.data.result.method
 				this.caseForm.steps[index].api_uri = response.data.result.url
@@ -414,8 +420,6 @@ export default{
 				this.getSystemFunctionDoc(index, step_key)
 			}
 			if (step_type === this.StepType.Request){
-				this.loadApiVisible = true
-				this.loadApiIndex = index
 				this.caseForm.steps[index].args_active_tab = 'json'
 				this.getApi(step_key, index)
 			}
@@ -434,7 +438,7 @@ export default{
 		},
 		//增加一个步骤
 		addStepTab(){
-			this.caseForm.steps.push(JSON.parse(JSON.stringify(this.step_params)))
+			this.caseForm.steps.push(JSON.parse(JSON.stringify(this.step)))
 			this.step_active_tab = this.caseForm.steps.length - 1
 		},
 		addStep(index){
@@ -492,8 +496,22 @@ export default{
 		},
 		saveCase(){
 			if(this.$route.query.id && this.$route.name === 'caseEdit'){
+				for (const key in this.caseForm.steps) {
+					for (const index in this.caseForm.steps[key].api_json){
+						delete this.caseForm.steps[key].api_json[index].children
+						delete this.caseForm.steps[key].api_json[index]._X_ROW_CHILD
+						delete this.caseForm.steps[key].api_json[index]._X_ROW_KEY
+					}
+				}
 				this.updateCase()
 			}else{
+				for (const key in this.caseForm.steps) {
+					for (const index in this.caseForm.steps[key].api_json){
+						delete this.caseForm.steps[key].api_json[index].children
+						delete this.caseForm.steps[key].api_json[index]._X_ROW_CHILD
+						delete this.caseForm.steps[key].api_json[index]._X_ROW_KEY
+					}
+				}
 				this.createCase()
 			}
 		},
@@ -505,6 +523,8 @@ export default{
 		},
 		async createCase(){
 			this.caseForm.project = this.projectInfo.id
+			this.caseForm.api_json = JSON.stringify(this.caseForm.api_json, null, 0)
+			this.caseForm.api_response = JSON.stringify(this.caseForm.api_response, null, 0)
 			const response = await this.$api.createCase(this.caseForm)
 			if (response.status === 201){
 				this.$router.push({name: 'case'})
@@ -528,6 +548,7 @@ export default{
 		async updateCase(){
 			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
 			if (response.status === 200){
+				console.log(this.caseForm.steps[0].api_json.length, 'length')
 				this.$router.push({name: 'case'})
 				ElMessage({message: "保存成功", type: 'success'})
 			}
