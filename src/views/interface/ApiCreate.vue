@@ -113,6 +113,7 @@
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom} from '@element-plus/icons-vue'
+import ApiList from '../../components/ApiList.vue'
 import BodyEdit from '../../components/BodyEdit.vue'
 import KeyTable from '../../components/KeyTable.vue'
 import Params from '../../components/Params.vue'
@@ -152,7 +153,8 @@ export default{
 		Loop,
 		Until,
 		Json,
-		Response
+		Response,
+		ApiList
 	},
 	data() {
 		return {
