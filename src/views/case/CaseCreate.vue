@@ -359,6 +359,7 @@ export default{
 			},
 			// 步骤参数
 			step: {
+				id: 0,
 				step_index: '',
 				step_active_tab: 'json',
 				project: '',//所属项目
