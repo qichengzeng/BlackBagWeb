@@ -536,23 +536,36 @@ export default{
 			}
 		},
 		saveCase(){
-			if(this.$route.query.id && this.$route.name === 'caseEdit'){
-				for (const key in this.caseForm.step) {
-					for (const index in this.caseForm.step[key].api_json){
-						delete this.caseForm.step[key].api_json[index].children
-						delete this.caseForm.step[key].api_json[index]._X_ROW_CHILD
-						delete this.caseForm.step[key].api_json[index]._X_ROW_KEY
-					}
+			for (const key in this.caseForm.step) {
+				for (const index in this.caseForm.step[key].api_json){
+					delete this.caseForm.step[key].api_json[index].children
+					delete this.caseForm.step[key].api_json[index]._X_ROW_CHILD
+					delete this.caseForm.step[key].api_json[index]._X_ROW_KEY
 				}
+				for (const index in this.caseForm.step[key].api_data){
+					delete this.caseForm.step[key].api_data[index].children
+					delete this.caseForm.step[key].api_data[index]._X_ROW_CHILD
+					delete this.caseForm.step[key].api_data[index]._X_ROW_KEY
+				}
+				for (const index in this.caseForm.step[key].api_headers){
+					delete this.caseForm.step[key].api_headers[index].children
+					delete this.caseForm.step[key].api_headers[index]._X_ROW_CHILD
+					delete this.caseForm.step[key].api_headers[index]._X_ROW_KEY
+				}
+				for (const index in this.caseForm.step[key].api_params){
+					delete this.caseForm.step[key].api_params[index].children
+					delete this.caseForm.step[key].api_params[index]._X_ROW_CHILD
+					delete this.caseForm.step[key].api_params[index]._X_ROW_KEY
+				}
+				for (const index in this.caseForm.step[key].api_response){
+					delete this.caseForm.step[key].api_response[index].children
+					delete this.caseForm.step[key].api_response[index]._X_ROW_CHILD
+					delete this.caseForm.step[key].api_response[index]._X_ROW_KEY
+				}
+			}
+			if(this.$route.query.id && this.$route.name === 'caseEdit'){
 				this.updateCase()
 			}else{
-				for (const key in this.caseForm.step) {
-					for (const index in this.caseForm.step[key].api_json){
-						delete this.caseForm.step[key].api_json[index].children
-						delete this.caseForm.step[key].api_json[index]._X_ROW_CHILD
-						delete this.caseForm.step[key].api_json[index]._X_ROW_KEY
-					}
-				}
 				this.createCase()
 			}
 		},

@@ -265,6 +265,33 @@ export default{
 			}
 		},
 		saveApi(){
+			for (const index in this.apiForm.json){
+				delete this.apiForm.json[index].children
+				delete this.apiForm.json[index]._X_ROW_CHILD
+				delete this.apiForm.json[index]._X_ROW_KEY
+			}
+			for (const index in this.apiForm.data){
+				delete this.apiForm.data[index].children
+				delete this.apiForm.data[index]._X_ROW_CHILD
+				delete this.apiForm.data[index]._X_ROW_KEY
+			}
+			for (const index in this.apiForm.headers){
+				delete this.apiForm.headers[index].children
+				delete this.apiForm.headers[index]._X_ROW_CHILD
+				delete this.apiForm.headers[index]._X_ROW_KEY
+			}
+			for (const index in this.apiForm.params){
+				delete this.apiForm.params[index].children
+				delete this.apiForm.params[index]._X_ROW_CHILD
+				delete this.apiForm.params[index]._X_ROW_KEY
+			}
+			for (const key in this.apiForm.response) {
+				for (const index in this.apiForm.response[key].response_data){
+					delete this.apiForm.response[key].response_data[index].children
+					delete this.apiForm.response[key].response_data[index]._X_ROW_CHILD
+					delete this.apiForm.response[key].response_data[index]._X_ROW_KEY
+				}
+			}
 			if(this.$route.query.id){
 				this.updateApi()
 			}else{
