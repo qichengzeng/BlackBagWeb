@@ -80,7 +80,7 @@
 			  			   </el-form>
 			  		   </el-tab-pane>
 			  		   <el-tab-pane label="用例局部变量" name="local_params_info">
-			  			   <KeyTable :keyData='caseForm.params' :readOnly='false'></KeyTable>
+			  			   <CaseParams :tableData='caseForm.params' :isApi="false"></CaseParams>
 			  		   </el-tab-pane>
 			  	    <el-tab-pane label="用例测试步骤" name="step_info">
 						<div style="margin-bottom: 20px">
@@ -248,6 +248,7 @@ import BodyEdit from '../../components/BodyEdit.vue'
 import Header from '../../components/Header.vue'
 import Params from '../../components/Params.vue'
 import Json from '../../components/Json.vue'
+import CaseParams from '../../components/CaseParams.vue'
 import Check from '../../components/Check.vue'
 import Args from '../../components/Args.vue'
 import IsRun from '../../components/IsRun.vue'
@@ -274,6 +275,7 @@ export default{
 		Header,
 		Params,
 		Json,
+		CaseParams,
 		Check,
 		Args,
 		IsRun,
