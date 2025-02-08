@@ -1,5 +1,18 @@
 <template>
-  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow'></FuncDynamic>
+  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list'></FuncDynamic>
+  <el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body' :show-close='show_close'>
+      <el-input
+          v-model="edit_row.explain"
+          autosize
+          type="textarea"
+          placeholder="请输入参数说明"
+        />
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="saveExplainValue">确定</el-button>
+        </div>
+      </template>
+  </el-dialog>
   <div>
      <vxe-table
 		  ref="tableRef"
@@ -10,7 +23,6 @@
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
 		  :checkbox-config="{checkField: 'is_required'}"
           show-overflow
-		  :tree-config="treeConfig"
           :data="tableData">
           <vxe-column field="name" title="参数名称" width="400" tree-node align="right" >
             <template #default="{ row, rowIndex }">
@@ -50,7 +62,7 @@
 		       </el-input>
 		    </template>
 		  </vxe-column>
-		  <vxe-column title="操作" width="160" header-align="left">
+		  <vxe-column title="操作" width="120" header-align="left">
 			  <template #header>
 				  <el-tooltip content="新增">
 				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
@@ -59,9 +71,6 @@
 			  <template #default="{ row, rowIndex }">
 				<el-tooltip content="新增">
 					<el-button :icon="Plus" size="small" @click="addJsonParams(row)"></el-button>
-				</el-tooltip>
-				<el-tooltip content="新增子字段">
-					<el-button :icon="Connection" size="small" @click="addSubJsonParams(row)"></el-button>
 				</el-tooltip>
 				<el-tooltip content="删除">
 					<el-button :icon="Delete" @click="delJsonParams(row)" size="small"></el-button>
@@ -120,7 +129,10 @@ export default {
   	},
   	'apiJson':{
   		type: Array,
-  	}
+  	},
+	'func_list':{
+		type: Array
+	}
   },
   setup() {
   	return {
@@ -162,13 +174,12 @@ export default {
 	  show_close: false,
 	  //编辑参数说明和参数示例的临时变量
 	  edit_row: {},
-	  func_list: [],
 	  func_values: [],
 	  //设置动态函数时的临时变量
 	  exportApiVisible: false,
 	  show_close: false,
 	  boolean_list: [true, false],
-	  type_list: ['string', 'boolean', 'array', 'object', 'number', 'null'],
+	  type_list: ['string', 'boolean', 'number'],
 	  treeConfig: {
 		transform: true,
 		rowField: 'id',
@@ -385,7 +396,7 @@ export default {
 	},
   },
   created() {
-  	this.getPlantElement()
+  	// this.getPlantElement()
   }
 }
 </script>

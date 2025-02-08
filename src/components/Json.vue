@@ -10,7 +10,7 @@
         </div>
       </template>
   </el-dialog>
-  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow'></FuncDynamic>
+  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list'></FuncDynamic>
   <el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body' :show-close='show_close'>
       <el-input
           v-model="edit_row.explain"
@@ -154,7 +154,10 @@ export default {
   	},
   	'apiJson':{
   		type: Array,
-  	}
+  	},
+	'func_list':{
+		type: Array,
+	}
   },
   setup() {
   	return {
@@ -196,7 +199,7 @@ export default {
 	  show_close: false,
 	  //编辑参数说明和参数示例的临时变量
 	  edit_row: {},
-	  func_list: [],
+	  // func_list: [],
 	  func_values: [],
 	  //设置动态函数时的临时变量
 	  exportApiVisible: false,
@@ -244,7 +247,13 @@ export default {
 	      }
 	},
 	deleteExtraData(){
-		
+		for (const key in this.caseForm.steps) {
+			for (const index in this.caseForm.steps[key].api_json){
+				delete this.caseForm.steps[key].api_json[index].children
+				delete this.caseForm.steps[key].api_json[index]._X_ROW_CHILD
+				delete this.caseForm.steps[key].api_json[index]._X_ROW_KEY
+			}
+		}
 	},
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
@@ -419,7 +428,7 @@ export default {
 	},
   },
   created() {
-  	this.getPlantElement()
+  	// this.getPlantElement()
   }
 }
 </script>

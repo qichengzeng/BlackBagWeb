@@ -81,21 +81,21 @@
 						<div class='api_request_info'>
 							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
 								<el-tab-pane label="Headers" name="headers">
-									<Header :tableData='apiForm.headers'></Header>
+									<Header :tableData='apiForm.headers' :func_list='func_list'></Header>
 								</el-tab-pane>
 								<el-tab-pane label="Params" name="params">
-									<Params :tableData='apiForm.params'></Params>
+									<Params :tableData='apiForm.params' :func_list='func_list'></Params>
 								</el-tab-pane>
 								<el-tab-pane label="Json" name="json">
-									<Json :tableData='apiForm.json'></Json>
+									<Json :tableData='apiForm.json' :func_list='func_list'></Json>
 								</el-tab-pane>
 								<el-tab-pane label="Data" name="data">
-									<Json :tableData='apiForm.data'></Json>
+									<Json :tableData='apiForm.data' :func_list='func_list'></Json>
 								</el-tab-pane>
 								<el-tab-pane label="Response" name="response">
 									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
 									    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
-									       <Response :tableData='item.response_data'></Response>
+									       <Response :tableData='item.response_data' :func_list='func_list'></Response>
 									    </el-tab-pane>
 									</el-tabs>
 								</el-tab-pane>
@@ -172,6 +172,7 @@ export default{
 			responseStatusVisible: false,
 			active_request_tab: 'json',
 			response_tab_active: 0,
+			func_list: [],
 			moduleProps:{
 				emitPath: false,
 				value: 'id',
@@ -313,7 +314,13 @@ export default{
 					this.getApi(this.$route.query.id)
 				}
 			}
-		}
+		},
+		async getfuncs(){
+			const response = await this.$api.getFuncs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.func_list = [...response.data.results]
+			}
+		},
 	},
 	created() {
 		if(this.$route.query.id){
@@ -322,6 +329,7 @@ export default{
 		}
 		this.getServices()
 		this.getHeaders()
+		this.getfuncs()
 		this.getPlantModule()
 	}
 }

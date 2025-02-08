@@ -17,8 +17,8 @@
           <el-button @click="loadApi()">确定</el-button>
         </div>
       </template>
-  </el-dialog>
-  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow'></FuncDynamic>
+  </el-dialog>  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list'></FuncDynamic>
+
   <div>
      <vxe-table
 		  ref="tableRef"
@@ -147,6 +147,9 @@ export default {
   	},
 	'apiJson':{
 		type: Array,
+	},
+	'func_list':{
+		type: Array
 	}
   },
   setup() {
@@ -363,7 +366,7 @@ export default {
 	},
   },
   created() {
-  	this.getPlantElement()
+  	// this.getPlantElement()
   }
 }
 </script>

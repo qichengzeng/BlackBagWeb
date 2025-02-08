@@ -87,6 +87,9 @@ export default{
 		},
 		'edit_row':{
 			type: Object,
+		},
+		'func_list':{
+			type: Array
 		}
 	},
 	setup() {
@@ -119,7 +122,7 @@ export default{
 			 	label: 'name',
 			},
 			show_close: false,
-			func_list: [],
+			// func_list: [],
 			func_values: [],
 			func_desc: "",
 			func_params: [],
@@ -211,12 +214,6 @@ export default{
 			}
 			
 		},
-		async getfuncs(){
-			const response = await this.$api.getFuncs({project: this.projectInfo.id})
-			if (response.status === 200){
-				this.func_list = response.data.results
-			}
-		},
 		funcVisible: {
 			get(){
 				return this.modelValue
@@ -227,7 +224,6 @@ export default{
 		}
 	},
 	created() {
-		this.getfuncs()
 	}
 }
 

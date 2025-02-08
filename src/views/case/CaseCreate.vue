@@ -1,4 +1,39 @@
 <template>
+	<el-drawer v-model="lookLogVisible" title="测试历史" direction="rtl" :show-close='false' :size="1400">
+		<el-timeline v-for="case_log in case_logs">
+		    <el-timeline-item center :timestamp="case_log.create_time" placement="top">
+				<el-collapse>
+		           <el-collapse-item>
+					   <template #title>
+					       <el-text v-if="case_log.result_value === '成功'" type="success">【用例执行人: {{ case_log.create_by_name }}】【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+					       <el-text v-if="case_log.result_value === '失败'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+					       <el-text v-if="case_log.result_value === '错误'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+					   </template>
+					   <template v-for="(step_log, index) in case_log.logs">
+						   <el-collapse>
+						      <el-collapse-item>
+						   	   <template #title>
+						   	       <el-text v-if='index ===0' type="info"> 【设置环境变量】</el-text>
+								   <el-text v-if='index ===1' type="info"> 【设置用例变量】</el-text>
+								   <el-text v-if='index >1' type="info"> 【step{{ index-1 }}】</el-text>
+						   	   </template>
+						   	   <template v-for="log_info in step_log">
+						   		   <el-row>
+						   			   <el-text v-if="log_info.includes('【success】')" type="success">{{ log_info }}</el-text>
+						   			   <el-text v-if="log_info.includes('【info】')" type="success">{{ log_info }}</el-text>
+						   			   <el-text v-if="log_info.includes('【warning】')" type="warning">{{ log_info }}</el-text>
+						   			   <el-text v-if="log_info.includes('【error】')" type="danger">{{ log_info }}</el-text>
+						   			   <el-text v-if="log_info.includes('【failed】')" type="danger">{{ log_info }}</el-text>
+						   		   </el-row>
+						   	   </template>
+						      </el-collapse-item>
+						   </el-collapse>
+					   </template>
+		           </el-collapse-item>
+				</el-collapse>
+		    </el-timeline-item>
+		</el-timeline>
+	</el-drawer>
 	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" append-to-body='append_to_body'>
 	    <el-checkbox-group v-model="loadTypeList">
 	        <el-checkbox label="Headers" />
@@ -23,7 +58,7 @@
 		<el-page-header @back="()=>{this.$router.push({name: 'case'})}" style='min-width: 400px'>
 			  <template #content>
 			    <div>
-				  <span>新增测试用例</span>
+				  <span>{{ title }}</span>
 			    </div>
 			  </template>
 			  <template #extra>
@@ -80,7 +115,7 @@
 			  			   </el-form>
 			  		   </el-tab-pane>
 			  		   <el-tab-pane label="用例局部变量" name="local_params_info">
-			  			   <CaseParams :tableData='caseForm.params' :isApi="false"></CaseParams>
+			  			   <CaseParams :tableData='caseForm.params' :isApi="false" :func_list='func_list'></CaseParams>
 			  		   </el-tab-pane>
 			  	    <el-tab-pane label="用例测试步骤" name="step_info">
 						<div style="margin-bottom: 20px">
@@ -90,6 +125,7 @@
 							<el-button type="primary" @click="bomStep(step_active_tab)" style='margin-left:20px'>下移</el-button>
 							<el-button type="primary" @click="copyStep(step_active_tab)" style='margin-left:20px'>复制</el-button>
 							<el-button type="primary" @click="delStep(step_active_tab)" style='margin-left:20px'>删除</el-button>
+							<el-button v-if="$route.name === 'caseEdit'" type="primary" style='float: right;' @click="look_logs">测试历史</el-button>
 						</div>
 						<el-tabs tab-position="left" class="demo-tabs" style='height:calc(100vh - 200px)' v-model="step_active_tab">
 							<el-tab-pane v-for="step, index in caseForm.step" :key="index" :label="step.desc" :name="index">
@@ -164,24 +200,24 @@
 												<Args :keyData='step.params' :step_type='step.type' :function_name='step.key[step.key.length - 1]'></Args>
 											</el-tab-pane>
 											<el-tab-pane v-if='step.type === StepType.Request' label="Headers" name='headers' >
-												<Header :tableData='step.api_headers' :isApi="false"></Header>
+												<Header :tableData='step.api_headers' :isApi="false" :func_list='func_list'></Header>
 											</el-tab-pane>
 											<el-tab-pane v-if='step.type === StepType.Request' label="Params" name='params' >
-												<Params :tableData='step.api_params' :isApi="false"></Params>
+												<Params :tableData='step.api_params' :isApi="false" :func_list='func_list'></Params>
 											</el-tab-pane>
 											<el-tab-pane label="Json" name='json' v-if="step.type === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
-													<Json :tableData='step.api_json' :isApi="false"></Json>
+													<Json :tableData='step.api_json' :isApi="false" :func_list='func_list'></Json>
 												</el-scrollbar>
 											</el-tab-pane>
 											<el-tab-pane label="Data" name='data' v-if="step.type === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
-													<Json :tableData='step.api_data' :isApi="false"></Json>
+													<Json :tableData='step.api_data' :isApi="false" :func_list='func_list'></Json>
 												</el-scrollbar>
 											</el-tab-pane>
 											<el-tab-pane label="Response" name='response' v-if='step.type === StepType.Request'>
 												<el-scrollbar max-height="calc(100vh - 400px)">
-													<Response :tableData='step.api_response' :isApi="false"></Response>
+													<Response :tableData='step.api_response' :isApi="false" :func_list='func_list'></Response>
 												</el-scrollbar>
 											</el-tab-pane>
 										</el-tabs>
@@ -230,8 +266,6 @@
 								  </template>
 							</el-tab-pane>
 						</el-tabs>
-					</el-tab-pane>
-			  	    <el-tab-pane label="用例执行记录" name="run_info">
 					</el-tab-pane>
 			  	</el-tabs>
 			  </el-form>
@@ -293,6 +327,7 @@ export default{
 				'DELETE',
 			],
 			apiData: '',
+			title: '新增测试用例',
 			loadResponseIndex: '',
 			show_close: false,
 			loadTypeList: [],
@@ -310,7 +345,7 @@ export default{
 			active_tab: 'case_info',
 			step_active_tab: 0, //步骤Tab默认的Tab名称
 			case_logs: [],
-			editDrawerVisible: false,
+			lookLogVisible: false,
 			caseType:[
 				{
 					value: 1,
@@ -342,6 +377,7 @@ export default{
 			service_list: [],
 			paramsData: [],
 			tag_list: [],
+			func_list: [],
 			plant_module_list: [],
 			data: [],
 			json_row_data: {
@@ -527,8 +563,14 @@ export default{
 			}
 		},
 		look_logs(){
-			this.editDrawerVisible = true
+			this.lookLogVisible = true
 			this.getCaseLogs()
+		},
+		async getCaseLogs(){
+			const response = await this.$api.getCaseLogs({case: this.$route.query.id, size: 20})
+			if (response.status === 200){
+				this.case_logs = response.data.results
+			}
 		},
 		run(){
 			if(!this.env_id){
@@ -539,6 +581,7 @@ export default{
 		},
 		saveCase(){
 			for (const key in this.caseForm.step) {
+				this.caseForm.step[key].project = this.projectInfo.id
 				for (const index in this.caseForm.step[key].api_json){
 					delete this.caseForm.step[key].api_json[index].children
 					delete this.caseForm.step[key].api_json[index]._X_ROW_CHILD
@@ -577,25 +620,8 @@ export default{
 				this.plant_module_list = response.data.results
 			}
 		},
-		delExtra(){
-			for (const key in this.caseForm.step) {
-				this.caseForm.step[key].project = this.projectInfo.id
-				for (const index in this.caseForm.step[key].api_json){
-					delete this.caseForm.step[key].api_json[index].children
-					delete this.caseForm.step[key].api_json[index]._X_ROW_CHILD
-					delete this.caseForm.step[key].api_json[index]._X_ROW_KEY
-					delete this.caseForm.step[key].api_data[index].children
-					delete this.caseForm.step[key].api_data[index]._X_ROW_CHILD
-					delete this.caseForm.step[key].api_data[index]._X_ROW_KEY
-					delete this.caseForm.step[key].api_response[index].children
-					delete this.caseForm.step[key].api_response[index]._X_ROW_CHILD
-					delete this.caseForm.step[key].api_response[index]._X_ROW_KEY
-				}
-			}
-		},
 		async createCase(){
 			this.caseForm.project = this.projectInfo.id
-			this.delExtra()
 			const response = await this.$api.createCase(this.caseForm)
 			if (response.status === 201){
 				this.$router.push({name: 'case'})
@@ -610,16 +636,9 @@ export default{
 				ElMessage({message: "【" + this.caseForm.name + '】' + '用例执行中，请等待...', type: 'success'})
 			}
 		},
-		async getCaseLogs(){
-			const response = await this.$api.getCaseLogs({case: this.$route.query.id, size: 20})
-			if (response.status === 200){
-				this.case_logs = response.data.results
-			}
-		},
 		async updateCase(){
 			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
 			if (response.status === 200){
-				console.log(this.caseForm.step[0].api_json.length, 'length')
 				this.$router.push({name: 'case'})
 				ElMessage({message: "保存成功", type: 'success'})
 			}
@@ -642,16 +661,25 @@ export default{
 				this.tag_list = response.data.results
 			}
 		},
+		async getfuncs(){
+			const response = await this.$api.getFuncs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.func_list = [...response.data.results]
+			}
+		},
 	},
 	created() {
-		if(this.$route.query.id){
-			this.getCase(this.$route.query.id)
-		}
 		this.getPlantModule()
 		this.getServices()
-		this.getActions()
 		this.getTags()
-		this.addStepTab()
+		this.getActions()
+		this.getfuncs()
+		if(this.$route.query.id){
+			this.title = '编辑测试用例'
+			this.getCase(this.$route.query.id)
+		}else{
+			this.addStepTab()
+		}
 	}
 }
 
