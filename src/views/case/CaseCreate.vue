@@ -207,16 +207,31 @@
 											</el-tab-pane>
 											<el-tab-pane label="Json" name='json' v-if="step.type === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
+													<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+														<el-select v-model="step.api_json_type" style='width: 200px;'>
+														   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+														</el-select>
+													</el-form-item>
 													<Json :tableData='step.api_json' :isApi="false" :func_list='func_list'></Json>
 												</el-scrollbar>
 											</el-tab-pane>
 											<el-tab-pane label="Data" name='data' v-if="step.type === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
+													<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+														<el-select v-model="step.api_data_type" style='width: 200px;'>
+														   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+														</el-select>
+													</el-form-item>
 													<Json :tableData='step.api_data' :isApi="false" :func_list='func_list'></Json>
 												</el-scrollbar>
 											</el-tab-pane>
 											<el-tab-pane label="Response" name='response' v-if='step.type === StepType.Request'>
 												<el-scrollbar max-height="calc(100vh - 400px)">
+													<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+														<el-select v-model="step.api_response_type" style='width: 200px;'>
+														   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+														</el-select>
+													</el-form-item>
 													<Response :tableData='step.api_response' :isApi="false" :func_list='func_list'></Response>
 												</el-scrollbar>
 											</el-tab-pane>
@@ -334,6 +349,7 @@ export default{
 			loadApiVisible: false,
 			chooseApiVisible: false,
 			loadApiId: '',
+			josn_root_type: ['object', 'array'],
 			StepType:{
 				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
@@ -413,10 +429,13 @@ export default{
 				api_headers: [], //api 请求头
 				api_json: [], //api 请求体
 				api_json_tree: [],
+				api_json_type: 'object',
 				api_data: [],//api 请求体 form-data
 				api_data_tree: [],
+				api_data_type: 'object',
 				api_response: [], //api返回体
 				api_response_tree: [],
+				api_response_type: 'object',
 				api_params: [],//api查询参数
 				step_after: false,
 				extract: [],//数据提取参数

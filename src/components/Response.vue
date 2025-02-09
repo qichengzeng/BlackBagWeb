@@ -34,11 +34,6 @@
       </template>
   </el-dialog>
   <div>
-	 <el-form-item label="JSON 根类型:" style="margin-left: 15px;">
-		<el-select v-model="json_type" style='width: 200px;'>
-		   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
-		</el-select>
-	 </el-form-item>
      <vxe-table
 		  ref="tableRef"
 		  header-align="center"
@@ -208,8 +203,6 @@ export default {
 	  	UserCustomizeScript: 4
 	  },
 	  check_type_all: false,
-	  josn_root_type: ['object', 'array'],
-	  json_type: 'object',
 	  controls: false,
 	  getDynamicData: 'args',
 	  showOverflow: true,
@@ -365,6 +358,9 @@ export default {
 			this.tableData.push(data)
 	        this._exportJsonFunc(data.id, value, level + 1); // 递归处理子对象
 	      } else{
+			  if (value === null){
+			  	data.type = 'null'
+			  }
 	          data.value = value;
 			  this.tableData.push(data)
 	      }
@@ -390,6 +386,9 @@ export default {
 				this._exportJsonFuncDoc(data.id, value, level + 1); // 递归处理子对象
 			}
 	      } else{
+			  if (value === null){
+			  	data.type = 'null'
+			  }
 	          data.value = value;
 			  this.tableData.push(data)
 	      }
