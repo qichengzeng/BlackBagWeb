@@ -412,8 +412,11 @@ export default{
 				api_uri: '',//api请求网址
 				api_headers: [], //api 请求头
 				api_json: [], //api 请求体
+				api_json_tree: [],
 				api_data: [],//api 请求体 form-data
+				api_data_tree: [],
 				api_response: [], //api返回体
+				api_response_tree: [],
 				api_params: [],//api查询参数
 				step_after: false,
 				extract: [],//数据提取参数
@@ -525,7 +528,9 @@ export default{
 			this.step_active_tab = index + 1
 		},
 		copyStep(index){
-			this.caseForm.step.splice(index + 1, 0, JSON.parse(JSON.stringify(this.caseForm.step[index])))
+			const data = JSON.parse(JSON.stringify(this.caseForm.step[index]))
+			data.id = 0
+			this.caseForm.step.splice(index + 1, 0, data)
 			this.step_active_tab = index + 1
 		},
 		topStep(index){
@@ -562,6 +567,17 @@ export default{
 				this.delStep(command.index)
 			}
 		},
+		delExtraInfo(data){
+		  for (let index = 0; index < data.length; index++) {
+			delete data[index]._X_ROW_CHILD
+			delete data[index]._X_ROW_KEY
+			if (data[index].children.length > 1) {
+			  this.delExtraInfo(data[index].children);
+			}else{
+			  delete data[index].children
+			}
+		  }
+		},
 		look_logs(){
 			this.lookLogVisible = true
 			this.getCaseLogs()
@@ -582,16 +598,27 @@ export default{
 		saveCase(){
 			for (const key in this.caseForm.step) {
 				this.caseForm.step[key].project = this.projectInfo.id
-				for (const index in this.caseForm.step[key].api_json){
-					delete this.caseForm.step[key].api_json[index].children
-					delete this.caseForm.step[key].api_json[index]._X_ROW_CHILD
-					delete this.caseForm.step[key].api_json[index]._X_ROW_KEY
+				this.caseForm.step[key].api_json_tree = JSON.parse(JSON.stringify(this.caseForm.step[key].api_json))
+				this.caseForm.step[key].api_data_tree = JSON.parse(JSON.stringify(this.caseForm.step[key].api_data))
+				this.caseForm.step[key].api_response_tree = JSON.parse(JSON.stringify(this.caseForm.step[key].api_response))
+				for (let index = this.caseForm.step[key].api_json.length - 1; index >= 0; index--) {
+				  delete this.caseForm.step[key].api_json[index].children
+				  delete this.caseForm.step[key].api_json[index]._X_ROW_CHILD
+				  delete this.caseForm.step[key].api_json[index]._X_ROW_KEY
+				  if(this.caseForm.step[key].api_json_tree[index].parentId !== null){
+					  this.caseForm.step[key].api_json_tree.splice(index, 1)
+				  }
 				}
-				for (const index in this.caseForm.step[key].api_data){
-					delete this.caseForm.step[key].api_data[index].children
-					delete this.caseForm.step[key].api_data[index]._X_ROW_CHILD
-					delete this.caseForm.step[key].api_data[index]._X_ROW_KEY
+				this.delExtraInfo(this.caseForm.step[key].api_json_tree)
+				for (let index = this.caseForm.step[key].api_data.length - 1; index >= 0; index--) {
+				  delete this.caseForm.step[key].api_data[index].children
+				  delete this.caseForm.step[key].api_data[index]._X_ROW_CHILD
+				  delete this.caseForm.step[key].api_data[index]._X_ROW_KEY
+				  if(this.caseForm.step[key].api_data_tree[index].parentId !== null){
+					  this.caseForm.step[key].api_data_tree.splice(index, 1)
+				  }
 				}
+				this.delExtraInfo(this.caseForm.step[key].api_data_tree)
 				for (const index in this.caseForm.step[key].api_headers){
 					delete this.caseForm.step[key].api_headers[index].children
 					delete this.caseForm.step[key].api_headers[index]._X_ROW_CHILD
@@ -602,11 +629,15 @@ export default{
 					delete this.caseForm.step[key].api_params[index]._X_ROW_CHILD
 					delete this.caseForm.step[key].api_params[index]._X_ROW_KEY
 				}
-				for (const index in this.caseForm.step[key].api_response){
-					delete this.caseForm.step[key].api_response[index].children
-					delete this.caseForm.step[key].api_response[index]._X_ROW_CHILD
-					delete this.caseForm.step[key].api_response[index]._X_ROW_KEY
+				for (let index = this.caseForm.step[key].api_response.length - 1; index >= 0; index--) {
+				  delete this.caseForm.step[key].api_response[index].children
+				  delete this.caseForm.step[key].api_response[index]._X_ROW_CHILD
+				  delete this.caseForm.step[key].api_response[index]._X_ROW_KEY
+				  if(this.caseForm.step[key].api_response_tree[index].parentId !== null){
+					  this.caseForm.step[key].api_response_tree.splice(index, 1)
+				  }
 				}
+				this.delExtraInfo(this.caseForm.step[key].api_response_tree)
 			}
 			if(this.$route.query.id && this.$route.name === 'caseEdit'){
 				this.updateCase()
