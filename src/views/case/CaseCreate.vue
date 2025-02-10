@@ -1,34 +1,33 @@
 <template>
 	<el-drawer v-model="lookLogVisible" title="测试历史" direction="rtl" :show-close='false' :size="1400">
-		<el-timeline v-for="case_log in case_logs">
+		<el-timeline v-for="(case_log, case_index) in case_logs">
 		    <el-timeline-item center :timestamp="case_log.create_time" placement="top">
-				<el-collapse>
-		           <el-collapse-item>
+				<el-collapse v-model="caseActive" accordion>
+		           <el-collapse-item :name='case_index'>
 					   <template #title>
 					       <el-text v-if="case_log.result_value === '成功'" type="success">【用例执行人: {{ case_log.create_by_name }}】【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
 					       <el-text v-if="case_log.result_value === '失败'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
 					       <el-text v-if="case_log.result_value === '错误'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
 					   </template>
-					   <template v-for="(step_log, index) in case_log.logs">
-						   <el-collapse>
-						      <el-collapse-item>
-						   	   <template #title>
-						   	       <el-text v-if='index ===0' type="info"> 【设置环境变量】</el-text>
-								   <el-text v-if='index ===1' type="info"> 【设置用例变量】</el-text>
-								   <el-text v-if='index >1' type="info"> 【step{{ index-1 }}】</el-text>
-						   	   </template>
-						   	   <template v-for="log_info in step_log">
-						   		   <el-row>
-						   			   <el-text v-if="log_info.includes('【success】')" type="success">{{ log_info }}</el-text>
-						   			   <el-text v-if="log_info.includes('【info】')" type="success">{{ log_info }}</el-text>
-						   			   <el-text v-if="log_info.includes('【warning】')" type="warning">{{ log_info }}</el-text>
-						   			   <el-text v-if="log_info.includes('【error】')" type="danger">{{ log_info }}</el-text>
-						   			   <el-text v-if="log_info.includes('【failed】')" type="danger">{{ log_info }}</el-text>
-						   		   </el-row>
-						   	   </template>
-						      </el-collapse-item>
-						   </el-collapse>
-					   </template>
+					   <template v-for="(step_log, step_index) in case_log.logs">
+						   <el-collapse v-model="stepActive" accordion>
+						        <el-collapse-item :name='step_index'>
+								   <template #title>
+									   <el-text v-if='step_index ===0' type="success"> 【设置环境变量】</el-text>
+									   <el-text v-if='step_index ===1' type="success"> 【设置用例变量】</el-text>
+									   <el-text v-if='step_index > 1' type="success"> 【step{{ step_index - 1 }}】</el-text>
+								   </template>
+								   <template v-for="(log_info, log_index) in step_log">
+									   <el-collapse v-model="logActive" accordion>
+										  <el-collapse-item :title="log_info.title" :name='log_info.title'>
+											  <BodyEdit v-model='case_logs[case_index].logs[step_index][log_index].value'></BodyEdit>
+<!-- 										  <v-ace-editor :v-model='caseForm.name' lang='json' theme='chrome' style="height: 400px" :options='editOption'/> -->
+										  </el-collapse-item>
+									   </el-collapse>
+								   </template>
+								</el-collapse-item>
+							</el-collapse>
+						</template>
 		           </el-collapse-item>
 				</el-collapse>
 		    </el-timeline-item>
@@ -289,6 +288,15 @@
 </template>
 
 <script>
+import {VAceEditor} from 'vue3-ace-editor';
+import 'ace-builds/src-noconflict/snippets/json';
+import 'ace-builds/src-noconflict/mode-json';
+import 'ace-builds/src-noconflict/snippets/python';
+import 'ace-builds/src-noconflict/mode-python';
+import 'ace-builds/src-noconflict/theme-chrome';
+import 'ace-builds/src-noconflict/theme-monokai';
+import 'ace-builds/src-noconflict/ext-language_tools';
+import ace from 'ace-builds';
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom, Loading} from '@element-plus/icons-vue'
@@ -304,6 +312,7 @@ import IsRun from '../../components/IsRun.vue'
 import Loop from '../../components/Loop.vue'
 import Until from '../../components/Until.vue'
 import Response from '../../components/Response.vue'
+ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 
 export default{
 	setup() {
@@ -331,7 +340,8 @@ export default{
 		Loop,
 		Until,
 		Response,
-		ApiList
+		ApiList,
+		VAceEditor
 	},
 	data() {
 		return {
@@ -349,6 +359,9 @@ export default{
 			loadApiVisible: false,
 			chooseApiVisible: false,
 			loadApiId: '',
+			logActive: '',
+			stepActive: '',
+			caseActive: '',
 			josn_root_type: ['object', 'array'],
 			StepType:{
 				PlatformSystemFunction: -1,   
@@ -463,6 +476,21 @@ export default{
 	},
 	computed:{
 		...mapState(['projectInfo', 'env_id']),
+		editOption(){
+			return {
+				enablesBasicAutocompletion: true,
+				enableSnippets: true,
+				enableLiveAutocompletion: true,
+				tabSize: 4,
+				fontSize: 18,
+				useworker: true,
+				ShowPrintMargin: false,
+				enableMultiselect: true,
+				showFoldwidgets: true,
+				fadeFoldwidgets: true,
+				wrap:true,
+			}
+		},
 	},
 	methods: {
 		copyFromApi(){
@@ -602,7 +630,7 @@ export default{
 			this.getCaseLogs()
 		},
 		async getCaseLogs(){
-			const response = await this.$api.getCaseLogs({case: this.$route.query.id, size: 20})
+			const response = await this.$api.getCaseLogs({case: this.$route.query.id, size: 10})
 			if (response.status === 200){
 				this.case_logs = response.data.results
 			}
