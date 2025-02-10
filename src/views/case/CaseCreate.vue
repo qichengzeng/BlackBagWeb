@@ -13,8 +13,8 @@
 						   <el-collapse v-model="stepActive" accordion>
 						        <el-collapse-item :name='step_index'>
 								   <template #title>
-									   <el-text v-if='step_index ===0' type="success"> 【设置环境变量】</el-text>
-									   <el-text v-if='step_index ===1' type="success"> 【设置用例变量】</el-text>
+									   <el-text v-if='step_index ===0' type="success"> 【环境变量】</el-text>
+									   <el-text v-if='step_index ===1' type="success"> 【用例变量】</el-text>
 									   <el-text v-if='step_index > 1' type="success"> 【step{{ step_index - 1 }}】</el-text>
 								   </template>
 								   <template v-for="(log_info, log_index) in step_log">

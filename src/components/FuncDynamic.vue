@@ -173,9 +173,13 @@ export default{
 				  paramsKeyParts.push(formattedParam);
 				}
 				const params_key = paramsKeyParts.join(',');
-
 				const function_name = this.func_values[this.func_values.length - 1]
-				this.updateEditRow('value', `f{${function_name},${params_key}}`)
+				if(params_key === ''){
+					this.updateEditRow('value', `f{${function_name}}`)
+				}else{
+					this.updateEditRow('value', `f{${function_name},${params_key}}`)
+				}
+				
 				this.$emit('update:funcVisible', false)
 			}else{
 				ElMessage({
