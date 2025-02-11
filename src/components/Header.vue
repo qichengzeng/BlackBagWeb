@@ -17,7 +17,8 @@
           <el-button @click="loadApi()">确定</el-button>
         </div>
       </template>
-  </el-dialog>  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list'></FuncDynamic>
+  </el-dialog>
+  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list'></FuncDynamic>
 
   <div>
      <vxe-table

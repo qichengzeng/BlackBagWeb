@@ -13,9 +13,7 @@
 						   <el-collapse v-model="stepActive" accordion>
 						        <el-collapse-item :name='step_index'>
 								   <template #title>
-									   <el-text v-if='step_index ===0' type="success"> 【环境变量】</el-text>
-									   <el-text v-if='step_index ===1' type="success"> 【用例变量】</el-text>
-									   <el-text v-if='step_index > 1' type="success"> 【step{{ step_index - 1 }}】</el-text>
+									   <el-text type="success"> 【step{{ step_index + 1 }}】</el-text>
 								   </template>
 								   <template v-for="(log_info, log_index) in step_log">
 									   <el-collapse v-model="logActive" accordion>
@@ -243,7 +241,7 @@
 								  	<el-tab-pane label="步骤执行条件设置" name='Condition'>
 								  		<el-tabs :tab-position="position" class="demo-tabs" v-model='condition_tab'>
 								  			<el-tab-pane name='If' label="执行条件(If)" >
-								  				<IsRun :keyData='step.run_params' :readOnly='false'></IsRun>
+								  				<IfRun :tableData='step.run_params' :func_list='func_list' :method='method'></IfRun>
 								  			</el-tab-pane>
 								  			<el-tab-pane name='For' label="循环执行(For)" >
 								  				<Loop :keyData='step.loop' :readOnly='false'></Loop>
@@ -312,7 +310,7 @@ import Json from '../../components/Json.vue'
 import CaseParams from '../../components/CaseParams.vue'
 import Check from '../../components/Check.vue'
 import Args from '../../components/Args.vue'
-import IsRun from '../../components/IsRun.vue'
+import IfRun from '../../components/IfRun.vue'
 import Loop from '../../components/Loop.vue'
 import Until from '../../components/Until.vue'
 import Response from '../../components/Response.vue'
@@ -340,7 +338,7 @@ export default{
 		CaseParams,
 		Check,
 		Args,
-		IsRun,
+		IfRun,
 		Loop,
 		Until,
 		Response,
@@ -377,6 +375,7 @@ export default{
 			},
 			active_tab: 'case_info',
 			step_active_tab: 0, //步骤Tab默认的Tab名称
+			condition_tab: 'If',
 			case_logs: [],
 			lookLogVisible: false,
 			caseType:[
@@ -407,6 +406,7 @@ export default{
 				value: 'id',
 				label: 'name',
 			},
+			method: [],
 			service_list: [],
 			paramsData: [],
 			tag_list: [],
@@ -499,6 +499,12 @@ export default{
 	methods: {
 		copyFromApi(){
 			console.log(112233)
+		},
+		async getCheck(){
+			const response = await this.$api.getCheck()
+			if (response.status === 200){
+				this.method = response.data.results
+			}
 		},
 		async getServices(){
 			const response = await this.$api.getServices({project: this.projectInfo.id})
@@ -619,10 +625,11 @@ export default{
 			}
 		},
 		delExtraInfo(data){
+		  console.log(data, 'data')
 		  for (let index = 0; index < data.length; index++) {
 			delete data[index]._X_ROW_CHILD
 			delete data[index]._X_ROW_KEY
-			if (data[index].children.length > 1) {
+			if (data[index].hasOwnProperty('children')) {
 			  this.delExtraInfo(data[index].children);
 			}else{
 			  delete data[index].children
@@ -650,6 +657,7 @@ export default{
 			}
 		},
 		saveCase(){
+			console.log(this.caseForm.step, 'step')
 			for (const key in this.caseForm.step) {
 				this.caseForm.step[key].project = this.projectInfo.id
 				this.caseForm.step[key].api_json_tree = JSON.parse(JSON.stringify(this.caseForm.step[key].api_json))
@@ -724,7 +732,7 @@ export default{
 		async updateCase(){
 			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
 			if (response.status === 200){
-				this.$router.push({name: 'case'})
+				// this.$router.push({name: 'case'})
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
@@ -757,8 +765,9 @@ export default{
 		this.getPlantModule()
 		this.getServices()
 		this.getTags()
-		this.getActions()
+		// this.getActions()
 		this.getfuncs()
+		this.getCheck()
 		if(this.$route.query.id){
 			this.title = '编辑测试用例'
 			this.getCase(this.$route.query.id)
