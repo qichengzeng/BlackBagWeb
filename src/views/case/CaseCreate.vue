@@ -20,6 +20,10 @@
 								   <template v-for="(log_info, log_index) in step_log">
 									   <el-collapse v-model="logActive" accordion>
 										  <el-collapse-item :title="log_info.title" :name='log_info.title'>
+											  <template #title>
+												   <el-text v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
+												   <el-text v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
+											  </template>
 											  <BodyEdit v-model='case_logs[case_index].logs[step_index][log_index].value'></BodyEdit>
 <!-- 										  <v-ace-editor :v-model='caseForm.name' lang='json' theme='chrome' style="height: 400px" :options='editOption'/> -->
 										  </el-collapse-item>
@@ -627,6 +631,9 @@ export default{
 		},
 		look_logs(){
 			this.lookLogVisible = true
+			this.caseActive = ''
+			this.stepActive = ''
+			this.logActive = ''
 			this.getCaseLogs()
 		},
 		async getCaseLogs(){
@@ -711,7 +718,7 @@ export default{
 			this.caseRunForm.case_id = this.$route.query.id
 			const response = await this.$api.caseRun(this.caseRunForm)
 			if (response.status === 200){
-				ElMessage({message: "【" + this.caseForm.name + '】' + '用例执行中，请等待...', type: 'success'})
+				ElMessage({message: "【" + this.caseForm.name + '】' + '用例执行中，请稍后在测试历史中查看执行结果', type: 'success'})
 			}
 		},
 		async updateCase(){
