@@ -152,22 +152,22 @@ export default{
 				  let formattedParam;
 				  switch (param.type) {
 				    case "Str":
-				      formattedParam = `Str(${param.value})`;
+				      formattedParam = `${param.value}`;
 				      break;
 				    case "Int":
-				      formattedParam = `Int(${param.value})`;
+				      formattedParam = `int(${param.value})`;
 				      break;
 				    case "Float":
-				      formattedParam = `Float(${param.value})`;
+				      formattedParam = `float(${param.value})`;
 				      break;
 				    case "Dict":
-				      formattedParam = `Dict(${param.value})`;
+				      formattedParam = `dict(${param.value})`;
 				      break;
 				    case "List":
-				      formattedParam = `List(${param.value})`;
+				      formattedParam = `list(${param.value})`;
 				      break;
 				    default:
-				      formattedParam = `Bool(${param.value})`;
+				      formattedParam = `bool(${param.value})`;
 				      break;
 				  }
 				  paramsKeyParts.push(formattedParam);

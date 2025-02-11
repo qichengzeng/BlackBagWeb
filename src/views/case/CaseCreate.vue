@@ -62,13 +62,14 @@
 			  </template>
 			  <template #extra>
 			    <div class="flex items-center">
-				  <el-button v-if="$route.name === 'caseEdit'" type="primary" @click="run">执行</el-button>
-			      <el-button type="primary" @click='saveCase' style='margin-right:30px'>保存</el-button>
+				  <el-button v-if="$route.name === 'caseEdit'" type="primary" @click="look_logs">测试历史</el-button>
+				  <el-button v-if="$route.name === 'caseEdit'" type="primary" @click="run">执行用例</el-button>
+			      <el-button type="primary" @click='saveCase' style='margin-right:30px'>保存用例</el-button>
 			    </div>
 			  </template>
 			  <el-form :model="caseForm" style='margin:0'>
-			  	<el-tabs v-model="active_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-			  	    <el-tab-pane label="用例基础信息" name="case_info">
+			  	<el-tabs v-model="active_tab" type="card" style='background-color: white, margin: 0'>
+					<el-tab-pane label="用例基础信息" name="case_info">
 			  			   <el-form :inline="false">
 			  			   	<el-row :gutter="20">
 			  			   	    <el-col :span="12">
@@ -113,9 +114,9 @@
 			  			   	</el-row>
 			  			   </el-form>
 			  		   </el-tab-pane>
-			  		   <el-tab-pane label="用例局部变量" name="local_params_info">
-			  			   <CaseParams :tableData='caseForm.params' :isApi="false" :func_list='func_list'></CaseParams>
-			  		   </el-tab-pane>
+				    <el-tab-pane label="用例局部变量" name="local_params_info">
+					   <CaseParams :tableData='caseForm.params' :isApi="false" :func_list='func_list'></CaseParams>
+				   </el-tab-pane>
 			  	    <el-tab-pane label="用例测试步骤" name="step_info">
 						<div style="margin-bottom: 20px">
 							<el-button type="primary" @click="addStepTab" style='margin-left:20px'>新增</el-button>
@@ -124,7 +125,6 @@
 							<el-button type="primary" @click="bomStep(step_active_tab)" style='margin-left:20px'>下移</el-button>
 							<el-button type="primary" @click="copyStep(step_active_tab)" style='margin-left:20px'>复制</el-button>
 							<el-button type="primary" @click="delStep(step_active_tab)" style='margin-left:20px'>删除</el-button>
-							<el-button v-if="$route.name === 'caseEdit'" type="primary" style='float: right;' @click="look_logs">测试历史</el-button>
 						</div>
 						<el-tabs tab-position="left" class="demo-tabs" style='height:calc(100vh - 200px)' v-model="step_active_tab">
 							<el-tab-pane v-for="step, index in caseForm.step" :key="index" :label="step.desc" :name="index">
