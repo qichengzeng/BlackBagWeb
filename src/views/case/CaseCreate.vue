@@ -130,8 +130,11 @@
 						</div>
 						<el-tabs tab-position="left" class="demo-tabs" style='height:calc(100vh - 200px)' v-model="step_active_tab">
 							<el-tab-pane v-for="step, index in caseForm.step" :key="index" :label="step.desc" :name="index">
-								  <el-tabs>
-								  	<el-tab-pane label="步骤基础信息" >
+								  <el-tabs v-model='single_step_tab'>
+									<el-tab-pane label="步骤局部变量" name="step_params_info">
+										<CaseParams :tableData='step.step_params' :isApi="false" :func_list='func_list'></CaseParams>
+									</el-tab-pane>
+								  	<el-tab-pane label="步骤基础信息" name='step_base_info'>
 								  		<el-form :inline="false">
 								  			<el-row :gutter="20">
 								  			    <el-col :span="10">
@@ -252,7 +255,7 @@
 								  		</el-tabs>
 								  	</el-tab-pane>
 									<el-tab-pane name='check' label="步骤断言设置">
-										<Check :keyData='step.check' :readOnly='false' :isShowLoadBtn='true' :loadCheck="loadCheck"></Check>
+										<Check :tableData='step.check' :func_list='func_list' :method='method'></Check>
 									</el-tab-pane>
 								  </el-tabs>
 								  <template #label>
@@ -376,6 +379,7 @@ export default{
 			active_tab: 'case_info',
 			step_active_tab: 0, //步骤Tab默认的Tab名称
 			condition_tab: 'If',
+			single_step_tab: 'step_base_info',
 			case_logs: [],
 			lookLogVisible: false,
 			caseType:[

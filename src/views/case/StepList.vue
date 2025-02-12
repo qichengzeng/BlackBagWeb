@@ -1,34 +1,38 @@
 <template>
 	<div class="step">
 	  <el-form :inline="true" :model="stepSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+		<el-form-item label="步骤类型">
+			<el-select v-model="stepSearch.type" style="width: 300px;" clearable>
+				<el-option v-for="(value, key) in StepType" :label="key" :value="value" ></el-option>
+			</el-select>
+		</el-form-item>
 		<el-form-item label="步骤名称">
-			<el-input v-model="stepSearch.name" placeholder="请输入" clearable/>
+			<el-input v-model="stepSearch.desc" placeholder="请输入步骤名称" clearable style='width: 400px'/>
 		</el-form-item>
-		<el-form-item label="所属模块" style="margin-right: 0px;">
-		</el-form-item>
-		<el-cascader collapse-tags v-model='stepSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 		<el-form-item>
 			<el-button type="primary" @click="reset">重置</el-button>
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
 	  <el-table :data="step_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="步骤名称" prop="name" min-width="100"/>
-		<el-table-column label="平台名称" prop="plant_name" min-width="100"/>
-		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="270">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addStep">新增</el-button>
-			</template>
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="步骤类型" width="180" align="center">
+		      <template #default="scope">
+		          <el-tag v-if='scope.row.type ===5' effect="dark" type="primary" round>Request</el-tag>
+				  <el-tag v-if='scope.row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
+				  <el-tag v-if='scope.row.type ===1' effect="dark" type="info" round>UserCustomizeFunction</el-tag>
+				  <el-tag v-if='scope.row.type ===4' effect="dark" type="warning" round>UserCustomizeScript</el-tag>
+		      </template>
+		</el-table-column>
+		<el-table-column label="步骤名称" prop="desc" min-width="400" align="center"/>
+		<el-table-column label="关联用例个数" prop="case_num" min-width="100" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  min-width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  min-width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable min-width="150" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable min-width="150" align="center"/>
+		<el-table-column align="center" min-width="100">
 			<template #default="scope">
 			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editStep(scope.row)">编辑</el-button>
-			  <el-button size='small' type="primary" @click="copy(scope.row)">复制</el-button>
-			  <el-button v-if="permission.has_delete_permission" @click="deleteStep(scope.row.id)" size="small" type="danger" :icon="Delete">删除</el-button>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -61,42 +65,23 @@ export default{
 	},
 	data() {
 		return {
-			props: {
-				multiple: true,
-				emitPath: false,
-				value: 'id',
-				label: 'name',
-			},
-			methods: [
-				'GET',
-				'POST',
-				'PUT',
-				'DELETE',
-			],
 			permission: {},
 			stepSearch:{
-				name: '',
-				service: '',
-				method: '',
-				url: '',
-				project: '',
-				module_list: []
+				desc: '',
+				type: '',
+			},
+			StepType:{
+				UserCustomizeFunction: 1,     
+				Request: 5,                  
+				Selenium: 2,                  
+				UserCustomizeScript: 4
 			},
 			page_size_params: {
 				page: 1,
 				size: 10,
 			},
 			count: 1,
-			editDialogVisible: false,
 			step_list: [],
-			ViewVisible: false,
-			plant_module_list: [],
-			moduleSave:{
-				project: '',
-				name: '',
-				plant: '',
-				module: '',
-			},
 			role_names: [],
 		}
 	},
@@ -122,38 +107,15 @@ export default{
 		},
 		reset(){
 			for(let key in this.stepSearch){
-				if(key === 'module_list'){
-					this.stepSearch[key] = []
-				}else{
-					this.stepSearch[key] = ''
-				}
+				this.stepSearch[key] = ''
 			}
 		},
 		editStep(row_data){
 			this.$router.push({path: '/test/stepEdit', query: {id: row_data.id}})
 		},
-		copy(row_data){
-			this.$router.push({path: '/test/stepCopy', query: {id: row_data.id}})
-		},
-		addStep(){
-			this.$router.push({name: 'stepCreate'})
-		},
-		async deleteStep(id){
-			const response = await this.$api.deleteStep(id)
-			if (response.status === 204){
-				this.getSteps()
-			}
-		},
-		async getPlantModule(){
-			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
-			if (response.status === 200){
-				this.plant_module_list = response.data.results
-			}
-		},
 		async getSteps(){
 			this.stepSearch.project = this.projectInfo.id
 			const data = Object.assign(this.stepSearch, this.page_size_params)
-			this.stepSearch.module = this.stepSearch.module_list.join(',')
 			const response = await this.$api.getSteps(data)
 			if (response.status === 200){
 				this.step_list = {...response.data}
@@ -164,7 +126,6 @@ export default{
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
-		this.getPlantModule()
 		this.getSteps()
 	}
 }
