@@ -196,7 +196,6 @@ export default {
 	  show_close: false,
 	  //编辑参数说明和参数示例的临时变量
 	  edit_row: {},
-	  func_list: [],
 	  func_values: [],
 	  //设置动态函数时的临时变量
 	  exportApiVisible: false,

@@ -1,5 +1,5 @@
 <template>
-  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list'></FuncDynamic>
+  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list' :keyName='keyName'></FuncDynamic>
   <div>
      <vxe-table
 		  ref="tableRef"
@@ -27,7 +27,7 @@
           							 <el-button :icon="Menu" />
           						    <template #dropdown>
           						      <el-dropdown-menu>
-          						        <el-dropdown-item :command="{type: 'func_generate', row: row}">参数构造器</el-dropdown-item>
+          						        <el-dropdown-item :command="{type: 'func_generate', row: row, keyName: 'act_value'}">参数构造器</el-dropdown-item>
           						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
           						      </el-dropdown-menu>
           						    </template>
@@ -58,7 +58,7 @@
 							 <el-button :icon="Menu" />
 						    <template #dropdown>
 						      <el-dropdown-menu>
-						        <el-dropdown-item :command="{type: 'func_generate', row: row}">参数构造器</el-dropdown-item>
+						        <el-dropdown-item :command="{type: 'func_generate', row: row, keyName: 'exp_value'}">参数构造器</el-dropdown-item>
 						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
 						      </el-dropdown-menu>
 						    </template>
@@ -159,7 +159,7 @@ export default {
 	  exportVisible: false,
 	  //编辑参数说明和参数示例的临时变量
 	  edit_row: {},
-	  func_list: [],
+	  keyName: '',
 	  func_values: [],
 	  //设置动态函数时的临时变量
 	  exportApiVisible: false,
@@ -197,6 +197,7 @@ export default {
 	   if(command.type === 'func_generate'){
 		   this.funcVisible = true		   
 		   this.edit_row = command.row
+		   this.keyName = command.keyName
 	   }
 	 },
 	 getInsertEvent () {

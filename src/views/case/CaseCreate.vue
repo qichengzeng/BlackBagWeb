@@ -244,7 +244,7 @@
 								  				<IfRun :tableData='step.run_params' :func_list='func_list' :method='method'></IfRun>
 								  			</el-tab-pane>
 								  			<el-tab-pane name='For' label="循环执行(For)" >
-								  				<Loop :keyData='step.loop' :readOnly='false'></Loop>
+								  				<Loop :tableData='step.loop' :func_list='func_list'></Loop>
 								  			</el-tab-pane>
 								  			<el-tab-pane name='While' label="一直执行(While)" >
 								  				<Until :keyData='step.until' :readOnly='false' :step_after='step.step_after'></Until>

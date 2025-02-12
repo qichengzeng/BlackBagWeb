@@ -90,6 +90,10 @@ export default{
 		},
 		'func_list':{
 			type: Array
+		},
+		'keyName': {
+			type: String,
+			default: 'value',
 		}
 	},
 	setup() {
@@ -141,7 +145,7 @@ export default{
 				  message: '请先执行函数获取执行结果',
 				})
 			}else{
-				this.updateEditRow('value', this.func_run_result)
+				this.updateEditRow(this.keyName, this.func_run_result)
 				this.$emit('update:funcVisible', false)
 			}
 		},
@@ -175,9 +179,9 @@ export default{
 				const params_key = paramsKeyParts.join(',');
 				const function_name = this.func_values[this.func_values.length - 1]
 				if(params_key === ''){
-					this.updateEditRow('value', `f{${function_name}}`)
+					this.updateEditRow(this.keyName, `f{${function_name}}`)
 				}else{
-					this.updateEditRow('value', `f{${function_name},${params_key}}`)
+					this.updateEditRow(this.keyName, `f{${function_name},${params_key}}`)
 				}
 				
 				this.$emit('update:funcVisible', false)

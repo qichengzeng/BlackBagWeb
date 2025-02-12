@@ -98,7 +98,6 @@ import FuncExtract from './FuncExtract.vue'
 import Extract from './Extract.vue'
 import Check from './Check.vue'
 import Args from './Args.vue'
-import IsRun from './IsRun.vue'
 import Loop from './Loop.vue'
 import Until from './Until.vue'
 export default{
