@@ -12,13 +12,6 @@
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-		  <vxe-column field="type" title="实际类型" width="150" >
-		    <template #default="{ row }">
-		      <el-select v-model="row.type" @change='typeChange(row)'>
-		        <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
-		      </el-select>
-		    </template>
-		  </vxe-column>
           <vxe-column field="act_value" title="实际值" min-width="300" >
             <template #default="{ row }">
                <el-input v-model="row.act_value">
@@ -43,13 +36,6 @@
 		  		</el-select>
 		  	</template>
 		  </vxe-column>
-          <vxe-column field="type" title="预期类型" width="150" >
-            <template #default="{ row }">
-              <el-select v-model="row.type" @change='typeChange(row)'>
-                <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
-              </el-select>
-            </template>
-          </vxe-column>
           <vxe-column field="exp_value" title="预期值" min-width="300" >
             <template #default="{ row }">
                <el-input v-model="row.exp_value">
@@ -67,9 +53,9 @@
 			   </el-input>
             </template>
           </vxe-column>
-		  <vxe-column title="与或非" field="andOr" align="center" width="200px">
-		  	<template #default="scope">
-		  		<el-select v-model="scope.row.andOr" style="width: 100%;">
+		  <vxe-column title="与或非" field="andOr" align="center" width="120px">
+		  	<template #default="{ row }">
+		  		<el-select v-model="row.andOr" style="width: 100%;">
 		  			<el-option v-for="value in and_or_list" :label="value" :value="value" ></el-option>
 		  		</el-select>
 		  	</template>
@@ -181,7 +167,6 @@ export default {
 	  },
 	  json_params:{
 	  	id: 0,
-	  	type: 'string',//参数类型
 	  	act_value: '',//实际值
 		exp_value: '',//预期值
 	  	method: '',//校验方式

@@ -247,7 +247,7 @@
 								  				<Loop :tableData='step.loop' :func_list='func_list'></Loop>
 								  			</el-tab-pane>
 								  			<el-tab-pane name='While' label="一直执行(While)" >
-								  				<Until :keyData='step.until' :readOnly='false' :step_after='step.step_after'></Until>
+								  				<Until :tableData='step.until' :func_list='func_list' :method='method' ></Until>
 								  			</el-tab-pane>
 								  		</el-tabs>
 								  	</el-tab-pane>

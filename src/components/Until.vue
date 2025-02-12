@@ -1,137 +1,234 @@
 <template>
-  <el-table :data="keyData">
-  		<el-table-column label="序号" width="70" type="index"/>
-  		<el-table-column label="断言方式" prop="method" align="center">
-  			<template #default="scope">
-				<el-select v-model="scope.row.method" style="width: 100%;">
-					<el-option v-for="value in method" :label="value" :value="value" ></el-option>
-				</el-select>
-  			</template>
-  		</el-table-column>
-		<el-table-column label="预期类型" prop="type" align="center" width="200px">
-			<template #default="scope">
-				<el-select v-model="scope.row.type" style="width: 100%;">
-					<el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
-				</el-select>
-			</template>
-		</el-table-column>
-  		<el-table-column label="预期值" prop="exp" align="center">
-  			<template #default="scope">
-  				<el-input v-if="scope.row.type ==='Str'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.exp" :disabled="readOnly" placeholder="请输入预期值"></el-input>
-				<el-input v-if="scope.row.type ==='Dynamic'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.exp" :disabled="readOnly" placeholder="请输入预期值"></el-input>
-				<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.exp" :step="1"   style="width: 100%;"/>
-				<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.exp" :precision="5" :step="1"   style="width: 100%;"/>
-				<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.exp" label="勾选代表True" size="large"/>
-  			</template>
-  		</el-table-column>
-		<el-table-column label="实际值" prop="act" align="center">
-			<template #default="scope">
-				<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.act" :disabled="readOnly" placeholder="请输入实际值"></el-input>
-			</template>
-		</el-table-column>
-		<el-table-column label="与或非" prop="andOr" align="center" width="200px">
-			<template #default="scope">
-				<el-select v-model="scope.row.andOr" style="width: 100%;">
-					<el-option v-for="value in and_or_list" :label="value" :value="value" ></el-option>
-				</el-select>
-			</template>
-		</el-table-column>:
-  		<el-table-column align="center" width="400px">
-			<template #header>
-				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly">新增</el-button>
-				<el-tooltip content="勾选代表步骤执行后执行条件判断,不勾选代表步骤执行前执行条件判断">
-					<el-checkbox :v-model="step_after" label="条件判断前后" size="large" style="margin-left: 20px; line-height: 40px;"/>
+  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list' :keyName='keyName'></FuncDynamic>
+  <div>
+     <vxe-table
+		  ref="tableRef"
+		  :height="height"
+		  header-align="center"
+		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
+		  :row-config="{height: 45, drag:true}"
+		  :checkbox-config="{checkField: 'is_required'}"
+		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
+          show-overflow
+		  :tree-config="treeConfig"
+          :data="tableData">
+          <vxe-column field="act_value" title="实际值" min-width="300" >
+            <template #default="{ row }">
+               <el-input v-model="row.act_value">
+          				   <template #append>
+          						 <el-dropdown @command="handleCommand">
+          							 <el-button :icon="Menu" />
+          						    <template #dropdown>
+          						      <el-dropdown-menu>
+          						        <el-dropdown-item :command="{type: 'func_generate', row: row, keyName: 'act_value'}">参数构造器</el-dropdown-item>
+          						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
+          						      </el-dropdown-menu>
+          						    </template>
+          						  </el-dropdown>
+          				   </template>
+          			   </el-input>
+            </template>
+          </vxe-column>
+		  <vxe-column title="断言方式" field="method" align="center" width="200">
+		  	<template #default="{ row }">
+		  		<el-select v-model="row.method" style="width: 100%;">
+		  			<el-option v-for="value in method" :label="value" :value="value" ></el-option>
+		  		</el-select>
+		  	</template>
+		  </vxe-column>
+          <vxe-column field="exp_value" title="预期值" min-width="300" >
+            <template #default="{ row }">
+               <el-input v-model="row.exp_value">
+				   <template #append>
+						 <el-dropdown @command="handleCommand">
+							 <el-button :icon="Menu" />
+						    <template #dropdown>
+						      <el-dropdown-menu>
+						        <el-dropdown-item :command="{type: 'func_generate', row: row, keyName: 'exp_value'}">参数构造器</el-dropdown-item>
+						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
+						      </el-dropdown-menu>
+						    </template>
+						  </el-dropdown>
+				   </template>
+			   </el-input>
+            </template>
+          </vxe-column>
+		  <vxe-column title="与或非" field="andOr" align="center" width="120px">
+		  	<template #default="{ row }">
+		  		<el-select v-model="row.andOr" style="width: 100%;">
+		  			<el-option v-for="value in and_or_list" :label="value" :value="value" ></el-option>
+		  		</el-select>
+		  	</template>
+		  </vxe-column>
+		  <vxe-column title="最大循环次数" field="max_loop_times" align="center" width="200px">
+		  	<template #default="{ row, rowIndex }">
+		  		<el-input-number v-if='rowIndex ===0' v-model="row.max_loop_times" :step="1"  :precision="0" :min='1' style="width: 100%;"/>
+		  	</template>
+		  </vxe-column>
+		  <vxe-column title="操作" width="110"  header-align="left">
+			  <template #header>
+				  <el-tooltip content="新增">
+				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
+				  </el-tooltip>
+			  </template>
+			  <template #default="{ row, rowIndex }">
+				<el-tooltip content="新增">
+					<el-button :icon="Plus" size="small" @click="addJsonParams(row)"></el-button>
 				</el-tooltip>
-			</template>
-  			<template #default="scope">
-  			  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>
-  			  <el-button :icon="CopyDocument" size="small" type='primary' @click="copyApiParams(scope.$index, scope.row)" :disabled="readOnly" >复制</el-button>
-  			  <el-button :icon="Top" @click="topApiParams(scope.$index)" size="small" type="primary" :disabled="readOnly">上移</el-button>
-  			  <el-button :icon="Bottom" @click="bottomApiParams(scope.$index)" size="small" type="primary" :disabled="readOnly">下移</el-button>
-  			  <el-button :icon="Delete" @click="deleteApiParams(scope.$index)" size="small" type="danger" :disabled="readOnly">删除</el-button>
-  			</template>
-  		</el-table-column>
-  </el-table>
+				<el-tooltip content="删除">
+					<el-button :icon="Delete" @click="delJsonParams(row)" size="small"></el-button>
+				</el-tooltip>
+			  </template>
+		  </vxe-column>
+        </vxe-table>
+  </div>
 </template>
 
 <script>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom, Loading} from '@element-plus/icons-vue'
-
-export default{
-	setup() {
-		return {
-			Edit,
-			Delete,
-			Plus,
-			View,
-			Loading,
-			EditPen,
-			CopyDocument,
-			Top,
-			Bottom,
-		}
+import {v4 as uuidv4} from 'uuid'
+import {mapState, mapActions, mapGetters} from 'vuex'
+import FuncDynamic from './FuncDynamic.vue'
+import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
+export default {
+  computed:{
+  	...mapState(['projectInfo']),
+  	editOption(){
+  		return {
+  			enablesBasicAutocompletion: true,
+  			enableSnippets: true,
+  			enableLiveAutocompletion: true,
+  			tabSize: 4,
+  			fontSize: 18,
+  			useworker: true,
+  			ShowPrintMargin: false,
+  			enableMultiselect: true,
+  			showFoldwidgets: true,
+  			fadeFoldwidgets: true,
+  			wrap:true,
+  		}
+  	},
+  },
+  components: {
+  	FuncDynamic,
+  },
+  props: {
+  	'tableData': {
+  		type: Array
+  	},
+  	'height':{
+  		default: 500,
+  	},
+	'method': {
+		type: Array
 	},
-	props: ['keyData', 'readOnly', 'step_after'],
-	data() {
-		return {
-			type_list: ['Str', 'Int', 'Float', "Bool", "Dynamic"],
-			and_or_list: ["And", "Or"],
-			
-			method: [],
-			json_row_data: {
-				method: '',
-				exp: '',
-				act: '',
-				type: 'Str',
-				andOr: 'And'
-				
-			},
-			bodyType: 'json',
-		}
-	},
-	methods: {
-		async getCheck(){
-			const response = await this.$api.getCheck()
-			if (response.status === 200){
-				this.method = response.data.results
-			}
-		},
-		addApiParams(index){
-			const row_data = JSON.parse(JSON.stringify(this.json_row_data))
-			this.keyData.splice(index + 1, 0, row_data)
-		},
-		deleteApiParams(index){
-			this.keyData.splice(index, 1)
-		},
-		copyApiParams(index, value){
-			const row_data = JSON.parse(JSON.stringify(value))
-			this.keyData.splice(index + 1, 0, row_data)
-		},
-		topApiParams(index){
-			if(index !=0){
-				const row_data = this.keyData[index - 1]
-				this.keyData[index - 1] = this.keyData[index]
-				this.keyData[index] = row_data
-
-			}
-		},
-		bottomApiParams(index){
-			if(index != this.keyData.length - 1){
-				const row_data = this.keyData[index + 1]
-				this.keyData[index + 1] = this.keyData[index]
-				this.keyData[index] = row_data
-			
-			}
-		},
-	},
-	created() {
-		this.getCheck()
+	'func_list':{
+		type: Array
 	}
+  },
+  setup() {
+  	return {
+  		Delete,
+  		Plus,
+  		View,
+  		EditPen,
+  		Connection,
+  		Top,
+  		Bottom,
+  		CopyDocument,
+  		UploadFilled,
+  		Setting,
+  		Loading,
+		Menu
+  	}
+  },
+  data () {
+    return {
+	  exampleVisible: false,
+	  explainVisible: false,
+	  funcVisible: false,
+	  exportVisible: false,
+	  //编辑参数说明和参数示例的临时变量
+	  edit_row: {},
+	  keyName: '',
+	  func_values: [],
+	  //设置动态函数时的临时变量
+	  exportApiVisible: false,
+	  and_or_list: ["And", "Or"],
+	  type_list: ['string', 'boolean', 'array', 'object', 'number', 'null'],
+	  treeConfig: {
+		transform: true,
+		rowField: 'id',
+		parentField: 'parentId',
+		iconOpen: 'vxe-icon-square-minus',
+		iconClose: 'vxe-icon-square-plus',
+		expandAll: true,
+		expandRowKeys: []
+	  },
+	  editProps:{
+	   	emitPath: true,
+	   	value: 'id',
+	   	label: 'name',
+	  },
+	  json_params:{
+	  	id: 0,
+	  	act_value: '',//实际值
+		exp_value: '',//预期值
+	  	method: '',//校验方式
+		andOr: 'And' ,//与或非
+		max_loop_times: 10, //最大循环次数
+	  },
+    }
+  },
+  methods: {
+	updateEditRow(key, value){
+		this.edit_row[key] = value
+	},
+	handleCommand(command){
+	   if(command.type === 'func_generate'){
+		   this.funcVisible = true		   
+		   this.edit_row = command.row
+		   this.keyName = command.keyName
+	   }
+	 },
+	 getInsertEvent () {
+	      const $table = this.$refs.tableRef
+	      if ($table) {
+	        const insertRecords = $table.getInsertRecords()
+	      }
+	},
+	typeChange(row){
+		if (row.type === "object" || row.type === "array"){
+			row.value = ''
+		}
+	},
+	pushJsonParams(){
+		this.json_params.id = uuidv4()
+		this.tableData.push({...this.json_params})
+	},
+	delJsonParams(row){
+		const parentIndex = this.findIndexById(this.tableData, row.id)
+		this.tableData.splice(parentIndex, 1)
+	},
+	addJsonParams(row){
+		this.json_params.id = uuidv4()
+		this.json_params.level = row.level
+		this.json_params.parentId = row.parentId
+		const index = this.findIndexById(this.tableData, row.id)
+		this.tableData.splice(index + 1, 0, {...this.json_params})
+	},
+	findIndexById(items, id) {
+	  return items.findIndex(item => item.id === id);
+	},
+  },
+  created() {
+  }
 }
-
 </script>
-
 <style scoped>
-	
+	:deep(.el-textarea__inner){
+	  border: none;
+	  box-shadow: none;
+	}
+
 </style>
