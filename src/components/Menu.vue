@@ -14,13 +14,13 @@
 		  	<img src="../assets/images/logo_black.png">
 		  	<label>测试平台</label>
 		  </div>
-		  <template v-for="menu_obj, key in menus">
+		  <template v-for="menu_obj, key in menus" :key='key'>
 			  <el-sub-menu :index="key"  v-if="menu_obj.has_permission === true">
 					<template #title>
 						<el-icon><component :is="menu_obj.icon"></component></el-icon>
 						<span>{{ menu_obj.name }}</span>
 					</template>
-					<template v-for="menu_child_obj in menu_obj.children">
+					<template v-for="menu_child_obj in menu_obj.children" :key='menu_child_obj.path'>
 						<el-menu-item v-if='menu_child_obj.has_permission' :index="menu_child_obj.path" @click='addTag(menu_child_obj.path, menu_child_obj.name, menu_child_obj.role_permission_id)'>
 							<template #title>
 								<el-icon><component :is="menu_child_obj.icon"></component></el-icon>

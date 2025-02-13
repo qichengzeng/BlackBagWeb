@@ -2,7 +2,7 @@
 	<div class='create_role'>
 		<div class='action'>
 			<el-button class='action_btn' type="primary" @click='save'>保存</el-button>
-			<el-button class='action_btn' type="primary" @click="()=>{this.$router.push({name: 'role'})}">返回</el-button>
+			<el-button class='action_btn' type="primary" @click="()=>{this.$router.go(-1)}">返回</el-button>
 		</div>
 		<el-form class='role_form'>
 			<el-form-item label="角色名">

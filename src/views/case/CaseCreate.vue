@@ -1,41 +1,53 @@
 <template>
 	<el-drawer v-model="lookLogVisible" title="测试历史" direction="rtl" :show-close='false' :size="1400">
-		<el-timeline v-for="(case_log, case_index) in case_logs">
-		    <el-timeline-item center :timestamp="case_log.create_time" placement="top">
-				<el-collapse v-model="caseActive" accordion>
-		           <el-collapse-item :name='case_index'>
-					   <template #title>
-					       <el-text v-if="case_log.result_value === '成功'" type="success">【用例执行人: {{ case_log.create_by_name }}】【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
-					       <el-text v-if="case_log.result_value === '失败'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
-					       <el-text v-if="case_log.result_value === '错误'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
-					   </template>
-					   <template v-for="(step_log, step_index) in case_log.logs">
-						   <el-collapse v-model="stepActive" accordion>
-						        <el-collapse-item :name='step_index'>
-								   <template #title>
-									   <el-text type="success"> 【step{{ step_index + 1 }}】</el-text>
-								   </template>
-								   <template v-for="(log_info, log_index) in step_log">
-									   <el-collapse v-model="logActive" accordion>
-										  <el-collapse-item :title="log_info.title" :name='log_info.title'>
-											  <template #title>
-												   <el-text v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
-												   <el-text v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
-											  </template>
-											  <BodyEdit v-model='case_logs[case_index].logs[step_index][log_index].value'></BodyEdit>
-<!-- 										  <v-ace-editor :v-model='caseForm.name' lang='json' theme='chrome' style="height: 400px" :options='editOption'/> -->
-										  </el-collapse-item>
-									   </el-collapse>
-								   </template>
-								</el-collapse-item>
-							</el-collapse>
-						</template>
-		           </el-collapse-item>
-				</el-collapse>
-		    </el-timeline-item>
-		</el-timeline>
+		<div>
+			<div style="margin-left: 45px; margin-bottom: 25px">
+				<el-pagination
+				  v-model:current-page="page_size_params.page"
+				  v-model:page-size="page_size_params.size"
+				  :page-sizes="[3, 6, 9, 12]"
+				  layout="total, sizes, prev, pager, next, jumper"
+				  :total="case_logs.count"
+				  @size-change="handleSizeChange"
+				  @current-change="handleCurrentChange"
+				/>
+			</div>
+			<el-timeline v-for="(case_log, case_index) in case_logs.results" :key='case_log.id'>
+			    <el-timeline-item center :timestamp="case_log.create_time" placement="top">
+					<el-collapse v-model="caseActive" accordion>
+			           <el-collapse-item :name='case_index'>
+						   <template #title>
+						       <el-text v-if="case_log.result_value === '成功'" type="success">【用例执行人: {{ case_log.create_by_name }}】【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+						       <el-text v-if="case_log.result_value === '失败'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+						       <el-text v-if="case_log.result_value === '错误'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+						   </template>
+						   <template v-for="(step_log, step_index) in case_log.logs" :key='step_index'>
+							   <el-collapse v-model="stepActive" accordion>
+							        <el-collapse-item :name='step_index'>
+									   <template #title>
+										   <el-text type="success"> 【step{{ step_index + 1 }}】</el-text>
+									   </template>
+									   <template v-for="(log_info, log_index) in step_log" :key='log_index'>
+										   <el-collapse v-model="logActive" accordion>
+											  <el-collapse-item :title="log_info.title" :name='log_info.title'>
+												  <template #title>
+													   <el-text v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
+													   <el-text v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
+												  </template>
+												  <BodyEdit v-model='case_logs.results[case_index].logs[step_index][log_index].value'></BodyEdit>
+											  </el-collapse-item>
+										   </el-collapse>
+									   </template>
+									</el-collapse-item>
+								</el-collapse>
+							</template>
+			           </el-collapse-item>
+					</el-collapse>
+			    </el-timeline-item>
+			</el-timeline>
+		</div>
 	</el-drawer>
-	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" append-to-body='append_to_body'>
+	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550">
 	    <el-checkbox-group v-model="loadTypeList">
 	        <el-checkbox label="Headers" />
 	        <el-checkbox label="Params" />
@@ -55,8 +67,11 @@
 	<el-dialog v-model="chooseApiVisible" title="请选择接口" width='1300' :show-close='show_close'>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
 	</el-dialog>
+	<el-dialog v-model="chooseStepVisible" title="请选择步骤" width='1500' :show-close='show_close'>
+	    <StepList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setStepData='setStepData'></StepList>
+	</el-dialog>
 	<div>
-		<el-page-header @back="()=>{this.$router.push({name: 'case'})}" style='min-width: 400px'>
+		<el-page-header @back="()=>{this.$router.go(-1)}" style='min-width: 400px'>
 			  <template #content>
 			    <div>
 				  <span>{{ title }}</span>
@@ -160,7 +175,7 @@
 													</el-form-item>
 												</el-col>
 								  			</el-row>
-											<el-row :gutter="20" v-if='step.type === StepType.Request'>
+											<el-row :gutter="20" v-if='step.type === StepType.Request || step.com_step_type === StepType.Request'>
 												<el-col :span="8">
 													<el-form-item label="所属服务:">
 														<el-select v-model="step.api_service" disabled>
@@ -184,7 +199,7 @@
 											</el-row>
 								  		</el-form>
 										<el-tabs class="demo-tabs" v-model='step.step_active_tab'>
-											<el-tab-pane name='args'
+											<!-- <el-tab-pane name='args'
 											 v-if='step.type === StepType.PlatformSystemFunction 
 											 || step.type === StepType.Selenium
 											 || step.type ===StepType.UserCustomizeFunction'>
@@ -202,14 +217,14 @@
 													</span>
 												</template>
 												<Args :keyData='step.params' :step_type='step.type' :function_name='step.key[step.key.length - 1]'></Args>
-											</el-tab-pane>
-											<el-tab-pane v-if='step.type === StepType.Request' label="Headers" name='headers' >
+											</el-tab-pane> -->
+											<el-tab-pane v-if='step.type === StepType.Request || step.com_step_type === StepType.Request' label="Headers" name='headers' >
 												<Header :tableData='step.api_headers' :isApi="false" :func_list='func_list'></Header>
 											</el-tab-pane>
-											<el-tab-pane v-if='step.type === StepType.Request' label="Params" name='params' >
+											<el-tab-pane v-if='step.type === StepType.Request || step.com_step_type === StepType.Request' label="Params" name='params' >
 												<Params :tableData='step.api_params' :isApi="false" :func_list='func_list'></Params>
 											</el-tab-pane>
-											<el-tab-pane label="Json" name='json' v-if="step.type === StepType.Request">
+											<el-tab-pane label="Json" name='json' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
 													<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 														<el-select v-model="step.api_json_type" style='width: 200px;'>
@@ -219,7 +234,7 @@
 													<Json :tableData='step.api_json' :isApi="false" :func_list='func_list'></Json>
 												</el-scrollbar>
 											</el-tab-pane>
-											<el-tab-pane label="Data" name='data' v-if="step.type === StepType.Request">
+											<el-tab-pane label="Data" name='data' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
 												<el-scrollbar max-height="calc(100vh - 400px)">
 													<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 														<el-select v-model="step.api_data_type" style='width: 200px;'>
@@ -229,7 +244,7 @@
 													<Json :tableData='step.api_data' :isApi="false" :func_list='func_list'></Json>
 												</el-scrollbar>
 											</el-tab-pane>
-											<el-tab-pane label="Response" name='response' v-if='step.type === StepType.Request'>
+											<el-tab-pane label="Response" name='response' v-if='step.type === StepType.Request || step.com_step_type === StepType.Request'>
 												<el-scrollbar max-height="calc(100vh - 400px)">
 													<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 														<el-select v-model="step.api_response_type" style='width: 200px;'>
@@ -293,19 +308,10 @@
 </template>
 
 <script>
-import {VAceEditor} from 'vue3-ace-editor';
-import 'ace-builds/src-noconflict/snippets/json';
-import 'ace-builds/src-noconflict/mode-json';
-import 'ace-builds/src-noconflict/snippets/python';
-import 'ace-builds/src-noconflict/mode-python';
-import 'ace-builds/src-noconflict/theme-chrome';
-import 'ace-builds/src-noconflict/theme-monokai';
-import 'ace-builds/src-noconflict/ext-language_tools';
-import ace from 'ace-builds';
 import {mapState, mapActions, mapGetters} from 'vuex'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, CopyDocument, Top, Bottom, Loading} from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import ApiList from '../../components/ApiList.vue'
+import StepList from '../../components/StepList.vue'
 import BodyEdit from '../../components/BodyEdit.vue'
 import Header from '../../components/Header.vue'
 import Params from '../../components/Params.vue'
@@ -317,22 +323,7 @@ import IfRun from '../../components/IfRun.vue'
 import Loop from '../../components/Loop.vue'
 import Until from '../../components/Until.vue'
 import Response from '../../components/Response.vue'
-ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
-
 export default{
-	setup() {
-		return {
-			Edit,
-			Delete,
-			Plus,
-			View,
-			EditPen,
-			CopyDocument,
-			Top,
-			Bottom,
-			Loading
-		}
-	},
 	components: {
 		BodyEdit,
 		Header,
@@ -346,7 +337,7 @@ export default{
 		Until,
 		Response,
 		ApiList,
-		VAceEditor
+		StepList,
 	},
 	data() {
 		return {
@@ -363,18 +354,22 @@ export default{
 			loadTypeList: [],
 			loadApiVisible: false,
 			chooseApiVisible: false,
+			chooseStepVisible: false,
 			loadApiId: '',
 			logActive: '',
 			stepActive: '',
 			caseActive: '',
 			josn_root_type: ['object', 'array'],
 			StepType:{
-				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
 				Request: 5,                  
 				Selenium: 2,                  
 				ComStep:3,                 
 				UserCustomizeScript: 4
+			},
+			page_size_params: {
+				page: 1,
+				size: 3,
 			},
 			active_tab: 'case_info',
 			step_active_tab: 0, //步骤Tab默认的Tab名称
@@ -417,14 +412,6 @@ export default{
 			func_list: [],
 			plant_module_list: [],
 			data: [],
-			json_row_data: {
-				key: '',
-				// 0 固定值， 1 Faker
-				generate: 0,
-				type: 'Str',
-				value: '',
-				
-			},
 			showEdit: false,
 			position: 'top',
 			actions: [],
@@ -440,6 +427,7 @@ export default{
 				project: '',//所属项目
 				desc: '您好呀！请输入测试步骤的描述', //步骤名称
 				type: '', //步骤类型
+				com_step_type: '',//步骤类型
 				keyword: '',//步骤关键字
 				is_run: true, //步骤是否执行
 				fail_is_rerun: false, //步骤失败是否重复执行
@@ -525,6 +513,14 @@ export default{
 			this.caseForm.step[this.step_index].api_service = apiData.service
 			this.loadApiVisible = true
 		},
+		setStepData(apiData){
+			this.loadStepVisible = true
+			this.caseForm.step[this.step_index] = {...apiData}
+			this.caseForm.step[this.step_index].com_step_type = apiData.type
+			this.caseForm.step[this.step_index].type = this.StepType.ComStep
+			console.log(this.caseForm.step[this.step_index], '2223')
+			
+		},
 		loadApi(){
 			if (this.loadTypeList.includes('Headers')){
 				this.caseForm.step[this.step_index].api_headers = this.caseForm.step[this.step_index].api_all.headers
@@ -556,15 +552,14 @@ export default{
 		},
 		//关键字步骤值改变时回调函数
 		actionChange(index, step_type){
-			if (step_type === this.StepType.PlatformSystemFunction){
-				this.caseForm.step[index].args_active_tab = 'args'
-				this.getSystemFunctionDoc(index, step_key)
-			}
 			if (step_type === this.StepType.Request){
 				this.chooseApiVisible = true
 				this.caseForm.step[index].step_active_tab = 'json'
 				this.step_index = index
 				// this.getApi(step_key, index)
+			}else if(step_type === this.StepType.ComStep){
+				this.chooseStepVisible = true
+				this.step_index = index
 			}
 			// if (!this.keyData[index].step_after){
 			// 	this.keyData[index].step_after = true
@@ -648,9 +643,10 @@ export default{
 			this.getCaseLogs()
 		},
 		async getCaseLogs(){
-			const response = await this.$api.getCaseLogs({case: this.$route.query.id, size: 10})
+			const query_data  = {case: this.$route.query.id}
+			const response = await this.$api.getCaseLogs(Object.assign(query_data, this.page_size_params))
 			if (response.status === 200){
-				this.case_logs = response.data.results
+				this.case_logs = {...response.data}
 			}
 		},
 		run(){
@@ -717,6 +713,12 @@ export default{
 				this.plant_module_list = response.data.results
 			}
 		},
+		handleCurrentChange(){
+			this.getCaseLogs()
+		},
+		handleSizeChange(){
+			this.getCaseLogs()
+		},
 		async createCase(){
 			this.caseForm.project = this.projectInfo.id
 			const response = await this.$api.createCase(this.caseForm)
@@ -736,7 +738,6 @@ export default{
 		async updateCase(){
 			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
 			if (response.status === 200){
-				// this.$router.push({name: 'case'})
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
@@ -774,6 +775,7 @@ export default{
 		this.getCheck()
 		if(this.$route.query.id){
 			this.title = '编辑测试用例'
+			this.active_tab = 'step_info'
 			this.getCase(this.$route.query.id)
 		}else{
 			this.addStepTab()
