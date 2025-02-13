@@ -1,4 +1,41 @@
 <template>
+	<el-dialog v-model="editCaseVisible" :title="title" width="600">
+	    <el-form :model="caseForm" label-position='top'>
+			<el-form-item label="用例名称">
+				<el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入用例名称" style="width: 960px;"/>
+			</el-form-item>
+			<el-form-item label="所属模块">
+				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
+			</el-form-item>
+			<el-form-item label="用例类型">
+				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable>
+					<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+				</el-select>
+			</el-form-item>
+			<el-form-item label="是否设为数据工厂数据">
+				<el-switch v-model="caseForm.is_data_factory" />
+				<el-tooltip placement="right" effect="light">
+				    <template #content>
+						建议需要用来测试数据构造的用例可开启开关
+					</template>
+				    <el-icon color='green'><InfoFilled /></el-icon>
+				</el-tooltip>
+				<span>开启后会在造数列表显示</span>
+			</el-form-item>
+			<el-form-item label="用例标签:">
+				<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
+					<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
+				</el-select>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+			<span class="dialog-footer">
+				<el-button @click="editCaseVisible = false">取消</el-button>
+				<el-button type="primary" v-if='title === "新增用例"' @click="createCase">确认</el-button>
+				<el-button type="primary" v-if='title === "编辑用例"' @click="updateCase">确认</el-button>
+			</span>
+	    </template>
+	</el-dialog>
 	<div class="case">
 	  <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="用例名称">
@@ -22,18 +59,18 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="case_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="用例名称" prop="name" min-width="100"/>
-		<el-table-column label="用例类型" prop="type_name" min-width="100"/>
-		<el-table-column label="用例标签" prop="tag_name" min-width="100" :formatter="formatter_tag"/>
-		<el-table-column label="平台名称" prop="plant_name" min-width="100"/>
-		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="270">
+	  <el-table :data="case_list.results" class='table' @row-dblclick='editStep'>
+		<el-table-column label="ID" width="70" type="index" align="center"/>
+		<el-table-column label="用例名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="用例类型" prop="type_name" width="100" align="center"/>
+		<el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
+		<el-table-column label="平台名称" prop="plant_name" width="100" align="center"/>
+		<el-table-column label="模块名称" prop="module_name" width="100" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
+		<el-table-column align="center" width="300">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addCase">新增</el-button>
 			</template>
@@ -95,18 +132,38 @@ export default{
 				},
 			],
 			tag_list: '',
+			caseForm:{
+				project: '',
+				id: '',
+				module: '',
+				name: '',
+				type: '',
+				tag: '',
+				params: [],//用例局部变量
+				is_data_factory: false
+			},
+			caseFormTmp:{
+				project: '',
+				id: '',
+				module: '',
+				name: '',
+				type: '',
+				tag: '',
+				params: [],//用例局部变量
+				is_data_factory: false
+			},
+			editCaseVisible: false,
 			props: {
 				multiple: true,
 				emitPath: false,
 				value: 'id',
 				label: 'name',
 			},
-			methods: [
-				'GET',
-				'POST',
-				'PUT',
-				'DELETE',
-			],
+			moduleEditProps:{
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
 			permission: {},
 			caseSearch:{
 				name: '',
@@ -123,9 +180,7 @@ export default{
 				size: 10,
 			},
 			count: 1,
-			title: '新增模块',
-			isAdd: true,
-			editDialogVisible: false,
+			title: '新增用例',
 			case_list: [],
 			service_list: [],
 			ViewVisible: false,
@@ -184,10 +239,31 @@ export default{
 			}
 		},
 		editCase(row_data){
-			this.$router.push({path: '/test/caseEdit', query: {id: row_data.id}})
+			this.editCaseVisible = true
+			this.title = '编辑用例'
+			this.caseForm = {...row_data}
 		},
 		addCase(){
-			this.$router.push({name: 'caseCreate'})
+			this.title = '新增用例'
+			this.caseForm = {...this.caseFormTmp}
+			this.editCaseVisible = true
+		},
+		async createCase(){
+			this.caseForm.project = this.projectInfo.id
+			const response = await this.$api.createCase(this.caseForm)
+			if (response.status === 201){
+				this.editCaseVisible = false
+				this.getCases()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		async updateCase(){
+			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
+			if (response.status === 200){
+				this.editCaseVisible = false
+				this.getCases()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
 		},
 		async deleteCase(id){
 			const response = await this.$api.deleteCase(id)
@@ -215,6 +291,10 @@ export default{
 			if (response.status === 200){
 				this.tag_list = response.data.results
 			}
+		},
+		editStep(row, column, event){
+			console.log(row, column, event)
+			this.$router.push({name: 'caseStepEdit', query: {id: row.id}})
 		},
 	},
 	created() {
