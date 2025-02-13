@@ -2,7 +2,7 @@
 	<div class="step">
 	  <el-form :inline="true" :model="stepSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="步骤类型">
-			<el-select v-model="stepSearch.type" style="width: 300px;" clearable>
+			<el-select v-model="stepSearch.type" style="width: 260px;" clearable placeholder="请选择步骤类型">
 				<el-option v-for="(value, key) in StepType" :label="key" :value="value" ></el-option>
 			</el-select>
 		</el-form-item>
@@ -15,7 +15,7 @@
 		</el-form-item>
 	  </el-form>
 	  <el-table :data="step_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="步骤id" width="70" prop="id" align="center"/>
 		<el-table-column label="步骤类型" width="180" align="center">
 		      <template #default="scope">
 		          <el-tag v-if='scope.row.type ===5' effect="dark" type="primary" round>Request</el-tag>
@@ -25,7 +25,18 @@
 		      </template>
 		</el-table-column>
 		<el-table-column label="步骤名称" prop="desc" min-width="400" align="center"/>
-		<el-table-column label="关联用例个数" prop="case_num" min-width="100" align="center"/>
+		<el-table-column label="关联用例个数" prop="case_num" min-width="100" align="center">
+			<template #default="scope">
+				 <el-tooltip  placement="bottom" effect='light'>
+					 <template #content>
+						 <el-row v-for='(case_obj, index) in scope.row.case_info'>
+							<el-link type="primary" @click='jumpCase(case_obj.id)'>{{ index + 1 }}. &nbsp;  {{ case_obj.name }}</el-link>
+						 </el-row>
+					 </template>
+				    <span style="color: #409eff;">{{ scope.row.case_num }}</span>
+				  </el-tooltip>
+			</template>
+		</el-table-column>
 		<el-table-column label="创建人" prop="create_by_name"  min-width="100" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  min-width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150" align="center"/>
@@ -96,6 +107,9 @@ export default{
 	},
 	methods:{
 		...mapActions(['getRolePermission']),
+		jumpCase(case_id){
+			this.$router.push({path: '/test/caseEdit', query: {id: case_id}})
+		},
 		handleCurrentChange(){
 			this.getSteps()
 		},

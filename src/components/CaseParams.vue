@@ -29,13 +29,6 @@
 				<el-input v-model="row.name" placeholder="参数名称" :style="computedStyle(row)"></el-input>
             </template>
           </vxe-column>
-          <vxe-column field="type" title="参数类型" width="150" >
-            <template #default="{ row }">
-              <el-select v-model="row.type" @change='typeChange(row)'>
-                <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
-              </el-select>
-            </template>
-          </vxe-column>
           <vxe-column field="value" title="参数值" width="400" >
             <template #default="{ row }">
                <el-input v-model="row.value" >
@@ -194,13 +187,8 @@ export default {
 	  },
 	  json_params:{
 	  	id: 0,
-	  	is_required: true, //是否必填
 	  	name: '' ,//参数名称
-	  	explain: '', //参数说明
-	  	type: 'string',//参数类型
 	  	value: '',//参数值
-	  	level: 0,
-		parentId: null,
 	  },
     }
   },
