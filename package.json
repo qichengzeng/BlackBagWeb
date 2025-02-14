@@ -23,7 +23,7 @@
     "vue3-ace-editor": "^2.2.3",
     "vuex": "^4.0.0",
     "vxe-pc-ui": "^4.3.62",
-    "vxe-table": "^4.10.0"
+    "vxe-table": "^4.10.6"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "~5.0.0",
