@@ -297,21 +297,6 @@ export default {
 	findIndexById(items, id) {
 	  return items.findIndex(item => item.id === id);
 	},
-	async addSubJsonParams(row){
-		if (row.type !=='array'){
-			row.type = 'object'
-		}
-		const $table = this.$refs.tableRef
-		this.json_params.id  = uuidv4()
-		this.json_params.level = row.level + 1
-		this.json_params.parentId = row.id
-		const index = this.findIndexById(this.tableData, row.id)
-		await this.tableData.splice(index + 1, 0, {...this.json_params})
-		if ($table) {
-			await $table.setTreeExpand(row, true)
-		}
-		
-	},
 	exportHeaderFunc(){
 		try{
 			const params = this.exportJson.split('\n');

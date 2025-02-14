@@ -17,19 +17,19 @@
      <vxe-table
 		  ref="tableRef"
 		  header-align="center"
-		  height="800"
+		  height="600"
 		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
 		  :row-config="{height: 50, drag:true}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
 		  :checkbox-config="{checkField: 'is_required'}"
           show-overflow
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="400" tree-node align="right" >
+          <vxe-column field="name" title="参数名称" width="300" tree-node align="right" >
             <template #default="{ row, rowIndex }">
-				<el-input v-model="row.name" placeholder="参数名称" :style="computedStyle(row)"></el-input>
+				<el-input v-model="row.name" placeholder="参数名称" ></el-input>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" width="400" >
+          <vxe-column field="value" title="参数值" min-width="300" >
             <template #default="{ row }">
                <el-input v-model="row.value" >
 				   <template #append>
@@ -117,12 +117,6 @@ export default {
   	'tableData': {
   		type: Array
   	},
-  	'isApi':{
-  		default: true
-  	},
-  	'apiJson':{
-  		type: Array,
-  	},
 	'func_list':{
 		type: Array
 	}
@@ -208,19 +202,9 @@ export default {
 	        const insertRecords = $table.getInsertRecords()
 	      }
 	},
-	deleteExtraData(){
-		
-	},
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
 			row.value = ''
-		}
-	},
-	loadApi(){
-		this.loadApiVisible = false
-		this.tableData.splice(0, this.tableData.length)
-		for (const key in this.apiJson) {
-			this.tableData.push({...this.apiJson[key]})
 		}
 	},
 	pushJsonParams(){
@@ -346,12 +330,6 @@ export default {
 			  type: 'error',
 			  message: 'JSON格式错误',
 			})
-		}
-	},
-	computedStyle(row){
-		const width = 350 - row.level * 20
-		return {
-			"width": width.toString() + 'px'
 		}
 	},
 	setExplainValue(row){

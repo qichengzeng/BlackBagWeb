@@ -62,7 +62,7 @@
 						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
 						      </el-dropdown-menu>
 						    </template>
-						  </el-dropdown>
+						 </el-dropdown>
 				   </template>
 			   </el-input>
             </template>

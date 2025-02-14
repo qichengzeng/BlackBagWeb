@@ -2,16 +2,12 @@
   <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list' :keyName='keyName'></FuncDynamic>
   <div>
      <vxe-table
-		  ref="tableRef"
-		  :height="height"
 		  header-align="center"
-		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
-		  :row-config="{height: 45, drag:true}"
-		  :checkbox-config="{checkField: 'is_required'}"
-		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
+		  :row-drag-config="{trigger: 'cell', isCrossDrag: true}"
+		  :row-config="{drag: true, keyField: 'id'}"
           show-overflow
-		  :tree-config="treeConfig"
           :data="tableData">
+		  <vxe-column width="70" align="center" drag-sort/>
           <vxe-column field="act_value" title="实际值" min-width="300" >
             <template #default="{ row }">
                <el-input v-model="row.act_value">
@@ -77,25 +73,10 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import FuncDynamic from './FuncDynamic.vue'
-import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
+import {Plus, Delete, Menu} from '@element-plus/icons-vue'
 export default {
   computed:{
   	...mapState(['projectInfo']),
-  	editOption(){
-  		return {
-  			enablesBasicAutocompletion: true,
-  			enableSnippets: true,
-  			enableLiveAutocompletion: true,
-  			tabSize: 4,
-  			fontSize: 18,
-  			useworker: true,
-  			ShowPrintMargin: false,
-  			enableMultiselect: true,
-  			showFoldwidgets: true,
-  			fadeFoldwidgets: true,
-  			wrap:true,
-  		}
-  	},
   },
   components: {
   	FuncDynamic,
@@ -118,15 +99,6 @@ export default {
   	return {
   		Delete,
   		Plus,
-  		View,
-  		EditPen,
-  		Connection,
-  		Top,
-  		Bottom,
-  		CopyDocument,
-  		UploadFilled,
-  		Setting,
-  		Loading,
 		Menu
   	}
   },
@@ -144,15 +116,6 @@ export default {
 	  exportApiVisible: false,
 	  and_or_list: ["And", "Or"],
 	  type_list: ['string', 'boolean', 'array', 'object', 'number', 'null'],
-	  treeConfig: {
-		transform: true,
-		rowField: 'id',
-		parentField: 'parentId',
-		iconOpen: 'vxe-icon-square-minus',
-		iconClose: 'vxe-icon-square-plus',
-		expandAll: true,
-		expandRowKeys: []
-	  },
 	  editProps:{
 	   	emitPath: true,
 	   	value: 'id',
@@ -177,12 +140,6 @@ export default {
 		   this.keyName = command.keyName
 	   }
 	 },
-	 getInsertEvent () {
-	      const $table = this.$refs.tableRef
-	      if ($table) {
-	        const insertRecords = $table.getInsertRecords()
-	      }
-	},
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
 			row.value = ''
