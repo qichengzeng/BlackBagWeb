@@ -42,10 +42,10 @@
 		  :row-config="{height: 45, drag:true, keyField: 'id'}"
 		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
-          show-overflow
+		  show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="400" tree-node :edit-render="{autofocus: true, autoClear: false, placeholder: '参数名称'}">
+          <vxe-column field="name" title="参数名称" width="400" tree-node :edit-render="{autofocus: true, placeholder: '参数名称'}">
             <template #edit="{ row }">
                <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
@@ -75,7 +75,7 @@
 		       </el-select>
 		    </template>
 		  </vxe-column>
-          <vxe-column field="value" title="预期结果" width="400" :edit-render="{autofocus: true, placeholder: '预期结果'}">
+          <vxe-column field="value" title="预期结果" width="400" :edit-render="{autofocus: true, placeholder: '预期结果'}" class-name="custom-cell">
             <template #edit="{ row }">
 			   <FuncAndParams :value='row.value' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
@@ -454,6 +454,12 @@ export default {
 	:deep(.el-textarea__inner){
 	  border: none;
 	  box-shadow: none;
+	}
+	::v-deep .vxe-table .vxe-body--column,
+	::v-deep .vxe-table .vxe-cell {
+	  overflow: visible !important;
+	  white-space: normal !important;
+	  word-break: break-all;
 	}
 
 </style>
