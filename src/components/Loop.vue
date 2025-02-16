@@ -1,6 +1,5 @@
 <template>
    <div>
-	<FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list' keyName='loop_times'></FuncDynamic>
     <vxe-table
 		  header-align="center"
 		  :row-drag-config="{trigger: 'cell', isCrossDrag: true}"
@@ -9,19 +8,7 @@
           :data="tableData">
           <vxe-column field="loop_times" title="循环次数" min-width="300" >
             <template #default="{ row }">
-               <el-input v-model="row.loop_times">
-				   <template #append>
-						 <el-dropdown @command="handleCommand">
-							 <el-button :icon="Menu" />
-							<template #dropdown>
-							  <el-dropdown-menu>
-								<el-dropdown-item :command="{type: 'func_generate', row: row}">参数构造器</el-dropdown-item>
-								<el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
-							  </el-dropdown-menu>
-							</template>
-						  </el-dropdown>
-				   </template>
-          		</el-input>
+               <FuncAndParams :value='row.loop_times' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="操作" width="60"  header-align="left">
@@ -44,14 +31,14 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
-import FuncDynamic from './FuncDynamic.vue'
+import FuncAndParams from './FuncAndParams.vue'
 import {Delete, Plus, Menu} from '@element-plus/icons-vue'
 export default {
 	computed:{
 		...mapState(['projectInfo']),
 	},
 	components: {
-		FuncDynamic,
+		FuncAndParams,
 	},
 	props: {
 		'tableData': {
@@ -86,15 +73,9 @@ export default {
 		}
 	},
 	methods: {
-		updateEditRow(key, value){
-			this.edit_row[key] = value
+		handleUpdateValue(row, newValue) {
+		      row.loop_times = newValue; // 更新父组件的数据
 		},
-		handleCommand(command){
-		   if(command.type === 'func_generate'){
-			   this.funcVisible = true		   
-			   this.edit_row = command.row
-		   }
-		 },
 		pushJsonParams(){
 			this.json_params.id = uuidv4()
 			this.tableData.push({...this.json_params})

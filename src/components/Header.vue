@@ -25,14 +25,12 @@
 		  ref="tableRef"
 		  :height="height"
 		  header-align="center"
-		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
-		  :row-config="{height: 45, drag:true}"
+		  :row-config="{height: 45, drag:true, keyField: 'id'}"
 		  :checkbox-config="{checkField: 'is_required'}"
-		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" min-width="300" tree-node align="right">
+          <vxe-column field="name" title="参数名称" min-width="400" tree-node align="left" >
             <template #default="{ row, rowIndex }">
 				<el-select
 				    v-model="row.name"
@@ -51,28 +49,16 @@
 				  </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="type" title="参数类型" width="150" >
+          <vxe-column field="type" title="参数类型" width="150">
             <template #default="{ row }">
               <el-select v-model="row.type" @change='typeChange(row)'>
                 <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" min-width="300" >
+          <vxe-column field="value" title="参数值" min-width="400">
             <template #default="{ row }">
-               <el-input v-model="row.value">
-				   <template #append>
-						 <el-dropdown @command="handleCommand">
-							 <el-button :icon="Menu" />
-						    <template #dropdown>
-						      <el-dropdown-menu>
-						        <el-dropdown-item :command="{type: 'func_generate', row: row}">参数构造器</el-dropdown-item>
-						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
-						      </el-dropdown-menu>
-						    </template>
-						  </el-dropdown>
-				   </template>
-			   </el-input>
+               <FuncAndParams :value='row.value' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="操作" width="110"  header-align="left">
@@ -110,7 +96,7 @@ import ace from 'ace-builds';
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
-import FuncDynamic from './FuncDynamic.vue'
+import FuncAndParams from './FuncAndParams.vue'
 import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 export default {
@@ -133,7 +119,7 @@ export default {
   	},
   },
   components: {
-  	FuncDynamic,
+  	FuncAndParams,
   	VAceEditor,
   },
   props: {
@@ -235,6 +221,9 @@ export default {
     }
   },
   methods: {
+	handleUpdateValue(row, newValue) {
+	      row.value = newValue; // 更新父组件的数据
+	},
 	loadApi(){
 	  	this.loadApiVisible = false
 	  	this.tableData.splice(0, this.tableData.length)

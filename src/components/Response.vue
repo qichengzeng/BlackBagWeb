@@ -19,7 +19,6 @@
         </div>
       </template>
   </el-dialog>
-  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list'></FuncDynamic>
   <el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body' :show-close='show_close'>
       <el-input
           v-model="edit_row.explain"
@@ -38,16 +37,17 @@
 		  ref="tableRef"
 		  header-align="center"
 		  height="800"
+		  :loading="false"
 		  :checkbox-config="{checkField: 'is_required'}"
-		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
-		  :row-config="{height: 45, drag:true}"
-		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
+		  :row-config="{height: 45, drag:true, keyField: 'id'}"
+		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false}"
+		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="350" tree-node align="right" >
-            <template #default="{ row, rowIndex }">
-				<el-input v-model="row.name" placeholder="参数名称" :style="computedStyle(row)"></el-input>
+          <vxe-column field="name" title="参数名称" width="400" tree-node :edit-render="{autofocus: true, autoClear: false, placeholder: '参数名称'}">
+            <template #edit="{ row }">
+               <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
           <vxe-column title="必含" width="80" type='checkbox'>
@@ -61,42 +61,30 @@
 			    <vxe-checkbox v-model="row.check_type" @change='rowCheck(row)' style='font-size: 1.1em'></vxe-checkbox>
 			  </template>
 		  </vxe-column>
-          <vxe-column field="type" title="参数类型" width="120" >
-            <template #default="{ row }">
+          <vxe-column field="type" title="参数类型" width="120" :edit-render="{autofocus: true, placeholder: 'string'}">
+            <template #edit="{ row }">
               <el-select v-model="row.type" @change='typeChange(row)'>
                 <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
           </vxe-column>
-		  <vxe-column field="check_method" title="校验方式" width="150">
-		    <template #default="{ row, rowIndex }">
+		  <vxe-column field="check_method" title="校验方式" width="150" :edit-render="{autofocus: true, placeholder: 'no_check'}">
+		    <template #edit="{ row, rowIndex }">
 		       <el-select v-model="row.check_method">
 		         <el-option v-for="value in check_method" :label="value" :value="value" ></el-option>
 		       </el-select>
 		    </template>
 		  </vxe-column>
-          <vxe-column field="value" title="预期结果" width="250" >
-            <template #default="{ row }">
-               <el-input v-model="row.value" >
-				   <template #append>
-						 <el-dropdown @command="handleCommand">
-							 <el-button :icon="Menu" />
-						    <template #dropdown>
-						      <el-dropdown-menu>
-						        <el-dropdown-item :command="{type: 'func_generate', row: row}">参数构造器</el-dropdown-item>
-						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
-						      </el-dropdown-menu>
-						    </template>
-						  </el-dropdown>
-				   </template>
-			   </el-input>
+          <vxe-column field="value" title="预期结果" width="400" :edit-render="{autofocus: true, placeholder: '预期结果'}">
+            <template #edit="{ row }">
+			   <FuncAndParams :value='row.value' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
-		  <vxe-column field="explain" title="参数说明" min-width="250">
-		    <template #default="{ row }">
+		  <vxe-column field="explain" title="参数说明" min-width="250" :edit-render="{autofocus: true, placeholder: '参数说明'}">
+		    <template #edit="{ row }">
 		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明">
-					 <template #append>
-						<el-button :icon="EditPen" @click="setExplainValue(row)" />
+					 <template #suffix>
+						<el-icon @click="setExplainValue(row)" ><EditPen /></el-icon>
 					 </template>
 		       </el-input>
 		    </template>
@@ -139,7 +127,7 @@ import ace from 'ace-builds';
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
-import FuncDynamic from './FuncDynamic.vue'
+import FuncAndParams from './FuncAndParams.vue'
 import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 export default {
@@ -162,8 +150,8 @@ export default {
   	},
   },
   components: {
-  	FuncDynamic,
   	VAceEditor,
+	FuncAndParams,
   },
   props: {
   	'tableData': {
@@ -217,18 +205,19 @@ export default {
 	  func_values: [],
 	  //设置动态函数时的临时变量
 	  exportApiVisible: false,
+	  keyName: '',
 	  show_close: false,
 	  boolean_list: [true, false],
 	  type_list: ['string', 'boolean', 'array', 'object', 'number', 'null'],
 	  check_method: ['no_check', 'check_equal'],
 	  treeConfig: {
 		transform: true,
+		accordion: true,
 		rowField: 'id',
 		parentField: 'parentId',
+		expandAll: true,
 		iconOpen: 'vxe-icon-square-minus',
 		iconClose: 'vxe-icon-square-plus',
-		expandAll: true,
-		expandRowKeys: []
 	  },
 	  editProps:{
 	   	emitPath: true,
@@ -238,6 +227,7 @@ export default {
 	  json_params:{
 	  	id: 0,
 	  	is_required: true, //是否必返回
+		edit: false,
 		check_type: true, //是否校验类型
 	  	name: '' ,//参数名称
 	  	explain: '', //参数说明
@@ -250,6 +240,12 @@ export default {
     }
   },
   methods: {
+	handleUpdateValue(row, newValue) {
+	      row.value = newValue; // 更新父组件的数据
+	},
+	handleUpdateName(row, newValue) {
+	      row.name = newValue; // 更新父组件的数据
+	},
 	headCheck(obj){
 		if(obj.checked){
 			for (let index = 0; index < this.tableData.length; index++) {
@@ -272,21 +268,6 @@ export default {
 				this.tableData[chirlrenIndexs[index]].check_type = false
 			}
 		}
-	},
-	updateEditRow(key, value){
-		this.edit_row[key] = value
-	},
-	handleCommand(command){
-	   if(command.type === 'func_generate'){
-		   this.funcVisible = true		   
-		   this.edit_row = command.row
-	   }
-	 },
-	 getInsertEvent () {
-	      const $table = this.$refs.tableRef
-	      if ($table) {
-	        const insertRecords = $table.getInsertRecords()
-	      }
 	},
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
@@ -403,6 +384,7 @@ export default {
 			const jsonData = JSON.parse(this.exportJson)
 			this.tableData.splice(0, this.tableData.length)
 			this._exportJsonFunc(null, jsonData, 0)
+			this.expandAllEvent()
 			this.exportApiVisible = false
 		}catch (e){
 			ElMessage({
@@ -424,10 +406,14 @@ export default {
 			})
 		}
 	},
-	computedStyle(row){
+	computeSpandStyle(row){
 		const width = 300 - row.level * 20
 		return {
-			"width": width.toString() + 'px'
+			"width": width.toString() + 'px',
+			"display": "inline-block",
+			'text-align': 'left',
+			'height': '30px',
+			'line-height': '30px'
 		}
 	},
 	setExplainValue(row){

@@ -10,19 +10,7 @@
 		  <vxe-column width="70" align="center" drag-sort/>
           <vxe-column field="act_value" title="实际值" min-width="300" >
             <template #default="{ row }">
-               <el-input v-model="row.act_value">
-          				   <template #append>
-          						 <el-dropdown @command="handleCommand">
-          							 <el-button :icon="Menu" />
-          						    <template #dropdown>
-          						      <el-dropdown-menu>
-          						        <el-dropdown-item :command="{type: 'func_generate', row: row, keyName: 'act_value'}">参数构造器</el-dropdown-item>
-          						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
-          						      </el-dropdown-menu>
-          						    </template>
-          						  </el-dropdown>
-          				   </template>
-          			   </el-input>
+               <FuncAndParams :value='row.act_value' :row='row'  :func_list='func_list' @update:value="handleUpdateActValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="断言方式" field="method" align="center" width="200">
@@ -34,19 +22,7 @@
 		  </vxe-column>
           <vxe-column field="exp_value" title="预期值" min-width="300" >
             <template #default="{ row }">
-               <el-input v-model="row.exp_value">
-				   <template #append>
-						 <el-dropdown @command="handleCommand">
-							 <el-button :icon="Menu" />
-						    <template #dropdown>
-						      <el-dropdown-menu>
-						        <el-dropdown-item :command="{type: 'func_generate', row: row, keyName: 'exp_value'}">参数构造器</el-dropdown-item>
-						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
-						      </el-dropdown-menu>
-						    </template>
-						  </el-dropdown>
-				   </template>
-			   </el-input>
+               <FuncAndParams :value='row.exp_value' :row='row'  :func_list='func_list' @update:value="handleUpdateExpValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="操作" width="110"  header-align="left">
@@ -72,14 +48,14 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
-import FuncDynamic from './FuncDynamic.vue'
+import FuncAndParams from './FuncAndParams.vue'
 import {Plus, Delete, Menu} from '@element-plus/icons-vue'
 export default {
   computed:{
   	...mapState(['projectInfo']),
   },
   components: {
-  	FuncDynamic,
+  	FuncAndParams,
   },
   props: {
   	'tableData': {
@@ -130,16 +106,12 @@ export default {
     }
   },
   methods: {
-	updateEditRow(key, value){
-		this.edit_row[key] = value
+	handleUpdateActValue(row, newValue) {
+	      row.act_value = newValue; // 更新父组件的数据
 	},
-	handleCommand(command){
-	   if(command.type === 'func_generate'){
-		   this.funcVisible = true		   
-		   this.edit_row = command.row
-		   this.keyName = command.keyName
-	   }
-	 },
+	handleUpdateExpValue(row, newValue) {
+	      row.exp_value = newValue; // 更新父组件的数据
+	},
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
 			row.value = ''

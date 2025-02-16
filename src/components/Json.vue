@@ -10,7 +10,6 @@
         </div>
       </template>
   </el-dialog>
-  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list'></FuncDynamic>
   <el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body' :show-close='show_close'>
       <el-input
           v-model="edit_row.explain"
@@ -29,49 +28,37 @@
 		  ref="tableRef"
 		  header-align="center"
 		  height="800"
-		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
-		  :row-config="{height: 50, drag:true}"
-		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
+		  :row-config="{height: 45, drag:true, keyField: 'id'}"
+		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false}"
+		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
 		  :checkbox-config="{checkField: 'is_required'}"
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="400" tree-node align="right" >
-            <template #default="{ row, rowIndex }">
-				<el-input v-model="row.name" placeholder="参数名称" :style="computedStyle(row)"></el-input>
+          <vxe-column field="name" title="参数名称" width="400" tree-node align="left" :edit-render="{autofocus: true, placeholder: '参数名称'}">
+            <template #edit="{ row }">
+               <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
           <vxe-column field="is_required" title="必填" width="80" type='checkbox'>
           </vxe-column>
-          <vxe-column field="type" title="参数类型" width="150" >
-            <template #default="{ row }">
+          <vxe-column field="type" title="参数类型" width="150" :edit-render="{autofocus: true, placeholder: '参数类型'}">
+            <template #edit="{ row }">
               <el-select v-model="row.type" @change='typeChange(row)'>
                 <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" width="400" >
-            <template #default="{ row }">
-               <el-input v-model="row.value" >
-				   <template #append>
-						 <el-dropdown @command="handleCommand">
-							 <el-button :icon="Menu" />
-						    <template #dropdown>
-						      <el-dropdown-menu>
-						        <el-dropdown-item :command="{type: 'func_generate', row: row}">参数构造器</el-dropdown-item>
-						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
-						      </el-dropdown-menu>
-						    </template>
-						 </el-dropdown>
-				   </template>
-			   </el-input>
+          <vxe-column field="value" title="参数值" width="400" :edit-render="{autofocus: true, placeholder: '参数值'}">
+            <template #edit="{ row }">
+               <FuncAndParams :value='row.value' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
-		  <vxe-column field="explain" title="参数说明" min-width="285">
-		    <template #default="{ row }">
+		  <vxe-column field="explain" title="参数说明" min-width="285" :edit-render="{autofocus: true, placeholder: '参数名称'}">
+		    <template #edit="{ row }">
 		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明">
-					 <template #append>
-						<el-button :icon="EditPen" @click="setExplainValue(row)" />
+					 <template #suffix>
+						<el-icon @click="setExplainValue(row)" ><EditPen /></el-icon>
 					 </template>
 		       </el-input>
 		    </template>
@@ -114,7 +101,7 @@ import ace from 'ace-builds';
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
-import FuncDynamic from './FuncDynamic.vue'
+import FuncAndParams from './FuncAndParams.vue'
 import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 export default {
@@ -137,7 +124,7 @@ export default {
   	},
   },
   components: {
-  	FuncDynamic,
+  	FuncAndParams,
   	VAceEditor,
   },
   props: {
@@ -201,6 +188,7 @@ export default {
 	  type_list: ['string', 'boolean', 'array', 'object', 'number', 'null'],
 	  treeConfig: {
 		transform: true,
+		accordion: true,
 		rowField: 'id',
 		parentField: 'parentId',
 		iconOpen: 'vxe-icon-square-minus',
@@ -224,20 +212,11 @@ export default {
     }
   },
   methods: {
-	updateEditRow(key, value){
-		this.edit_row[key] = value
+	handleUpdateValue(row, newValue) {
+	      row.value = newValue; // 更新父组件的数据
 	},
-	handleCommand(command){
-	   if(command.type === 'func_generate'){
-		   this.funcVisible = true		   
-		   this.edit_row = command.row
-	   }
-	 },
-	 getInsertEvent () {
-	      const $table = this.$refs.tableRef
-	      if ($table) {
-	        const insertRecords = $table.getInsertRecords()
-	      }
+	handleUpdateName(row, newValue) {
+	      row.name = newValue; // 更新父组件的数据
 	},
 	deleteExtraData(){
 		for (const key in this.caseForm.steps) {

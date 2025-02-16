@@ -148,7 +148,6 @@ export default{
 		Check,
 		Extract,
 		Args,
-		IsRun,
 		Loop,
 		Until,
 		Json,

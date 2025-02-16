@@ -55,7 +55,7 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<el-drawer class='step' v-model="editStepDetailVisible" title="测试用例步骤" direction="rtl" :show-close='false' :close-on-click-modal='false' :size="1500">
+	<el-drawer class='step' v-model="editStepDetailVisible" title="测试用例步骤" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 		<el-tabs v-model='single_step_tab'>
 			<el-tab-pane label="步骤基础信息" name='step_base_info'>
 				<el-form :inline="false">
@@ -114,34 +114,28 @@
 						<Params :tableData='one_step_obj.api_params' :isApi="false" :func_list='func_list'></Params>
 					</el-tab-pane>
 					<el-tab-pane label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-						<el-scrollbar max-height="calc(100vh - 400px)">
-							<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
-								<el-select v-model="one_step_obj.api_json_type" style='width: 200px;'>
-								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
-								</el-select>
-							</el-form-item>
-							<Json :tableData='one_step_obj.api_json' :isApi="false" :func_list='func_list'></Json>
-						</el-scrollbar>
+						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+							<el-select v-model="one_step_obj.api_json_type" style='width: 200px;'>
+							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+							</el-select>
+						</el-form-item>
+						<Json :tableData='one_step_obj.api_json' :isApi="false" :func_list='func_list'></Json>
 					</el-tab-pane>
 					<el-tab-pane label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-						<el-scrollbar max-height="calc(100vh - 400px)">
-							<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
-								<el-select v-model="one_step_obj.api_data_type" style='width: 200px;'>
-								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
-								</el-select>
-							</el-form-item>
-							<Json :tableData='one_step_obj.api_data' :isApi="false" :func_list='func_list'></Json>
-						</el-scrollbar>
+						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+							<el-select v-model="one_step_obj.api_data_type" style='width: 200px;'>
+							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+							</el-select>
+						</el-form-item>
+						<Json :tableData='one_step_obj.api_data' :isApi="false" :func_list='func_list'></Json>
 					</el-tab-pane>
 					<el-tab-pane label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
-						<el-scrollbar max-height="calc(100vh - 400px)">
-							<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
-								<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
-								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
-								</el-select>
-							</el-form-item>
-							<Response :tableData='one_step_obj.api_response' :isApi="false" :func_list='func_list'></Response>
-						</el-scrollbar>
+						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+							<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
+							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+							</el-select>
+						</el-form-item>
+						<Response :tableData='one_step_obj.api_response' :isApi="false" :func_list='func_list'></Response>
 					</el-tab-pane>
 				</el-tabs>
 			</el-tab-pane>
@@ -267,6 +261,7 @@ export default{
 			},
 			method: [],
 			case_logs: {},
+			service_list: [],
 			StepType:{
 				UserCustomizeFunction: 1,     
 				Request: 5,                  
@@ -351,8 +346,15 @@ export default{
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
+		async getServices(){
+			const response = await this.$api.getServices({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.service_list = response.data.results
+			}
+		},
 	},
 	created(){
+		this.getServices()
 		this.getfuncs()
 		this.getCase()
 		this.getCheck()

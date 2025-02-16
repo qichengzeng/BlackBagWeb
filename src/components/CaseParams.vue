@@ -15,13 +15,10 @@
   </el-dialog>
   <div>
      <vxe-table
-		  ref="tableRef"
 		  header-align="center"
-		  height="600"
-		  :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag:true, isToChildDrag:true}"
-		  :row-config="{height: 50, drag:true}"
-		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel'}"
-		  :checkbox-config="{checkField: 'is_required'}"
+		  height="800"
+		  :row-drag-config="{trigger: 'cell', isCrossDrag: true}"
+		  :row-config="{drag: true, keyField: 'id'}"
           show-overflow
           :data="tableData">
           <vxe-column field="name" title="参数名称" width="300" tree-node align="right" >
