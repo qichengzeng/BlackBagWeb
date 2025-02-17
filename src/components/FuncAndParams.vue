@@ -1,12 +1,11 @@
 <template>
-	<el-input v-model="localValue"  @focus="handleFocus" :autofocus='true'
-      @blur="handleBlur">
+	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur">
 	   <template #suffix>
-			 <el-dropdown @command="handleCommand" :teleported='false'>
+			 <el-dropdown @command="handleCommand">
 				<el-icon><Menu /></el-icon>
 				<template #dropdown>
-				  <el-dropdown-menu style="z-index: 10000;">
-					<el-dropdown-item :command="{type: 'func_generate'}"  @click.native.stop>参数构造器</el-dropdown-item>
+				  <el-dropdown-menu>
+					<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
 					<el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
 				  </el-dropdown-menu>
 				</template>

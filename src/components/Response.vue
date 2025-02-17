@@ -40,12 +40,12 @@
 		  :loading="false"
 		  :checkbox-config="{checkField: 'is_required'}"
 		  :row-config="{height: 45, drag:true, keyField: 'id'}"
-		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false}"
+		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false, autoClear: false}"
 		  :scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
 		  show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="400" tree-node :edit-render="{autofocus: true, placeholder: '参数名称'}">
+          <vxe-column field="name" title="参数名称" width="400" tree-node :edit-render="{autofocus: true, placeholder: '参数名称'}" class-name="custom-cell">
             <template #edit="{ row }">
                <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
@@ -455,11 +455,4 @@ export default {
 	  border: none;
 	  box-shadow: none;
 	}
-	::v-deep .vxe-table .vxe-body--column,
-	::v-deep .vxe-table .vxe-cell {
-	  overflow: visible !important;
-	  white-space: normal !important;
-	  word-break: break-all;
-	}
-
 </style>

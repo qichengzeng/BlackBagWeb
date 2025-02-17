@@ -35,7 +35,7 @@
      <vxe-table
 		  header-align="center"
 		  :row-config="{height: 45, drag:true, keyField: 'id'}"
-		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false}"
+		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false, autoClear: false}"
           show-overflow
           :data="tableData">
           <vxe-column field="name" title="参数名称" width="400" tree-node align="left" :edit-render="{autofocus: true, placeholder: '参数名称'}">
