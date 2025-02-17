@@ -127,7 +127,6 @@ export default {
 	},
 	addJsonParams(row){
 		this.json_params.id = uuidv4()
-		this.json_params.level = row.level
 		this.json_params.parentId = row.parentId
 		const index = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(index + 1, 0, {...this.json_params})

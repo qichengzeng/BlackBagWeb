@@ -1,5 +1,4 @@
 <template>
-  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list'></FuncDynamic>
   <el-dialog v-model="explainVisible" title="编辑参数说明" width="500" append-to-body='append_to_body' :show-close='show_close'>
       <el-input
           v-model="edit_row.explain"
@@ -22,32 +21,20 @@
           show-overflow
           :data="tableData">
           <vxe-column field="name" title="参数名称" width="300" tree-node align="right" >
-            <template #default="{ row, rowIndex }">
-				<el-input v-model="row.name" placeholder="参数名称" ></el-input>
+            <template #default="{ row }">
+               <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" min-width="300" >
+          <vxe-column field="value" title="参数值" width="300" >
             <template #default="{ row }">
-               <el-input v-model="row.value" >
-				   <template #append>
-						 <el-dropdown @command="handleCommand">
-							 <el-button :icon="Menu" />
-						    <template #dropdown>
-						      <el-dropdown-menu>
-						        <el-dropdown-item :command="{type: 'func_generate', row: row}">参数构造器</el-dropdown-item>
-						        <el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
-						      </el-dropdown-menu>
-						    </template>
-						  </el-dropdown>
-				   </template>
-			   </el-input>
+               <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="285">
 		    <template #default="{ row }">
 		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明">
-					 <template #append>
-						<el-button :icon="EditPen" @click="setExplainValue(row)" />
+					 <template #suffix>
+						<el-icon  @click="setExplainValue(row)"><EditPen /></el-icon>
 					 </template>
 		       </el-input>
 		    </template>
@@ -84,7 +71,7 @@ import ace from 'ace-builds';
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
-import FuncDynamic from './FuncDynamic.vue'
+import FuncAndParams from './FuncAndParams.vue'
 import { View, Delete, Plus, EditPen, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 export default {
@@ -107,7 +94,7 @@ export default {
   	},
   },
   components: {
-  	FuncDynamic,
+  	FuncAndParams,
   	VAceEditor,
   },
   props: {
@@ -184,20 +171,11 @@ export default {
     }
   },
   methods: {
-	updateEditRow(key, value){
-		this.edit_row[key] = value
+	handleUpdateValue(row, newValue) {
+	      row.value = newValue; // 更新父组件的数据
 	},
-	handleCommand(command){
-	   if(command.type === 'func_generate'){
-		   this.funcVisible = true		   
-		   this.edit_row = command.row
-	   }
-	 },
-	 getInsertEvent () {
-	      const $table = this.$refs.tableRef
-	      if ($table) {
-	        const insertRecords = $table.getInsertRecords()
-	      }
+	handleUpdateName(row, newValue) {
+	      row.name = newValue; // 更新父组件的数据
 	},
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
@@ -206,7 +184,6 @@ export default {
 	},
 	pushJsonParams(){
 		this.json_params.id = uuidv4()
-		this.json_params.level = 0
 		this.json_params.parentId = null
 		this.tableData.push({...this.json_params})
 	},
@@ -231,7 +208,6 @@ export default {
 	},
 	addJsonParams(row){
 		this.json_params.id = uuidv4()
-		this.json_params.level = row.level
 		this.json_params.parentId = row.parentId
 		const index = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(index + 1, 0, {...this.json_params})
@@ -245,7 +221,6 @@ export default {
 		}
 		const $table = this.$refs.tableRef
 		this.json_params.id  = uuidv4()
-		this.json_params.level = row.level + 1
 		this.json_params.parentId = row.id
 		const index = this.findIndexById(this.tableData, row.id)
 		await this.tableData.splice(index + 1, 0, {...this.json_params})
@@ -253,81 +228,6 @@ export default {
 			await $table.setTreeExpand(row, true)
 		}
 		
-	},
-	_exportJsonFuncDoc(parentId, dataObj, level) {
-	  for (const key in dataObj) {
-	      const value = dataObj[key];
-	      const dataType = typeof value;
-		  const data = {...this.json_params}
-		  data.id = uuidv4()
-		  data.parentId = parentId
-		  data.name = key
-		  data.type = dataType
-		  data.level = level
-	      if (dataType === 'object' && value !== null) {
-	        data.type = Array.isArray(value) ? 'array' : 'object';
-			if (Array.isArray(dataObj) && data.type==='object'){
-				this._exportJsonFuncDoc(parentId, value, level); // 递归处理子对象
-			}else{
-				this.tableData.push(data)
-				this._exportJsonFuncDoc(data.id, value, level + 1); // 递归处理子对象
-			}
-	      } else{
-	          data.value = value;
-			  this.tableData.push(data)
-	      }
-		  if(Array.isArray(dataObj)){
-			  break
-		  }
-	      
-	  }
-	},
-	_exportJsonFunc(parentId, dataObj, level) {
-	  for (const key in dataObj) {
-	      const value = dataObj[key];
-	      const dataType = typeof value;
-		  const data = {...this.json_params}
-		  data.id = uuidv4()
-		  data.parentId = parentId
-		  data.name = key
-		  data.type = dataType
-		  data.level = level
-	      if (dataType === 'object' && value !== null) {
-	        data.type = Array.isArray(value) ? 'array' : 'object';
-			this.tableData.push(data)
-	        this._exportJsonFunc(data.id, value, level + 1); // 递归处理子对象
-	      } else{
-	          data.value = value;
-			  this.tableData.push(data)
-	      }
-	      
-	  }
-	},
-	exportJsonFunc(){
-		try{
-			const jsonData = JSON.parse(this.exportJson)
-			this.tableData.splice(0, this.tableData.length)
-			this._exportJsonFunc(null, jsonData, 0)
-			this.exportApiVisible = false
-		}catch (e){
-			ElMessage({
-			  type: 'error',
-			  message: 'JSON格式错误',
-			})
-		}
-	},
-	exportJsonFuncDoc(){
-		try{
-			const jsonData = JSON.parse(this.exportJson)
-			this.tableData.splice(0, this.tableData.length)
-			this._exportJsonFuncDoc(null, jsonData, 0)
-			this.exportApiVisible = false
-		}catch (e){
-			ElMessage({
-			  type: 'error',
-			  message: 'JSON格式错误',
-			})
-		}
 	},
 	setExplainValue(row){
 		this.explainVisible = true

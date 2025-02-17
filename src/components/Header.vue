@@ -211,7 +211,6 @@ export default {
 	  	example: '',//参数示例
 	  	type: 'string',//参数类型
 	  	value: '',//参数值
-	  	level: 0,
 		parentId: null,
 	  	//type=Dynamic 时,函数的入参
 	  	params: [],
@@ -253,7 +252,6 @@ export default {
 	},
 	pushJsonParams(){
 		this.json_params.id = uuidv4()
-		this.json_params.level = 0
 		this.json_params.parentId = null
 		this.tableData.push({...this.json_params})
 	},
@@ -278,7 +276,6 @@ export default {
 	},
 	addJsonParams(row){
 		this.json_params.id = uuidv4()
-		this.json_params.level = row.level
 		this.json_params.parentId = row.parentId
 		const index = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(index + 1, 0, {...this.json_params})

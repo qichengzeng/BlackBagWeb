@@ -150,8 +150,8 @@ export default {
   	},
   },
   components: {
-  	VAceEditor,
 	FuncAndParams,
+	VAceEditor
   },
   props: {
   	'tableData': {
@@ -227,14 +227,12 @@ export default {
 	  json_params:{
 	  	id: 0,
 	  	is_required: true, //是否必返回
-		edit: false,
 		check_type: true, //是否校验类型
 	  	name: '' ,//参数名称
 	  	explain: '', //参数说明
 	  	type: 'string',//参数类型
 		check_method: 'no_check',//校验方式
 	  	value: '',//预期值
-	  	level: 0,
 		parentId: null,
 	  },
     }
@@ -276,7 +274,6 @@ export default {
 	},
 	pushJsonParams(){
 		this.json_params.id = uuidv4()
-		this.json_params.level = 0
 		this.json_params.parentId = null
 		this.tableData.push({...this.json_params})
 	},
@@ -301,7 +298,6 @@ export default {
 	},
 	addJsonParams(row){
 		this.json_params.id = uuidv4()
-		this.json_params.level = row.level
 		this.json_params.parentId = row.parentId
 		const index = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(index + 1, 0, {...this.json_params})
@@ -315,7 +311,6 @@ export default {
 		}
 		const $table = this.$refs.tableRef
 		this.json_params.id  = uuidv4()
-		this.json_params.level = row.level + 1
 		this.json_params.parentId = row.id
 		const index = this.findIndexById(this.tableData, row.id)
 		await this.tableData.splice(index + 1, 0, {...this.json_params})
@@ -324,7 +319,7 @@ export default {
 		}
 		
 	},
-	_exportJsonFunc(parentId, dataObj, level) {
+	_exportJsonFunc(parentId, dataObj) {
 	  for (const key in dataObj) {
 	      const value = dataObj[key];
 	      const dataType = typeof value;
@@ -333,11 +328,10 @@ export default {
 		  data.parentId = parentId
 		  data.name = key
 		  data.type = dataType
-		  data.level = level
 	      if (dataType === 'object' && value !== null) {
 	        data.type = Array.isArray(value) ? 'array' : 'object';
 			this.tableData.push(data)
-	        this._exportJsonFunc(data.id, value, level + 1); // 递归处理子对象
+	        this._exportJsonFunc(data.id, value); // 递归处理子对象
 	      } else{
 			  if (value === null){
 			  	data.type = 'null'
@@ -348,7 +342,7 @@ export default {
 	      
 	  }
 	},
-	_exportJsonFuncDoc(parentId, dataObj, level) {
+	_exportJsonFuncDoc(parentId, dataObj) {
 	  for (const key in dataObj) {
 	      const value = dataObj[key];
 	      const dataType = typeof value;
@@ -357,14 +351,13 @@ export default {
 		  data.parentId = parentId
 		  data.name = key
 		  data.type = dataType
-		  data.level = level
 	      if (dataType === 'object' && value !== null) {
 	        data.type = Array.isArray(value) ? 'array' : 'object';
 			if (Array.isArray(dataObj) && data.type==='object'){
-				this._exportJsonFuncDoc(parentId, value, level); // 递归处理子对象
+				this._exportJsonFuncDoc(parentId, value); // 递归处理子对象
 			}else{
 				this.tableData.push(data)
-				this._exportJsonFuncDoc(data.id, value, level + 1); // 递归处理子对象
+				this._exportJsonFuncDoc(data.id, value); // 递归处理子对象
 			}
 	      } else{
 			  if (value === null){
@@ -383,7 +376,7 @@ export default {
 		try{
 			const jsonData = JSON.parse(this.exportJson)
 			this.tableData.splice(0, this.tableData.length)
-			this._exportJsonFunc(null, jsonData, 0)
+			this._exportJsonFunc(null, jsonData)
 			this.expandAllEvent()
 			this.exportApiVisible = false
 		}catch (e){
@@ -397,23 +390,13 @@ export default {
 		try{
 			const jsonData = JSON.parse(this.exportJson)
 			this.tableData.splice(0, this.tableData.length)
-			this._exportJsonFuncDoc(null, jsonData, 0)
+			this._exportJsonFuncDoc(null, jsonData)
 			this.exportApiVisible = false
 		}catch (e){
 			ElMessage({
 			  type: 'error',
 			  message: 'JSON格式错误',
 			})
-		}
-	},
-	computeSpandStyle(row){
-		const width = 300 - row.level * 20
-		return {
-			"width": width.toString() + 'px',
-			"display": "inline-block",
-			'text-align': 'left',
-			'height': '30px',
-			'line-height': '30px'
 		}
 	},
 	setExplainValue(row){

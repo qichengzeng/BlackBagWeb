@@ -1,4 +1,24 @@
 <template>
+	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" :z-index='9999' :append-to-body='true'>
+	    <el-checkbox-group v-model="loadTypeList">
+	        <el-checkbox label="Headers" />
+	        <el-checkbox label="Params" />
+	        <el-checkbox label="Json" />
+	        <el-checkbox label="Data"/>
+			<el-select v-model="loadResponseIndex" placeholder="Response" style="width: 130px; margin-left: 25px; margin-bottom: 15px; z-index: 9999;" size="small" clearable>
+				<el-option v-for="(item, index) in this.one_step_obj.api_all.response" :label="`Response[${item.response_status}]`" :value="index" />
+			</el-select>
+	      </el-checkbox-group>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="loadApiVisible = false">取消</el-button>
+	        <el-button @click="loadApi()">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
+	<el-dialog v-model="chooseApiVisible" title="请选择接口" width='1300' :show-close='show_close'>
+	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
+	</el-dialog>
 	<el-drawer v-model="lookLogVisible" title="测试历史" direction="rtl" :show-close='false' :size="1400">
 		<div>
 			<div style="margin-left: 45px; margin-bottom: 25px">
@@ -67,7 +87,7 @@
 						</el-col>
 						<el-col :span="6">
 							<el-form-item label="步骤关键字:">
-								<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange(index, step.type)' clearable>
+								<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange(index, step.type)' disabled>
 									<el-option v-for="(value, type, index) in StepType" :label='type' :value="value" />
 								</el-select>
 							</el-form-item>
@@ -78,8 +98,8 @@
 							</el-form-item>
 						</el-col>
 						<el-col :span="5">
-							<el-form-item label="步骤执行失败是否重复执行:">
-								<el-switch v-model="one_step_obj.fail_is_rerun" />
+							<el-form-item label="步骤执行失败重试次数:">
+								<el-input-number v-model="one_step_obj.fail_is_rerun" :precision="0" :step="1" :max="10" />
 							</el-form-item>
 						</el-col>
 					</el-row>
@@ -159,8 +179,8 @@
 		<template #footer>
 		    <div style="flex: auto">
 			  <el-button type="primary" @click="()=>{this.editStepDetailVisible=false}">取消</el-button>
-		      <el-button @click="cancelClick" type="primary">保存</el-button>
-		      <el-button type="primary" @click="confirmClick">保存并关闭</el-button>
+		      <el-button @click="saveStep" type="primary">保存</el-button>
+		      <el-button type="primary" @click="saveStepClose">保存并关闭</el-button>
 		    </div>
 		</template>
 	</el-drawer>
@@ -176,6 +196,7 @@
 	<div class='step_list'>
 		<vxe-table
 		   header-align="center"
+		   @cell-dblclick='editStep'
 		   :row-drag-config="{trigger: 'cell', isCrossDrag: true}"
 		   :row-config="{drag: true}"
 		   :cell-config="{height: 35}"
@@ -183,20 +204,40 @@
 		     <vxe-column width="70" align="center" drag-sort/>
 		     <vxe-column field="id" title="ID" width="70" align="center"/>
 		     <vxe-column field="desc" title="步骤名称" min-width="300" align="center"/>
-		     <vxe-column field="is_run" title="步骤是否执行" width="150" align="center">
+			 <vxe-column field="type" title="步骤类型" width="150" align="center">
+			   <template #default="{ row }">
+					<el-tag v-if='row.type ===5' effect="dark" type="primary" round>Request</el-tag>
+					<el-tag v-if='row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
+					<el-tag v-if='row.type ===1' effect="dark" type="info" round>UserCustomizeFunction</el-tag>
+					<el-tag v-if='row.type ===4' effect="dark" type="warning" round>UserCustomizeScript</el-tag>
+			   </template>
+			 </vxe-column>
+		     <vxe-column field="is_run" title="是否执行" width="100" align="center">
 		       <template #default="{ row }">
-		         <el-switch v-model="row.is_run" />
+		         <el-switch v-model="row.is_run" @change='isRunChange(row, row.id)'/>
 		       </template>
 		     </vxe-column>
+			 <vxe-column field="fail_is_rerun" title="失败重试" width="100" align="center"/>
 			 <vxe-column field="create_by_name" title="创建人" width="100" align="center"/>
 			 <vxe-column field="update_by_name" title="更新人" width="100" align="center"/>
-			 <vxe-column field="create_time" title="创建时间" width="200" align="center"/>
-			 <vxe-column field="update_time" title="更新时间" width="200" align="center"/>
+			 <vxe-column field="create_time" title="创建时间" width="160" align="center"/>
+			 <vxe-column field="update_time" title="更新时间" width="160" align="center"/>
 			 <vxe-column title="操作" width="170"  header-align="left">
 				  <template #header>
-					 <!-- <el-tooltip content="新增">
-						<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
-					  </el-tooltip> -->
+					  <el-dropdown @command="handleCommand">
+					        <el-button type="primary">
+					          添加测试步骤<el-icon class="el-icon--right"><arrow-down /></el-icon>
+					        </el-button>
+					        <template #dropdown>
+					          <el-dropdown-menu>
+					            <el-dropdown-item :command="{step_type: 5}">Request</el-dropdown-item>
+					            <el-dropdown-item :command="{step_type: 2}">Selenium</el-dropdown-item>
+					            <el-dropdown-item :command="{step_type: 3}">ComStep</el-dropdown-item>
+					            <el-dropdown-item>Action 4</el-dropdown-item>
+					            <el-dropdown-item>Action 5</el-dropdown-item>
+					          </el-dropdown-menu>
+					        </template>
+					  </el-dropdown>
 				  </template>
 				  <template #default="{ row, rowIndex }">
 					<el-tooltip content="编辑">
@@ -206,7 +247,7 @@
 						<el-button :icon="CopyDocument" size="small" @click="setExplainValue(row)" />
 					</el-tooltip>
 					<el-tooltip content="删除">
-						<el-button :icon="Delete" size="small" @click="deleteStep(row.id)" />
+						<el-button :icon="Delete" size="small" @click="confimDeleteStep(row.id)" />
 					</el-tooltip>
 				  </template>
 			 </vxe-column>
@@ -245,16 +286,59 @@ export default{
 			name: '',
 			//用例信息
 			case_info: {},
+			caseRunForm:{
+				env_id: '',
+				case_id: '',
+			},
+			apiData: '',
 			josn_root_type: ['object', 'array'],
 			//用来存放系统函数
 			func_list: [],
+			chooseApiVisible: false,
+			loadApiVisible: false,
+			loadResponseIndex: '',
+			loadTypeList: [],
 			permissions: [],
 			editParamsVisible: false,
 			editStepDetailVisible: false,
 			lookLogVisible: false,
 			single_step_tab: 'step_base_info',
 			condition_tab: 'If',
-			one_step_obj: {},
+			one_step_obj: {
+				id: 0,
+				step_index: '',
+				step_active_tab: 'json',
+				project: '',//所属项目
+				desc: '您好呀！请输入测试步骤的描述', //步骤名称
+				type: '', //步骤类型
+				com_step_type: '',//步骤类型
+				keyword: '',//步骤关键字
+				is_run: true, //步骤是否执行
+				fail_is_rerun: false, //步骤失败是否重复执行
+				api_all: '',//返回的api总数据
+				api_service: '', //api所属服务
+				api_method: '', //api请求方法
+				api_uri: '',//api请求网址
+				api_headers: [], //api 请求头
+				api_json: [], //api 请求体
+				api_json_tree: [],
+				api_json_type: 'object',
+				api_data: [],//api 请求体 form-data
+				api_data_tree: [],
+				api_data_type: 'object',
+				api_response: [], //api返回体
+				api_response_tree: [],
+				api_response_type: 'object',
+				api_params: [],//api查询参数
+				step_after: false,
+				extract: [],//数据提取参数
+				check: [],//断言参数
+				run_params: [],//是否执行条件参数
+				step_params: [],//步骤变量参数
+				loop: [],//循环执行参数
+				until: [],
+				func_params: [],//函数入参
+			},
 			page_size_params: {
 				page: 1,
 				size: 3,
@@ -287,9 +371,66 @@ export default{
 		StepList,
 	},
 	computed:{
-		...mapState(['projectInfo']),
+		...mapState(['projectInfo', 'env_id']),
 	},
 	methods: {
+		loadApi(){
+			if (this.loadTypeList.includes('Headers')){
+				this.one_step_obj.api_headers = this.one_step_obj.api_all.headers
+			}
+			if (this.loadTypeList.includes('Params')){
+				this.one_step_obj.api_params = this.one_step_obj.api_all.params
+			}
+			if (this.loadTypeList.includes('Json')){
+				this.one_step_obj.api_json = this.one_step_obj.api_all.json
+			}
+			if (this.loadTypeList.includes('Data')){
+				this.one_step_obj.api_data = this.one_step_obj.api_all.data
+			}
+			if (this.loadResponseIndex !== ''){
+				this.one_step_obj.api_response = this.one_step_obj.api_all.response[this.loadResponseIndex].response_data
+			}
+			this.loadApiVisible = false
+			
+		},
+		setApiData(apiData){
+			// this.editStepDetailVisible = true
+			this.apiData = apiData
+			this.one_step_obj.keyword = apiData.id
+			this.one_step_obj.api_all = JSON.parse(JSON.stringify(apiData))
+			this.one_step_obj.api_method = apiData.method
+			this.one_step_obj.api_uri = apiData.url
+			this.one_step_obj.api_service = apiData.service
+			this.loadApiVisible = true
+		},
+		handleCommand(command){
+			if (command.step_type === this.StepType.Request){
+				this.chooseApiVisible = true
+				this.one_step_obj.step_active_tab = 'json'
+				this.one_step_obj.type = this.StepType.Request
+			}else if(step_type === this.StepType.ComStep){
+				this.one_step_obj.type = this.StepType.ComStep
+				this.chooseStepVisible = true
+			}
+		},
+		run(){
+			if(!this.env_id){
+				ElMessage({message: '请选择执行环境', type: 'error'})
+			}else{
+				this.caseRun()
+			}
+		},
+		async caseRun(){
+			this.caseRunForm.env_id = this.env_id
+			this.caseRunForm.case_id = this.$route.query.id
+			const response = await this.$api.caseRun(this.caseRunForm)
+			if (response.status === 200){
+				ElMessage({message: "【" + this.case_info.name + '】' + '用例执行中，请稍后在测试历史中查看执行结果', type: 'success'})
+			}
+		},
+		isRunChange(row, id){
+			this.UpdateIsRun({id: id, is_run: row.is_run})
+		},
 		look_logs(){
 			this.lookLogVisible = true
 			this.caseActive = ''
@@ -304,14 +445,109 @@ export default{
 				this.case_logs = {...response.data}
 			}
 		},
-		editStep(row){
+		editStep({row, column}){
 			this.editStepDetailVisible = true
 			this.getStep(row.id)
 		},
-		async deleteStep(id){
-			const response = await this.$api.deleteStep(id, {case_id: this.$route.query.id})
-			if (response.status === 204){
+		confimDeleteStep(step_id){
+			ElMessageBox.confirm(
+			    '删除该步骤后数据无法恢复,确定删除该步骤?',
+			    '删除步骤',
+			    {
+			      confirmButtonText: '确定',
+			      cancelButtonText: '取消',
+			    }
+			  )
+			    .then(() => {
+					this.deleteStep(step_id)
+			    })
+			    .catch(() => {
+			      
+			})
+		},
+		async deleteStep(step_id){
+			const case_id = this.$route.query.id
+			const response = await this.$api.deleteStep(`${case_id}_${step_id}`)
+			if (response.status === 200){
+				ElMessage({
+				  type: 'success',
+				  message: '删除成功',
+				})
 				this.getCase()
+			}
+		},
+		remove_vxe_table_info(){
+			this.one_step_obj.api_json_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_json))
+			this.one_step_obj.api_data_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_data))
+			this.one_step_obj.api_response_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_response))
+			for (let index = this.one_step_obj.api_json.length - 1; index >= 0; index--) {
+			  delete this.one_step_obj.api_json[index].children
+			  delete this.one_step_obj.api_json[index]._X_ROW_CHILD
+			  delete this.one_step_obj.api_json[index]._X_ROW_KEY
+			  if(this.one_step_obj.api_json_tree[index].parentId !== null){
+				  this.one_step_obj.api_json_tree.splice(index, 1)
+			  }
+			}
+			this.delExtraInfo(this.one_step_obj.api_json_tree)
+			for (let index = this.one_step_obj.api_data.length - 1; index >= 0; index--) {
+			  delete one_step_obj.api_data[index].children
+			  delete one_step_obj.api_data[index]._X_ROW_CHILD
+			  delete one_step_obj.api_data[index]._X_ROW_KEY
+			  if(this.one_step_obj.api_data_tree[index].parentId !== null){
+				  this.one_step_obj.api_data_tree.splice(index, 1)
+			  }
+			}
+			this.delExtraInfo(this.one_step_obj.api_data_tree)
+			for (const index in this.one_step_obj.api_headers){
+				delete this.one_step_obj.api_headers[index].children
+				delete this.one_step_obj.api_headers[index]._X_ROW_CHILD
+				delete this.one_step_obj.api_headers[index]._X_ROW_KEY
+			}
+			for (const index in this.one_step_obj.api_params){
+				delete this.one_step_obj.api_params[index].children
+				delete this.one_step_obj.api_params[index]._X_ROW_CHILD
+				delete this.one_step_obj.api_params[index]._X_ROW_KEY
+			}
+			for (let index = this.one_step_obj.api_response.length - 1; index >= 0; index--) {
+			  delete this.one_step_obj.api_response[index].children
+			  delete this.one_step_obj.api_response[index]._X_ROW_CHILD
+			  delete this.one_step_obj.api_response[index]._X_ROW_KEY
+			  if(this.one_step_obj.api_response_tree[index].parentId !== null){
+				  this.one_step_obj.api_response_tree.splice(index, 1)
+			  }
+			}
+			this.delExtraInfo(this.one_step_obj.api_response_tree)
+		},
+		delExtraInfo(data){
+		  for (let index = 0; index < data.length; index++) {
+			delete data[index]._X_ROW_CHILD
+			delete data[index]._X_ROW_KEY
+			if (data[index].hasOwnProperty('children')) {
+			  this.delExtraInfo(data[index].children);
+			}else{
+			  delete data[index].children
+			}
+		  }
+		},
+		saveStep(){
+			this.remove_vxe_table_info()
+			this.UpdateStep(this.one_step_obj.id, this.one_step_obj)
+		},
+		saveStepClose(){
+			this.saveStep()
+			this.editStepDetailVisible = false
+			this.getCase()
+		},
+		async UpdateStep(id, params){
+			const response = await this.$api.updateStep(id, params)
+			if (response.status === 200){
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		async UpdateIsRun(params){
+			const response = await this.$api.update_is_run(params)
+			if (response.status === 200){
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async getCase(){
@@ -330,7 +566,6 @@ export default{
 			const response = await this.$api.getStep(id)
 			if (response.status === 200){
 				this.one_step_obj = {...response.data.result}
-				console.log(this.one_step_obj, 'hehefja1')
 			}
 		},
 		async getfuncs(){

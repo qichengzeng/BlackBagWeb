@@ -175,7 +175,6 @@ export default {
 	  	explain: '', //参数说明
 	  	type: 'string',//参数类型
 	  	value: '',//参数值
-	  	level: 0,
 		parentId: null,
 	  },
     }
@@ -201,7 +200,6 @@ export default {
 	},
 	pushJsonParams(){
 		this.json_params.id = uuidv4()
-		this.json_params.level = 0
 		this.json_params.parentId = null
 		this.tableData.push({...this.json_params})
 	},
@@ -226,7 +224,6 @@ export default {
 	},
 	addJsonParams(row){
 		this.json_params.id = uuidv4()
-		this.json_params.level = row.level
 		this.json_params.parentId = row.parentId
 		const index = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(index + 1, 0, {...this.json_params})
@@ -240,7 +237,6 @@ export default {
 		}
 		const $table = this.$refs.tableRef
 		this.json_params.id  = uuidv4()
-		this.json_params.level = row.level + 1
 		this.json_params.parentId = row.id
 		const index = this.findIndexById(this.tableData, row.id)
 		await this.tableData.splice(index + 1, 0, {...this.json_params})
