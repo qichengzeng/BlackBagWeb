@@ -1,11 +1,11 @@
 <template>
-	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" :z-index='9999' :append-to-body='true'>
+	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" :z-index='9998' :append-to-body='true'>
 	    <el-checkbox-group v-model="loadTypeList">
 	        <el-checkbox label="Headers" />
 	        <el-checkbox label="Params" />
 	        <el-checkbox label="Json" />
 	        <el-checkbox label="Data"/>
-			<el-select v-model="loadResponseIndex" placeholder="Response" style="width: 130px; margin-left: 25px; margin-bottom: 15px; z-index: 9999;" size="small" clearable>
+			<el-select v-model="loadResponseIndex" placeholder="Response" :teleported='false'	 style="width: 130px; margin-left: 25px; margin-bottom: 15px;" size="small" clearable>
 				<el-option v-for="(item, index) in this.one_step_obj.api_all.response" :label="`Response[${item.response_status}]`" :value="index" />
 			</el-select>
 	      </el-checkbox-group>
@@ -394,7 +394,7 @@ export default{
 			
 		},
 		setApiData(apiData){
-			// this.editStepDetailVisible = true
+			this.editStepDetailVisible = true
 			this.apiData = apiData
 			this.one_step_obj.keyword = apiData.id
 			this.one_step_obj.api_all = JSON.parse(JSON.stringify(apiData))
