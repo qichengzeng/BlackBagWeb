@@ -16,7 +16,7 @@
 	      </div>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="chooseApiVisible" title="请选择接口" width='1300' :show-close='show_close'>
+	<el-dialog v-model="chooseApiVisible" title="请选择接口" width='1300' :show-close='show_close' :z-index='9998'>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
 	</el-dialog>
 	<el-drawer v-model="lookLogVisible" title="测试历史" direction="rtl" :show-close='false' :size="1400">
@@ -76,7 +76,10 @@
 	    </template>
 	</el-dialog>
 	<el-drawer class='step' v-model="editStepDetailVisible" title="测试用例步骤" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
-		<el-tabs v-model='single_step_tab'>
+		<el-tabs v-model='single_step_tab'> 
+			<el-tab-pane label="步骤局部变量" name="step_params_info">
+				<CaseParams :tableData='one_step_obj.step_params' :isApi="false" :func_list='func_list'></CaseParams>
+			</el-tab-pane>
 			<el-tab-pane label="步骤基础信息" name='step_base_info'>
 				<el-form :inline="false">
 					<el-row :gutter="20">
@@ -87,7 +90,7 @@
 						</el-col>
 						<el-col :span="6">
 							<el-form-item label="步骤关键字:">
-								<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange(index, step.type)' disabled>
+								<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange' clearable>
 									<el-option v-for="(value, type, index) in StepType" :label='type' :value="value" />
 								</el-select>
 							</el-form-item>
@@ -99,7 +102,7 @@
 						</el-col>
 						<el-col :span="5">
 							<el-form-item label="步骤执行失败重试次数:">
-								<el-input-number v-model="one_step_obj.fail_is_rerun" :precision="0" :step="1" :max="10" />
+								<el-input-number v-model="one_step_obj.fail_is_rerun" :precision="0" :step="1" :min='0' :max="10" />
 							</el-form-item>
 						</el-col>
 					</el-row>
@@ -224,20 +227,7 @@
 			 <vxe-column field="update_time" title="更新时间" width="160" align="center"/>
 			 <vxe-column title="操作" width="170"  header-align="left">
 				  <template #header>
-					  <el-dropdown @command="handleCommand">
-					        <el-button type="primary">
-					          添加测试步骤<el-icon class="el-icon--right"><arrow-down /></el-icon>
-					        </el-button>
-					        <template #dropdown>
-					          <el-dropdown-menu>
-					            <el-dropdown-item :command="{step_type: 5}">Request</el-dropdown-item>
-					            <el-dropdown-item :command="{step_type: 2}">Selenium</el-dropdown-item>
-					            <el-dropdown-item :command="{step_type: 3}">ComStep</el-dropdown-item>
-					            <el-dropdown-item>Action 4</el-dropdown-item>
-					            <el-dropdown-item>Action 5</el-dropdown-item>
-					          </el-dropdown-menu>
-					        </template>
-					  </el-dropdown>
+					<el-button type="primary" @click='addStep'>添加测试步骤</el-button>
 				  </template>
 				  <template #default="{ row, rowIndex }">
 					<el-tooltip content="编辑">
@@ -308,10 +298,10 @@ export default{
 				id: 0,
 				step_index: '',
 				step_active_tab: 'json',
-				project: '',//所属项目
+				project: 0,//所属项目
 				desc: '您好呀！请输入测试步骤的描述', //步骤名称
 				type: '', //步骤类型
-				com_step_type: '',//步骤类型
+				com_step_type: 5,//步骤类型
 				keyword: '',//步骤关键字
 				is_run: true, //步骤是否执行
 				fail_is_rerun: false, //步骤失败是否重复执行
@@ -374,6 +364,9 @@ export default{
 		...mapState(['projectInfo', 'env_id']),
 	},
 	methods: {
+		addStep(){
+			this.editStepDetailVisible = true
+		},
 		loadApi(){
 			if (this.loadTypeList.includes('Headers')){
 				this.one_step_obj.api_headers = this.one_step_obj.api_all.headers
@@ -402,6 +395,20 @@ export default{
 			this.one_step_obj.api_uri = apiData.url
 			this.one_step_obj.api_service = apiData.service
 			this.loadApiVisible = true
+		},
+		actionChange(){
+			if (this.one_step_obj.type === this.StepType.Request){
+				this.chooseApiVisible = true
+				this.one_step_obj.step_active_tab = 'json'
+				// this.getApi(step_key, index)
+			}else if(this.one_step_obj.type === this.StepType.ComStep){
+				this.chooseStepVisible = true
+			}
+			// if (!this.keyData[index].step_after){
+			// 	this.keyData[index].step_after = true
+			// }
+			// this.edit_row_data = JSON.parse(JSON.stringify(this.keyData[index]))
+			// this.edit_row_data.function_name = step_key
 		},
 		handleCommand(command){
 			if (command.step_type === this.StepType.Request){
@@ -531,15 +538,27 @@ export default{
 		},
 		saveStep(){
 			this.remove_vxe_table_info()
-			this.UpdateStep(this.one_step_obj.id, this.one_step_obj)
+			if (this.one_step_obj.id ===0){
+				this.CreateStep()
+			}else{
+				this.UpdateStep(this.one_step_obj.id, this.one_step_obj)
+			}
 		},
 		saveStepClose(){
 			this.saveStep()
 			this.editStepDetailVisible = false
 			this.getCase()
 		},
+		async CreateStep(){
+			this.one_step_obj.project = this.projectInfo.id
+			this.one_step_obj.case_id = this.$route.query.id
+			const response = await this.$api.createStep(this.one_step_obj)
+			if (response.status === 200){
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
 		async UpdateStep(id, params){
-			const response = await this.$api.updateStep(id, params)
+			const response = await this.$api.updateStep(`${this.$route.query.id}_${id}`, params)
 			if (response.status === 200){
 				ElMessage({message: "保存成功", type: 'success'})
 			}
@@ -563,7 +582,7 @@ export default{
 			}
 		},
 		async getStep(id){
-			const response = await this.$api.getStep(id)
+			const response = await this.$api.getStep(`${this.$route.query.id}_${id}`)
 			if (response.status === 200){
 				this.one_step_obj = {...response.data.result}
 			}

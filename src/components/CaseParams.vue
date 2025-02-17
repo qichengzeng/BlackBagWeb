@@ -20,14 +20,14 @@
 		  :row-config="{drag: true, keyField: 'id'}"
           show-overflow
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="300" tree-node align="right" >
+          <vxe-column field="name" title="参数名称" width="400" tree-node align="right" >
             <template #default="{ row }">
                <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="参数值" width="300" >
+          <vxe-column field="value" title="参数值" width="400" >
             <template #default="{ row }">
-               <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+               <FuncAndParams :value='row.value' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="285">

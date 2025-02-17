@@ -8,15 +8,15 @@
 			<el-input v-model="apiSearch.url" placeholder="请输入" clearable/>
 		</el-form-item>
 		<el-form-item label="所属服务">
-			<el-select v-model="apiSearch.service" placeholder="请选择" clearable>
+			<el-select v-model="apiSearch.service" placeholder="请选择" clearable :teleported='false'>
 				<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 			</el-select>
 		</el-form-item>
 		<el-form-item label="所属平台" style="margin-right: 0px;">
 		</el-form-item>
-		<el-cascader collapse-tags v-model='apiSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
+		<el-cascader :teleported='false' collapse-tags v-model='apiSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 		<el-form-item label="请求方法">
-			<el-select v-model="apiSearch.method" clearable>
+			<el-select v-model="apiSearch.method" clearable :teleported='false'>
 				<el-option v-for="http_method in methods" :label='method' :value="http_method" />
 			</el-select>
 		</el-form-item>
