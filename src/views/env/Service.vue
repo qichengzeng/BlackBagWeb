@@ -6,7 +6,7 @@
 	      class="demo-tabs"
 	      @tab-click="handleClick">
 	      <el-tab-pane label="服务列表" name="first">
-			  <el-form :inline="true" :model="serviceSearch" style="min-width: 1200px;" >
+			  <el-form :inline="true" :model="serviceSearch" style="min-width: 1200px;" class='searchForm'>
 			  		<el-form-item label="服务名称">
 			  			<el-input v-model="serviceSearch.host" placeholder="请输入服务名称" clearable/>
 			  		</el-form-item>
@@ -15,8 +15,8 @@
 			  			<el-button type="primary" @click="search">搜索</el-button>
 			  		</el-form-item>
 			  </el-form>
-			  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;">
-				  <el-form :model="serviceSave" label-position='right' label-width="70px">
+			  <el-dialog v-model="editDialogVisible" :title="title" width="600">
+				  <el-form :model="serviceSave" label-position='top' label-width="70px">
 					<el-form-item label="服务名称">
 						<el-input v-model="serviceSave.name" autocomplete="off" placeholder="请输入"/>
 					</el-form-item>
