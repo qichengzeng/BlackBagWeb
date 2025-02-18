@@ -61,7 +61,11 @@
 	  </el-form>
 	  <el-table :data="case_list.results" class='table' @row-dblclick='editStep'>
 		<el-table-column label="ID" width="70" type="index" align="center"/>
-		<el-table-column label="用例名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="用例名称" prop="name" min-width="100" align="center">
+			<template #default='scope'>
+				<el-link type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
+			</template>
+		</el-table-column>
 		<el-table-column label="用例类型" prop="type_name" width="100" align="center"/>
 		<el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
 		<el-table-column label="平台名称" prop="plant_name" width="100" align="center"/>
@@ -293,7 +297,9 @@ export default{
 			}
 		},
 		editStep(row, column, event){
-			console.log(row, column, event)
+			this.$router.push({name: 'caseStepEdit', query: {id: row.id}})
+		},
+		editStepTwo(row){
 			this.$router.push({name: 'caseStepEdit', query: {id: row.id}})
 		},
 	},

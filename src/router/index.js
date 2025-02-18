@@ -159,7 +159,7 @@ const routes = [
 		{
 			path: '/test/caseEdit',
 			name: 'caseStepEdit',
-			component: () => import(/* webpackChunkName: "caseCE" */ '../views/case/CaseStepCreate.vue'),
+			component: () => import(/* webpackChunkName: "CaseStepCreate" */ '../views/case/CaseStepCreate.vue'),
 		},
 		{
 			path: '/test/caseCopy',

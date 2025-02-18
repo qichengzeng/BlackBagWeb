@@ -75,6 +75,14 @@
 			</span>
 	    </template>
 	</el-dialog>
+	<el-dialog v-model="editStepParamsVisible" title="设置步骤变量" width="1100" :show-close='false'>
+	    <CaseParams :tableData='stepRowInfo.step_params' :func_list='func_list'></CaseParams>
+		<template #footer>
+			<span class="dialog-footer">
+				<el-button type="primary" @click="updateStepParams">确认</el-button>
+			</span>
+	    </template>
+	</el-dialog>
 	<el-drawer class='step' v-model="editStepDetailVisible" title="测试用例步骤" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 		<el-tabs v-model='single_step_tab'> 
 			<el-tab-pane label="步骤局部变量" name="step_params_info">
@@ -125,7 +133,7 @@
 							</el-input>
 						</el-col>
 						<el-col :span="2">
-							<el-button type="primary" @click='setApiVisible(step.keyword, index)'>从接口同步</el-button>
+							<el-button type="primary" @click='setApiVisible'>从接口同步</el-button>
 						</el-col>
 					</el-row>
 				</el-form>
@@ -200,13 +208,18 @@
 		<vxe-table
 		   header-align="center"
 		   @cell-dblclick='editStep'
+		   @row-dragend='rowdrageEnd'
 		   :row-drag-config="{trigger: 'cell', isCrossDrag: true}"
 		   :row-config="{drag: true}"
 		   :cell-config="{height: 35}"
 		   :data="case_info.step">
 		     <vxe-column width="70" align="center" drag-sort/>
 		     <vxe-column field="id" title="ID" width="70" align="center"/>
-		     <vxe-column field="desc" title="步骤名称" min-width="300" align="center"/>
+		     <vxe-column field="desc" title="步骤名称" min-width="300" align="center">
+				 <template #default='{ row }'>
+					 <el-link type="primary" @click='editStepTwo(row)'>{{ row.desc }}</el-link>
+				 </template>
+			 </vxe-column>
 			 <vxe-column field="type" title="步骤类型" width="150" align="center">
 			   <template #default="{ row }">
 					<el-tag v-if='row.type ===5' effect="dark" type="primary" round>Request</el-tag>
@@ -230,11 +243,11 @@
 					<el-button type="primary" @click='addStep'>添加测试步骤</el-button>
 				  </template>
 				  <template #default="{ row, rowIndex }">
-					<el-tooltip content="编辑">
-						 <el-button :icon="EditPen"  size="small" @click="editStep(row)" />
+					<el-tooltip content="编辑步骤变量">
+						 <el-button :icon="EditPen"  size="small" @click="editStepParams(row)" />
 					</el-tooltip>
 					<el-tooltip content="复制">
-						<el-button :icon="CopyDocument" size="small" @click="setExplainValue(row)" />
+						<el-button :icon="CopyDocument" size="small" @click="copyStep(row)" />
 					</el-tooltip>
 					<el-tooltip content="删除">
 						<el-button :icon="Delete" size="small" @click="confimDeleteStep(row.id)" />
@@ -290,6 +303,8 @@ export default{
 			loadTypeList: [],
 			permissions: [],
 			editParamsVisible: false,
+			editStepParamsVisible: false,
+			stepRowInfo: {},
 			editStepDetailVisible: false,
 			lookLogVisible: false,
 			single_step_tab: 'step_base_info',
@@ -364,6 +379,22 @@ export default{
 		...mapState(['projectInfo', 'env_id']),
 	},
 	methods: {
+		editStepParams(row){
+			this.editStepParamsVisible = true
+			this.stepRowInfo = {...row}
+		},
+		setApiVisible(){
+			this.getApi()
+		},
+		async getApi(){
+			const response = await this.$api.getApi(this.one_step_obj.keyword)
+			if (response.status === 200){
+				this.setApiData(response.data.result)
+			}
+		},
+		rowdrageEnd({ newRow, oldRow, dragPos, dragToChild, offsetIndex, $event }){
+			this.change_step_index({old_step_id: oldRow.id, new_step_id: newRow.id, case_id: this.$route.query.id})
+		},
 		addStep(){
 			this.editStepDetailVisible = true
 		},
@@ -387,7 +418,6 @@ export default{
 			
 		},
 		setApiData(apiData){
-			this.editStepDetailVisible = true
 			this.apiData = apiData
 			this.one_step_obj.keyword = apiData.id
 			this.one_step_obj.api_all = JSON.parse(JSON.stringify(apiData))
@@ -452,9 +482,17 @@ export default{
 				this.case_logs = {...response.data}
 			}
 		},
+		editStepTwo(row){
+			this.editStepDetailVisible = true
+			this.getStep(row.id)
+		},
 		editStep({row, column}){
 			this.editStepDetailVisible = true
 			this.getStep(row.id)
+		},
+		copyStep(row){
+			this.editStepDetailVisible = true
+			this.copyStepApi(row.id)
 		},
 		confimDeleteStep(step_id){
 			ElMessageBox.confirm(
@@ -569,6 +607,13 @@ export default{
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
+		async change_step_index(params){
+			const response = await this.$api.change_step_index(params)
+			if (response.status === 200){
+				this.getCase()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
 		async getCase(){
 			const response = await this.$api.getCase(this.$route.query.id)
 			if (response.status === 200){
@@ -587,6 +632,14 @@ export default{
 				this.one_step_obj = {...response.data.result}
 			}
 		},
+		async copyStepApi(id){
+			const response = await this.$api.getStep(`${this.$route.query.id}_${id}`)
+			if (response.status === 200){
+				this.one_step_obj = {...response.data.result}
+				this.one_step_obj.id = 0
+				this.one_step_obj.desc = this.one_step_obj.desc + '-副本'
+			}
+		},
 		async getfuncs(){
 			const response = await this.$api.getFuncs({project: this.projectInfo.id})
 			if (response.status === 200){
@@ -597,6 +650,15 @@ export default{
 			const response = await this.$api.updateCase(this.$route.query.id, this.case_info)
 			if (response.status === 200){
 				this.editParamsVisible = false
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		async updateStepParams(){
+			this.stepRowInfo.case = this.$route.query.id
+			this.stepRowInfo.step = this.stepRowInfo.id
+			const response = await this.$api.updateCaseSteps(this.stepRowInfo.case_step_id, this.stepRowInfo)
+			if (response.status === 200){
+				this.editStepParamsVisible = false
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
