@@ -12,22 +12,22 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-		  <el-form :model="projectSave" label-position='right' label-width="70px">
+	  <el-dialog v-model="editDialogVisible" :title="title"  width='600'>
+		  <el-form :model="projectSave" label-position='top' label-width="70px">
 			<el-form-item label="项目名称">
-				<el-input v-model="projectSave.name" autocomplete="off" placeholder="请输入"/>
+				<el-input v-model="projectSave.name" autocomplete="off" placeholder="请输入项目名称"/>
 			</el-form-item>
 			<el-form-item label="项目描述">
-				<el-input v-model="projectSave.desc" autocomplete="off" placeholder="请输入" type="textarea"/>
+				<el-input v-model="projectSave.desc" autocomplete="off" placeholder="请输入项目描述" type="textarea"/>
 			</el-form-item>
 			<el-form-item label="消息地址">
-				<el-input v-model="projectSave.url" autocomplete="off" placeholder="请输入" />
+				<el-input v-model="projectSave.url" autocomplete="off" placeholder="请输入消息地址" />
 			</el-form-item>
 			<el-form-item label="项目成员" >
 				<el-select
 					v-model="projectSave.user"
 					multiple
-					placeholder="请选择"
+					placeholder="请选择项目成员"
 					filterable
 					clearable
 					  >
@@ -58,8 +58,8 @@
 		  </template>
 	  </el-dialog>
 	  <el-table :data="project_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="项目名称" min-width="150">
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="项目名称" min-width="150" align="center">
 			<template #default="scope">
 				<span style="margin-right: 10px;">{{ scope.row.name }}</span>
 			    <el-tag v-if="scope.row.create_by === user_id"  effect="dark" round size="small">我的</el-tag>
@@ -68,21 +68,21 @@
 				<el-tag v-else  effect="dark" round size="small" type="info">未加入</el-tag>
 			</template>
 		</el-table-column>
-		<el-table-column label="项目描述" prop="desc" min-width="200"></el-table-column>
+		<el-table-column label="项目描述" prop="desc" min-width="200" align="center"></el-table-column>
 		<el-table-column label="项目成员" min-width="150" align="center">
 			<template #default="scope">
 			  <el-tag v-for="item in scope.row.user_names"  effect="dark" round style="margin-right: 3px;">{{ item.username }}</el-tag>
 			</template>
 		</el-table-column>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="80"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="80"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="180">
+		<el-table-column label="创建人" prop="create_by_name"  min-width="80" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  min-width="80" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable min-width="150" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable min-width="150" align="center"/>
+		<el-table-column align="center" width="270">
 			<template #header>
 				<el-button type='primary' @click="addProject">创建项目</el-button>
 			</template>
-			<template #default="scope" min-width='200px'>
+			<template #default="scope" width='270px'>
 			  <el-button v-if='scope.row.user.includes(user_id)' :icon="Pointer" size="small" type='primary' @click="enterProject(scope.row)">进入</el-button>
 			  <el-tag v-else-if="scope.row.has_appeal === false"  effect="dark" round style="margin-right: 3px;" type="success">待同意</el-tag>
 			  <el-button v-else  size="small" type='primary' @click="joinProject(scope.row)">申请加入</el-button>
