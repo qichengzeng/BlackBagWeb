@@ -176,6 +176,9 @@ export default {
 	getAllPlantModuleTwo(params){
 		return http_request.get('/env/allPlantModuleTwo/', {params: params})
 	},
+	getAllPlantModuleCase(params){
+		return http_request.get('/env/allPlantModuleCase/', {params: params})
+	},
 	getAllModulePage(params){
 		return http_request.get('/env/allModulePage/', {params: params})
 	},
@@ -291,6 +294,9 @@ export default {
 	},
 	updateCase(id, params){
 		return http_request.put(`/test/case/${id}/`, params)
+	},
+	updateCaseSteps(id, params){
+		return http_request.put(`/test/casesteps/${id}/`, params)
 	},
 	createCase(params){
 		return http_request.post('/test/case/', params)

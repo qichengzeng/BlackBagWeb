@@ -34,8 +34,8 @@
 			  		<el-button type="primary" @click="search">搜索</el-button>
 			  	</el-form-item>
 			    </el-form>
-			    <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-			  	  <el-form :model="moduleSave" label-position='right' label-width="70px">
+			    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
+			  	  <el-form :model="moduleSave" label-position='top' label-width="70px">
 			  		<el-form-item label="模块名称">
 			  			<el-input v-model="moduleSave.name" autocomplete="off" placeholder="请输入模块名称"/>
 			  		</el-form-item>
