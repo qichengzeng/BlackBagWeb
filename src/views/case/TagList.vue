@@ -1,9 +1,9 @@
 <template>
 	<div class="case">
-		<el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-		  <el-form :model="tagSave" label-position='right'>
+		<el-dialog v-model="editDialogVisible" :title="title" width="600" >
+		  <el-form :model="tagSave" label-position='top'>
 			<el-form-item label="标签名称">
-			  <el-input v-model="tagSave.name" autocomplete="off" placeholder="请输入"/>
+			  <el-input v-model="tagSave.name" autocomplete="off" placeholder="请输入标签名称"/>
 			</el-form-item>
 		  </el-form>
 		  <template #footer>
@@ -23,13 +23,13 @@
 		</el-form-item>
 	  </el-form>
 	  <el-table :data="tag_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="标签名称" prop="name" min-width="100"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="270">
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="标签名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="180">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addTag">新增</el-button>
 			</template>

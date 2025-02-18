@@ -18,7 +18,7 @@
 			  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
 				  <el-form :model="plantSave" label-position='right' label-width="70px">
 					<el-form-item label="平台名称">
-						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入"/>
+						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入平台名称"/>
 					</el-form-item>
 				  </el-form>
 				  <template #footer>
@@ -31,13 +31,13 @@
 				  </template>
 			  </el-dialog>
 			  <el-table :data="plant_list.results" class='table'>
-				<el-table-column label="序号" width="70" type="index"/>
-				<el-table-column label="平台名称" prop="name" min-width="70"/>
-				<el-table-column label="创建人" prop="create_by_name"  min-width="50"/>
-				<el-table-column label="更新人" prop="update_by_name"  min-width="50"/>
-				<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-				<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-				<el-table-column align="center" min-width="180">
+				<el-table-column label="序号" width="70" type="index" align="center"/>
+				<el-table-column label="平台名称" prop="name" min-width="100" align="center"/>
+				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+				<el-table-column align="center" width="180">
 					<template #header>
 						<el-button v-if='permission.has_add_permission' type='primary' @click="addPlant">新增</el-button>
 					</template>
@@ -86,18 +86,18 @@
 						<el-button type="primary" @click="searchEnv">搜索</el-button>
 					</el-form-item>
 			</el-form>
-			<el-dialog v-model="envEditDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-					  <el-form :model="envPlantSave" label-position='right' label-width="70px">
+			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
+					  <el-form :model="envPlantSave" label-position='top' label-width="70px">
 						<el-form-item label="平台域名">
-							<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="请输入"/>
+							<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="请输入平台域名"/>
 						</el-form-item>
 						<el-form-item label="平台名称">
-							<el-select v-model="envPlantSave.plant" placeholder="请选择" clearable>
+							<el-select v-model="envPlantSave.plant" placeholder="请选择平台名称" clearable>
 								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 							</el-select>
 						</el-form-item>
 						<el-form-item label="环境名称">
-							<el-select v-model="envPlantSave.env" placeholder="请选择" clearable>
+							<el-select v-model="envPlantSave.env" placeholder="请选择环境名称" clearable>
 								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 							</el-select>
 						</el-form-item>
@@ -112,15 +112,15 @@
 					  </template>
 			</el-dialog>
 			<el-table :data="envPlantList.results" class='table'>
-					<el-table-column label="序号" width="70" type="index"/>
-					<el-table-column label="域名" prop="host" min-width="100"/>
-					<el-table-column label="所属平台" prop="plant_name" min-width="70"/>
-					<el-table-column label="所属环境" prop="env_name" min-width="70"/>
-					<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
-					<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
-					<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-					<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-					<el-table-column align="center" min-width="180">
+					<el-table-column label="序号" width="70" type="index" align="center"/>
+					<el-table-column label="域名" prop="host" min-width="100" align="center"/>
+					<el-table-column label="所属平台" prop="plant_name" min-width="70" align="center"/>
+					<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
+					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+					<el-table-column align="center" width="180">
 						<template #header>
 							<el-button type='primary' v-if='permission.has_add_permission' @click="addEnvPlant">新增</el-button>
 						</template>

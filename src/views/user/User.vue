@@ -15,24 +15,24 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-		  <el-form :model="userSave" label-position='right' label-width="70px">
+	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
+		  <el-form :model="userSave" label-position='top' label-width="70px">
 			<el-form-item label="用户名">
-				<el-input v-model="userSave.username" autocomplete="off" placeholder="请输入"/>
+				<el-input v-model="userSave.username" autocomplete="off" placeholder="请输入用户名"/>
 			</el-form-item>
 			<el-form-item label="邮箱">
-				<el-input v-model="userSave.email" autocomplete="off" placeholder="请输入"/>
+				<el-input v-model="userSave.email" autocomplete="off" placeholder="请输入邮箱"/>
 			</el-form-item>
-			<el-form-item label="密 码">
-				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入" type="password" show-password/>
+			<el-form-item label="密码">
+				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入密码" type="password" show-password/>
 			</el-form-item>
 			<el-form-item label="确认密码">
-				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请输入" type="password" show-password/>
+				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请输入确认密码" type="password" show-password/>
 			</el-form-item>
 			<el-form-item label="关联角色" >
 				<el-select
 					v-model="userSave.role"
-					placeholder="请选择"
+					placeholder="请选择关联角色"
 					filterable
 					clearable
 					  >
@@ -50,19 +50,19 @@
 		  </template>
 	  </el-dialog>
 	  <el-table :data="user_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="用户名称" prop="username" min-width="100"/>
-		<el-table-column label="角色名" prop="role_name" min-width="120">
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="用户名称" prop="username" min-width="100" align="center"/>
+		<el-table-column label="角色名" prop="role_name" min-width="120" align="center">
 			<template #default="scope">
 			  <el-link type="primary" @click='editRole(scope.row)'>{{ scope.row.role_name }}</el-link>
 			</template>
 		</el-table-column>
-		<el-table-column label="邮箱" prop="email" min-width="120"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="180">
+		<el-table-column label="邮箱" prop="email" min-width="120" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="180">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addUser">新增</el-button>
 			</template>

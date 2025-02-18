@@ -10,15 +10,15 @@
 		</el-form-item>
 	  </el-form>
 	  <el-table :data="roles_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="角色名称" prop="name" min-width="100"/>
-		<el-table-column label="关联用户个数" prop="users" min-width="120"/>
-		<el-table-column label="关联权限个数" prop="permissions" min-width="120"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="180">
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="角色名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="关联用户个数" prop="users" min-width="120" align="center"/>
+		<el-table-column label="关联权限个数" prop="permissions" min-width="120" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="180">
 			<template #header>
 			<el-button v-if='permission.has_add_permission' type='primary' @click="addRole">新增</el-button>
 			</template>

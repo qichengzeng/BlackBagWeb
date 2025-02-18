@@ -6,16 +6,16 @@
 	      class="demo-tabs"
 	      @tab-click="handleClick">
 	      <el-tab-pane label="服务列表" name="first">
-			  <el-form :inline="true" :model="serviceSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+			  <el-form :inline="true" :model="serviceSearch" style="min-width: 1200px;" >
 			  		<el-form-item label="服务名称">
-			  			<el-input v-model="serviceSearch.host" placeholder="请输入" clearable/>
+			  			<el-input v-model="serviceSearch.host" placeholder="请输入服务名称" clearable/>
 			  		</el-form-item>
 			  		<el-form-item>
 			  			<el-button type="primary" @click="reset">重置</el-button>
 			  			<el-button type="primary" @click="search">搜索</el-button>
 			  		</el-form-item>
 			  </el-form>
-			  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
+			  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;">
 				  <el-form :model="serviceSave" label-position='right' label-width="70px">
 					<el-form-item label="服务名称">
 						<el-input v-model="serviceSave.name" autocomplete="off" placeholder="请输入"/>
@@ -31,13 +31,13 @@
 				  </template>
 			  </el-dialog>
 			  <el-table :data="service_list.results" class='table'>
-				<el-table-column label="序号" width="70" type="index"/>
-				<el-table-column label="服务名称" prop="name" min-width="70"/>
-				<el-table-column label="创建人" prop="create_by_name"  min-width="50"/>
-				<el-table-column label="更新人" prop="update_by_name"  min-width="50"/>
-				<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-				<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-				<el-table-column align="center" min-width="180">
+				<el-table-column label="序号" width="70" type="index" align="center"/>
+				<el-table-column label="服务名称" prop="name" min-width="100" align="center"/>
+				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+				<el-table-column align="center" width="180">
 					<template #header>
 						<el-button v-if='permission.has_add_permission' type='primary' @click="addService">新增</el-button>
 					</template>
@@ -70,15 +70,15 @@
 	      <el-tab-pane label="服务环境列表" name="second">
 			<el-form :inline="true" :model="envServiceSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 					<el-form-item label="服务域名">
-						<el-input v-model="envServiceSearch.host" placeholder="请输入" clearable/>
+						<el-input v-model="envServiceSearch.host" placeholder="请输入服务域名" clearable/>
 					</el-form-item>
 					<el-form-item label="服务名称">
-						<el-select v-model="envServiceSearch.service" placeholder="请选择" clearable>
+						<el-select v-model="envServiceSearch.service" placeholder="请选择服务名称" clearable>
 							<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 						</el-select>
 					</el-form-item>
 					<el-form-item label="环境名称">
-						<el-select v-model="envServiceSearch.env" placeholder="请选择" clearable>
+						<el-select v-model="envServiceSearch.env" placeholder="请选择环境名称" clearable>
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 						</el-select>
 					</el-form-item>
@@ -87,8 +87,8 @@
 						<el-button type="primary" @click="searchEnv">搜索</el-button>
 					</el-form-item>
 			</el-form>
-			<el-dialog v-model="envEditDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-					  <el-form :model="envServiceSave" label-position='right' label-width="70px">
+			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
+					  <el-form :model="envServiceSave" label-position='top'>
 						<el-form-item label="服务域名">
 							<el-input v-model="envServiceSave.host" autocomplete="off" placeholder="请输入"/>
 						</el-form-item>
@@ -113,15 +113,15 @@
 					  </template>
 			</el-dialog>
 			<el-table :data="envServiceList.results" class='table'>
-					<el-table-column label="序号" width="70" type="index"/>
-					<el-table-column label="域名" prop="host" min-width="100"/>
-					<el-table-column label="所属服务" prop="service_name" min-width="70"/>
-					<el-table-column label="所属环境" prop="env_name" min-width="70"/>
-					<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
-					<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
-					<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-					<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-					<el-table-column align="center" min-width="180">
+					<el-table-column label="序号" width="70" type="index" align="center"/>
+					<el-table-column label="域名" prop="host" min-width="100" align="center"/>
+					<el-table-column label="所属服务" prop="service_name" min-width="70" align="center"/>
+					<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
+					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+					<el-table-column align="center" width="180">
 						<template #header>
 							<el-button type='primary' v-if='permission.has_add_permission' @click="addEnvService">新增</el-button>
 						</template>

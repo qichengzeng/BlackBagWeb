@@ -34,30 +34,30 @@
 		<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-		  <el-form :model="menuSave" label-position='right'>
+	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
+		  <el-form :model="menuSave" label-position='top'>
 			<el-form-item label="菜单名称">
-			  <el-input v-model="menuSave.name" autocomplete="off" placeholder="请输入"/>
+			  <el-input v-model="menuSave.name" autocomplete="off" placeholder="请输入菜单名称"/>
 			</el-form-item>
 		  <el-form-item label="菜单等级">
 			<el-select
 					v-model="menuSave.level"
-					placeholder="请选择"
+					placeholder="请选择菜单等级"
 					clearable
 				  >
 					<el-option v-for="menu_obj in menu_level" :label='menu_obj.name' :value="menu_obj.id" />
 			</el-select>
 		  </el-form-item>
 		  <el-form-item label="菜单图标">
-			<el-input v-model="menuSave.icon" autocomplete="off" placeholder="请输入"/>
+			<el-input v-model="menuSave.icon" autocomplete="off" placeholder="请输入菜单图标"/>
 		  </el-form-item>
 		  <el-form-item label="菜单路径">
-			<el-input v-model="menuSave.path" autocomplete="off" placeholder="请输入"/>
+			<el-input v-model="menuSave.path" autocomplete="off" placeholder="请输入菜单路径"/>
 		  </el-form-item>
 		  <el-form-item label="父菜单名" >
 				<el-select v-if='menuSave.level === 1'
 					v-model="menuSave.parent"
-					placeholder="请选择"
+					placeholder="请选择父菜单名"
 					filterable
 					disabled
 					clearable
@@ -66,7 +66,7 @@
 				</el-select>
 				<el-select v-else
 					v-model="menuSave.parent"
-					placeholder="请选择"
+					placeholder="请选择父菜单名"
 					filterable
 					clearable
 					  >
@@ -85,15 +85,15 @@
 	  </el-dialog>
 	  <el-table :data="menu_list" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="菜单名称" prop="name" min-width="100"/>
-		<el-table-column label="菜单路径" prop="path" min-width="100"/>
-		<el-table-column label="菜单图标" prop="icon" min-width="100"/>
-		<el-table-column label="菜单等级" prop="level" min-width="100" :formatter="formatterLevel"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="180">
+		<el-table-column label="菜单名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="菜单路径" prop="path" min-width="100" align="center"/>
+		<el-table-column label="菜单图标" prop="icon" min-width="100" align="center"/>
+		<el-table-column label="菜单等级" prop="level" min-width="100" :formatter="formatterLevel" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="180">
 			<template #header>
 			<el-button v-if='permission.has_add_permission' type='primary' @click="addMenu">新增</el-button>
 			</template>

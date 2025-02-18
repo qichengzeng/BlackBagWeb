@@ -27,17 +27,17 @@
 	  </el-form>
 	  <el-table :data="api_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="接口名称" prop="name" min-width="100"/>
-		<el-table-column label="请求方法" prop="method" min-width="100"/>
-		<el-table-column label="接口地址" prop="url" min-width="100"/>
-		<el-table-column label="所属服务" prop="service_name" min-width="100"/>
-		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
-		<el-table-column label="平台名称" prop="plant_name" min-width="100"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="180">
+		<el-table-column label="接口名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="请求方法" prop="method" width="80" align="center"/>
+		<el-table-column label="接口地址" prop="url" min-width="100" align="center"/>
+		<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
+		<el-table-column label="模块名称" prop="module_name" min-width="100" align="center"/>
+		<el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="180">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addApi">新增</el-button>
 			</template>

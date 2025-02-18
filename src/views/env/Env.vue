@@ -15,8 +15,8 @@
 	  	  			<el-button type="primary" @click="search">搜索</el-button>
 	  	  		</el-form-item>
 	  	  </el-form>
-	  	  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-	  	  		  <el-form :model="envSave" label-position='right' label-width="70px">
+	  	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
+	  	  		  <el-form :model="envSave" label-position='top'>
 	  	  			<el-form-item label="环境名称">
 	  	  				<el-input v-model="envSave.name" autocomplete="off" placeholder="请输入"/>
 	  	  			</el-form-item>
@@ -85,8 +85,8 @@
 						<el-button type="primary" @click="searchParams">搜索</el-button>
 					</el-form-item>
 			</el-form>
-			<el-dialog v-model="editDialogVisible" :title="params_title" style="width: 400px;" class='dialog'>
-					  <el-form :model="paramsSave" label-position='right' label-width="70px">
+			<el-dialog v-model="editDialogVisible" :title="params_title" width="600" >
+					  <el-form :model="paramsSave" label-position='top'>
 						<el-form-item label="环境名称">
 							<el-select v-model="paramsSave.env" placeholder="请选择">
 								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
