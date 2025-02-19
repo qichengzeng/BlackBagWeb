@@ -83,7 +83,7 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<el-drawer class='step' v-model="editStepDetailVisible" title="测试用例步骤" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
+	<el-drawer class='step' v-model="editStepDetailVisible" :title="`测试用例步骤->${one_step_obj.desc}`" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 		<el-tabs v-model='single_step_tab'> 
 			<el-tab-pane label="步骤局部变量" name="step_params_info" >
 				<CaseParams :tableData='one_step_obj.step_params' :isApi="false" :func_list='func_list'></CaseParams>
@@ -214,7 +214,11 @@
 		   :cell-config="{height: 35}"
 		   :data="case_info.step">
 		     <vxe-column width="70" align="center" drag-sort/>
-		     <vxe-column field="id" title="ID" width="70" align="center"/>
+		     <vxe-column field="step_index" title="序号" width="70" align="center">
+				 <template #default='{ row }'>
+				 	<span>{{ row.step_index + 1}}</span>
+				 </template>
+			 </vxe-column>
 		     <vxe-column field="desc" title="步骤名称" min-width="300" align="center">
 				 <template #default='{ row }'>
 					 <el-link type="primary" @click='editStepTwo(row)'>{{ row.desc }}</el-link>
