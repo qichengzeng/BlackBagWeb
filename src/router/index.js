@@ -211,6 +211,11 @@ const routes = [
 			name: 'FactoryList',
 			component: () => import(/* webpackChunkName: "FactoryList" */ '../views/factory/FactoryList.vue'),
 		},
+		{
+			path: '/factory/list/FactoryCaseEdit',
+			name: 'FactoryCaseEdit',
+			component: () => import(/* webpackChunkName: "FactoryCaseEdit" */ '../views/case/FactoryCaseEdit.vue'),
+		},
 	]
   }
 ]

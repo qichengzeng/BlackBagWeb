@@ -267,8 +267,8 @@ export default {
 	createStep(params){
 		return http_request.post('/test/step/', params)
 	},
-	deleteStep(id){
-		return http_request.delete(`/test/step/${id}/`)
+	deleteStep(id, params){
+		return http_request.delete(`/test/step/${id}/`, params)
 	},
 	// 用例接口
 	getCheck(){
@@ -283,6 +283,12 @@ export default {
 	caseRun(params){
 		return http_request.post('/test/run/', params)
 	},
+	update_is_run(params){
+		return http_request.post('/test/update_is_run/', params)
+	},
+	change_step_index(params){
+		return http_request.post('/test/change_step_index/', params)
+	},
 	getCaseLogs(params){
 		return http_request.get('/test/logs/', {params: params})
 	},
@@ -291,6 +297,9 @@ export default {
 	},
 	getCase(id){
 		return http_request.get(`/test/case/${id}`)
+	},
+	getCaseDetail(id){
+		return http_request.get(`/test/caseDetail/${id}`)
 	},
 	updateCase(id, params){
 		return http_request.put(`/test/case/${id}/`, params)

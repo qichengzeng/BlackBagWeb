@@ -6,6 +6,7 @@
 			         ref="treeRef"
 					 @current-change='currentChange'
 					 :show-line="true"
+					 trigger="node"
 					 :node-config="{isHover: true, isCurrent: true}"
 			         transform
 			         title-field="name"
@@ -16,6 +17,9 @@
 						 <vxe-icon v-if='node.hasOwnProperty("params")' status="primary" name="dot"></vxe-icon>
 						 <vxe-icon v-else status="primary" name="folder"></vxe-icon>
 						 <span>{{ node.name }}</span>
+					 </template>
+					 <template #extra="{ node }">
+					    <vxe-button v-if='node.hasOwnProperty("params")' mode="text" status="success" @click='toFactoryCase(node.id, true)'>查看</vxe-button>
 					 </template>
 			    </vxe-tree>
 		  </el-aside>
@@ -43,17 +47,9 @@
 			  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 			  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 			  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-			  	<el-table-column align="center" width="180">
+			  	<el-table-column align="center" width="100">
 			  		<template #default="scope">
-			  		  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editEnv(scope.row)">编辑</el-button
-			  		  >
-			  		  <el-button v-if="permission.has_delete_permission"
-			  			@click="deleteModule(scope.row.id)"
-			  			size="small"
-			  			type="danger"
-			  		  :icon="Delete"
-			  			>删除</el-button
-			  		  >
+			  		  <el-button v-if="permission.has_edit_permission" size="small" type='primary' @click="toFactoryCase(scope.row.id, false)">查看</el-button>
 			  		</template>
 			  	</el-table-column>
 			    </el-table>
@@ -144,6 +140,14 @@ export default{
 	},
 	methods:{
 		...mapActions(['getRolePermission']),
+		toFactoryCase(id, need_split){
+			if (need_split){
+				const case_id = id.split('_')[1]
+				this.$router.push({path: '/factory/list/FactoryCaseEdit', query: {id: case_id}})
+			}else{
+				this.$router.push({path: '/factory/list/FactoryCaseEdit', query: {id: id}})
+			}
+		},
 		handleCurrentChange(){
 			this.getCases()
 		},

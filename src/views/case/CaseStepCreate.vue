@@ -85,10 +85,10 @@
 	</el-dialog>
 	<el-drawer class='step' v-model="editStepDetailVisible" title="测试用例步骤" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 		<el-tabs v-model='single_step_tab'> 
-			<el-tab-pane label="步骤局部变量" name="step_params_info">
+			<el-tab-pane label="步骤局部变量" name="step_params_info" >
 				<CaseParams :tableData='one_step_obj.step_params' :isApi="false" :func_list='func_list'></CaseParams>
 			</el-tab-pane>
-			<el-tab-pane label="步骤基础信息" name='step_base_info'>
+			<el-tab-pane label="步骤基础信息" name='step_base_info' >
 				<el-form :inline="false">
 					<el-row :gutter="20">
 						<el-col :span="10">
@@ -138,13 +138,13 @@
 					</el-row>
 				</el-form>
 				<el-tabs v-model='one_step_obj.step_active_tab'>
-					<el-tab-pane v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
+					<el-tab-pane  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
 						<Header :tableData='one_step_obj.api_headers' :isApi="false" :func_list='func_list'></Header>
 					</el-tab-pane>
-					<el-tab-pane v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Params" name='params' >
+					<el-tab-pane  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Params" name='params' >
 						<Params :tableData='one_step_obj.api_params' :isApi="false" :func_list='func_list'></Params>
 					</el-tab-pane>
-					<el-tab-pane label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+					<el-tab-pane  label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 							<el-select v-model="one_step_obj.api_json_type" style='width: 200px;'>
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
@@ -152,7 +152,7 @@
 						</el-form-item>
 						<Json :tableData='one_step_obj.api_json' :isApi="false" :func_list='func_list'></Json>
 					</el-tab-pane>
-					<el-tab-pane label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+					<el-tab-pane  label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 							<el-select v-model="one_step_obj.api_data_type" style='width: 200px;'>
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
@@ -160,7 +160,7 @@
 						</el-form-item>
 						<Json :tableData='one_step_obj.api_data' :isApi="false" :func_list='func_list'></Json>
 					</el-tab-pane>
-					<el-tab-pane label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
+					<el-tab-pane  label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 							<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
@@ -170,7 +170,7 @@
 					</el-tab-pane>
 				</el-tabs>
 			</el-tab-pane>
-			<el-tab-pane label="步骤执行条件设置" name='Condition'>
+			<el-tab-pane label="步骤执行条件设置" name='Condition' >
 				<el-tabs :tab-position="position" v-model='condition_tab'>
 					<el-tab-pane name='If' label="执行条件(If)" >
 						<IfRun :tableData='one_step_obj.run_params' :func_list='func_list' :method='method'></IfRun>
@@ -183,7 +183,7 @@
 					</el-tab-pane>
 				</el-tabs>
 			</el-tab-pane>
-			<el-tab-pane name='check' label="步骤断言设置">
+			<el-tab-pane name='check' label="步骤断言设置" > 
 				<Check :tableData='one_step_obj.check' :func_list='func_list' :method='method'></Check>
 			</el-tab-pane>
 		</el-tabs>
