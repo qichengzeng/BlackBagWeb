@@ -2,7 +2,7 @@
 	<div class="python">
 	  <el-form :inline="true" :model="pythonSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="函数名称">
-			<el-input v-model="pythonSearch.name" placeholder="请输入" clearable/>
+			<el-input v-model="pythonSearch.name" placeholder="请输入函数名称" clearable/>
 		</el-form-item>
 		<el-form-item label="所属平台" style="margin-right: 0px;">
 		</el-form-item>
@@ -12,25 +12,36 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-drawer v-model="editDrawerVisible" :title="title" :direction="direction" :show-close='false' :size="900">
+	  <el-dialog v-model="editDrawerVisible" :title="title" :show-close='false' width='800' style="height: 800px">
 		  <el-form :model="PythonSave" label-position='top' label-width="70px">
+			  <el-form-item label="函数名称">
+			  	<el-input v-model="PythonSave.name" autocomplete="off" placeholder="请输入函数名称"/>
+			  </el-form-item>
+			  <el-form-item label="函数说明">
+			  	<el-input v-model="PythonSave.desc" autocomplete="off"  :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入函数说明"/>
+			  </el-form-item>
 			  <el-form-item label="所属模块">
 			  	<el-cascader collapse-tags v-model='PythonSave.module' :options="plant_module_list" :props="editProps" clearable style="width: 100%;"/>
 			  </el-form-item>
-			<el-form-item label="函数名称">
-				<el-input v-model="PythonSave.name" autocomplete="off" placeholder="函数名称请与函数方法里的函数名保持一致"/>
-			</el-form-item>
-			<el-form-item label="函数体">
-				<ul>
-					<li>导入Python自带模块必须在函数内部导入</li>
-					<li>param_obj和log_obj必须是函数最后两个参数且顺序不可颠倒，调用的时候这两个参数不用传递</li>
-					<li>param_obj可以通过setattr(param_obj, name, value)来设置变量</li>
-					<li>log_obj可以通过log_obj.result=1 来设置用例状态，1:成功 2:失败 3:错误</li>
-					<li>log_obj可以通过log_obj.logs.append(formatter_log('error/warning/error/failed/success', msg))来追加用例的日志记录</li>
-					<li></li>
-				</ul>
-			</el-form-item>
-			<BodyEdit v-model='PythonSave.script' lang='python'></BodyEdit>
+			  <el-form-item label="模块导入">
+			  </el-form-item>
+			  <BodyEdit v-model='PythonSave.package' lang='python' height="60px"></BodyEdit>
+			  <br>
+			  <span>函数体</span>
+			  <el-tooltip placement="right" effect="light">
+			    <template #content>
+			  		<ul>
+						<li>导入Python自带模块必须在函数内部导入</li>
+						<li>param_obj和log_obj必须是函数最后两个参数且顺序不可颠倒，调用的时候这两个参数不用传递</li>
+						<li>param_obj可以通过setattr(param_obj, name, value)来设置变量</li>
+						<li>log_obj可以通过log_obj.result=1 来设置用例状态，1:成功 2:失败 3:错误</li>
+						<li>log_obj可以通过log_obj.logs.append(formatter_log('error/warning/error/failed/success', msg))来追加用例的日志记录</li>
+			  		</ul>
+			  	</template>
+			       <el-icon color='green' style="margin-bottom: 20px;"><InfoFilled /></el-icon>
+			  </el-tooltip>
+			  <br>
+			  <BodyEdit v-model='PythonSave.script' lang='python' height="250px"></BodyEdit>
 		  </el-form>
 		  <template #footer>
 			<span class="dialog-footer">
@@ -40,17 +51,18 @@
 			  </el-button>
 			</span>
 		  </template>
-	  </el-drawer>
+	  </el-dialog>
 	  <el-table :data="page_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="函数名称" prop="name" min-width="100"/>
-		<el-table-column label="平台名称" prop="plant_name" min-width="100"/>
-		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="180">
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="函数名称" prop="name" width="150" align="center"/>
+		<el-table-column label="函数描述" prop="desc" min-width="100" align="center"/>
+		<el-table-column label="平台名称" prop="plant_name" width="150"align="center"/>
+		<el-table-column label="模块名称" prop="module_name" width="150"  align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="180">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addPython">新增</el-button>
 			</template>
@@ -117,12 +129,12 @@ export default{
 				project: '',
 				plant_module: [],
 			},
-			page_size_params: {
-				page: 1,
+			page_size_params: {
+				page: 1,
 				size: 10,
 			},
 			count: 1,
-			title: '新增页面',
+			title: 'python函数',
 			isAdd: true,
 			editDrawerVisible: false,
 			page_list: [],
@@ -130,7 +142,9 @@ export default{
 			ViewVisible: false,
 			PythonSave:{
 				project: '',
-				name: '',
+				name: '',//函数名称
+				desc: '',//函数说明
+				package: 'import random',//python导入模块
 				module: '',
 				script: 'def functionName(param_obj, log_obj):\n    pass'
 			},
@@ -167,12 +181,10 @@ export default{
 		},
 		editPython(row_data){
 			this.isAdd = false
-			this.title = '编辑Python脚本'
 			this.getPython(row_data.id)
 			this.editDrawerVisible = true
 		},
 		addPython(){
-			this.title = '新增Python脚本'
 			this.editDrawerVisible = true
 			this.isAdd = true
 		},
