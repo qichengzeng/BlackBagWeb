@@ -19,6 +19,9 @@
 	<el-dialog v-model="chooseApiVisible" title="请选择接口" width='1300' :show-close='show_close' :z-index='9998'>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
 	</el-dialog>
+	<el-dialog v-model="chooseStepVisible" title="请选择步骤" width='1300' :show-close='show_close' :z-index='9998'>
+	    <ApiList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setApiData='setApiData'></ApiList>
+	</el-dialog>
 	<el-drawer v-model="lookLogVisible" title="测试历史" direction="rtl" :show-close='false' :size="1400">
 		<div>
 			<div style="margin-left: 45px; margin-bottom: 25px">
@@ -302,6 +305,7 @@ export default{
 			//用来存放系统函数
 			func_list: [],
 			chooseApiVisible: false,
+			chooseStepVisible: false,
 			loadApiVisible: false,
 			loadResponseIndex: '',
 			loadTypeList: [],
@@ -313,6 +317,7 @@ export default{
 			lookLogVisible: false,
 			single_step_tab: 'step_base_info',
 			condition_tab: 'If',
+			one_step_obj_tmp: {},
 			one_step_obj: {
 				id: 0,
 				step_index: '',
@@ -401,6 +406,7 @@ export default{
 		},
 		addStep(){
 			this.editStepDetailVisible = true
+			this.one_step_obj = {...this.one_step_obj_tmp}
 		},
 		loadApi(){
 			if (this.loadTypeList.includes('Headers')){
@@ -674,6 +680,7 @@ export default{
 		},
 	},
 	created(){
+		this.one_step_obj_tmp = {...this.one_step_obj}
 		this.getServices()
 		this.getfuncs()
 		this.getCase()
