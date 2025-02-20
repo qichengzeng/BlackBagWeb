@@ -140,6 +140,7 @@ export default{
 			page_list: [],
 			plant_module_list: [],
 			ViewVisible: false,
+			PythonSaveTmp: {},
 			PythonSave:{
 				project: '',
 				name: '',//函数名称
@@ -185,6 +186,7 @@ export default{
 			this.editDrawerVisible = true
 		},
 		addPython(){
+			this.PythonSave = {...this.PythonSaveTmp}
 			this.editDrawerVisible = true
 			this.isAdd = true
 		},
@@ -239,11 +241,13 @@ export default{
 		},
 	},
 	created() {
+		this.PythonSaveTmp = JSON.parse(JSON.stringify(this.PythonSave))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
 		this.getPlantModule()
 		this.getPythons()
+		
 		
 	}
 }
