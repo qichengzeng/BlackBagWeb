@@ -33,9 +33,12 @@
 			  		<ul>
 						<li>函数入参必须标注参数类型，ps：max_value: int</li>
 						<li>函数体中的函数名必须和函数名称保持一致</li>
-						<li>param_obj可以通过setattr(param_obj, name, value)来设置变量</li>
-						<li>log_obj可以通过log_obj.result=1 来设置用例状态，1:成功 2:失败 3:错误</li>
-						<li>log_obj可以通过log_obj.logs.append(formatter_log('error/warning/error/failed/success', msg))来追加用例的日志记录</li>
+						<li>设置用例执行结果->case_logs_obj.result = x 来，x=1->成功 x=2->失败 x=3->错误</li>
+						<li>追加用例INFO或ERROR执行日志->case_logs_obj.logs[-1].append({'title': formatter_log('INFO/ERROR', '这里输入日志标题'), 'value': '这里输入日志内容'})</li>
+						<li>获取用例环境变量->case_params.envParams[这里输入key]</li>
+						<li>获取用例全局变量->case_params.caseParams[这里输入key]</li>
+						<li>获取第一个测试步骤API的返回体->case_params.stepResponse[0].apiResponseBody</li>
+						<li>步骤的其他字段返回->apiUrl/apiMethod/apiRequestHeaders/apiRequestParams/apiRequestBody/apiStatusCode/apiResponseHeaders/apiResponseCookies</li>
 			  		</ul>
 			  	</template>
 			       <el-icon color='green' style="margin-bottom: 20px;"><InfoFilled /></el-icon>

@@ -25,7 +25,9 @@
 							   <el-collapse v-model="stepActive" accordion>
 							        <el-collapse-item :name='step_index'>
 									   <template #title>
-										   <el-text type="success"> 【step{{ step_index + 1 }}】</el-text>
+										   <el-text v-if='step_index===0' type="success"> 【env】</el-text>
+										   <el-text v-if='step_index===1' type="success"> 【case】</el-text>
+										   <el-text v-if='step_index > 1' type="success"> 【step{{ step_index - 1 }}】</el-text>
 									   </template>
 									   <template v-for="(log_info, log_index) in step_log" :key='log_index'>
 										   <el-collapse v-model="logActive" accordion>

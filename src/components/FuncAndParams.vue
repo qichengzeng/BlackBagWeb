@@ -14,7 +14,7 @@
 	</el-input>
 	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' >
 		<el-row style='background-color: white;'>
-		   <el-col :span="12">
+		   <el-col :span="10">
 			   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">
 			   	<el-table-column label="参数名" prop="type" align="center" min-width="150px">
 			   		<template #default="scope">
@@ -42,7 +42,7 @@
 			   </el-table>
 		   </el-col>
 		   <el-col :span='1'></el-col>
-		   <el-col :span='11' style='margin-top: 10px;'>
+		   <el-col :span='13' style='margin-top: 10px;'>
 				<el-row>
 					<el-col :span='18'>
 						<el-cascader :teleported='false' @change="actionChange()" collapse-tags v-model='this.func_values' :options="func_list" :props="editProps" filterable placeholder="请选择函数类型" style="width: 400px;"/>
