@@ -15,7 +15,7 @@
 	  <el-dialog v-model="editDrawerVisible" :title="title" :show-close='false' width='800' style="height: 800px">
 		  <el-form :model="PythonSave" label-position='top' label-width="70px">
 			  <el-form-item label="函数名称">
-			  	<el-input v-model="PythonSave.name" autocomplete="off" placeholder="请输入函数名称"/>
+			  	<el-input v-model="PythonSave.name" autocomplete="off" placeholder="请输入函数名称(函数名称请和函数体函数名保持一致)"/>
 			  </el-form-item>
 			  <el-form-item label="函数说明">
 			  	<el-input v-model="PythonSave.desc" autocomplete="off"  :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入函数说明"/>
@@ -31,7 +31,7 @@
 			  <el-tooltip placement="right" effect="light">
 			    <template #content>
 			  		<ul>
-						<li>导入Python自带模块必须在函数内部导入</li>
+						<li>函数入参必须标注参数类型，ps：max_value: int</li>
 						<li>param_obj和log_obj必须是函数最后两个参数且顺序不可颠倒，调用的时候这两个参数不用传递</li>
 						<li>param_obj可以通过setattr(param_obj, name, value)来设置变量</li>
 						<li>log_obj可以通过log_obj.result=1 来设置用例状态，1:成功 2:失败 3:错误</li>
@@ -147,7 +147,7 @@ export default{
 				desc: '',//函数说明
 				package: 'import random',//python导入模块
 				module: '',
-				script: 'def functionName(param_obj, log_obj):\n    pass'
+				script: 'def functionName(max_value: int):\n    pass'
 			},
 			role_names: [],
 		}

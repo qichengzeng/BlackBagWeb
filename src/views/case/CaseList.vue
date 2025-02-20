@@ -63,7 +63,10 @@
 		<el-table-column label="ID" width="70" type="index" align="center"/>
 		<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 			<template #default='scope'>
-				<el-link type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
+				<el-tooltip effect="dark" :content="scope.row.name" placement="top-start">
+					<el-link v-if='scope.row.name.length <= 10' type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
+					<el-link else type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name.slice(0, 10) }}...</el-link>
+				</el-tooltip>
 			</template>
 		</el-table-column>
 		<el-table-column label="用例类型" prop="type_name" width="100" align="center"/>

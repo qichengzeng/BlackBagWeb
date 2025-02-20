@@ -24,7 +24,14 @@
 				  <el-tag v-if='scope.row.type ===4' effect="dark" type="warning" round>UserCustomizeScript</el-tag>
 		      </template>
 		</el-table-column>
-		<el-table-column label="步骤名称" prop="desc" min-width="300" align="center"/>
+		<el-table-column label="步骤名称" prop="desc" min-width="300" align="center">
+			<template #default='scope'>
+				<el-tooltip effect="dark" :content="scope.row.desc" placement="top-start">
+					<span v-if='scope.row.desc.length <= 25'>{{ scope.row.desc }}</span>
+					<span else >{{ scope.row.desc.slice(0, 25) }}...</span>
+				</el-tooltip>
+			</template>
+		</el-table-column>
 		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center">
 			<template #default="scope">
 				 <el-tooltip  placement="bottom" effect='light'>

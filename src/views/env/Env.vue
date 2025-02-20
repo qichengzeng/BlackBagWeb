@@ -99,7 +99,7 @@
 							<el-input v-model="paramsSave.value" autocomplete="off" placeholder="请输入"/>
 						</el-form-item>
 						<el-form-item label="备注">
-							<el-input v-model="paramsSave.remark" autocomplete="off" placeholder="请输入"/>
+							<el-input v-model="paramsSave.remark" autocomplete="off"  :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入备注说明"/>
 						</el-form-item>
 					  </el-form>
 					  <template #footer>

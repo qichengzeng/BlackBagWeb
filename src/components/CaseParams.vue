@@ -20,7 +20,7 @@
 		  :row-config="{drag: true, keyField: 'id'}"
           show-overflow
           :data="tableData">
-          <vxe-column field="name" title="参数名称" min-width="300" tree-node align="right" >
+          <vxe-column field="name" title="参数名称" min-width="300">
             <template #default="{ row }">
                <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>

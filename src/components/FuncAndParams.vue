@@ -12,9 +12,9 @@
 			  </el-dropdown>
 	   </template>
 	</el-input>
-	<el-dialog v-model="funcVisible" title="动态数据设置" width="1100"  :close-on-click-modal='false' :show-close='show_close' >
+	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' >
 		<el-row style='background-color: white;'>
-		   <el-col :span="14">
+		   <el-col :span="12">
 			   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">
 			   	<el-table-column label="参数名" prop="type" align="center" min-width="150px">
 			   		<template #default="scope">
@@ -42,10 +42,10 @@
 			   </el-table>
 		   </el-col>
 		   <el-col :span='1'></el-col>
-		   <el-col :span='9' style='margin-top: 10px;'>
+		   <el-col :span='11' style='margin-top: 10px;'>
 				<el-row>
 					<el-col :span='18'>
-						<el-cascader :teleported='false' @change="actionChange()" collapse-tags v-model='this.func_values' :options="func_list" :props="editProps" filterable placeholder="请选择函数类型" style="width: 300px;"/>
+						<el-cascader :teleported='false' @change="actionChange()" collapse-tags v-model='this.func_values' :options="func_list" :props="editProps" filterable placeholder="请选择函数类型" style="width: 400px;"/>
 					</el-col>
 					<el-col :span='6'>
 						<el-button  type='primary' @click="singleRunFunction()" style='margin-left: 20px;'>运行</el-button>
@@ -54,11 +54,17 @@
 				<el-row style='background-color: white;'>
 					<el-col :span=24>
 						<el-collapse v-model="activeNames" style="margin-top: 15px;">
-						      <el-collapse-item title="函数说明" name="1">
-								<div>{{ func_desc }}</div>
+							  <el-collapse-item title="函数说明" name="0" v-if='func_values[0] === this.StepType.UserCustomizeFunction'>
+								 <BodyEdit v-model='func_desc' lang='text' height="60px"></BodyEdit>
+							  </el-collapse-item>
+							  <el-collapse-item title="导入模块" name="3" v-if='func_values[0] === this.StepType.UserCustomizeFunction'>
+							  		<BodyEdit v-model='func_package' lang='python' height="60px"></BodyEdit>
+							  </el-collapse-item>
+						      <el-collapse-item title="函数体" name="1">
+								<BodyEdit v-model='func_script' lang='python' height="150px"></BodyEdit>
 						      </el-collapse-item>
 							  <el-collapse-item title="函数运行结果" name="2">
-								  <div>{{ func_run_result }}</div>
+								  <BodyEdit v-model='func_run_result' lang='text' height="60px"></BodyEdit>
 							  </el-collapse-item>
 						</el-collapse>
 					</el-col>
@@ -79,10 +85,14 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {Menu} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
+import BodyEdit from './BodyEdit.vue'
 
 export default{
 	computed:{
 		...mapState(['projectInfo']),
+	},
+	components:{
+		BodyEdit
 	},
 	emits: ['update:value'],
 	props: {
@@ -104,6 +114,7 @@ export default{
 	data() {
 		return {
 			localValue: this.value,
+			activeNames: '1',
 			StepType:{
 				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
@@ -122,8 +133,11 @@ export default{
 			funcVisible: false,
 			// func_list: [],
 			func_values: [],
+			func_script: "",
 			func_desc: "",
+			func_package: '',
 			func_params: [],
+			func_name: '',
 			func_run_result: '',
 			type_list: ['Str', 'Int', 'Float', "Dict", "List", 'Bool'],
 		}
@@ -158,6 +172,15 @@ export default{
 		},
 		insertDynamicResult(){
 			if (this.func_values.length !==0){
+				for (const key in this.func_params) {
+				   if (this.func_params[key].value === null){
+					   ElMessage({
+					     type: 'error',
+					     message: '请先填写函数入参值',
+					   })
+					   return
+					}
+				}
 				let paramsKeyParts = [];
 				for (let param of this.func_params) {
 				  let formattedParam;
@@ -184,7 +207,12 @@ export default{
 				  paramsKeyParts.push(formattedParam);
 				}
 				const params_key = paramsKeyParts.join(',');
-				const function_name = this.func_values[this.func_values.length - 1]
+				let function_name
+				if (this.func_values[0] === this.StepType.PlatformSystemFunction){
+					function_name = this.func_values[this.func_values.length - 1]
+				}else{
+					function_name = this.func_name
+				}
 				if(params_key === ''){
 					this.localValue = `f{${function_name}}`
 					this.$emit('update:value', `f{${function_name}}`);
@@ -202,26 +230,57 @@ export default{
 			
 		},
 		actionChange(){
+			this.func_run_result = ''
 			const step_type = this.func_values[0]
-			const function_name = this.func_values[this.func_values.length - 1]
+			const keyword = this.func_values[this.func_values.length - 1]
 			if (step_type === this.StepType.PlatformSystemFunction){
-				this.getSystemFunctionDoc(function_name)
+				this.getSystemFunctionDoc(keyword)
+			}else{
+				this.getPython(keyword)
 			}
 		},
 		async getSystemFunctionDoc(step_key){
 			const response = await this.$api.getSystemFunctionDoc({step_key: step_key, docs_type: true})
 			if (response.status === 200){
-				this.func_desc = response.data.result.doc
+				this.func_script = response.data.result.doc
+				this.func_params = response.data.result.params
+			}
+		},
+		async getPython(id){
+			const response = await this.$api.getPython(id)
+			if (response.status === 200){
+				this.func_script = response.data.result.script
+				this.func_desc = response.data.result.desc
+				this.func_package = response.data.result.package
+				this.func_name =  response.data.result.name
 				this.func_params = response.data.result.params
 			}
 		},
 		async singleRunFunction(){
 			if (this.func_values.length !==0){
-				const function_name = this.func_values[this.func_values.length - 1]
-				const response = await this.$api.singleRunFunction({function_name: function_name, params: this.func_params})
-				if (response.status === 200){
-					this.func_run_result = response.data.result.result
+				const func_type = this.func_values[0]
+				const keyword = this.func_values[this.func_values.length - 1]
+				if (func_type === this.StepType.PlatformSystemFunction){
+					const response = await this.$api.singleRunFunction({function_name: keyword, params: this.func_params})
+					if (response.status === 200){
+						this.func_run_result = response.data.result.result.toString()
+					}
+				}else{
+					for (const key in this.func_params) {
+					   if (this.func_params[key].value === null){
+						   ElMessage({
+						     type: 'error',
+						     message: '请先填写函数入参值',
+						   })
+						   return
+						}
+					}
+					const response = await this.$api.singleRunUserFunction({function_name: keyword, params: this.func_params})
+					if (response.status === 200){
+						this.func_run_result = response.data.result.result.toString()
+					}
 				}
+				this.activeNames = '2'
 			}else{
 				ElMessage({
 				  type: 'error',
