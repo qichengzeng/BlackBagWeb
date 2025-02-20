@@ -32,7 +32,7 @@
 			    <template #content>
 			  		<ul>
 						<li>函数入参必须标注参数类型，ps：max_value: int</li>
-						<li>param_obj和log_obj必须是函数最后两个参数且顺序不可颠倒，调用的时候这两个参数不用传递</li>
+						<li>函数体中的函数名必须和函数名称保持一致</li>
 						<li>param_obj可以通过setattr(param_obj, name, value)来设置变量</li>
 						<li>log_obj可以通过log_obj.result=1 来设置用例状态，1:成功 2:失败 3:错误</li>
 						<li>log_obj可以通过log_obj.logs.append(formatter_log('error/warning/error/failed/success', msg))来追加用例的日志记录</li>

@@ -89,17 +89,28 @@
 </template>
 
 <script>
+import {VAceEditor} from 'vue3-ace-editor';
+import 'ace-builds/src-noconflict/snippets/json';
+import 'ace-builds/src-noconflict/mode-json';
+import 'ace-builds/src-noconflict/snippets/python';
+import 'ace-builds/src-noconflict/mode-python';
+import 'ace-builds/src-noconflict/theme-chrome';
+import 'ace-builds/src-noconflict/theme-monokai';
+import 'ace-builds/src-noconflict/ext-language_tools';
+import ace from 'ace-builds';
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {v4 as uuidv4} from 'uuid'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import FuncAndParams from './FuncAndParams.vue'
 import { Delete, Plus, EditPen, CopyDocument, Menu, UploadFilled} from '@element-plus/icons-vue'
+ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 export default {
   computed:{
   	...mapState(['projectInfo']),
   },
   components: {
   	FuncAndParams,
+	VAceEditor
   },
   props: {
   	'tableData': {
