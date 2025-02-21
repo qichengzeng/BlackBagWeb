@@ -22,19 +22,20 @@
 	<el-dialog v-model="chooseStepVisible" title="请选择步骤" width='1300' :show-close='show_close' :z-index='9998'>
 	    <ApiList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setApiData='setApiData'></ApiList>
 	</el-dialog>
-	<el-drawer v-model="lookLogVisible" title="测试历史" direction="rtl" :show-close='false' :size="1400">
+	<el-drawer v-model="lookLogVisible"  direction="rtl" :show-close='false' :size="1400">
+		<template #header="{ close, titleId, titleClass }">
+			  <h4>测试历史</h4>
+		      <el-text style="margin-left: 50px;">总执行次数 : {{ case_info.all_run_times }}</el-text>
+		      <el-text style="margin-left: 20px;" type="success">执行成功次数 : {{ case_info.all_success_times }}</el-text>
+		      <el-text style="margin-left: 20px;" type="danger">执行失败数 : {{ case_info.all_fail_times }}</el-text>
+		      <el-text style="margin-right: 20px; margin-left: 20px;" type="danger">执行错误数 : {{ case_info.all_error_times }}</el-text>
+			  <el-select v-model="run_result" placeholder="请选择执行结果" @change='resultChange' clearable style="width: 160px;">
+			  	<el-option label='成功' :value="1" />
+				<el-option label='失败' :value="2" />
+				<el-option label='错误' :value="3" />
+			  </el-select>
+		</template>
 		<div>
-			<div style="margin-left: 45px; margin-bottom: 25px">
-				<el-pagination
-				  v-model:current-page="page_size_params.page"
-				  v-model:page-size="page_size_params.size"
-				  :page-sizes="[3, 6, 9, 12]"
-				  layout="total, sizes, prev, pager, next, jumper"
-				  :total="case_logs.count"
-				  @size-change="handleSizeChange"
-				  @current-change="handleCurrentChange"
-				/>
-			</div>
 			<el-timeline v-for="(case_log, case_index) in case_logs.results" :key='case_log.id'>
 			    <el-timeline-item center :timestamp="case_log.create_time" placement="top">
 					<el-collapse v-model="caseActive" accordion>
@@ -70,6 +71,17 @@
 					</el-collapse>
 			    </el-timeline-item>
 			</el-timeline>
+			<div style="margin-left: 45px; margin-bottom: 25px; float: right;">
+				<el-pagination
+				  v-model:current-page="page_size_params.page"
+				  v-model:page-size="page_size_params.size"
+				  :page-sizes="[1, 3, 6, 9, 12]"
+				  layout="total, sizes, prev, pager, next, jumper"
+				  :total="case_logs.count"
+				  @size-change="handleSizeChange"
+				  @current-change="handleCurrentChange"
+				/>
+			</div>
 		</div>
 	</el-drawer>
 	<el-dialog v-model="editParamsVisible" title="设置用例变量" width="1100" :show-close='false'>
@@ -305,6 +317,7 @@ export default{
 				env_id: '',
 				case_id: '',
 			},
+			run_result: '',
 			apiData: '',
 			josn_root_type: ['object', 'array'],
 			//用来存放系统函数
@@ -360,7 +373,7 @@ export default{
 			},
 			page_size_params: {
 				page: 1,
-				size: 3,
+				size: 1,
 			},
 			method: [],
 			case_logs: {},
@@ -393,6 +406,15 @@ export default{
 		...mapState(['projectInfo', 'env_id']),
 	},
 	methods: {
+		resultChange(){
+			this.getCaseLogs()
+		},
+		handleCurrentChange(){
+			this.getCaseLogs()
+		},
+		handleSizeChange(){
+			this.getCaseLogs()
+		},
 		editStepParams(row){
 			this.editStepParamsVisible = true
 			this.stepRowInfo = {...row}
@@ -491,7 +513,7 @@ export default{
 			this.getCaseLogs()
 		},
 		async getCaseLogs(){
-			const query_data  = {case: this.$route.query.id}
+			const query_data  = {case: this.$route.query.id, is_data_factory: false, result: this.run_result}
 			const response = await this.$api.getCaseLogs(Object.assign(query_data, this.page_size_params))
 			if (response.status === 200){
 				this.case_logs = {...response.data}
@@ -705,7 +727,7 @@ export default{
 	.step_list {
 		clear: both;
 	}
-	.action .action_btn{
+	.action_btn{
 		float: right;
 		margin: 10px;
 	}

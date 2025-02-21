@@ -12,7 +12,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-dialog v-model="editDrawerVisible" :title="title" :show-close='false' width='800' style="height: 800px">
+	  <el-dialog v-model="editDrawerVisible" :title="title" :show-close='false' width='800' style="height: 830px">
 		  <el-form :model="PythonSave" label-position='top' label-width="70px">
 			  <el-form-item label="函数名称">
 			  	<el-input v-model="PythonSave.name" autocomplete="off" placeholder="请输入函数名称(函数名称请和函数体函数名保持一致)"/>
@@ -23,27 +23,26 @@
 			  <el-form-item label="所属模块">
 			  	<el-cascader collapse-tags v-model='PythonSave.module' :options="plant_module_list" :props="editProps" clearable style="width: 100%;"/>
 			  </el-form-item>
-			  <el-form-item label="模块导入">
-			  </el-form-item>
+			  <div style="margin-bottom: 10px;"><span>模块导入</span></div>
 			  <BodyEdit v-model='PythonSave.package' lang='python' height="60px"></BodyEdit>
-			  <br>
-			  <span>函数体</span>
-			  <el-tooltip placement="right" effect="light">
-			    <template #content>
-			  		<ul>
-						<li>函数入参必须标注参数类型，ps：max_value: int</li>
-						<li>函数体中的函数名必须和函数名称保持一致</li>
-						<li>设置用例执行结果->case_logs_obj.result = x 来，x=1->成功 x=2->失败 x=3->错误</li>
-						<li>追加用例INFO或ERROR执行日志->case_logs_obj.logs[-1].append({'title': formatter_log('INFO/ERROR', '这里输入日志标题'), 'value': '这里输入日志内容'})</li>
-						<li>获取用例环境变量->case_params.envParams[这里输入key]</li>
-						<li>获取用例全局变量->case_params.caseParams[这里输入key]</li>
-						<li>获取第一个测试步骤API的返回体->case_params.stepResponse[0].apiResponseBody</li>
-						<li>步骤的其他字段返回->apiUrl/apiMethod/apiRequestHeaders/apiRequestParams/apiRequestBody/apiStatusCode/apiResponseHeaders/apiResponseCookies</li>
-			  		</ul>
-			  	</template>
-			       <el-icon color='green' style="margin-bottom: 20px;"><InfoFilled /></el-icon>
-			  </el-tooltip>
-			  <br>
+			  <div style="margin-bottom: 10px; margin-top: 10px;">
+				  <span>函数体</span>
+				  <el-tooltip placement="right" effect="light">
+				    <template #content>
+				  		<ul>
+							<li>函数入参必须标注参数类型，ps：max_value: int</li>
+							<li>函数体中的函数名必须和函数名称保持一致</li>
+							<li>设置用例执行结果->case.result = x 来，x=1->成功 x=2->失败 x=3->错误</li>
+							<li>追加用例INFO或ERROR执行日志->case_log.append({'title': formatter_log('INFO/ERROR', '这里输入日志标题'), 'value': '这里输入日志内容'})</li>
+							<li>获取用例环境变量->case_params.envParams[这里输入key]</li>
+							<li>获取用例全局变量->case_params.caseParams[这里输入key]</li>
+							<li>获取第一个测试步骤API的返回体->case_params.stepResponse[0].apiResponseBody</li>
+							<li>步骤的其他字段返回->apiUrl/apiMethod/apiRequestHeaders/apiRequestParams/apiRequestBody/apiStatusCode/apiResponseHeaders/apiResponseCookies</li>
+				  		</ul>
+				  	</template>
+				       <el-icon color='green' style="margin-bottom: 10px;"><InfoFilled /></el-icon>
+				  </el-tooltip>
+			  </div>
 			  <BodyEdit v-model='PythonSave.script' lang='python' height="250px"></BodyEdit>
 		  </el-form>
 		  <template #footer>

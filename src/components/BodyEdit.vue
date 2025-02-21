@@ -1,9 +1,45 @@
  <template>
-	<v-ace-editor :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' theme='chrome' :style="{height: height}"/>
-	<el-button type="primary" size="small" @click='formatJson' v-if="lang === 'json'">JSON格式化</el-button>
-	<el-button type="primary" size="small" @click='expressJson' v-if="lang === 'json'">JSON压缩</el-button>
-	<el-button type="primary" size="small" @click='loadBody' v-if="lang === 'json' &&  isShowLoadBtn">从接口加载</el-button>
-
+	 <hr>
+	<div style="margin-left: 10px;">
+		<el-tooltip content="复制">
+			<el-icon :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="copy">
+				<CopyDocument />
+			</el-icon>
+		</el-tooltip>
+		<el-tooltip content="格式化">
+			<el-icon v-if='lang === "json"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="formatJson">
+				<Switch />
+			</el-icon>
+		</el-tooltip>
+		<el-tooltip content="设置用例结果">
+			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="setResult">
+				<Printer />
+			</el-icon>
+		</el-tooltip>
+		<el-tooltip content="追加用例日志">
+			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="pushLog">
+				<Printer />
+			</el-icon>
+		</el-tooltip>
+		<el-tooltip content="获取用例环境变量">
+			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="get_env_params">
+				<Printer />
+			</el-icon>
+		</el-tooltip>
+		<el-tooltip content="获取用例变量">
+			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="get_case_params">
+				<Printer />
+			</el-icon>
+		</el-tooltip>
+		<el-tooltip content="获取步骤变量">
+			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="get_step_params">
+				<Printer />
+			</el-icon>
+		</el-tooltip>
+	</div>
+	<div>
+		<v-ace-editor :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' theme='chrome' :style="{height: height}"/>
+	</div>
 </template>
  
 
@@ -17,31 +53,84 @@ import 'ace-builds/src-noconflict/mode-python';
 import 'ace-builds/src-noconflict/theme-chrome';
 import 'ace-builds/src-noconflict/theme-monokai';
 import 'ace-builds/src-noconflict/ext-language_tools';
+import { VxeUI } from 'vxe-pc-ui';
 import ace from 'ace-builds';
+import { View, Switch, Plus, Printer, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
 export default{
+	setup() {
+		return {
+			Switch,
+			Plus,
+			View,
+			Printer,
+			Connection,
+			Top,
+			Bottom,
+			CopyDocument,
+			UploadFilled,
+			Setting,
+			Loading,
+			Menu
+		}
+	},
 	components: {
 		VAceEditor
-	},  
+	}, 
+	data() {
+	 	return {
+			isCanJson: true
+		}
+	},
 	methods: {
+		get_step_params(){
+			this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.stepResponse[0].apiResponseBody'
+			
+		},
+		get_case_params(){
+			this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.caseParams["这里输入变量名"]'
+			
+		},
+		get_env_params(){
+			this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.envParams["这里输入变量名"]'
+			
+		},
+		setResult(){
+			this.dataEdit = this.dataEdit + '\n' + '\t' + 'case.result = 1' + ' # 1->成功 2->失败 3->错误'
+		},
+		pushLog(){
+			this.dataEdit = this.dataEdit + '\n' + '\t' + 'case_log.append({"title": formatter_log("INFO", "这里输入日志标题"), "value": "这里输入日志内容"})'
+		},
+		copy() {
+		      if (VxeUI.clipboard.copy(this.dataEdit)) {
+		        ElMessage({type: 'success', message: '复制成功'})
+		      }
+		},
 		expressJson(){
 			try{
 				const jsobj = JSON.parse(this.dataEdit)
 				this.dataEdit = JSON.stringify(jsobj)
+				this.isCanJson = true
 			}catch (e){
 				ElMessage({type: 'error', message: 'JSON格式错误'})
 			}
 		},
 		formatJson(){
-			try{
-				const jsobj = JSON.parse(this.dataEdit)
-				this.dataEdit = JSON.stringify(jsobj,null,4)
-			}catch (e){
-				ElMessage({
-				  type: 'error',
-				  message: 'JSON格式错误',
-				})
+			if(this.isCanJson){
+				try{
+					const jsobj = JSON.parse(this.dataEdit)
+					this.dataEdit = JSON.stringify(jsobj,null,4)
+					this.isCanJson = false
+				}catch (e){
+					ElMessage({
+					  type: 'error',
+					  message: 'JSON格式错误',
+					})
+				}
+			}else{
+				this.expressJson()
 			}
+			
 		}
 	},
 	emits: ['update:modelValue',],

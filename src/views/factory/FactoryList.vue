@@ -43,6 +43,7 @@
 			  	<el-table-column label="序号" width="70" type="index" align="center"/>
 			  	<el-table-column label="用例名称" prop="name" min-width="100" align="center"/>
 			  	<el-table-column label="用例类型" prop="type_name" min-width="100" align="center"/>
+				<el-table-column label="执行次数" prop="run_times" width="80" align="center"/>
 			  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 			  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 			  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>

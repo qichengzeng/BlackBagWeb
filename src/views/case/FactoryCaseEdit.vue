@@ -1,11 +1,23 @@
 <template>
-	<el-drawer v-model="lookLogVisible" title="测试历史" direction="rtl" :show-close='false' :size="1400">
+	<el-drawer v-model="lookLogVisible" direction="rtl" :show-close='false' :size="1400">
+		<template #header="{ close, titleId, titleClass }">
+			  <h4>测试历史</h4>
+		      <el-text style="margin-left: 50px;">总执行次数 : {{ caseForm.all_run_times }}</el-text>
+		      <el-text style="margin-left: 20px;" type="success">执行成功次数 : {{ caseForm.all_success_times }}</el-text>
+		      <el-text style="margin-left: 20px;" type="danger">执行失败数 : {{ caseForm.all_fail_times }}</el-text>
+		      <el-text style="margin-right: 20px; margin-left: 20px;" type="danger">执行错误数 : {{ caseForm.all_error_times }}</el-text>
+			  <el-select v-model="run_result" placeholder="请选择执行结果" @change='resultChange' clearable style="width: 160px;">
+			  	<el-option label='成功' :value="1" />
+				<el-option label='失败' :value="2" />
+				<el-option label='错误' :value="3" />
+			  </el-select>
+		</template>
 		<div>
 			<div style="margin-left: 45px; margin-bottom: 25px">
 				<el-pagination
 				  v-model:current-page="page_size_params.page"
 				  v-model:page-size="page_size_params.size"
-				  :page-sizes="[3, 6, 9, 12]"
+				  :page-sizes="[1, 3, 6, 9, 12]"
 				  layout="total, sizes, prev, pager, next, jumper"
 				  :total="case_logs.count"
 				  @size-change="handleSizeChange"
@@ -343,6 +355,7 @@ export default{
 				'DELETE',
 			],
 			apiData: '',
+			run_result: '',
 			title: '新增测试用例',
 			loadResponseIndex: '',
 			show_close: false,
@@ -364,7 +377,7 @@ export default{
 			},
 			page_size_params: {
 				page: 1,
-				size: 3,
+				size: 1,
 			},
 			active_tab: 'step_info',
 			step_active_tab: 0, //步骤Tab默认的Tab名称
@@ -413,6 +426,7 @@ export default{
 			caseRunForm:{
 				env_id: '',
 				case_id: '',
+				is_data_factory: true
 			},
 			// 步骤参数
 			step: {
@@ -638,7 +652,7 @@ export default{
 			this.getCaseLogs()
 		},
 		async getCaseLogs(){
-			const query_data  = {case: this.$route.query.id}
+			const query_data  = {case: this.$route.query.id, is_data_factory: true, result: this.run_result}
 			const response = await this.$api.getCaseLogs(Object.assign(query_data, this.page_size_params))
 			if (response.status === 200){
 				this.case_logs = {...response.data}
@@ -707,6 +721,9 @@ export default{
 			if (response.status === 200){
 				this.plant_module_list = response.data.results
 			}
+		},
+		resultChange(){
+			this.getCaseLogs()
 		},
 		handleCurrentChange(){
 			this.getCaseLogs()
