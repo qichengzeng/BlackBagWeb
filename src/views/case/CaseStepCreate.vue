@@ -149,12 +149,15 @@
 								  </template>
 							</el-input>
 						</el-col>
-						<el-col :span="2">
-							<el-button type="primary" @click='setApiVisible'>从接口同步</el-button>
+						<el-col :span="2" >
+							<el-button type="primary" @click='setApiVisible' >从接口同步</el-button>
 						</el-col>
 					</el-row>
 				</el-form>
 				<el-tabs v-model='one_step_obj.step_active_tab'>
+					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeScript || one_step_obj.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
+						<BodyEdit v-model='one_step_obj.script' lang='python' height="800px"></BodyEdit>
+					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
 						<Header :tableData='one_step_obj.api_headers' :isApi="false" :func_list='func_list'></Header>
 					</el-tab-pane>
@@ -343,10 +346,10 @@ export default{
 				project: 0,//所属项目
 				desc: '您好呀！请输入测试步骤的描述', //步骤名称
 				type: '', //步骤类型
-				com_step_type: 5,//步骤类型
+				com_step_type: '',//步骤类型
 				keyword: '',//步骤关键字
 				is_run: true, //步骤是否执行
-				fail_is_rerun: false, //步骤失败是否重复执行
+				fail_is_rerun: 0, //步骤失败是否重复执行
 				api_all: '',//返回的api总数据
 				api_service: '', //api所属服务
 				api_method: '', //api请求方法
@@ -369,6 +372,7 @@ export default{
 				step_params: [],//步骤变量参数
 				loop: [],//循环执行参数
 				until: [],
+				script: '',
 				func_params: [],//函数入参
 			},
 			page_size_params: {
@@ -467,9 +471,14 @@ export default{
 			if (this.one_step_obj.type === this.StepType.Request){
 				this.chooseApiVisible = true
 				this.one_step_obj.step_active_tab = 'json'
+				this.one_step_obj.com_step_type = this.StepType.Request
 				// this.getApi(step_key, index)
 			}else if(this.one_step_obj.type === this.StepType.ComStep){
 				this.chooseStepVisible = true
+			}else if(this.one_step_obj.type === this.StepType.UserCustomizeScript){
+				this.one_step_obj.step_active_tab = 'python_script'
+				this.one_step_obj.com_step_type = this.StepType.UserCustomizeScript
+				
 			}
 			// if (!this.keyData[index].step_after){
 			// 	this.keyData[index].step_after = true
