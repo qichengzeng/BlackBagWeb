@@ -6,7 +6,7 @@ import router from '../router/index.js'
 
 const http_request = axios.create({
     // baseURL: 'http://39.101.141.162:8000',
-	baseURL: 'http://172.28.104.158:8000',
+	baseURL: 'http://127.0.0.1:8000',
 	validateStatus: function(status){
 		return true
 	}
@@ -251,6 +251,9 @@ export default {
 	// 步骤接口
 	getActions(params){
 		return http_request.get('/test/actions/', {params: params})
+	},
+	getSeleniumKey(params){
+		return http_request.get('/test/selenium/', {params: params})
 	},
 	getFuncs(params){
 		return http_request.get('/test/funcs/', {params: params})

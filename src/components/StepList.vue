@@ -16,7 +16,7 @@
 	  </el-form>
 	  <el-table :data="step_list.results" class='table'>
 		<el-table-column label="步骤id" width="70" prop="id" align="center"/>
-		<el-table-column label="步骤类型" width="150" align="center">
+		<el-table-column label="步骤类型" width="180" align="center">
 		      <template #default="scope">
 		          <el-tag v-if='scope.row.type ===5' effect="dark" type="primary" round>Request</el-tag>
 				  <el-tag v-if='scope.row.type ===2' effect="dark" type="success" round>Selenium</el-tag>

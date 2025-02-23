@@ -4,7 +4,6 @@
 	      <el-aside width="300px" style="margin-top: 20px; margin-left: 10px; height: 800px; background-color: white;">
 			   <vxe-tree
 			         ref="treeRef"
-					 @current-change='currentChange'
 					 :show-line="true"
 					 trigger="node"
 					 :node-config="{isHover: true, isCurrent: true}"
@@ -41,18 +40,25 @@
 			    </el-form>
 			    <el-table :data="case_list.results" class='table'>
 			  	<el-table-column label="序号" width="70" type="index" align="center"/>
-			  	<el-table-column label="用例名称" prop="name" min-width="100" align="center"/>
+			  	<el-table-column label="用例名称" prop="name" min-width="100" align="center">
+					<template #default='scope'>
+						<el-tooltip effect="dark" :content="scope.row.name" placement="top-start">
+							<el-link v-if='scope.row.name.length <= 10' type="primary" @click="toFactoryCase(scope.row.id, false)">{{ scope.row.name }}</el-link>
+							<el-link else type="primary" @click="toFactoryCase(scope.row.id, false)">{{ scope.row.name.slice(0, 10) }}...</el-link>
+						</el-tooltip>
+					</template>
+				</el-table-column>
 			  	<el-table-column label="用例类型" prop="type_name" min-width="100" align="center"/>
 				<el-table-column label="执行次数" prop="run_times" width="80" align="center"/>
 			  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 			  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 			  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 			  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-			  	<el-table-column align="center" width="100">
+			  	<!-- <el-table-column align="center" width="100">
 			  		<template #default="scope">
 			  		  <el-button v-if="permission.has_edit_permission" size="small" type='primary' @click="toFactoryCase(scope.row.id, false)">查看</el-button>
 			  		</template>
-			  	</el-table-column>
+			  	</el-table-column> -->
 			    </el-table>
 			    <div style="margin: 10px">
 			    	<el-pagination
@@ -141,6 +147,12 @@ export default{
 	},
 	methods:{
 		...mapActions(['getRolePermission']),
+		expandAllEvent () {
+		      const $tree = this.$refs.treeRef
+		      if ($tree) {
+		         $tree.setAllExpandNode(true)
+		      }
+		},
 		toFactoryCase(id, need_split){
 			if (need_split){
 				const case_id = id.split('_')[1]
@@ -167,6 +179,7 @@ export default{
 			const response = await this.$api.getAllPlantModuleCase({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.moduleTree = response.data.results
+				this.expandAllEvent()
 			}
 		},
 		async getCases(){

@@ -48,7 +48,13 @@
 						<el-cascader :teleported='false' @change="actionChange()" collapse-tags v-model='this.func_values' :options="func_list" :props="editProps" filterable placeholder="请选择函数类型" style="width: 400px;"/>
 					</el-col>
 					<el-col :span='6'>
-						<el-button  type='primary' @click="singleRunFunction()" style='margin-left: 20px;'>运行</el-button>
+						<el-button  type='primary' @click="singleRunFunction()" style='margin-left: 20px;'>调试</el-button>
+						<el-tooltip placement="right" effect="light">
+						  <template #content>
+								<el-text type="danger">函数调试时是以页面中函数体中代码为准（调试时请注释掉系统内部变量），用例执行时以python函数列表中保存的函数为准</el-text>
+							</template>
+						     <el-icon color='red' style="margin-left: 15px;"><InfoFilled /></el-icon>
+						</el-tooltip>
 					</el-col>
 				</el-row>
 				<el-row style='background-color: white;'>
@@ -83,7 +89,7 @@
 
 <script>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import {Menu} from '@element-plus/icons-vue'
+import {Menu, InfoFilled} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import BodyEdit from './BodyEdit.vue'
 
@@ -109,6 +115,7 @@ export default{
 	setup() {
 		return {
 			Menu,
+			InfoFilled
 		}
 	},
 	data() {
@@ -261,7 +268,7 @@ export default{
 				const func_type = this.func_values[0]
 				const keyword = this.func_values[this.func_values.length - 1]
 				if (func_type === this.StepType.PlatformSystemFunction){
-					const response = await this.$api.singleRunFunction({function_name: keyword, params: this.func_params})
+					const response = await this.$api.singleRunFunction({name: keyword, params: this.func_params})
 					if (response.status === 200){
 						this.func_run_result = response.data.result.result.toString()
 					}
@@ -275,7 +282,8 @@ export default{
 						   return
 						}
 					}
-					const response = await this.$api.singleRunUserFunction({function_name: keyword, params: this.func_params})
+					const python_func_data = {name: this.func_name, script: this.func_script, package: this.func_package, params: this.func_params}
+					const response = await this.$api.singleRunUserFunction({python_func_obj: python_func_data})
 					if (response.status === 200){
 						this.func_run_result = response.data.result.result.toString()
 					}

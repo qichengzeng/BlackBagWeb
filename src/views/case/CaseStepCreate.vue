@@ -19,8 +19,14 @@
 	<el-dialog v-model="chooseApiVisible" title="请选择接口" width='1300' :show-close='show_close' :z-index='9998'>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
 	</el-dialog>
+	<el-dialog v-model="choosePythonFuncVisible" title="请选择接函数" width='1300' :show-close='show_close' :z-index='9998'>
+	    <PythonFunctionList :isCanChoose='true' v-model:choosePythonFuncVisible='choosePythonFuncVisible' @setPythonFuncData='setPythonFuncData'></PythonFunctionList>
+	</el-dialog>
 	<el-dialog v-model="chooseStepVisible" title="请选择步骤" width='1300' :show-close='show_close' :z-index='9998'>
 	    <ApiList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setApiData='setApiData'></ApiList>
+	</el-dialog>
+	<el-dialog v-model="chooseSeleniumVisible" title="请选择Selenium关键字" width='1300' :show-close='show_close' :z-index='9998'>
+	    <SeleniumList :isCanChoose='true' v-model:chooseSeleniumVisible='chooseSeleniumVisible' @setSeleniumData='setSeleniumData'></SeleniumList>
 	</el-dialog>
 	<el-drawer v-model="lookLogVisible"  direction="rtl" :show-close='false' :size="1400">
 		<template #header="{ close, titleId, titleClass }">
@@ -155,8 +161,11 @@
 					</el-row>
 				</el-form>
 				<el-tabs v-model='one_step_obj.step_active_tab'>
+					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeFunction || one_step_obj.com_step_type === StepType.UserCustomizeFunction' label="Python函数" name='python_func' >
+						<PythonFunc :func_params='one_step_obj.func_params' :pythonFuncData='pythonFuncData'></PythonFunc>
+					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeScript || one_step_obj.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
-						<BodyEdit v-model='one_step_obj.script' lang='python' height="800px"></BodyEdit>
+						<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px"></BodyEdit>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
 						<Header :tableData='one_step_obj.api_headers' :isApi="false" :func_list='func_list'></Header>
@@ -209,9 +218,9 @@
 		</el-tabs>
 		<template #footer>
 		    <div style="flex: auto">
-			  <el-button type="primary" @click="()=>{this.editStepDetailVisible=false}">取消</el-button>
-		      <el-button @click="saveStep" type="primary">保存</el-button>
-		      <el-button type="primary" @click="saveStepClose">保存并关闭</el-button>
+			  <el-button type="primary" @click="()=>{this.editStepDetailVisible=false; this.getCase()}">取消</el-button>
+		      <!-- <el-button @click="saveStep" type="primary">保存</el-button> -->
+		      <el-button type="primary" @click="saveStepClose">保存</el-button>
 		    </div>
 		</template>
 	</el-drawer>
@@ -247,7 +256,7 @@
 				 	</el-tooltip>
 				 </template>
 			 </vxe-column>
-			 <vxe-column field="type" title="步骤类型" width="150" align="center">
+			 <vxe-column field="type" title="步骤类型" width="160" align="center">
 			   <template #default="{ row }">
 					<el-tag v-if='row.type ===5' effect="dark" type="primary" round>Request</el-tag>
 					<el-tag v-if='row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
@@ -290,8 +299,11 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {Delete, Edit, CopyDocument, EditPen} from '@element-plus/icons-vue'
 import ApiList from '../../components/ApiList.vue'
+import PythonFunctionList from '../../components/PythonFunctionList.vue'
 import StepList from '../../components/StepList.vue'
+import SeleniumList from '../../components/SeleniumList.vue'
 import BodyEdit from '../../components/BodyEdit.vue'
+import PythonFunc from '../../components/PythonFunc.vue'
 import Header from '../../components/Header.vue'
 import Params from '../../components/Params.vue'
 import Json from '../../components/Json.vue'
@@ -326,6 +338,9 @@ export default{
 			//用来存放系统函数
 			func_list: [],
 			chooseApiVisible: false,
+			choosePythonFuncVisible: false,
+			chooseSeleniumVisible: false,
+			pythonFuncData: {},
 			chooseStepVisible: false,
 			loadApiVisible: false,
 			loadResponseIndex: '',
@@ -397,6 +412,8 @@ export default{
 		Params,
 		Json,
 		CaseParams,
+		PythonFunctionList,
+		PythonFunc,
 		Check,
 		Args,
 		IfRun,
@@ -405,6 +422,7 @@ export default{
 		Response,
 		ApiList,
 		StepList,
+		SeleniumList,
 	},
 	computed:{
 		...mapState(['projectInfo', 'env_id']),
@@ -467,17 +485,33 @@ export default{
 			this.one_step_obj.api_service = apiData.service
 			this.loadApiVisible = true
 		},
+		setPythonFuncData(data){
+			this.pythonFuncData = {...data}
+			this.one_step_obj.keyword = data.id
+			this.one_step_obj.func_params = [...data.params]
+			this.choosePythonFuncVisible = false
+		},
+		setSeleniumData(data){
+			this.one_step_obj.keyword = data.name
+			// this.one_step_obj.func_params = [...data.params]
+			this.chooseSeleniumVisible = false
+		},
 		actionChange(){
 			if (this.one_step_obj.type === this.StepType.Request){
 				this.chooseApiVisible = true
 				this.one_step_obj.step_active_tab = 'json'
 				this.one_step_obj.com_step_type = this.StepType.Request
 				// this.getApi(step_key, index)
-			}else if(this.one_step_obj.type === this.StepType.ComStep){
-				this.chooseStepVisible = true
+			}else if(this.one_step_obj.type === this.StepType.UserCustomizeFunction){
+				this.choosePythonFuncVisible = true
+				this.one_step_obj.step_active_tab = 'python_func'
+				this.one_step_obj.com_step_type = this.StepType.UserCustomizeFunction
 			}else if(this.one_step_obj.type === this.StepType.UserCustomizeScript){
 				this.one_step_obj.step_active_tab = 'python_script'
 				this.one_step_obj.com_step_type = this.StepType.UserCustomizeScript
+			}else if(this.one_step_obj.type === this.StepType.Selenium){
+				this.one_step_obj.com_step_type = this.StepType.Selenium
+				this.chooseSeleniumVisible = true
 				
 			}
 			// if (!this.keyData[index].step_after){
@@ -676,6 +710,9 @@ export default{
 			const response = await this.$api.getStep(`${this.$route.query.id}_${id}`)
 			if (response.status === 200){
 				this.one_step_obj = {...response.data.result}
+				if(this.one_step_obj.type === this.StepType.UserCustomizeFunction){
+					this.getPython(this.one_step_obj.keyword)
+				}
 			}
 		},
 		async copyStepApi(id){
@@ -712,6 +749,12 @@ export default{
 			const response = await this.$api.getServices({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.service_list = response.data.results
+			}
+		},
+		async getPython(id){
+			const response = await this.$api.getPython(id)
+			if (response.status === 200){
+				this.pythonFuncData = {...response.data.result}
 			}
 		},
 	},

@@ -183,8 +183,8 @@
 													</el-form-item>
 												</el-col>
 												<el-col :span="5">
-													<el-form-item label="步骤执行失败是否重复执行:">
-														<el-switch v-model="step.fail_is_rerun" />
+													<el-form-item label="步骤执行失败重试次数:">
+														<el-input-number v-model="step.fail_is_rerun" :precision="0" :step="1" :min='0' :max="10" />
 													</el-form-item>
 												</el-col>
 								  			</el-row>
@@ -231,6 +231,9 @@
 												</template>
 												<Args :keyData='step.params' :step_type='step.type' :function_name='step.key[step.key.length - 1]'></Args>
 											</el-tab-pane> -->
+											<el-tab-pane  lazy='true' v-if='step.type === StepType.UserCustomizeScript || step.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
+												<BodyEdit v-model='step.script' lang='python' :is_function='false' height="800px"></BodyEdit>
+											</el-tab-pane>
 											<el-tab-pane v-if='step.type === StepType.Request || step.com_step_type === StepType.Request' label="Headers" name='headers' lazy='true'>
 												<Header :tableData='step.api_headers' :isApi="false" :func_list='func_list'></Header>
 											</el-tab-pane>
@@ -439,7 +442,7 @@ export default{
 				com_step_type: '',//步骤类型
 				keyword: '',//步骤关键字
 				is_run: true, //步骤是否执行
-				fail_is_rerun: false, //步骤失败是否重复执行
+				fail_is_rerun: 0, //步骤失败是否重复执行
 				api_all: '',//返回的api总数据
 				api_service: '', //api所属服务
 				api_method: '', //api请求方法
@@ -463,6 +466,7 @@ export default{
 				loop: [],//循环执行参数
 				until: [],
 				func_params: [],//函数入参
+				script: '',
 				// function_name: '', //函数名称
 				// function_desc: '', //函数说明文档
 			},
@@ -564,10 +568,17 @@ export default{
 			if (step_type === this.StepType.Request){
 				this.chooseApiVisible = true
 				this.caseForm.step[index].step_active_tab = 'json'
+				this.caseForm.step[index].com_step_type = this.StepType.Request
 				this.step_index = index
 				// this.getApi(step_key, index)
 			}else if(step_type === this.StepType.ComStep){
 				this.chooseStepVisible = true
+				this.caseForm.step[index].step_active_tab = 'python_script'
+				this.caseForm.step[index].com_step_type = this.StepType.UserCustomizeScript
+				this.step_index = index
+			}else if(step_type === this.StepType.UserCustomizeScript){
+				this.caseForm.step[index].step_active_tab = 'python_script'
+				this.caseForm.step[index].com_step_type = this.StepType.UserCustomizeScript
 				this.step_index = index
 			}
 			// if (!this.keyData[index].step_after){

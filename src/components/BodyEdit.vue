@@ -16,6 +16,11 @@
 				<Printer />
 			</el-icon>
 		</el-tooltip>
+		<el-tooltip content="设置用例变量">
+			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="set_case_params">
+				<Printer />
+			</el-icon>
+		</el-tooltip>
 		<el-tooltip content="追加用例日志">
 			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="pushLog">
 				<Printer />
@@ -84,22 +89,48 @@ export default{
 	},
 	methods: {
 		get_step_params(){
-			this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.stepResponse[0].apiResponseBody'
-			
+			if(this.is_function){
+				this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.stepResponse[0].apiResponseBody'
+			}else{
+				this.dataEdit = this.dataEdit + '\n' + 'params_name = case_params.stepResponse[0].apiResponseBody'
+			}
 		},
 		get_case_params(){
-			this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.caseParams["这里输入变量名"]'
-			
+			if(this.is_function){
+				this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.caseParams["这里输入变量名"]'
+			}else{
+				this.dataEdit = this.dataEdit + '\n' + 'params_name = case_params.caseParams["这里输入变量名"]'
+				
+			}
+		},
+		set_case_params(){
+			if(this.is_function){
+				this.dataEdit = this.dataEdit + '\n' + '\t' + 'case_params.caseParams["这里输入变量名"] = param_value'
+			}else{
+				this.dataEdit = this.dataEdit + '\n' + 'case_params.caseParams["这里输入变量名"] = param_value'
+			}			
 		},
 		get_env_params(){
-			this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.envParams["这里输入变量名"]'
+			if(this.is_function){
+				this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.envParams["这里输入变量名"]'
+			}else{
+				this.dataEdit = this.dataEdit + '\n' + 'params_name = case_params.envParams["这里输入变量名"]'
+			}
 			
 		},
 		setResult(){
-			this.dataEdit = this.dataEdit + '\n' + '\t' + 'case.result = 1' + ' # 1->成功 2->失败 3->错误'
+			if(this.is_function){
+				this.dataEdit = this.dataEdit + '\n' + '\t' + 'case.result = 1' + ' # 1->成功 2->失败 3->错误'
+			}else{
+				this.dataEdit = this.dataEdit + '\n' + 'case.result = 1' + ' # 1->成功 2->失败 3->错误'
+			}
 		},
 		pushLog(){
-			this.dataEdit = this.dataEdit + '\n' + '\t' + 'case_log.append({"title": formatter_log("INFO", "这里输入日志标题"), "value": "这里输入日志内容"})'
+			if(this.is_function){
+				this.dataEdit = this.dataEdit + '\n' + '\t' + 'case_log.append({"title": formatter_log("INFO", "这里输入日志标题"), "value": "这里输入日志内容"})'
+			}else{
+				this.dataEdit = this.dataEdit + '\n' + 'case_log.append({"title": formatter_log("INFO", "这里输入日志标题"), "value": "这里输入日志内容"})'
+			}
 		},
 		copy() {
 		      if (VxeUI.clipboard.copy(this.dataEdit)) {
@@ -158,6 +189,14 @@ export default{
 		},
 		lang: {
 			default: 'json'
+		},
+		is_function: {
+			default: true
+		}
+	},
+	created() {
+		if (typeof this.dataEdit === "number"){
+			this.dataEdit = this.dataEdit.toString()
 		}
 	},
 	computed:{

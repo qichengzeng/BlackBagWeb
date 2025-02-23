@@ -132,9 +132,14 @@ const routes = [
 			component: () => import(/* webpackChunkName: "ApiCreate" */ '../views/interface/ApiCreate.vue'),
 		},
 		{
-			path: '/python/edit',
+			path: '/common/python',
 			name: 'python',
 			component: () => import(/* webpackChunkName: "python" */ '../views/script/Python.vue'),
+		},
+		{
+			path: '/common/selenium',
+			name: 'selenium',
+			component: () => import(/* webpackChunkName: "selenium" */ '../views/script/Selenium.vue'),
 		},
 		{
 			path: '/test/case',
@@ -152,7 +157,7 @@ const routes = [
 			component: () => import(/* webpackChunkName: "caseCreate" */ '../views/case/CaseStepCreate.vue'),
 		},
 		{
-			path: '/element/list',
+			path: '/common/element',
 			name: 'element',
 			component: () => import(/* webpackChunkName: "element" */ '../views/element/Element.vue'),
 		},

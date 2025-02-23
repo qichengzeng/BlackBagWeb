@@ -1,0 +1,321 @@
+<template>
+	<div class="python">
+	  <el-form :inline="true" :model="pythonSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+		<el-form-item label="函数名称">
+			<el-input v-model="pythonSearch.name" placeholder="请输入函数名称" clearable/>
+		</el-form-item>
+		<el-form-item label="所属平台" style="margin-right: 0px;">
+		</el-form-item>
+		<el-cascader collapse-tags v-model='pythonSearch.plant_module' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
+		<el-form-item>
+			<el-button type="primary" @click="reset">重置</el-button>
+			<el-button type="primary" @click="search">搜索</el-button>
+		</el-form-item>
+	  </el-form>
+	  <el-dialog v-model="editDrawerVisible" :title="title" :show-close='false' width='800' style="height: 860px">
+		  <el-form :model="PythonSave" label-position='top' label-width="70px">
+			  <el-form-item label="函数名称">
+			  	<el-input v-model="PythonSave.name" autocomplete="off" placeholder="请输入函数名称(函数名称请和函数体函数名保持一致)"/>
+			  </el-form-item>
+			  <el-form-item label="函数说明">
+			  	<el-input v-model="PythonSave.desc" autocomplete="off"  :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入函数说明"/>
+			  </el-form-item>
+			  <el-form-item label="所属模块">
+			  	<el-cascader collapse-tags v-model='PythonSave.module' :options="plant_module_list" :props="editProps" clearable style="width: 100%;"/>
+			  </el-form-item>
+			  <el-form-item label="模块导入">
+			  </el-form-item>
+			  <BodyEdit v-model='PythonSave.package' lang='python' height="60px"></BodyEdit>
+			  <br>
+			  <span>函数体</span>
+			  <el-tooltip placement="right" effect="light">
+			    <template #content>
+			  		<ul>
+						<li>函数入参必须标注参数类型，ps：max_value: int</li>
+						<li>函数体中的函数名必须和函数名称保持一致</li>
+						<li>设置用例执行结果->case_logs_obj.result = x 来，x=1->成功 x=2->失败 x=3->错误</li>
+						<li>追加用例INFO或ERROR执行日志->case_logs_obj.logs[-1].append({'title': formatter_log('INFO/ERROR', '这里输入日志标题'), 'value': '这里输入日志内容'})</li>
+						<li>获取用例环境变量->case_params.envParams[这里输入key]</li>
+						<li>获取用例全局变量->case_params.caseParams[这里输入key]</li>
+						<li>获取第一个测试步骤API的返回体->case_params.stepResponse[0].apiResponseBody</li>
+						<li>步骤的其他字段返回->apiUrl/apiMethod/apiRequestHeaders/apiRequestParams/apiRequestBody/apiStatusCode/apiResponseHeaders/apiResponseCookies</li>
+			  		</ul>
+			  	</template>
+			       <el-icon color='green' style="margin-bottom: 20px;"><InfoFilled /></el-icon>
+			  </el-tooltip>
+			  <br>
+			  <BodyEdit v-model='PythonSave.script' lang='python' height="250px"></BodyEdit>
+		  </el-form>
+		  <template #footer>
+			<span class="dialog-footer">
+			  <el-button @click="editDrawerVisible = false">取消</el-button>
+			  <el-button type="primary" @click="save">
+				确认
+			  </el-button>
+			</span>
+		  </template>
+	  </el-dialog>
+	  <el-table :data="page_list.results" class='table'>
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="函数名称" prop="name" width="150" align="center"/>
+		<el-table-column label="函数描述" prop="desc" min-width="100" align="center"/>
+		<el-table-column label="平台名称" prop="plant_name" width="150"align="center"/>
+		<el-table-column label="模块名称" prop="module_name" width="150"  align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="180">
+			<template #header>
+				<el-button v-if='permission.has_add_permission' type='primary' @click="addPython">新增</el-button>
+			</template>
+			<template #default="scope">
+			  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="choosePythonFunc(scope.row)">选择</el-button>
+			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editPython(scope.row)">编辑</el-button
+			  >
+			  <el-button v-if="permission.has_delete_permission"
+				@click="deletePython(scope.row.id)"
+				size="small"
+				type="danger"
+			  :icon="Delete"
+				>删除</el-button
+			  >
+			</template>
+		</el-table-column>
+	  </el-table>
+	  <div style="margin: 10px">
+	  	<el-pagination
+	  	  v-model:current-page="page_size_params.page"
+	  	  v-model:page-size="page_size_params.size"
+	  	  :page-sizes="[10, 20, 30, 50]"
+	  	  :small="small"
+	  	  :disabled="disabled"
+	  	  :background="background"
+	  	  :hide-on-single-page="false"
+	  	  layout="total, sizes, prev, pager, next, jumper"
+	  	  :total="page_list.count"
+	  	  @size-change="handleSizeChange"
+	  	  @current-change="handleCurrentChange"
+	  	/>
+	  </div>
+	</div>
+</template>
+
+<script>
+import {mapState, mapActions, mapGetters} from 'vuex'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+import BodyEdit from './BodyEdit.vue'
+
+export default{
+	components:{
+		BodyEdit
+	},
+	props: {
+		'isCanChoose': {
+			type: Boolean,
+			default: false,
+		},
+	},
+	computed:{
+		...mapState(['pathPermission', 'projectInfo']),
+		choosePythonFuncVisible: {
+				get(){
+					return this.choosePythonFuncVisible
+				},
+				set(value){
+					this.$emit('update:choosePythonFuncVisible', value)
+				}
+		}
+	},
+	emits: ['update:choosePythonFuncVisible', 'setPythonFuncData'],
+	data() {
+		return {
+			props: {
+				multiple: true,
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
+			editProps:{
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
+			permission: {},
+			pythonSearch:{
+				name: '',
+				project: '',
+				plant_module: [],
+			},
+			pythonSearchTmp: {},
+			page_size_params: {
+				page: 1,
+				size: 10,
+			},
+			count: 1,
+			title: 'python函数',
+			isAdd: true,
+			editDrawerVisible: false,
+			page_list: [],
+			plant_module_list: [],
+			ViewVisible: false,
+			PythonSaveTmp: {},
+			PythonSave:{
+				project: '',
+				name: '',//函数名称
+				desc: '',//函数说明
+				package: 'import random',//python导入模块
+				module: '',
+				script: 'def functionName(max_value: int):\n    pass'
+			},
+			role_names: [],
+		}
+	},
+	setup() {
+		return {
+			Edit,
+			Delete,
+			Plus,
+			View,
+			EditPen,
+		}
+	},
+	methods:{
+		...mapActions(['getRolePermission']),
+		change(value){
+			console.log(value, 'value')
+		},
+		choosePythonFunc(data){
+			this.$emit('update:choosePythonFuncVisible', false)
+			this.$emit('setPythonFuncData', data)
+		},
+		handleCurrentChange(){
+			this.getPythons()
+		},
+		handleSizeChange(){
+			this.getPythons()
+		},
+		search(){
+			this.getPythons()
+		},
+		reset(){
+			this.pythonSearch = {...this.pythonSearchTmp}
+		},
+		editPython(row_data){
+			this.isAdd = false
+			this.getPython(row_data.id)
+			this.editDrawerVisible = true
+		},
+		addPython(){
+			this.PythonSave = {...this.PythonSaveTmp}
+			this.editDrawerVisible = true
+			this.isAdd = true
+		},
+		save(){
+			if (this.isAdd){
+				this.createPython()
+			}else{
+				this.updatePython()
+			}
+		},
+		async createPython(){
+			this.PythonSave.project = this.projectInfo.id
+			const response = await this.$api.createPython(this.PythonSave)
+			if(response.status === 201){
+				this.editDrawerVisible = false
+				this.getPythons()
+			}
+		},
+		async updatePython(){
+			this.PythonSave.project = this.projectInfo.id
+			const response = await this.$api.updatePython(this.PythonSave.id, this.PythonSave)
+			if(response.status === 200){
+				this.editDrawerVisible = false
+				this.getPythons()
+			}
+		},
+		async deletePython(id){
+			const response = await this.$api.deletePython(id)
+			if (response.status === 204){
+				this.getPythons()
+			}
+		},
+		async getPython(id){
+			const response = await this.$api.getPython(id)
+			if (response.status === 200){
+				this.PythonSave = {...response.data.result}
+			}
+		},
+		async getPlantModule(){
+			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.plant_module_list = response.data.results
+			}
+		},
+		async getPythons(){
+			this.pythonSearch.project = this.projectInfo.id
+			this.PythonSave.project = this.projectInfo.id
+			this.pythonSearch.module = this.pythonSearch.plant_module.join(',')
+			const response = await this.$api.getPythons(Object.assign(this.pythonSearch, this.page_size_params))
+			if (response.status === 200){
+				this.page_list = {...response.data}
+			}
+		},
+	},
+	created() {
+		this.PythonSaveTmp = JSON.parse(JSON.stringify(this.PythonSave))
+		this.pythonSearchTmp = {...this.pythonSearch}
+		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+			this.permission = {...res.result}
+		})
+		this.getPlantModule()
+		this.getPythons()
+	}
+}
+</script>
+
+<style scoped>
+	.python{
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	.python .searchForm{
+		width: 100%;
+		flex: 1;
+		background-color: white;
+		padding: 15px 15px 0 15px;
+		margin-bottom: 5px;
+	}
+	.python .el-form--inline .el-form-item{
+		margin-bottom: 15px;
+	}
+	.python .table{
+		background-color: white;
+		flex: 1;
+	}
+	.searchForm .el-input{
+		width: 150px;
+	}
+	.searchForm .el-select{
+		width: 150px;
+	}
+	.dialog .el-input{
+		width: 300px;
+	}
+	.dialog .el-select{
+		width: 300px;
+	}
+	.form .el-select{
+		width: 300px;
+	}
+	.el-button{
+		width: 70px;
+	}
+	.el-icon{
+		margin-left: 10px;
+	}
+	
+</style>
