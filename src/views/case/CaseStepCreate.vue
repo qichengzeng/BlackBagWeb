@@ -164,6 +164,9 @@
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeFunction || one_step_obj.com_step_type === StepType.UserCustomizeFunction' label="Python函数" name='python_func' >
 						<PythonFunc :func_params='one_step_obj.func_params' :pythonFuncData='pythonFuncData'></PythonFunc>
 					</el-tab-pane>
+					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium' label="Selenium关键字" name='selenium_func' >
+						<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData'></SeleniumFunc>
+					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeScript || one_step_obj.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
 						<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px"></BodyEdit>
 					</el-tab-pane>
@@ -304,6 +307,7 @@ import StepList from '../../components/StepList.vue'
 import SeleniumList from '../../components/SeleniumList.vue'
 import BodyEdit from '../../components/BodyEdit.vue'
 import PythonFunc from '../../components/PythonFunc.vue'
+import SeleniumFunc from '../../components/SeleniumFunc.vue'
 import Header from '../../components/Header.vue'
 import Params from '../../components/Params.vue'
 import Json from '../../components/Json.vue'
@@ -341,6 +345,7 @@ export default{
 			choosePythonFuncVisible: false,
 			chooseSeleniumVisible: false,
 			pythonFuncData: {},
+			seleniumFuncData: {},
 			chooseStepVisible: false,
 			loadApiVisible: false,
 			loadResponseIndex: '',
@@ -414,6 +419,7 @@ export default{
 		CaseParams,
 		PythonFunctionList,
 		PythonFunc,
+		SeleniumFunc,
 		Check,
 		Args,
 		IfRun,
@@ -493,7 +499,8 @@ export default{
 		},
 		setSeleniumData(data){
 			this.one_step_obj.keyword = data.name
-			// this.one_step_obj.func_params = [...data.params]
+			this.seleniumFuncData = {...data}
+			this.one_step_obj.func_params = [...data.params]
 			this.chooseSeleniumVisible = false
 		},
 		actionChange(){
@@ -511,6 +518,7 @@ export default{
 				this.one_step_obj.com_step_type = this.StepType.UserCustomizeScript
 			}else if(this.one_step_obj.type === this.StepType.Selenium){
 				this.one_step_obj.com_step_type = this.StepType.Selenium
+				this.one_step_obj.step_active_tab = 'selenium_func'
 				this.chooseSeleniumVisible = true
 				
 			}

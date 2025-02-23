@@ -17,21 +17,21 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-dialog v-model="editDialogVisible" :title="title" style="width: 400px;" class='dialog'>
-		  <el-form :model="elementSave" label-position='right' label-width="70px">
+	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
+		  <el-form :model="elementSave" label-position='top' label-width="70px">
 			<el-form-item label="元素名称">
-				<el-input v-model="elementSave.name" autocomplete="off" placeholder="请输入"/>
+				<el-input v-model="elementSave.name" autocomplete="off" placeholder="请输入元素名称"/>
 			</el-form-item>
 			<el-form-item label="定位方式">
-				<el-select v-model="elementSave.by" style="width: 100%;">
+				<el-select v-model="elementSave.by" style="width: 100%;" placeholder="请选择定位方式">
 					<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
 				</el-select>
 			</el-form-item>
 			<el-form-item label="元素值">
-				<el-input v-model="elementSave.value" autocomplete="off" placeholder="请输入"/>
+				<el-input v-model="elementSave.value" autocomplete="off" placeholder="请输入元素值"/>
 			</el-form-item>
 			<el-form-item label="所属页面">
-				<el-cascader collapse-tags v-model='elementSave.page' :options="module_page_list" :props="editProps" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
+				<el-cascader placeholder="请选择所属页面" collapse-tags v-model='elementSave.page' :options="module_page_list" :props="editProps" clearable style="margin-bottom: 15px; width: 100%;"/>
 			</el-form-item>
 		  </el-form>
 		  <template #footer>
@@ -45,17 +45,17 @@
 	  </el-dialog>
 	  <el-table :data="page_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="元素名称" prop="name" min-width="100"/>
-		<el-table-column label="定位方式" prop="by" min-width="100"/>
-		<el-table-column label="元素值" prop="value" min-width="100"/>
-		<el-table-column label="页面名称" prop="page_name" min-width="100"/>
-		<el-table-column label="模块名称" prop="module_name" min-width="100"/>
-		<el-table-column label="平台名称" prop="plant_name" min-width="100"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="180">
+		<el-table-column label="元素名称" prop="name" width="150" align="center"/>
+		<el-table-column label="定位方式" prop="by" width="100" align="center"/>
+		<el-table-column label="元素值" prop="value" min-width="100" align="center"/>
+		<el-table-column label="页面名称" prop="page_name" width="100" align="center"/>
+		<el-table-column label="模块名称" prop="module_name" width="100" align="center"/>
+		<el-table-column label="平台名称" prop="plant_name" width="100" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
+		<el-table-column align="center" width="180">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addElement">新增</el-button>
 			</template>
