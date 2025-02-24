@@ -1,5 +1,5 @@
 <template>
-	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" :z-index='9998' :append-to-body='true'>
+	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" :z-index='9998' :append-to-body='true' destroy-on-close>
 	    <el-checkbox-group v-model="loadTypeList">
 	        <el-checkbox label="Headers" />
 	        <el-checkbox label="Params" />
@@ -16,19 +16,19 @@
 	      </div>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="chooseApiVisible" title="请选择接口" width='1300' :show-close='show_close' :z-index='9998'>
+	<el-dialog v-model="chooseApiVisible" title="请选择接口"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
 	</el-dialog>
-	<el-dialog v-model="choosePythonFuncVisible" title="请选择接函数" width='1300' :show-close='show_close' :z-index='9998'>
+	<el-dialog v-model="choosePythonFuncVisible" title="请选择接函数"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <PythonFunctionList :isCanChoose='true' v-model:choosePythonFuncVisible='choosePythonFuncVisible' @setPythonFuncData='setPythonFuncData'></PythonFunctionList>
 	</el-dialog>
-	<el-dialog v-model="chooseStepVisible" title="请选择步骤" width='1300' :show-close='show_close' :z-index='9998'>
+	<el-dialog v-model="chooseStepVisible" title="请选择步骤"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <ApiList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setApiData='setApiData'></ApiList>
 	</el-dialog>
-	<el-dialog v-model="chooseSeleniumVisible" title="请选择Selenium关键字" width='1300' :show-close='show_close' :z-index='9998'>
+	<el-dialog v-model="chooseSeleniumVisible" title="请选择Selenium关键字" :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <SeleniumList :isCanChoose='true' v-model:chooseSeleniumVisible='chooseSeleniumVisible' @setSeleniumData='setSeleniumData'></SeleniumList>
 	</el-dialog>
-	<el-drawer v-model="lookLogVisible"  direction="rtl" :show-close='false' :size="1400">
+	<el-drawer v-model="lookLogVisible"  direction="rtl" :show-close='false' :size="1400" destroy-on-close>
 		<template #header="{ close, titleId, titleClass }">
 			  <h4>测试历史</h4>
 		      <el-text style="margin-left: 50px;">总执行次数 : {{ case_info.all_run_times }}</el-text>
@@ -721,6 +721,9 @@ export default{
 				if(this.one_step_obj.type === this.StepType.UserCustomizeFunction){
 					this.getPython(this.one_step_obj.keyword)
 				}
+				if(this.one_step_obj.type === this.StepType.Selenium){
+					this.getSeleniumKey(this.one_step_obj.keyword)
+				}
 			}
 		},
 		async copyStepApi(id){
@@ -757,6 +760,12 @@ export default{
 			const response = await this.$api.getServices({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.service_list = response.data.results
+			}
+		},
+		async getSeleniumKey(name){
+			const response = await this.$api.getSeleniumKey(Object.assign({name: name, find_equal: 'true'}, this.page_size_params))
+			if (response.status === 200){
+				this.seleniumFuncData = {...response.data.results[0]}
 			}
 		},
 		async getPython(id){

@@ -80,6 +80,7 @@ export default{
 			permission: {},
 			seleniumSearch:{
 				name: '',
+				find_equal: false
 			},
 			page_size_params: {
 				page: 1,

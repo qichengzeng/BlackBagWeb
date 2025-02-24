@@ -1,4 +1,7 @@
 <template>
+	<el-dialog v-model="chooseElementVisible" title="请选择元素对象" width='1300' show-close='true' :z-index='9998' fullscreen='true'  destroy-on-close>
+	    <ElementList :isCanChoose='isCanChoose' v-model:chooseElementVisible='chooseElementVisible' @setElementData='setElementData' :obj='func_params[index]'></ElementList>
+	</el-dialog>
 	<el-row style='background-color: white;'>
 	   <el-col :span="10">
 		   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">
@@ -9,12 +12,7 @@
 			</el-table-column>
 			<el-table-column label="参数类型" prop="type" align="center" width="150px">
 				<template #default="scope">
-					<el-select v-model="scope.row.type" style="width: 100%;" disabled>
-						<template  v-for="value in type_list">
-							<el-option  v-if="(step_type === StepType.Selenium && scope.$index ===0  && value === 'Obj')|| (step_type === StepType.Selenium &&scope.$index !=0)" :label="value" :value="value" ></el-option>
-							<el-option  v-if="(step_type != StepType.Selenium && value != 'Obj')" :label="value" :value="value" ></el-option>
-						</template>
-					</el-select>
+					<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.type" disabled></el-input>
 				</template>
 			</el-table-column>
 			<el-table-column label="参数值" prop="exp" align="center" min-width="200px">
@@ -23,12 +21,26 @@
 					<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
 					<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
 					<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
+					<el-input v-if="scope.row.type ==='EleObject'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" readonly="true" placeholder="请选择元素对象" @focus="handleFocus(scope.$index)">
+						<template #append>
+						    <el-button type='success' @click="choose(scope.$index)">选择</el-button>
+						</template>
+					</el-input>
 				</template>
 			</el-table-column>
 		   </el-table>
 	   </el-col>
 	   <el-col :span='1'></el-col>
 	   <el-col :span='13' style='margin-top: 10px;'>
+		   <el-row style='background-color: white;'>
+		   	<el-col :span=24>
+		   		<el-collapse v-model="activeNames" style="margin-top: 15px;">
+		   			  <el-collapse-item title="selenium关键字" name="1">
+		   				<BodyEdit v-model='seleniumFuncData.name' lang='text' height="50px"></BodyEdit>
+		   			  </el-collapse-item>
+		   		</el-collapse>
+		   	</el-col>
+		   </el-row>
 			<el-row style='background-color: white;'>
 				<el-col :span=24>
 					<el-collapse v-model="activeNames" style="margin-top: 15px;">
@@ -46,15 +58,16 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import BodyEdit from './BodyEdit.vue'
+import ElementList from './ElementList.vue'
 
 export default{
 	computed:{
 		...mapState(['projectInfo']),
 	},
 	components:{
-		BodyEdit
+		BodyEdit,
+		ElementList
 	},
-	emits: ['update:value'],
 	props: {
 		'seleniumFuncData': {
 			type: Object,
@@ -65,9 +78,16 @@ export default{
 		'value': {
 			type: String,
 		},
+		'isCanChoose': {
+			type: Boolean,
+			default: false,
+		},
 	},
 	data() {
 		return {
+			index: '',
+			isCanChoose: true,
+			chooseElementVisible: false,
 			localValue: this.value,
 			activeNames: '1',
 			StepType:{
@@ -97,37 +117,19 @@ export default{
 		}
 	},
 	methods: {
-		handleFocus() {
-			this.localValue = this.value
+		handleFocus(index) {
+			this.index = index
+			this.isCanChoose = false
+			this.chooseElementVisible = true
 		},
-		handleBlur() {
-		    this.$emit('update:value', this.localValue);
+		choose(index) {
+			this.index = index
+			this.isCanChoose = true
+			this.chooseElementVisible = true
 		},
-		handleCommand(command){
-			console.log('hehehe')
-		   if(command.type === 'func_generate'){
-			   this.funcVisible = true	
-		   }
-		 },
-		updateEditRow(key, value) {
-		      this.$emit('updateEditRow', key, value);
-		},
-		async singleRunFunction(){
-			for (const key in this.pythonFuncData.params) {
-			   if (this.pythonFuncData.params[key].value === null){
-				   ElMessage({
-					 type: 'error',
-					 message: '请先填写函数入参值',
-				   })
-				   return
-				}
-			}
-			this.pythonFuncData.params = {...this.func_params}
-			const response = await this.$api.singleRunUserFunction({python_func_obj: this.pythonFuncData})
-			if (response.status === 200){
-				this.func_run_result = response.data.result.result.toString()
-			}
-		this.activeNames = '2'
+		setElementData(data){
+			this.chooseElementVisible = false
+			this.func_params[this.index]['value'] = data.id
 		},
 	},
 	created() {
