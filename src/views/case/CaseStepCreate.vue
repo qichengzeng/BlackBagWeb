@@ -55,9 +55,9 @@
 							   <el-collapse v-model="stepActive" accordion>
 							        <el-collapse-item :name='step_index'>
 									   <template #title>
-										   <el-text v-if='step_index===0' type="success"> 【env】</el-text>
-										   <el-text v-if='step_index===1' type="success"> 【case】</el-text>
-										   <el-text v-if='step_index > 1' type="success"> 【step{{ step_index - 1 }}】</el-text>
+										   <el-text v-if='step_index===0' type="success"> 【setup -> 设置环境变量】</el-text>
+										   <el-text v-if='step_index===1' type="success"> 【setup -> 设置用户变量】</el-text>
+										   <el-text v-if='step_index > 1' type="success">【step{{ step_index - 1}} -> {{ case_info.step[step_index - 2].desc }}】</el-text>
 									   </template>
 									   <template v-for="(log_info, log_index) in step_log" :key='log_index'>
 										   <el-collapse v-model="logActive" accordion>
