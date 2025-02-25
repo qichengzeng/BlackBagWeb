@@ -101,7 +101,7 @@
 		</div>
 	</el-drawer>
 	<el-dialog v-model="editParamsVisible" title="设置用例变量" width="1100" :show-close='false'>
-	    <CaseParams :tableData='case_info.params' :func_list='func_list' :bind_env_params='bind_env_params'></CaseParams>
+	    <CaseParams :tableData='case_info.params' :func_list='func_list' :bind_env_params='bind_env_params' :steps='case_info.step'></CaseParams>
 		<template #footer>
 			<span class="dialog-footer">
 				<el-button type="primary" @click="updateCaseParams">确认</el-button>

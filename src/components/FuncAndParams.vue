@@ -6,13 +6,14 @@
 				<template #dropdown>
 				  <el-dropdown-menu>
 					<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
-					<el-dropdown-item :command="{type: 'bind_env_params'}">绑定变量</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'bind_env_params'}">环境变量引用</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'bind_step_params'}">步骤变量引用</el-dropdown-item>
 				  </el-dropdown-menu>
 				</template>
 			  </el-dropdown>
 	   </template>
 	</el-input>
-	<el-dialog v-model="bindParamsVisible" title="变量绑定" width="920"  :close-on-click-modal='false' style="height: 600px;">
+	<el-dialog v-model="bindParamsVisible" title="环境变量引用" width="920"  :close-on-click-modal='false' style="height: 600px;">
 		<el-tabs v-model='bind_active_name' type='card'>
 			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
 				<vxe-table header-align="center" :data="bind_env_params" height="450">
@@ -38,9 +39,11 @@
 					</vxe-column>
 				</vxe-table>
 			</el-tab-pane>
-			<el-tab-pane  lazy='true' label="引用步骤变量" name='step_bind' >
-				<span>引用步骤变量</span>
-			</el-tab-pane>
+		</el-tabs>
+	</el-dialog>
+	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1200"  :close-on-click-modal='false' style="height: 600px;">
+		<el-tabs tab-position="left"  style='height:600px' v-model="step_active_tab">
+			<el-tab-pane v-for="step, index in steps" :key="index" :label="step.desc" :name="index" lazy='true'/>
 		</el-tabs>
 	</el-dialog>
 	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' >
@@ -154,6 +157,9 @@ export default{
 		'is_case_params':{
 			type: Boolean,
 			default: false
+		},
+		'steps':{
+			type: Array
 		}
 	},
 	setup() {
@@ -164,10 +170,12 @@ export default{
 	},
 	data() {
 		return {
+			step_active_tab: '0',
 			localValue: this.value,
 			activeNames: '1',
 			bind_active_name: 'env_bind',
 			bind_case_params: [],
+			StepParamsVisible: false,
 			StepType:{
 				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
@@ -206,8 +214,10 @@ export default{
 		handleCommand(command){
 		   if(command.type === 'func_generate'){
 			   this.funcVisible = true	
-		   }else{
+		   }else if(command.type === 'bind_env_params'){
 			   this.bindParamsVisible = true	
+		   }else{
+			   this.StepParamsVisible = true	
 		   }
 		 },
 		updateEditRow(key, value) {
