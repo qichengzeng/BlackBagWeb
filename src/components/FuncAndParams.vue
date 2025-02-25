@@ -7,13 +7,13 @@
 				  <el-dropdown-menu>
 					<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
 					<el-dropdown-item :command="{type: 'bind_env_params'}">环境变量引用</el-dropdown-item>
-					<el-dropdown-item :command="{type: 'bind_step_params'}">步骤变量引用</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'bind_step_params'}" v-if='!is_case_params'>步骤变量引用</el-dropdown-item>
 				  </el-dropdown-menu>
 				</template>
 			  </el-dropdown>
 	   </template>
 	</el-input>
-	<el-dialog v-model="bindParamsVisible" title="环境变量引用" width="920"  :close-on-click-modal='false' style="height: 600px;">
+	<el-dialog v-model="bindParamsVisible" title="环境变量引用" width="920" style="height: 600px;">
 		<el-tabs v-model='bind_active_name' type='card'>
 			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
 				<vxe-table header-align="center" :data="bind_env_params" height="450">
@@ -41,9 +41,43 @@
 			</el-tab-pane>
 		</el-tabs>
 	</el-dialog>
-	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1200"  :close-on-click-modal='false' style="height: 600px;">
-		<el-tabs tab-position="left"  style='height:600px' v-model="step_active_tab">
-			<el-tab-pane v-for="step, index in steps" :key="index" :label="step.desc" :name="index" lazy='true'/>
+	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1200"   style="height: 600px;">
+		<el-tabs tab-position="left"  style='height:500px' v-model="step_active_tab">
+			<el-tab-pane v-for="step, index in slice_steps" :key="index" :label="step.desc" :name="index" lazy='true'>
+				<el-tabs tab-position="left"  style='height:500px' v-model="step_response_tab">
+					<el-tab-pane key="stepParams" label="stepParams" name="stepParams" lazy='true'>
+					</el-tab-pane>
+					<el-tab-pane key="apiUrl" label="apiUrl" name="apiUrl" lazy='true'>
+					</el-tab-pane>
+					<el-tab-pane key="apiMethod" label="apiMethod" name="apiMethod" lazy='true'>
+					</el-tab-pane>
+					<el-tab-pane key="apiRequestHeaders" label="apiRequestHeaders" name="apiRequestHeaders" lazy='true'>
+					</el-tab-pane>
+					<el-tab-pane key="apiRequestParams" label="apiRequestParams" name="apiRequestParams" lazy='true'>
+					</el-tab-pane>
+					<el-tab-pane key="apiRequestParams" label="apiRequestParams" name="apiRequestParams" lazy='true'>
+					</el-tab-pane>
+					<el-tab-pane key="apiRequestBody" label="apiRequestBody" name="apiRequestBody" lazy='true'>
+					</el-tab-pane>
+					<el-tab-pane key="apiStatusCode" label="apiStatusCode" name="apiStatusCode" lazy='true' @tab-click='bind_api_status()'>
+					</el-tab-pane>
+					<el-tab-pane key="apiResponseCookies" label="apiResponseCookies" name="apiResponseCookies" lazy='true'>
+					</el-tab-pane>
+					<el-tab-pane key="apiResponseBody" label="apiResponseBody" name="apiResponseBody" lazy='true'>
+					</el-tab-pane>
+					<el-tab-pane key="funcReturn" label="funcReturn" name="funcReturn" lazy='true'>
+					</el-tab-pane>
+				</el-tabs>
+				<template #label>
+					<span style='float: left;'>{{ index + 1}}.</span>
+					<el-tooltip v-if='step.desc.length <= 10' effect="dark" :content="step.desc" placement="top-start">
+						<span style='text-align: right'>{{ step.desc }}</span>
+					</el-tooltip>
+					<el-tooltip v-if='step.desc.length > 10' effect="dark" :content="step.desc" placement="top-start">
+						<span style='text-align: right'>{{ step.desc.slice(0, 10) }}...</span>
+					</el-tooltip>
+				</template>
+			</el-tab-pane>
 		</el-tabs>
 	</el-dialog>
 	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' >
@@ -154,6 +188,9 @@ export default{
 		'index':{
 			type: Number
 		},
+		'step_index':{
+			type: Number
+		},
 		'is_case_params':{
 			type: Boolean,
 			default: false
@@ -170,8 +207,10 @@ export default{
 	},
 	data() {
 		return {
-			step_active_tab: '0',
+			step_active_tab: '',
+			step_response_tab: '',
 			localValue: this.value,
+			slice_steps: [],
 			activeNames: '1',
 			bind_active_name: 'env_bind',
 			bind_case_params: [],
@@ -234,6 +273,9 @@ export default{
 			this.localValue = value
 			this.$emit('update:value', value)
 			this.bindParamsVisible = false
+		},
+		bind_api_status(){
+			console.log(this.step_active_tab, this.step_response_tab, 'hehe')
 		},
 		insertStaticResult(){
 			if (this.func_run_result === ''){
@@ -368,12 +410,12 @@ export default{
 		},
 	},
 	created() {
-		console.log(this.index, 'indec')
 		if (this.is_case_params){
 			this.bind_case_params = [...this.case_table_data.slice(0, this.index)]
 		}else{
 			this.bind_case_params = [...this.case_table_data]
 		}
+		this.slice_steps = [...this.steps.slice(0, this.step_index)]
 	}
 }
 
@@ -383,6 +425,9 @@ export default{
 	:deep(.el-textarea__inner){
 	  border: none;
 	  box-shadow: none;
+	}
+	/deep/.el-tabs--left .el-tabs__item.is-left{
+		justify-content: flex-start;
 	}
 
 </style>

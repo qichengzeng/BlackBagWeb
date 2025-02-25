@@ -101,7 +101,7 @@
 		</div>
 	</el-drawer>
 	<el-dialog v-model="editParamsVisible" title="设置用例变量" width="1100" :show-close='false'>
-	    <CaseParams :tableData='case_info.params' :func_list='func_list' :bind_env_params='bind_env_params' :steps='case_info.step'></CaseParams>
+	    <CaseParams :tableData='case_info.params' :func_list='func_list' :bind_env_params='bind_env_params'></CaseParams>
 		<template #footer>
 			<span class="dialog-footer">
 				<el-button type="primary" @click="updateCaseParams">确认</el-button>
@@ -109,7 +109,7 @@
 	    </template>
 	</el-dialog>
 	<el-dialog v-model="editStepParamsVisible" title="设置步骤变量" width="1100" :show-close='false'>
-	    <StepParams :tableData='stepRowInfo.step_params' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></StepParams>
+	    <StepParams :tableData='stepRowInfo.step_params' :step_index="stepRowInfo.step_index" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" :steps='case_info.step'></StepParams>
 		<template #footer>
 			<span class="dialog-footer">
 				<el-button type="primary" @click="updateStepParams">确认</el-button>
@@ -119,7 +119,7 @@
 	<el-drawer class='step' v-model="editStepDetailVisible" :title="`测试用例步骤->${one_step_obj.desc}`" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 		<el-tabs v-model='single_step_tab'> 
 			<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
-				<StepParams :tableData='one_step_obj.step_params' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></StepParams>
+				<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" :steps='case_info.step'></StepParams>
 			</el-tab-pane>
 			<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true'>
 				<el-form :inline="false">

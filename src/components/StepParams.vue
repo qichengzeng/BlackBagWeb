@@ -22,12 +22,12 @@
           :data="tableData">
           <vxe-column field="name" title="参数名称" min-width="300">
             <template #default="{ row, rowIndex }">
-               <FuncAndParams :value='row.name' :row='row'  :index='rowIndex' :bind_env_params='bind_env_params'  :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
+               <FuncAndParams :value='row.name' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params'  :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
           <vxe-column field="value" title="参数值" min-width="300" >
             <template #default="{ row, rowIndex }">
-               <FuncAndParams :value='row.value' :row='row'  :index='rowIndex' :func_list='func_list'  :bind_env_params='bind_env_params' :case_table_data='case_params_data' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+               <FuncAndParams :value='row.value' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :func_list='func_list'  :bind_env_params='bind_env_params' :case_table_data='case_params_data' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="300">
@@ -109,6 +109,12 @@ export default {
 	},
 	'case_params_data':{
 		type: Array
+	},
+	'steps':{
+		type: Array,
+	},
+	'step_index':{
+		type: Number
 	}
   },
   setup() {
