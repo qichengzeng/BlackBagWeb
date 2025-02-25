@@ -43,8 +43,8 @@
 	</el-dialog>
 	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1200"   style="height: 600px;">
 		<el-tabs tab-position="left"  style='height:500px' v-model="step_active_tab">
-			<el-tab-pane v-for="step, index in slice_steps" :key="index" :label="step.desc" :name="index" lazy='true'>
-				<el-tabs tab-position="left"  style='height:500px' v-model="step_response_tab">
+			<el-tab-pane v-for="step, index in slice_steps" :key="index" :label="step.desc" :name="index" lazy='true' @tab-click='handlerStepParams'>
+				<el-tabs tab-position="left"  style='height:500px' v-model="step_response_tab" @tab-click='handlerStepParams'>
 					<el-tab-pane key="stepParams" label="stepParams" name="stepParams" lazy='true'>
 					</el-tab-pane>
 					<el-tab-pane key="apiUrl" label="apiUrl" name="apiUrl" lazy='true'>
@@ -59,7 +59,7 @@
 					</el-tab-pane>
 					<el-tab-pane key="apiRequestBody" label="apiRequestBody" name="apiRequestBody" lazy='true'>
 					</el-tab-pane>
-					<el-tab-pane key="apiStatusCode" label="apiStatusCode" name="apiStatusCode" lazy='true' @tab-click='bind_api_status()'>
+					<el-tab-pane key="apiStatusCode" label="apiStatusCode" name="apiStatusCode" lazy='true'>
 					</el-tab-pane>
 					<el-tab-pane key="apiResponseCookies" label="apiResponseCookies" name="apiResponseCookies" lazy='true'>
 					</el-tab-pane>
@@ -274,8 +274,13 @@ export default{
 			this.$emit('update:value', value)
 			this.bindParamsVisible = false
 		},
-		bind_api_status(){
-			console.log(this.step_active_tab, this.step_response_tab, 'hehe')
+		handlerStepParams(){
+			if (this.step_response_tab === 'apiStatusCode'){
+				const value =  '${' + `StepResponse[${this.step_active_tab}].apiStatusCode}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}
 		},
 		insertStaticResult(){
 			if (this.func_run_result === ''){
