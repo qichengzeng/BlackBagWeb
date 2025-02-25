@@ -57,8 +57,8 @@
             </template>
           </vxe-column>
           <vxe-column field="value" title="参数值" min-width="400">
-            <template #default="{ row }">
-               <FuncAndParams :value='row.value' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+            <template #default="{ row, rowIndex }">
+               <FuncAndParams :value='row.value' :row='row'  :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="操作" width="110"  header-align="left">
@@ -136,6 +136,12 @@ export default {
 		type: Array,
 	},
 	'func_list':{
+		type: Array
+	},
+	'bind_env_params':{
+		type: Array
+	},
+	'case_params_data':{
 		type: Array
 	}
   },

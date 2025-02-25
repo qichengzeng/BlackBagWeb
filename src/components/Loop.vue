@@ -7,8 +7,8 @@
           show-overflow
           :data="tableData">
           <vxe-column field="loop_times" title="循环次数" min-width="300" >
-            <template #default="{ row }">
-               <FuncAndParams :value='row.loop_times' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+            <template #default="{ row, rowIndex }">
+               <FuncAndParams :value='row.loop_times' :row='row' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="操作" width="60"  header-align="left">
@@ -49,6 +49,12 @@ export default {
 			default: 500,
 		},
 		'func_list':{
+			type: Array
+		},
+		'bind_env_params':{
+			type: Array
+		},
+		'case_params_data':{
 			type: Array
 		}
 	},

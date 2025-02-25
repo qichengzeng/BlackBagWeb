@@ -6,12 +6,43 @@
 				<template #dropdown>
 				  <el-dropdown-menu>
 					<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
-					<el-dropdown-item command="bind_env_params">绑定变量</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'bind_env_params'}">绑定变量</el-dropdown-item>
 				  </el-dropdown-menu>
 				</template>
 			  </el-dropdown>
 	   </template>
 	</el-input>
+	<el-dialog v-model="bindParamsVisible" title="变量绑定" width="920"  :close-on-click-modal='false' style="height: 600px;">
+		<el-tabs v-model='bind_active_name' type='card'>
+			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
+				<vxe-table header-align="center" :data="bind_env_params" height="450">
+					<vxe-column field="name" title="变量名称" width="250" align="center"/>
+					<vxe-column field="value" title="变量值" width="250" align="center"/>
+					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
+					<vxe-column title="操作" width="100" header-align="center" align="center">
+					   <template #default="{ row, rowIndex }">
+							<el-button type='success' @click="bind(row.name)">绑定</el-button>
+					   </template>
+					</vxe-column>
+				</vxe-table>
+			</el-tab-pane>
+			<el-tab-pane  lazy='true' label="引用用例变量" name='case_bind' >
+				<vxe-table header-align="center" :data="bind_case_params" height="450">
+					<vxe-column field="name" title="变量名称" width="250" align="center"/>
+					<vxe-column field="value" title="变量值" width="250" align="center"/>
+					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
+					<vxe-column title="操作" width="100" header-align="center" align="center">
+					   <template #default="{ row, rowIndex }">
+							<el-button type='success' @click="bind_case(row.name)">绑定</el-button>
+					   </template>
+					</vxe-column>
+				</vxe-table>
+			</el-tab-pane>
+			<el-tab-pane  lazy='true' label="引用步骤变量" name='step_bind' >
+				<span>引用步骤变量</span>
+			</el-tab-pane>
+		</el-tabs>
+	</el-dialog>
 	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' >
 		<el-row style='background-color: white;'>
 		   <el-col :span="10">
@@ -110,6 +141,19 @@ export default{
 		},
 		"func_list":{
 			type: Array
+		},
+		'bind_env_params':{
+			type: Array
+		},
+		'case_table_data':{
+			type: Array
+		},
+		'index':{
+			type: Number
+		},
+		'is_case_params':{
+			type: Boolean,
+			default: false
 		}
 	},
 	setup() {
@@ -122,6 +166,8 @@ export default{
 		return {
 			localValue: this.value,
 			activeNames: '1',
+			bind_active_name: 'env_bind',
+			bind_case_params: [],
 			StepType:{
 				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
@@ -138,6 +184,7 @@ export default{
 			show_close: false,
 			append_to_body: true,
 			funcVisible: false,
+			bindParamsVisible: false,
 			// func_list: [],
 			func_values: [],
 			func_script: "",
@@ -157,13 +204,26 @@ export default{
 		    this.$emit('update:value', this.localValue);
 		},
 		handleCommand(command){
-			console.log('hehehe')
 		   if(command.type === 'func_generate'){
 			   this.funcVisible = true	
+		   }else{
+			   this.bindParamsVisible = true	
 		   }
 		 },
 		updateEditRow(key, value) {
 		      this.$emit('updateEditRow', key, value);
+		},
+		bind(name){
+			const value = '${' + `envParams.${name}` + '}'
+			this.localValue = value
+			this.$emit('update:value', value)
+			this.bindParamsVisible = false
+		},
+		bind_case(name){
+			const value = '${' + `caseParams.${name}` + '}'
+			this.localValue = value
+			this.$emit('update:value', value)
+			this.bindParamsVisible = false
 		},
 		insertStaticResult(){
 			if (this.func_run_result === ''){
@@ -298,6 +358,12 @@ export default{
 		},
 	},
 	created() {
+		console.log(this.index, 'indec')
+		if (this.is_case_params){
+			this.bind_case_params = [...this.case_table_data.slice(0, this.index)]
+		}else{
+			this.bind_case_params = [...this.case_table_data]
+		}
 	}
 }
 

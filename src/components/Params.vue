@@ -39,8 +39,8 @@
           show-overflow
           :data="tableData">
           <vxe-column field="name" title="参数名称" width="400" tree-node align="left" :edit-render="{autofocus: true, placeholder: '参数名称'}">
-            <template #edit="{ row }">
-               <FuncAndParams :value='row.name' :row='row'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
+            <template #edit="{ row, rowIndex }">
+               <FuncAndParams :value='row.name' :row='row' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
           <vxe-column field="is_required" title="必填" width="80" type='checkbox'>
@@ -53,8 +53,8 @@
             </template>
           </vxe-column>
           <vxe-column field="value" title="参数值" width="400" :edit-render="{autofocus: true, placeholder: '参数值'}">
-            <template #edit="{ row }">
-               <FuncAndParams :value='row.value' :row='row'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+            <template #edit="{ row, rowIndex }">
+               <FuncAndParams :value='row.value' :row='row' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="285" :edit-render="{autofocus: true, placeholder: '参数说明'}">
@@ -123,6 +123,12 @@ export default {
   		type: Array,
   	},
 	'func_list':{
+		type: Array
+	},
+	'bind_env_params':{
+		type: Array
+	},
+	'case_params_data':{
 		type: Array
 	}
   },

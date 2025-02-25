@@ -65,6 +65,16 @@
 												  <template #title>
 													   <el-text v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
 													   <el-text v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
+													   <el-image v-if='log_info.hasOwnProperty("uri")'
+													        style="width: 30px; height: 30px; f"
+													        :src="log_info.uri"
+													        :zoom-rate="1.2"
+													        :max-scale="7"
+													        :min-scale="0.2"
+													        :preview-src-list="[log_info.uri]"
+													        :initial-index="4"
+													        fit="cover"
+													      />
 												  </template>
 												  <BodyEdit v-model='case_logs.results[case_index].logs[step_index][log_index].value'></BodyEdit>
 											  </el-collapse-item>
@@ -91,7 +101,7 @@
 		</div>
 	</el-drawer>
 	<el-dialog v-model="editParamsVisible" title="设置用例变量" width="1100" :show-close='false'>
-	    <CaseParams :tableData='case_info.params' :func_list='func_list'></CaseParams>
+	    <CaseParams :tableData='case_info.params' :func_list='func_list' :bind_env_params='bind_env_params'></CaseParams>
 		<template #footer>
 			<span class="dialog-footer">
 				<el-button type="primary" @click="updateCaseParams">确认</el-button>
@@ -99,7 +109,7 @@
 	    </template>
 	</el-dialog>
 	<el-dialog v-model="editStepParamsVisible" title="设置步骤变量" width="1100" :show-close='false'>
-	    <CaseParams :tableData='stepRowInfo.step_params' :func_list='func_list'></CaseParams>
+	    <StepParams :tableData='stepRowInfo.step_params' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></StepParams>
 		<template #footer>
 			<span class="dialog-footer">
 				<el-button type="primary" @click="updateStepParams">确认</el-button>
@@ -109,7 +119,7 @@
 	<el-drawer class='step' v-model="editStepDetailVisible" :title="`测试用例步骤->${one_step_obj.desc}`" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 		<el-tabs v-model='single_step_tab'> 
 			<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
-				<CaseParams :tableData='one_step_obj.step_params' :isApi="false" :func_list='func_list'></CaseParams>
+				<StepParams :tableData='one_step_obj.step_params' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></StepParams>
 			</el-tab-pane>
 			<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true'>
 				<el-form :inline="false">
@@ -171,10 +181,10 @@
 						<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px"></BodyEdit>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
-						<Header :tableData='one_step_obj.api_headers' :isApi="false" :func_list='func_list'></Header>
+						<Header :tableData='one_step_obj.api_headers' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Header>
 					</el-tab-pane>
 					<el-tab-pane lazy='true'  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Params" name='params' >
-						<Params :tableData='one_step_obj.api_params' :isApi="false" :func_list='func_list'></Params>
+						<Params :tableData='one_step_obj.api_params' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Params>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
@@ -182,7 +192,7 @@
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 							</el-select>
 						</el-form-item>
-						<Json :tableData='one_step_obj.api_json' :isApi="false" :func_list='func_list'></Json>
+						<Json :tableData='one_step_obj.api_json' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
@@ -190,7 +200,7 @@
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 							</el-select>
 						</el-form-item>
-						<Json :tableData='one_step_obj.api_data' :isApi="false" :func_list='func_list'></Json>
+						<Json :tableData='one_step_obj.api_data' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
@@ -198,25 +208,25 @@
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 							</el-select>
 						</el-form-item>
-						<Response :tableData='one_step_obj.api_response' :isApi="false" :func_list='func_list'></Response>
+						<Response :tableData='one_step_obj.api_response' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
 					</el-tab-pane>
 				</el-tabs>
 			</el-tab-pane>
 			<el-tab-pane label="步骤执行条件设置" name='Condition' lazy='true'>
 				<el-tabs :tab-position="position" v-model='condition_tab'>
 					<el-tab-pane name='If' label="执行条件(If)" lazy='true'>
-						<IfRun :tableData='one_step_obj.run_params' :func_list='func_list' :method='method'></IfRun>
+						<IfRun :tableData='one_step_obj.run_params' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
 					</el-tab-pane>
 					<el-tab-pane name='For' label="循环执行(For)" lazy='true'>
-						<Loop :tableData='one_step_obj.loop' :func_list='func_list'></Loop>
+						<Loop :tableData='one_step_obj.loop' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
 					</el-tab-pane>
 					<el-tab-pane name='While' label="一直执行(While)" lazy='true'>
-						<Until :tableData='one_step_obj.until' :func_list='func_list' :method='method' ></Until>
+						<Until :tableData='one_step_obj.until' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
 					</el-tab-pane>
 				</el-tabs>
 			</el-tab-pane>
 			<el-tab-pane name='check' label="步骤断言设置" lazy='true'> 
-				<Check :tableData='one_step_obj.check' :func_list='func_list' :method='method'></Check>
+				<Check :tableData='one_step_obj.check' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Check>
 			</el-tab-pane>
 		</el-tabs>
 		<template #footer>
@@ -312,6 +322,7 @@ import Header from '../../components/Header.vue'
 import Params from '../../components/Params.vue'
 import Json from '../../components/Json.vue'
 import CaseParams from '../../components/CaseParams.vue'
+import StepParams from '../../components/StepParams.vue'
 import Check from '../../components/Check.vue'
 import Args from '../../components/Args.vue'
 import IfRun from '../../components/IfRun.vue'
@@ -341,6 +352,12 @@ export default{
 			josn_root_type: ['object', 'array'],
 			//用来存放系统函数
 			func_list: [],
+			caseActive: '',
+			stepActive: '',
+			logActive: '',
+			bind_env_params: [],
+			bind_case_params: [],
+			bind_step_params: [],
 			chooseApiVisible: false,
 			choosePythonFuncVisible: false,
 			chooseSeleniumVisible: false,
@@ -429,6 +446,7 @@ export default{
 		ApiList,
 		StepList,
 		SeleniumList,
+		StepParams,
 	},
 	computed:{
 		...mapState(['projectInfo', 'env_id']),
@@ -774,6 +792,12 @@ export default{
 				this.pythonFuncData = {...response.data.result}
 			}
 		},
+		async getPars(){
+			const response = await this.$api.getPars({env: this.env_id, project: this.projectInfo.id})
+			if (response.status === 200){
+				this.bind_env_params = [...response.data.results]
+			}
+		},
 	},
 	created(){
 		this.one_step_obj_tmp = {...this.one_step_obj}
@@ -781,6 +805,7 @@ export default{
 		this.getfuncs()
 		this.getCase()
 		this.getCheck()
+		this.getPars()
 	},
 }
 

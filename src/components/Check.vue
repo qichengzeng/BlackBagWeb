@@ -1,5 +1,4 @@
 <template>
-  <FuncDynamic v-model:funcVisible='funcVisible' :edit_row='edit_row' @updateEditRow='updateEditRow' :func_list='func_list' :keyName='keyName'></FuncDynamic>
   <div>
      <vxe-table
 		  header-align="center"
@@ -9,8 +8,8 @@
           :data="tableData">
 		  <vxe-column width="70" align="center" drag-sort/>
           <vxe-column field="act_value" title="实际值" min-width="300" >
-            <template #default="{ row }">
-               <FuncAndParams :value='row.act_value' :row='row'  :func_list='func_list' @update:value="handleUpdateActValue(row, $event)"></FuncAndParams>
+            <template #default="{ row, rowIndex}">
+               <FuncAndParams :value='row.act_value' :row='row' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateActValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="断言方式" field="method" align="center" width="200">
@@ -21,8 +20,8 @@
 		  	</template>
 		  </vxe-column>
           <vxe-column field="exp_value" title="预期值" min-width="300" >
-            <template #default="{ row }">
-               <FuncAndParams :value='row.exp_value' :row='row'  :func_list='func_list' @update:value="handleUpdateExpValue(row, $event)"></FuncAndParams>
+            <template #default="{ row, rowIndex }">
+               <FuncAndParams :value='row.exp_value' :row='row'  :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateExpValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="操作" width="110"  header-align="left">
@@ -68,6 +67,12 @@ export default {
 		type: Array
 	},
 	'func_list':{
+		type: Array
+	},
+	'bind_env_params':{
+		type: Array
+	},
+	'case_params_data':{
 		type: Array
 	}
   },
