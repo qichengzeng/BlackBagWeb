@@ -16,127 +16,52 @@
 		<div class='data interface_info'>
 			<el-descriptions title="数据看板"></el-descriptions>
 			<el-row>
-				<el-col :span="24" style="text-align: center; padding-left: 10px;">
-					<el-card class="card">
-					   <template #header>
-					     <div style="text-align: center;  color: #409eff;">
-					       <span>环境个数</span>
-					     </div>
-					   </template>
-					   <div style="text-align: center; color: #409eff;">{{ projectDetail.env_number }}</div>
-					 </el-card>
-					 <el-card class="card">
-					    <template #header>
-					      <div style="text-align: center; color: #409eff;">
-					        <span>服务个数</span>
-					      </div>
-					    </template>
-					    <div style="text-align: center; color: #409eff;">{{ projectDetail.service_number }}</div>
-					  </el-card>
-					  <el-card class="card">
-					     <template #header>
-					       <div style="text-align: center; color: #409eff;">
-					         <span>平台个数</span>
-					       </div>
-					     </template>
-					     <div style="text-align: center; color: #409eff;">{{ projectDetail.plant_number }}</div>
-					   </el-card>
-					   <el-card class="card">
-					      <template #header>
-					        <div style="text-align: center; color: #409eff;">
-					          <span>模块个数</span>
-					        </div>
-					      </template>
-					      <div style="text-align: center; color: #409eff;">{{ projectDetail.module_number }}</div>
-					    </el-card>
-						<el-card class="card">
-						   <template #header>
-						     <div style="text-align: center;  color: #409eff;">
-						       <span>页面个数</span>
-						     </div>
-						   </template>
-						   <div style="text-align: center; color: #409eff;">{{ projectDetail.page_number }}</div>
-						 </el-card>
-						 <el-card class="card">
-						    <template #header>
-						      <div style="text-align: center;  color: #409eff;">
-						        <span>元素个数</span>
-						      </div>
-						    </template>
-						    <div style="text-align: center; color: #409eff;">{{ projectDetail.element_number }}</div>
-						  </el-card>
-						  <el-card class="card">
-						     <template #header>
-						       <div style="text-align: center;  color: #409eff;">
-						         <span>接口个数</span>
-						       </div>
-						     </template>
-						     <div style="text-align: center; color: #409eff;">{{ projectDetail.interface_number }}</div>
-						   </el-card>
-						   <el-card class="card">
-						      <template #header>
-						        <div style="text-align: center;  color: #409eff;">
-						          <span>用例个数</span>
-						        </div>
-						      </template>
-						      <div style="text-align: center; color: #409eff;">{{ projectDetail.case_number }}</div>
-						    </el-card>
-						 <el-card class="card">
-						    <template #header>
-						      <div style="text-align: center;  color: #409eff;">
-						        <span>UI用例数</span>
-						      </div>
-						    </template>
-						    <div style="text-align: center; color: #409eff;">{{ projectDetail.ui_case_number }}</div>
-						  </el-card>
-						  <el-card class="card" style="width: 120px;">
-						     <template #header>
-						       <div style="text-align: center;  color: #409eff;">
-						         <span>API用例数</span>
-						       </div>
-						     </template>
-						     <div style="text-align: center; color: #409eff;">{{ projectDetail.api_case_number }}</div>
-						   </el-card>
-						   <el-card class="card">
-						      <template #header>
-						        <div style="text-align: center;  color: #409eff;">
-						          <span>步骤个数</span>
-						        </div>
-						      </template>
-						      <div style="text-align: center; color: #409eff;">{{ projectDetail.step_number }}</div>
-						    </el-card>
-						    <el-card class="card">
-						       <template #header>
-						         <div style="text-align: center;  color: #409eff;">
-						           <span>标签个数</span>
-						         </div>
-						       </template>
-						       <div style="text-align: center; color: #409eff;">{{ projectDetail.tag_number }}</div>
-						    </el-card>
-							<el-card class="card">
-							   <template #header>
-							     <div style="text-align: center;  color: #409eff;">
-							       <span>套件个数</span>
-							     </div>
-							   </template>
-							   <div style="text-align: center; color: #409eff;">{{ projectDetail.suite_number }}</div>
-							</el-card>
-							<el-card class="card">
-							   <template #header>
-							     <div style="text-align: center;  color: #409eff;">
-							       <span>脚本个数</span>
-							     </div>
-							   </template>
-							   <div style="text-align: center; color: #409eff;">{{ projectDetail.script_number }}</div>
-							</el-card>
-							<el-card class="card">
-							   <template #header>
-							     <div style="text-align: center;  color: #409eff;">
-							       <span>报告个数</span>
-							     </div>
-							   </template>
-							   <div style="text-align: center; color: #409eff;">{{ projectDetail.report_number }}</div>
-							</el-card>
+				<el-col :span="3" style="text-align: center;">
+					<el-statistic title="环境个数" :value="projectDetail.env_number" />
+				</el-col>
+				<el-col :span='3' style="text-align: center;">
+					<el-statistic title="服务个数" :value="projectDetail.service_number" />
+				</el-col>
+				<el-col :span='3' style="text-align: center;">
+					<el-statistic title="平台个数" :value="projectDetail.plant_number" />
+				</el-col>
+				<el-col :span='3' style="text-align: center;">
+					<el-statistic title="模块个数" :value="projectDetail.module_number" />
+				</el-col>
+				<el-col :span='3' style="text-align: center;">
+					<el-statistic title="页面个数" :value="projectDetail.page_number" />
+				</el-col>
+				<el-col :span='3' style="text-align: center;">
+					<el-statistic title="元素个数" :value="projectDetail.element_number" />
+				</el-col>
+				<el-col :span='3' style="text-align: center;">
+					<el-statistic title="接口个数" :value="projectDetail.interface_number" />
+				</el-col>
+				<el-col :span='3' style="text-align: center;">
+					<el-statistic title="用例个数" :value="projectDetail.case_number" />
+				</el-col>
+			</el-row>
+			<el-row>
+				<el-col :span="3" style="text-align: center; ">
+					<el-statistic title="UI用例数" :value="projectDetail.ui_case_number" />
+				</el-col>
+				<el-col :span="3" style="text-align: center;">
+					<el-statistic title="API用例数" :value="projectDetail.api_case_number" />
+				</el-col>
+				<el-col :span="3" style="text-align: center; ">
+					<el-statistic title="步骤个数" :value="projectDetail.step_number" />
+				</el-col>
+				<el-col :span="3" style="text-align: center;">
+					<el-statistic title="标签个数" :value="projectDetail.tag_number" />
+				</el-col>
+				<el-col :span="3" style="text-align: center; ">
+					<el-statistic title="套件个数" :value="projectDetail.suite_number" />
+				</el-col>
+				<el-col :span="3" style="text-align: center;">
+					<el-statistic title="函数个数" :value="projectDetail.script_number" />
+				</el-col>
+				<el-col :span="3" style="text-align: center;">
+					<el-statistic title="报告个数" :value="projectDetail.report_number" />
 				</el-col>
 			</el-row>
 		</div>
