@@ -1,5 +1,21 @@
 <template>
-	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur">
+	<el-tooltip v-if='localValue.toString().length > 20' effect="dark" :content="localValue" placement="top-start">
+		<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur">
+		   <template #suffix>
+				 <el-dropdown @command="handleCommand">
+					<el-icon><Menu /></el-icon>
+					<template #dropdown>
+					  <el-dropdown-menu>
+						<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
+						<el-dropdown-item :command="{type: 'bind_env_params'}">环境变量引用</el-dropdown-item>
+						<el-dropdown-item :command="{type: 'bind_step_params'}" v-if='!is_case_params'>步骤变量引用</el-dropdown-item>
+					  </el-dropdown-menu>
+					</template>
+				  </el-dropdown>
+		   </template>
+		</el-input>
+	</el-tooltip>
+	<el-input v-if='localValue.toString().length <= 20' v-model="localValue"  @focus="handleFocus" @blur="handleBlur">
 	   <template #suffix>
 			 <el-dropdown @command="handleCommand">
 				<el-icon><Menu /></el-icon>
@@ -41,42 +57,108 @@
 			</el-tab-pane>
 		</el-tabs>
 	</el-dialog>
-	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1200"   style="height: 600px;">
-		<el-tabs tab-position="left"  style='height:500px' v-model="step_active_tab">
-			<el-tab-pane v-for="step, index in slice_steps" :key="index" :label="step.desc" :name="index" lazy='true' @tab-click='handlerStepParams'>
-				<el-tabs tab-position="left"  style='height:500px' v-model="step_response_tab" @tab-click='handlerStepParams'>
+	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1300"   style="height: 600px;" destroy-on-close>
+		<el-tabs tab-position="left"  style='height:500px' v-model="step_active_tab"  @tab-change='toStepParams'>
+			<el-text v-if='step_index === 0' type="warning">第一步无可引用的步骤变量</el-text>
+			<el-tab-pane v-for="step, index in slice_steps" :key="index" :name="index" lazy='true'>
+				<template #label>
+					<div style="float: left;">
+						<span v-if='step.desc.length <= 10' >{{ index + 1}}. {{ step.desc }}</span>
+						<el-tooltip v-if='step.desc.length > 10' effect="dark" :content="step.desc" placement="top-start">
+							<span >{{ index + 1}} {{ step.desc.slice(0, 10) }}...</span>
+						</el-tooltip>
+					</div>
+				</template>
+				<el-tabs tab-position="left"  style='height:500px' v-model="step_response_tab" @tab-change='handlerStepParams'>
 					<el-tab-pane key="stepParams" label="stepParams" name="stepParams" lazy='true'>
+						<vxe-table header-align="center" :data="step.step_params" height="450">
+							<vxe-column field="name" title="变量名称" width="250" align="center"/>
+							<vxe-column field="value" title="变量值" width="250" align="center"/>
+							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
+							<vxe-column title="操作" width="100" header-align="center" align="center">
+							   <template #default="{ row, rowIndex }">
+									<el-button type='success' @click="bind_step_params(row.name)">绑定</el-button>
+							   </template>
+							</vxe-column>
+						</vxe-table>
 					</el-tab-pane>
-					<el-tab-pane key="apiUrl" label="apiUrl" name="apiUrl" lazy='true'>
+					<el-tab-pane key="apiUrl" label="apiUrl" name="apiUrl" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request" >
 					</el-tab-pane>
-					<el-tab-pane key="apiMethod" label="apiMethod" name="apiMethod" lazy='true'>
+					<el-tab-pane key="apiMethod" label="apiMethod" name="apiMethod" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
 					</el-tab-pane>
-					<el-tab-pane key="apiRequestHeaders" label="apiRequestHeaders" name="apiRequestHeaders" lazy='true'>
+					<el-tab-pane key="apiRequestHeaders" label="apiRequestHeaders" name="apiRequestHeaders" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
+						<vxe-table header-align="center" :data="one_step_obj.api_headers" height="450">
+							<vxe-column field="name" title="变量名称" width="250" align="center"/>
+							<vxe-column field="value" title="变量值" width="250" align="center"/>
+							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
+							<vxe-column title="操作" width="100" header-align="center" align="center">
+							   <template #default="{ row, rowIndex }">
+									<el-button type='success' @click="bind_step_headers(row.name)">绑定</el-button>
+							   </template>
+							</vxe-column>
+						</vxe-table>
 					</el-tab-pane>
-					<el-tab-pane key="apiRequestParams" label="apiRequestParams" name="apiRequestParams" lazy='true'>
+					<el-tab-pane key="apiRequestParams" label="apiRequestParams" name="apiRequestParams" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
+						<vxe-table header-align="center" :data="one_step_obj.api_params" height="450">
+							<vxe-column field="name" title="变量名称" width="250" align="center"/>
+							<vxe-column field="value" title="变量值" width="250" align="center"/>
+							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
+							<vxe-column title="操作" width="100" header-align="center" align="center">
+							   <template #default="{ row, rowIndex }">
+									<el-button type='success' @click="bind_step_params(row.name)">绑定</el-button>
+							   </template>
+							</vxe-column>
+						</vxe-table>
 					</el-tab-pane>
-					<el-tab-pane key="apiRequestParams" label="apiRequestParams" name="apiRequestParams" lazy='true'>
+					<el-tab-pane key="apiRequestBody" label="apiRequestBody" name="apiRequestBody" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
+						<vxe-table
+							ref="tableRef"
+							header-align="center"
+							height="500"
+							:row-config="{height: 45, keyField: 'id'}"
+							:scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
+							show-overflow
+							:tree-config="treeConfig"
+						    :data="one_step_obj.api_json">
+						     <vxe-column field="name" title="参数名称" width="250" tree-node align="center" />
+							 <vxe-column field="value" title="参数值" width="250"  align="center" />
+							 <vxe-column field="explain" title="参数说明" min-width="220"  align="center" />
+							 <vxe-column title="操作" width="100" header-align="center" align="center">
+							    <template #default="{ row, rowIndex }">
+							 		<el-button type='success' @click="bind_body_params(row)">绑定</el-button>
+							    </template>
+							 </vxe-column>
+						</vxe-table>
 					</el-tab-pane>
-					<el-tab-pane key="apiRequestBody" label="apiRequestBody" name="apiRequestBody" lazy='true'>
+					<el-tab-pane key="apiStatusCode" label="apiStatusCode" name="apiStatusCode" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
 					</el-tab-pane>
-					<el-tab-pane key="apiStatusCode" label="apiStatusCode" name="apiStatusCode" lazy='true'>
+					<el-tab-pane key="apiResponseHeaders" label="apiResponseHeaders" name="apiResponseHeaders" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
 					</el-tab-pane>
-					<el-tab-pane key="apiResponseCookies" label="apiResponseCookies" name="apiResponseCookies" lazy='true'>
+					<el-tab-pane key="apiResponseCookies" label="apiResponseCookies" name="apiResponseCookies" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
 					</el-tab-pane>
-					<el-tab-pane key="apiResponseBody" label="apiResponseBody" name="apiResponseBody" lazy='true'>
+					<el-tab-pane key="apiResponseBody" label="apiResponseBody" name="apiResponseBody" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
+						<vxe-table
+							ref="tableRef"
+							header-align="center"
+							height="500"
+							:row-config="{height: 45, keyField: 'id'}"
+							:scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
+							show-overflow
+							:tree-config="treeConfig"
+						    :data="one_step_obj.api_response">
+						     <vxe-column field="name" title="参数名称" width="250" tree-node align="center" />
+							 <vxe-column field="value" title="参数值" width="250"  align="center" />
+							 <vxe-column field="explain" title="参数说明" min-width="220"  align="center" />
+							 <vxe-column title="操作" width="100" header-align="center" align="center">
+							    <template #default="{ row, rowIndex }">
+							 		<el-button type='success' @click="bind_response_body(row)">绑定</el-button>
+							    </template>
+							 </vxe-column>
+						</vxe-table>
 					</el-tab-pane>
 					<el-tab-pane key="funcReturn" label="funcReturn" name="funcReturn" lazy='true'>
 					</el-tab-pane>
 				</el-tabs>
-				<template #label>
-					<span style='float: left;'>{{ index + 1}}.</span>
-					<el-tooltip v-if='step.desc.length <= 10' effect="dark" :content="step.desc" placement="top-start">
-						<span style='text-align: right'>{{ step.desc }}</span>
-					</el-tooltip>
-					<el-tooltip v-if='step.desc.length > 10' effect="dark" :content="step.desc" placement="top-start">
-						<span style='text-align: right'>{{ step.desc.slice(0, 10) }}...</span>
-					</el-tooltip>
-				</template>
 			</el-tab-pane>
 		</el-tabs>
 	</el-dialog>
@@ -209,6 +291,7 @@ export default{
 		return {
 			step_active_tab: '',
 			step_response_tab: '',
+			one_step_obj: {},
 			localValue: this.value,
 			slice_steps: [],
 			activeNames: '1',
@@ -218,7 +301,7 @@ export default{
 			StepType:{
 				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
-				Request: 1,                  
+				Request: 5,                  
 				Selenium: 2,                  
 				ComStep:3,                 
 				UserCustomizeScript: 4
@@ -227,6 +310,14 @@ export default{
 			 	emitPath: true,
 			 	value: 'id',
 			 	label: 'name',
+			},
+			treeConfig: {
+					transform: true,
+					accordion: true,
+					rowField: 'id',
+					parentField: 'parentId',
+					iconOpen: 'vxe-icon-square-minus',
+					iconClose: 'vxe-icon-square-plus',
 			},
 			show_close: false,
 			append_to_body: true,
@@ -274,9 +365,103 @@ export default{
 			this.$emit('update:value', value)
 			this.bindParamsVisible = false
 		},
+		bind_step_params(name){
+			const value =  '${' + `StepResponse[${this.step_active_tab}].stepParams.${name}}`
+			this.localValue = value
+			this.$emit('update:value', value)
+			this.StepParamsVisible = false
+		},
+		bind_step_headers(name){
+			const value =  '${' + `StepResponse[${this.step_active_tab}].apiRequestHeaders.${name}}`
+			this.localValue = value
+			this.$emit('update:value', value)
+			this.StepParamsVisible = false
+		},
+		bind_body_params(row){
+			if (row.parentId === null){
+				const value = '${' + `StepResponse[${this.step_active_tab}].apiRequestBody.${row.name}}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else{
+				let json_path 
+				json_path = this.loop_find_name_by_parent_id(row.parentId, this.one_step_obj.api_json, row.name)
+				if (json_path.endsWith('.')){
+					json_path = json_path.slice(0, -1)
+				}
+				const value = '${' + `StepResponse[${this.step_active_tab}].apiRequestBody.${json_path}}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}
+		},
+		bind_response_body(row){
+			if (row.parentId === null){
+				const value = '${' + `StepResponse[${this.step_active_tab}].apiResponseBody.${row.name}}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else{
+				let json_path 
+				json_path = this.loop_find_name_by_parent_id(row.parentId, this.one_step_obj.api_response, row.name)
+				if (json_path.endsWith('.')){
+					json_path = json_path.slice(0, -1)
+				}
+				const value = '${' + `StepResponse[${this.step_active_tab}].apiResponseBody.${json_path}}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}
+		},
+		loop_find_name_by_parent_id(parentId, data, json_path){
+			for (const item of data) {
+				if (item.id === parentId){
+					if (item.type === 'array'){
+						json_path = item.name + '[' +  json_path.split('.')[0] + ']' +  '.'  + json_path.split('.').slice(1).join('.')
+					}else{
+						json_path = item.name + '.' + json_path
+					}
+					if(item.parentId !== null){
+						return this.loop_find_name_by_parent_id(item.parentId, data, json_path)
+					}else{
+						return json_path
+					}
+				}
+			}
+		},
+		toStepParams(){
+			this.step_response_tab = 'stepParams'
+			const step_id = this.slice_steps[this.step_active_tab].id
+			this.getStep(step_id)
+		},
 		handlerStepParams(){
 			if (this.step_response_tab === 'apiStatusCode'){
 				const value =  '${' + `StepResponse[${this.step_active_tab}].apiStatusCode}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiUrl'){
+				const value =  '${' + `StepResponse[${this.step_active_tab}].apiUrl}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiResponseHeaders'){
+				const value =  '${' + `StepResponse[${this.step_active_tab}].apiResponseHeaders}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiResponseCookies'){
+				const value =  '${' + `StepResponse[${this.step_active_tab}].apiResponseCookies}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiMethod'){
+				const value =  '${' + `StepResponse[${this.step_active_tab}].apiMethod}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'funcReturn'){
+				const value =  '${' + `StepResponse[${this.step_active_tab}].funcReturn}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
@@ -363,6 +548,15 @@ export default{
 				this.getPython(keyword)
 			}
 		},
+		async getStep(id){
+			const response = await this.$api.getStep(`${this.$route.query.id}_${id}`)
+			if (response.status === 200){
+				this.one_step_obj = {...response.data.result}
+				if (this.one_step_obj.api_data.length > 0){
+					this.one_step_obj.api_json = [...this.one_step_obj.data]
+				}
+			}
+		},
 		async getSystemFunctionDoc(step_key){
 			const response = await this.$api.getSystemFunctionDoc({step_key: step_key, docs_type: true})
 			if (response.status === 200){
@@ -418,20 +612,30 @@ export default{
 		if (this.is_case_params){
 			this.bind_case_params = [...this.case_table_data.slice(0, this.index)]
 		}else{
+			console.log(this.step_index, '000')
 			this.bind_case_params = [...this.case_table_data]
+			this.slice_steps = [...this.steps.slice(0, this.step_index)]
 		}
-		this.slice_steps = [...this.steps.slice(0, this.step_index)]
 	}
 }
 
 </script>
 
 <style scoped>
-	:deep(.el-textarea__inner){
+	/* :deep(.el-textarea__inner){
 	  border: none;
 	  box-shadow: none;
+	} */
+	:deep .el-tabs__item{
+		display: unset;
+		padding: 0px;
+		padding-right: 20px;
+		
 	}
-	/deep/.el-tabs--left .el-tabs__item.is-left{
+	:deep .el-tabs--left .el-tabs__item.is-left{
+		justify-content: flex-start;
+	}
+	:deep .el-tabs--right .el-tabs__item.is-left{
 		justify-content: flex-start;
 	}
 

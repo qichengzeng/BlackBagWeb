@@ -9,7 +9,7 @@
 		  <vxe-column width="70" align="center" drag-sort/>
           <vxe-column field="act_value" title="实际值" min-width="300" >
             <template #default="{ row, rowIndex }">
-               <FuncAndParams :value='row.act_value' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :row='row'  :func_list='func_list' @update:value="handleUpdateActValue(row, $event)"></FuncAndParams>
+               <FuncAndParams :value='row.act_value' :index='rowIndex' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :row='row'  :func_list='func_list' @update:value="handleUpdateActValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="断言方式" field="method" align="center" width="200">
@@ -21,7 +21,7 @@
 		  </vxe-column>
           <vxe-column field="exp_value" title="预期值" min-width="300" >
             <template #default="{ row, rowIndex }">
-               <FuncAndParams :value='row.exp_value' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :row='row'  :func_list='func_list' @update:value="handleUpdateExpValue(row, $event)"></FuncAndParams>
+               <FuncAndParams :value='row.exp_value' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :row='row'  :func_list='func_list' @update:value="handleUpdateExpValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="与或非" field="andOr" align="center" width="120px">
@@ -81,6 +81,12 @@ export default {
 	},
 	'case_params_data':{
 		type: Array
+	},
+	'steps':{
+		type: Array,
+	},
+	'step_index':{
+		type: Number
 	}
   },
   setup() {

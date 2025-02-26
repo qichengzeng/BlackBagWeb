@@ -119,7 +119,7 @@
 	<el-drawer class='step' v-model="editStepDetailVisible" :title="`测试用例步骤->${one_step_obj.desc}`" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 		<el-tabs v-model='single_step_tab'> 
 			<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
-				<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" :steps='case_info.step'></StepParams>
+				<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
 			</el-tab-pane>
 			<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true'>
 				<el-form :inline="false">
@@ -181,10 +181,10 @@
 						<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px"></BodyEdit>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
-						<Header :tableData='one_step_obj.api_headers' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Header>
+						<Header :tableData='one_step_obj.api_headers' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Header>
 					</el-tab-pane>
 					<el-tab-pane lazy='true'  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Params" name='params' >
-						<Params :tableData='one_step_obj.api_params' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Params>
+						<Params :tableData='one_step_obj.api_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Params>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
@@ -192,7 +192,7 @@
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 							</el-select>
 						</el-form-item>
-						<Json :tableData='one_step_obj.api_json' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
+						<Json :tableData='one_step_obj.api_json' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
@@ -200,7 +200,7 @@
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 							</el-select>
 						</el-form-item>
-						<Json :tableData='one_step_obj.api_data' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
+						<Json :tableData='one_step_obj.api_data' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
@@ -208,25 +208,25 @@
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 							</el-select>
 						</el-form-item>
-						<Response :tableData='one_step_obj.api_response' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
+						<Response :tableData='one_step_obj.api_response'  :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
 					</el-tab-pane>
 				</el-tabs>
 			</el-tab-pane>
 			<el-tab-pane label="步骤执行条件设置" name='Condition' lazy='true'>
 				<el-tabs :tab-position="position" v-model='condition_tab'>
 					<el-tab-pane name='If' label="执行条件(If)" lazy='true'>
-						<IfRun :tableData='one_step_obj.run_params' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
+						<IfRun :tableData='one_step_obj.run_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
 					</el-tab-pane>
 					<el-tab-pane name='For' label="循环执行(For)" lazy='true'>
-						<Loop :tableData='one_step_obj.loop' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
+						<Loop :tableData='one_step_obj.loop' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
 					</el-tab-pane>
 					<el-tab-pane name='While' label="一直执行(While)" lazy='true'>
-						<Until :tableData='one_step_obj.until' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
+						<Until :tableData='one_step_obj.until' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
 					</el-tab-pane>
 				</el-tabs>
 			</el-tab-pane>
 			<el-tab-pane name='check' label="步骤断言设置" lazy='true'> 
-				<Check :tableData='one_step_obj.check' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Check>
+				<Check :tableData='one_step_obj.check' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Check>
 			</el-tab-pane>
 		</el-tabs>
 		<template #footer>
