@@ -15,53 +15,113 @@
 		</div>
 		<div class='data interface_info'>
 			<el-descriptions title="数据看板"></el-descriptions>
-			<el-row>
+			<el-row style='margin-bottom: 20px;'>
 				<el-col :span="3" style="text-align: center;">
-					<el-statistic title="环境个数" :value="projectDetail.env_number" />
+					<el-statistic :value="projectDetail.env_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "env"})}' type="primary" >环境个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span='3' style="text-align: center;">
-					<el-statistic title="服务个数" :value="projectDetail.service_number" />
+					<el-statistic :value="projectDetail.service_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "service"})}' type="primary" >服务个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span='3' style="text-align: center;">
-					<el-statistic title="平台个数" :value="projectDetail.plant_number" />
+					<el-statistic :value="projectDetail.plant_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "plant"})}' type="primary" >平台个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span='3' style="text-align: center;">
-					<el-statistic title="模块个数" :value="projectDetail.module_number" />
+					<el-statistic :value="projectDetail.module_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "module"})}' type="primary" >模块个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span='3' style="text-align: center;">
-					<el-statistic title="页面个数" :value="projectDetail.page_number" />
+					<el-statistic :value="projectDetail.page_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "page"})}' type="primary" >页面个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span='3' style="text-align: center;">
-					<el-statistic title="元素个数" :value="projectDetail.element_number" />
+					<el-statistic :value="projectDetail.element_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "element"})}' type="primary" >元素个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span='3' style="text-align: center;">
-					<el-statistic title="接口个数" :value="projectDetail.interface_number" />
+					<el-statistic :value="projectDetail.interface_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "api"})}' type="primary" >接口个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span='3' style="text-align: center;">
-					<el-statistic title="用例个数" :value="projectDetail.case_number" />
+					<el-statistic :value="projectDetail.case_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "case"})}' type="primary" >用例个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 			</el-row>
 			<el-row>
 				<el-col :span="3" style="text-align: center; ">
-					<el-statistic title="UI用例数" :value="projectDetail.ui_case_number" />
+					<el-statistic :value="projectDetail.ui_case_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "case"})}' type="primary" >UI用例数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span="3" style="text-align: center;">
-					<el-statistic title="API用例数" :value="projectDetail.api_case_number" />
+					<el-statistic :value="projectDetail.api_case_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "case"})}' type="primary" >API用例数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span="3" style="text-align: center; ">
-					<el-statistic title="步骤个数" :value="projectDetail.step_number" />
+					<el-statistic :value="projectDetail.step_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "step"})}' type="primary" >步骤个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span="3" style="text-align: center;">
-					<el-statistic title="标签个数" :value="projectDetail.tag_number" />
+					<el-statistic :value="projectDetail.tag_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "tag"})}' type="primary" >标签个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span="3" style="text-align: center; ">
-					<el-statistic title="套件个数" :value="projectDetail.suite_number" />
+					<el-statistic :value="projectDetail.suite_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "suite"})}' type="primary" >套件个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span="3" style="text-align: center;">
-					<el-statistic title="函数个数" :value="projectDetail.script_number" />
+					<el-statistic :value="projectDetail.script_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "python"})}' type="primary" >函数个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 				<el-col :span="3" style="text-align: center;">
-					<el-statistic title="报告个数" :value="projectDetail.report_number" />
+					<el-statistic :value="projectDetail.report_number" value-style='color:#409eff'>
+						<template #title>
+						    <el-link @click='()=>{this.$router.push({name: "report"})}' type="primary" >报告个数</el-link>
+						</template>
+					</el-statistic>
 				</el-col>
 			</el-row>
 		</div>
@@ -93,7 +153,6 @@
 					</el-table>
 				</el-col>
 			</el-row>
-			    
 		</div>
 	</div>
 </template>
@@ -142,7 +201,7 @@ export default {
 		margin: 10px 20px;
 	}
 	.table {
-		height: calc(100vh - 700px);
+		height: calc(100vh - 520px);
 	}
 
 		
