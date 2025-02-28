@@ -1,12 +1,28 @@
 <template>
+	<el-dialog v-model="modifyPwdVisible" title="修改密码" width="600" append-to-body='append_to_body' :show-close='show_close'>
+	    <el-form :model="userSave" label-position='top' label-width="70px">
+			<el-form-item label="新密码">
+				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入密码" type="password" show-password/>
+			</el-form-item>
+			<el-form-item label="确认密码">
+				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请输入确认密码" type="password" show-password/>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="modifyPwdVisible = false">取消</el-button>
+	        <el-button @click="modify_pwd">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
 	<div class='header'>
 		<div style="float: left;">
 			<el-scrollbar style="width: 1000px;">
 				<span v-for="tag in tags" class='titleTag'>
-					<el-tag :key="tag.name" :effect="getTagEffect(tag)" closable size="large" round @click="toJump(tag)" @close='toClose(tag)'>{{ tag.name }}</el-tag>
+					<el-tag :key="tag.name" :effect="getTagEffect(tag)" closable size="large"   @click="toJump(tag)" @close='toClose(tag)'>{{ tag.name }}</el-tag>
 				</span>
 				<span class='titleTag'>
-					<el-tag v-if='tags.length >= 2' effect="light" size="large" round type="" @click="clearTag">关闭所有标签</el-tag>
+					<el-tag v-if='tags.length >= 2' effect="light" size="large" @click="clearTag">关闭所有标签</el-tag>
 				</span>
 			</el-scrollbar>
 		</div>
@@ -18,13 +34,13 @@
 				  </span>
 				  <template #dropdown>
 					<el-dropdown-menu>
-					  <el-dropdown-item command="1">选择项目</el-dropdown-item>
-					  <el-dropdown-item command="2" divided>修改密码</el-dropdown-item>
+					  <el-dropdown-item command="0">全屏显示</el-dropdown-item>
+					  <el-dropdown-item command="1" divided>选择项目</el-dropdown-item>
+					  <el-dropdown-item command="3" divided>修改密码</el-dropdown-item>
 					  <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
 					</el-dropdown-menu>
 				  </template>
 			</el-dropdown>
-			<el-icon class='full' size='28' color="#409eff" @click="fullScreen"><FullScreen /></el-icon>
 			<el-select v-model="env_id" class="env" placeholder="请选择环境" @change="changeEnv">
 				<el-option
 				  v-for="item in env_list.results"
@@ -39,19 +55,26 @@
 
 <script>
 import {mapState, mapActions} from 'vuex'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 export default {
 	data() {
 		return {
 			env_list: [],
 			value: '',
+			modifyPwdVisible: false,
+			userSave: {
+				id: '',
+				password: '',
+				password_confirm: ''
+			}
 		}
 	},
 	created(){
 		this.getEnvs()
 	},
 	computed:{
-		...mapState(['tags', 'user_name', 'projectInfo', 'env_id',]),
+		...mapState(['tags', 'user_name', 'projectInfo', 'env_id', 'user_id']),
 		currentPath() {
 		      return this.$route.path;  
 		},
@@ -64,6 +87,15 @@ export default {
 		        return 'light';  
 		      }  
 		},  
+		async modify_pwd(){
+			this.userSave.id = this.user_id
+			const response = await this.$api.modify_pwd(this.userSave)
+			if(response.status === 200){
+				ElMessage({message: '修改成功', type: 'success'})
+				this.modifyPwdVisible = false
+				
+			}
+		},
 		changeEnv(value){
 			this.$store.commit('saveEnvId', value)
 		},
@@ -117,6 +149,10 @@ export default {
 				this.toProjects()
 			}else if(command === '2'){
 				this.exitLogin()
+			}else if(command === '0'){
+				this.fullScreen()
+			}else if(command === '3'){
+				this.modifyPwdVisible = true
 			}
 		}
 	},
@@ -144,7 +180,7 @@ export default {
 	.header .header_user{
 		float: right;
 		position: absolute;
-		right: 250px;
+		right: 220px;
 		top: 11px;
 	}
 	.header .full{
@@ -159,7 +195,7 @@ export default {
 		float: right;
 		top: 9px;
 		position: absolute;
-		right: 430px;
+		right: 380px;
 	}
 	.header .header_user:hover {
 	  cursor: pointer;

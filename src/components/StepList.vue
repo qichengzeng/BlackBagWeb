@@ -2,7 +2,7 @@
 	<div class="step">
 	  <el-form :inline="true" :model="stepSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="步骤类型">
-			<el-select v-model="stepSearch.type" style="width: 260px;" clearable placeholder="请选择步骤类型">
+			<el-select v-model="stepSearch.type"  :teleported='false' style="width: 260px;" clearable placeholder="请选择步骤类型">
 				<el-option v-for="(value, key) in StepType" :label="key" :value="value" ></el-option>
 			</el-select>
 		</el-form-item>
@@ -22,6 +22,7 @@
 				  <el-tag v-if='scope.row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
 				  <el-tag v-if='scope.row.type ===1' effect="dark" type="info" round>UserCustomizeFunction</el-tag>
 				  <el-tag v-if='scope.row.type ===4' effect="dark" type="warning" round>UserCustomizeScript</el-tag>
+				  <el-tag v-if='scope.row.type ===3' effect="dark" type="primary" round>ComStep</el-tag>
 		      </template>
 		</el-table-column>
 		<el-table-column label="步骤名称" prop="desc" min-width="300" align="center">
@@ -50,7 +51,8 @@
 		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
 		<el-table-column align="center" width="100">
 			<template #default="scope">
-			  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="chooseStepId(scope.row)">选择</el-button>
+			  <el-button v-if="isCanChoose === true && is_com === false" size="small" type='primary' @click="chooseStepData(scope.row)">选择</el-button>
+			  <el-button v-if="isCanChoose === true && is_com === true" size="small" type='primary' @click="chooseComStepData(scope.row)">选择</el-button>
 			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editStep(scope.row)">编辑</el-button>
 			</template>
 		</el-table-column>
@@ -89,13 +91,25 @@ export default{
 				this.$emit('update:chooseStepVisible', value)
 			}
 		},
+		chooseComStepVisible: {
+			get(){
+				return this.chooseComStepVisible
+			},
+			set(value){
+				this.$emit('update:chooseComStepVisible', value)
+			}
+		},
 	},
-	emits: ['update:chooseStepVisible', 'setStepData'],
+	emits: ['update:chooseStepVisible', 'setStepData', 'update:chooseComStepVisible', 'setComStepData'],
 	props: {
 		'isCanChoose': {
 			type: Boolean,
 			default: false,
 		},
+		'is_com': {
+			type: Boolean,
+			default: false,
+		}
 	},
 	data() {
 		return {
@@ -150,9 +164,13 @@ export default{
 		editStep(row_data){
 			this.$router.push({path: '/test/stepEdit', query: {id: row_data.id}})
 		},
-		chooseStepId(stepData){
+		chooseStepData(data){
 			this.$emit('update:chooseStepVisible', false)
-			this.$emit('setStepData', stepData)
+			this.$emit('setStepData', data)
+		},
+		chooseComStepData(data){
+			this.$emit('update:chooseComStepVisible', false)
+			this.$emit('setComStepData', data)
 		},
 		async getSteps(){
 			this.stepSearch.project = this.projectInfo.id

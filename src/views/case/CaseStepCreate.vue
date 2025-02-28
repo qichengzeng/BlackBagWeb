@@ -23,7 +23,10 @@
 	    <PythonFunctionList :isCanChoose='true' v-model:choosePythonFuncVisible='choosePythonFuncVisible' @setPythonFuncData='setPythonFuncData'></PythonFunctionList>
 	</el-dialog>
 	<el-dialog v-model="chooseStepVisible" title="请选择步骤"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
-	    <ApiList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setApiData='setApiData'></ApiList>
+	    <StepList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setStepData='setStepData'></StepList>
+	</el-dialog>
+	<el-dialog v-model="chooseComStepVisible" title="请选择共用步骤"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	    <StepList :isCanChoose='true' :is_com='true' v-model:chooseComStepVisible='chooseComStepVisible' @setComStepData='setComStepData'></StepList>
 	</el-dialog>
 	<el-dialog v-model="chooseSeleniumVisible" title="请选择Selenium关键字" :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <SeleniumList :isCanChoose='true' v-model:chooseSeleniumVisible='chooseSeleniumVisible' @setSeleniumData='setSeleniumData'></SeleniumList>
@@ -55,11 +58,9 @@
 							   <el-collapse v-model="stepActive" accordion>
 							        <el-collapse-item :name='step_index'>
 									   <template #title>
-										   <el-text v-if='step_index===0' type="success"> 【setup -> 设置环境变量】</el-text>
-										   <el-text v-if='step_index===1' type="success"> 【setup -> 设置用户变量】</el-text>
-										   <el-text v-if='step_index > 1' type="success">【step{{ step_index - 1}} -> {{ case_info.step[step_index - 2].desc }}】</el-text>
+										   <el-text type="success">【{{ step_log.step_desc }}】</el-text>
 									   </template>
-									   <template v-for="(log_info, log_index) in step_log" :key='log_index'>
+									   <template v-for="(log_info, log_index) in step_log.logs" :key='log_index'>
 										   <el-collapse v-model="logActive" accordion>
 											  <el-collapse-item :title="log_info.title" :name='log_info.title'>
 												  <template #title>
@@ -76,7 +77,7 @@
 													        fit="cover"
 													      />
 												  </template>
-												  <BodyEdit v-model='case_logs.results[case_index].logs[step_index][log_index].value'></BodyEdit>
+												  <BodyEdit v-model='case_logs.results[case_index].logs[step_index].logs[log_index].value'></BodyEdit>
 											  </el-collapse-item>
 										   </el-collapse>
 									   </template>
@@ -117,6 +118,9 @@
 	    </template>
 	</el-dialog>
 	<el-drawer class='step' v-model="editStepDetailVisible" :title="`测试用例步骤->${one_step_obj.desc}`" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
+	   <template #header>
+		  <el-text type='primary'>测试用例步骤->{{ one_step_obj.desc }}</el-text>
+		</template>
 		<el-tabs v-model='single_step_tab'> 
 			<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
 				<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
@@ -275,6 +279,7 @@
 					<el-tag v-if='row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
 					<el-tag v-if='row.type ===1' effect="dark" type="info" round>UserCustomizeFunction</el-tag>
 					<el-tag v-if='row.type ===4' effect="dark" type="warning" round>UserCustomizeScript</el-tag>
+					<el-tag v-if='row.type ===3' effect="dark" type="primary" round>ComStep</el-tag>
 			   </template>
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="100" align="center">
@@ -364,6 +369,7 @@ export default{
 			pythonFuncData: {},
 			seleniumFuncData: {},
 			chooseStepVisible: false,
+			chooseComStepVisible: false,
 			loadApiVisible: false,
 			loadResponseIndex: '',
 			loadTypeList: [],
@@ -423,7 +429,8 @@ export default{
 				UserCustomizeFunction: 1,     
 				Request: 5,                  
 				Selenium: 2,                  
-				ComStep:3,                 
+				ComStep:3,         
+				Step: 6,		
 				UserCustomizeScript: 4
 			},
 		}
@@ -521,6 +528,17 @@ export default{
 			this.one_step_obj.func_params = [...data.params]
 			this.chooseSeleniumVisible = false
 		},
+		setStepData(data){
+			const case_id = data.case_info[0].id
+			this.getStep(case_id, data.id, true)
+			this.chooseStepVisible = false
+		},
+		setComStepData(data){
+			const case_id = data.case_info[0].id
+			this.getStep(case_id, data.id, false, true)
+			this.chooseComStepVisible = false
+			this.single_step_tab = 'step_params_info'
+		},
 		actionChange(){
 			if (this.one_step_obj.type === this.StepType.Request){
 				this.chooseApiVisible = true
@@ -538,13 +556,11 @@ export default{
 				this.one_step_obj.com_step_type = this.StepType.Selenium
 				this.one_step_obj.step_active_tab = 'selenium_func'
 				this.chooseSeleniumVisible = true
-				
+			}else if(this.one_step_obj.type === this.StepType.Step){
+				this.chooseStepVisible = true
+			}else if(this.one_step_obj.type === this.StepType.ComStep){
+				this.chooseComStepVisible = true
 			}
-			// if (!this.keyData[index].step_after){
-			// 	this.keyData[index].step_after = true
-			// }
-			// this.edit_row_data = JSON.parse(JSON.stringify(this.keyData[index]))
-			// this.edit_row_data.function_name = step_key
 		},
 		handleCommand(command){
 			if (command.step_type === this.StepType.Request){
@@ -590,11 +606,11 @@ export default{
 		},
 		editStepTwo(row){
 			this.editStepDetailVisible = true
-			this.getStep(row.id)
+			this.getStep(this.$route.query.id, row.id)
 		},
 		editStep({row, column}){
 			this.editStepDetailVisible = true
-			this.getStep(row.id)
+			this.getStep(this.$route.query.id, row.id)
 		},
 		copyStep(row){
 			this.editStepDetailVisible = true
@@ -681,29 +697,54 @@ export default{
 		  }
 		},
 		saveStep(){
-			this.remove_vxe_table_info()
-			if (this.one_step_obj.id ===0){
-				this.CreateStep()
+			if (this.one_step_obj.type === this.StepType.ComStep){
+				ElMessageBox.confirm(
+				    '保存共用步骤后，其他关联该步骤的用例也会影响，确定保存该步骤?',
+				    '保存测试步骤',
+				    {
+				      confirmButtonText: '确定',
+				      cancelButtonText: '取消',
+				    }
+				  )
+				    .then(() => {
+						this.remove_vxe_table_info()
+						if (this.one_step_obj.id === 0){
+							this.CreateStep()
+						}else{
+							this.UpdateStep(this.one_step_obj.id, this.one_step_obj)
+						}
+						this.editStepDetailVisible = false
+				    })
+				    .catch(() => {
+				      
+				})
 			}else{
-				this.UpdateStep(this.one_step_obj.id, this.one_step_obj)
+				this.remove_vxe_table_info()
+				if (this.one_step_obj.id === 0){
+					this.CreateStep()
+				}else{
+					this.UpdateStep(this.one_step_obj.id, this.one_step_obj)
+				}
+				this.editStepDetailVisible = false
 			}
+			
 		},
 		saveStepClose(){
 			this.saveStep()
-			this.editStepDetailVisible = false
-			this.getCase()
 		},
 		async CreateStep(){
 			this.one_step_obj.project = this.projectInfo.id
 			this.one_step_obj.case_id = this.$route.query.id
 			const response = await this.$api.createStep(this.one_step_obj)
-			if (response.status === 200){
+			if (response.status === 201){
+				this.getCase()
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async UpdateStep(id, params){
 			const response = await this.$api.updateStep(`${this.$route.query.id}_${id}`, params)
 			if (response.status === 200){
+				this.getCase()
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
@@ -732,15 +773,22 @@ export default{
 				this.method = response.data.results
 			}
 		},
-		async getStep(id){
-			const response = await this.$api.getStep(`${this.$route.query.id}_${id}`)
+		async getStep(case_id, step_id, set_id_zero=false, is_com_step=false){
+			const response = await this.$api.getStep(`${case_id}_${step_id}`)
 			if (response.status === 200){
 				this.one_step_obj = {...response.data.result}
 				if(this.one_step_obj.type === this.StepType.UserCustomizeFunction){
 					this.getPython(this.one_step_obj.keyword)
 				}
-				if(this.one_step_obj.type === this.StepType.Selenium){
+				else if(this.one_step_obj.type === this.StepType.Selenium){
 					this.getSeleniumKey(this.one_step_obj.keyword)
+				}
+				if(set_id_zero){
+					this.one_step_obj.id = 0
+				}else if(is_com_step){
+					const step_type = this.one_step_obj.type
+					this.one_step_obj.type = this.StepType.ComStep
+					this.one_step_obj.com_step_type = step_type
 				}
 			}
 		},

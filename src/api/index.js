@@ -345,6 +345,9 @@ export default {
 	updateUser(id, params){
 		return http_request.put(`/user/users/${id}/`, params)
 	},
+	modify_pwd(params){
+		return http_request.post(`/user/modify_pwd/`, params)
+	},
 	createUser(params){
 		return http_request.post('/user/users/', params)
 	},

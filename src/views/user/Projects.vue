@@ -92,7 +92,7 @@ export default {
 		outline: none;
 		position: relative;
 		top: 13px;
-		right: 40px;
+		right: 10px;
 	}
 	.header_user :focus-visible {
 		outline: none;

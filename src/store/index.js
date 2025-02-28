@@ -57,8 +57,11 @@ export default createStore({
 		  })
 		  if(!obj){
 			 state.tags.push(obj_item)
+			 if (state.tags.length >=9){
+			 	state.tags.splice(1, 1)
+			 }
+			 
 		  }
-		  console.log(state.tags, 'tags')
 	  },
 	  delTags(state, item){
 		  const index = state.tags.findIndex((to)=>{
