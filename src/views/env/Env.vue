@@ -5,10 +5,10 @@
 	    type="card"
 	    class="demo-tabs"
 	    @tab-click="handleClick">
-	    <el-tab-pane label="环境列表" name="first">
+	    <el-tab-pane label="环境列表" name="first" lazy>
 	  	  <el-form :inline="true" :model="envSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 	  	  		<el-form-item label="环境名称">
-	  	  			<el-input v-model="envSearch.name" placeholder="请输入" clearable/>
+	  	  			<el-input v-model="envSearch.name" placeholder="请输入环境名称" clearable/>
 	  	  		</el-form-item>
 	  	  		<el-form-item>
 	  	  			<el-button type="primary" @click="reset">重置</el-button>
@@ -31,13 +31,13 @@
 	  	  		  </template>
 	  	  </el-dialog>
 	  	  <el-table :data="env_list.results" class='table'>
-	  	  		<el-table-column label="序号" width="70" type="index"/>
-	  	  		<el-table-column label="环境名称" prop="name" min-width="100"/>
-	  	  		<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
-	  	  		<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
-	  	  		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-	  	  		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-	  	  		<el-table-column align="center" min-width="180">
+	  	  		<el-table-column label="序号" width="70" type="index" align="center"/>
+	  	  		<el-table-column label="环境名称" prop="name" min-width="100" align="center"/>
+	  	  		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+	  	  		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+	  	  		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
+	  	  		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
+	  	  		<el-table-column align="center" width="180">
 	  	  			<template #header>
 	  	  				<el-button v-if='permission.has_add_permission' type='primary' @click="addEnv">新增</el-button>
 	  	  			</template>
@@ -67,7 +67,7 @@
 	  	  	/>
 	  	  </div>
 	    </el-tab-pane>
-	    <el-tab-pane label="全局环境变量" name="second">
+	    <el-tab-pane label="全局环境变量" name="second" lazy>
 			<el-form :inline="true" :model="paramsSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 				    <el-form-item label="环境名称">
 				    	<el-select v-model="paramsSearch.env" placeholder="请选择" @change="changeEnv">
@@ -93,10 +93,10 @@
 							</el-select>
 						</el-form-item>
 						<el-form-item label="变量名称">
-							<el-input v-model="paramsSave.name" autocomplete="off" placeholder="请输入"/>
+							<el-input v-model="paramsSave.name" autocomplete="off" placeholder="请输入变量名称"/>
 						</el-form-item>
 						<el-form-item label="变量值">
-							<el-input v-model="paramsSave.value" autocomplete="off" placeholder="请输入"/>
+							<el-input v-model="paramsSave.value" autocomplete="off" placeholder="请输入变量值"/>
 						</el-form-item>
 						<el-form-item label="备注">
 							<el-input v-model="paramsSave.remark" autocomplete="off"  :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入备注说明"/>
@@ -112,16 +112,16 @@
 					  </template>
 			</el-dialog>
 			<el-table :data="params_list.results" class='table'>
-					<el-table-column label="序号" width="70" type="index"/>
-					<el-table-column label="所属环境" prop="env_name" min-width="100"/>
-					<el-table-column label="变量名称" prop="name" min-width="100"/>
-					<el-table-column label="变量值" prop="value" min-width="100"/>
-					<el-table-column label="变量备注" prop="remark" min-width="100"/>
-					<el-table-column label="创建人" prop="create_by_name"  min-width="150"/>
-					<el-table-column label="更新人" prop="update_by_name"  min-width="150"/>
-					<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-					<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-					<el-table-column align="center" min-width="180">
+					<el-table-column label="序号" width="70" type="index" align="center"/>
+					<el-table-column label="所属环境" prop="env_name" width="150" align="center"/>
+					<el-table-column label="变量名称" prop="name" width="150" align="center"/>
+					<el-table-column label="变量值" prop="value" width="150" align="center"/>
+					<el-table-column label="变量备注" prop="remark" min-width="150" align="center"/>
+					<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+					<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+					<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
+					<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
+					<el-table-column align="center" width="180">
 						<template #header>
 							<el-button v-if='permission.has_add_permission' type='primary' @click="addParams">新增</el-button>
 						</template>
@@ -154,6 +154,108 @@
 				/>
 			</div>
 	    </el-tab-pane>
+		<el-tab-pane label="Web执行机" name="thrid" lazy>
+			<el-form :inline="true" :model="webExecutorSearch" label-width="100px" style="min-width: 1200px;">
+				<el-form-item label="执行机类型">
+					<el-select v-model="webExecutorSearch.type" placeholder="请选择" style='width: 250px' clearable>
+						<el-option label='StandAlone' value="1" />
+						<el-option label='Hub' value="2" />
+						<el-option label='Node' :value="3" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="执行机名称">
+					<el-input v-model="webExecutorSearch.name" placeholder="请输入执行机名称" clearable/>
+				</el-form-item>
+				<el-form-item>
+					<el-button type="primary" @click="resetExecutor">重置</el-button>
+					<el-button type="primary" @click="searchExecutor">搜索</el-button>
+				</el-form-item>
+			</el-form>
+			<el-dialog v-model="editExecutorVisible" :title="executorTitle" width="600" >
+			  <el-form :model="executorSave" label-position='top'>
+				<el-form-item label="Web执行机类型">
+					<el-select v-model="executorSave.type" placeholder="请选择">
+						<el-option label='StandAlone' :value="1" />
+						<el-option label='Hub' :value="2" />
+						<el-option label='Node' :value="3" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="Web执行机名称">
+					<el-input v-model="executorSave.name" autocomplete="off" placeholder="请输入执行机名称"/>
+				</el-form-item>
+				<el-form-item label="Web执行机地址">
+					<el-input v-model="executorSave.url" autocomplete="off" placeholder="请输入执行机地址"/>
+				</el-form-item>
+				<el-form-item label="Web执行机VNC地址">
+					<el-input v-model="executorSave.vnc_url" autocomplete="off" placeholder="请输入执行机VNC地址"/>
+				</el-form-item>
+			  </el-form>
+			  <template #footer>
+				<span class="dialog-footer">
+				  <el-button @click="editExecutorVisible = false">取消</el-button>
+				  <el-button type="primary" @click="saveExecutor">
+					确认
+				  </el-button>
+				</span>
+			  </template>
+			</el-dialog>
+			<el-table :data="web_executor_list.results" class='table'>
+					<el-table-column label="序号" width="70" type="index" align="center"/>
+					<el-table-column label="执行机名称" prop="name" width="200" align="center"/>
+					<el-table-column label="执行机类型" prop="type" width="150" align="center">
+						<template #default="scope">
+							<el-text v-if="scope.row.type === 1" type="success">StandAlone</el-text>
+							<el-text v-if="scope.row.type === 2" type="primary">Hub</el-text>
+							<el-text v-if="scope.row.type === 3" type="primary">Node</el-text>
+						</template>
+					</el-table-column>
+					<el-table-column label="执行机地址" prop="url" min-width="100" align="center">
+						<template #default="scope">
+							<el-link  :href='scope.row.url' target='_blank'>{{ scope.row.url }}</el-link>
+						</template>
+					</el-table-column>
+					<el-table-column label="执行机VNC地址" prop="url" min-width="100" align="center">
+						<template #default="scope">
+							<el-link  :href='scope.row.vnc_url' target='_blank'>{{ scope.row.vnc_url }}</el-link>
+						</template>
+					</el-table-column>
+					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+					<el-table-column align="center" width="180">
+						<template #header>
+							<el-button v-if='permission.has_add_permission' type='primary' @click="addExecutor">新增</el-button>
+						</template>
+						<template #default="scope">
+						  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editExecutor(scope.row)">编辑</el-button
+						  >
+						  <el-button v-if="permission.has_delete_permission"
+							@click="deleteWebExecutor(scope.row.id)"
+							size="small"
+							type="danger"
+						  :icon="Delete"
+							>删除</el-button
+						  >
+						</template>
+					</el-table-column>
+			</el-table>
+			<div style="margin: 10px">
+				<el-pagination
+				  v-model:current-page="page_size_params.page"
+				  v-model:page-size="page_size_params.size"
+				  :page-sizes="[10, 20, 30, 50]"
+				  :small="small"
+				  :disabled="disabled"
+				  :background="background"
+				  :hide-on-single-page="false"
+				  layout="total, sizes, prev, pager, next, jumper"
+				  :total="env_list.count"
+				  @size-change="handleSizeChange"
+				  @current-change="handleCurrentChange"
+				/>
+			</div>
+		</el-tab-pane>
 	  </el-tabs>
 	</div>
 </template>
@@ -195,6 +297,7 @@ export default{
 			env_list: [],
 			params_list: [],
 			ViewVisible: false,
+			editExecutorVisible: false,
 			envSave:{
 				project: '',
 				name: ''
@@ -206,6 +309,20 @@ export default{
 				value: '',
 				remark: ''
 			},
+			webExecutorSearch:{
+				name: '',
+				type: '',
+				project: '',
+			},
+			executorSave:{
+				project: '',
+				name: '',
+				url: '',
+				type: '',
+				vnc_url: '',
+			},
+			executorTitle: '',
+			web_executor_list: [],
 			role_names: [],
 		}
 	},
@@ -236,6 +353,9 @@ export default{
 		searchParams(){
 			this.getPars()
 		},
+		searchExecutor(){
+			this.getWebExecutors()
+		},
 		reset(){
 			for(let key in this.envSearch){
 				this.envSearch[key] = ''
@@ -245,6 +365,13 @@ export default{
 			for(let key in this.paramsSearch){
 				if (key != 'env'){
 					this.paramsSearch[key] = ''
+				}
+			}
+		},
+		resetExecutor(){
+			for(let key in this.webExecutorSearch){
+				if (key != 'env'){
+					this.webExecutorSearch[key] = ''
 				}
 			}
 		},
@@ -261,6 +388,13 @@ export default{
 			this.editDialogVisible = true
 			this.paramsSave.env = this.paramsSearch.env
 		},
+		editExecutor(row_data){
+			this.isAdd = false
+			this.executorTitle = '编辑Web执行机'
+			this.executorSave = {...row_data}
+			console.log(this.executorSave, '11')
+			this.editExecutorVisible = true
+		},
 		addEnv(){
 			this.envSave = {}
 			this.editDialogVisible = true
@@ -271,6 +405,12 @@ export default{
 			this.paramsSave = {}
 			this.paramsSave.env = this.paramsSearch.env
 			this.isAdd = true
+		},
+		addExecutor(){
+			this.editExecutorVisible = true
+			this.executorSave = {}
+			this.isAdd = true
+			this.executorTitle = '新增Web执行机'
 		},
 		save(){
 			if (this.isAdd){
@@ -284,6 +424,13 @@ export default{
 				this.createPar()
 			}else{
 				this.updatePar()
+			}
+		},
+		saveExecutor(){
+			if (this.isAdd){
+				this.createWebExecutor()
+			}else{
+				this.updateWebExecutor()
 			}
 		},
 		async createEnv(){
@@ -303,6 +450,14 @@ export default{
 				this.getPars()
 			}
 		},
+		async createWebExecutor(){
+			this.executorSave.project = this.projectInfo.id
+			const response = await this.$api.createWebExecutor(this.executorSave)
+			if(response.status === 201){
+				this.editExecutorVisible = false
+				this.getWebExecutors()
+			}
+		},
 		async updateEnv(){
 			this.envSave.project = this.projectInfo.id
 			const response = await this.$api.updateEnv(this.envSave.id, this.envSave)
@@ -319,6 +474,14 @@ export default{
 				this.getPars()
 			}
 		},
+		async updateWebExecutor(){
+			this.executorSave.project = this.projectInfo.id
+			const response = await this.$api.updateWebExecutor(this.executorSave.id, this.executorSave)
+			if(response.status === 200){
+				this.editExecutorVisible = false
+				this.getWebExecutors()
+			}
+		},
 		async deleteEnv(id){
 			const response = await this.$api.deleteEnv(id)
 			if (response.status === 204){
@@ -329,6 +492,12 @@ export default{
 			const response = await this.$api.deletePar(id)
 			if (response.status === 204){
 				this.getPars()
+			}
+		},
+		async deleteWebExecutor(id){
+			const response = await this.$api.deleteWebExecutor(id)
+			if (response.status === 204){
+				this.getWebExecutors()
 			}
 		},
 		async getEnvs(){
@@ -347,6 +516,13 @@ export default{
 				this.params_list = {...response.data}
 			}
 		},
+		async getWebExecutors(){
+			this.webExecutorSearch.project = this.projectInfo.id
+			const response = await this.$api.getWebExecutors(Object.assign(this.webExecutorSearch, this.page_size_params))
+			if (response.status === 200){
+				this.web_executor_list = {...response.data}
+			}
+		},
 		async getRoles(params){
 			const response = await this.$api.getRoles(params)
 			if (response.status === 200){
@@ -362,6 +538,7 @@ export default{
 		this.default_env_id = this.env_id
 		this.paramsSearch.env = this.default_env_id
 		this.getPars()
+		this.getWebExecutors()
 	}
 }
 </script>

@@ -130,7 +130,8 @@
 					<el-row :gutter="20">
 						<el-col :span="10">
 							<el-form-item label="步骤名称:">
-								<el-input v-model="one_step_obj.desc"></el-input>
+								<FuncAndParams :value='one_step_obj.desc' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>
+								<!-- <el-input v-model="one_step_obj.desc"></el-input> -->
 							</el-form-item>
 						</el-col>
 						<el-col :span="6">
@@ -248,6 +249,9 @@
 			<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
 			<el-button class='action_btn' type="primary" @click="run">执行用例</el-button>
 			<el-button class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
+			<el-select v-if='case_info.type === 2 ' v-model="caseRunForm.executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" clearable>
+				<el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
+			</el-select>
 		</div>
 	</div>
 	<div class='step_list'>
@@ -318,6 +322,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {Delete, Edit, CopyDocument, EditPen} from '@element-plus/icons-vue'
 import ApiList from '../../components/ApiList.vue'
 import PythonFunctionList from '../../components/PythonFunctionList.vue'
+import FuncAndParams from '../../components/FuncAndParams.vue'
 import StepList from '../../components/StepList.vue'
 import SeleniumList from '../../components/SeleniumList.vue'
 import BodyEdit from '../../components/BodyEdit.vue'
@@ -351,7 +356,9 @@ export default{
 			caseRunForm:{
 				env_id: '',
 				case_id: '',
+				executor_id: ''
 			},
+			web_executor_list: [],
 			run_result: '',
 			apiData: '',
 			josn_root_type: ['object', 'array'],
@@ -441,6 +448,7 @@ export default{
 		Params,
 		Json,
 		CaseParams,
+		FuncAndParams,
 		PythonFunctionList,
 		PythonFunc,
 		SeleniumFunc,
@@ -459,6 +467,9 @@ export default{
 		...mapState(['projectInfo', 'env_id']),
 	},
 	methods: {
+		handleUpdateDesc(one_step_obj, newValue) {
+		      one_step_obj.desc = newValue; // 更新父组件的数据
+		},
 		resultChange(){
 			this.getCaseLogs()
 		},
@@ -576,7 +587,12 @@ export default{
 			if(!this.env_id){
 				ElMessage({message: '请选择执行环境', type: 'error'})
 			}else{
-				this.caseRun()
+				if(this.case_info.type === 2 && this.caseRunForm.executor_id === ''){
+					ElMessage({message: '请选择Web执行机', type: 'error'})
+				}else{
+					this.caseRun()
+				}
+				
 			}
 		},
 		async caseRun(){
@@ -846,6 +862,12 @@ export default{
 				this.bind_env_params = [...response.data.results]
 			}
 		},
+		async getWebExecutors(){
+			const response = await this.$api.getWebExecutors({project: this.projectInfo.id, type: 1})
+			if (response.status === 200){
+				this.web_executor_list = [...response.data.results]
+			}
+		},
 	},
 	created(){
 		this.one_step_obj_tmp = {...this.one_step_obj}
@@ -854,6 +876,7 @@ export default{
 		this.getCase()
 		this.getCheck()
 		this.getPars()
+		this.getWebExecutors()
 	},
 }
 

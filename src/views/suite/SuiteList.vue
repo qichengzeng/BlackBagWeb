@@ -2,21 +2,36 @@
 	<div class="suite">
 	  <el-form :inline="true" :model="suiteSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="套件名称">
-			<el-input v-model="suiteSearch.name" placeholder="请输入" clearable/>
+			<el-input v-model="suiteSearch.name" placeholder="请输入套件名称" clearable/>
+		</el-form-item>
+		<el-form-item label="套件类型">
+			<el-select v-model="suiteSearch.type" placeholder="请选择套件类型" clearable>
+				<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+			</el-select>
 		</el-form-item>
 		<el-form-item>
 			<el-button type="primary" @click="reset">重置</el-button>
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-drawer v-model="editDialogVisible" direction="ttb" :show-close="false" :title="title" :size="600">
+	  <el-dialog v-model="editDialogVisible" :show-close="false" :title="title" width="800" style="max-height: 660px;">
 		  <el-form :model="SuiteSave" label-position='top' label-width="100px">
-		  			<el-form-item label="套件名称">
-		  				<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入"/>
-		  			</el-form-item>
-		  			<el-form-item label="套件条件">
-		  				<SuiteCondition :keyData='SuiteSave.conditions'></SuiteCondition>
-		  			</el-form-item>
+				<el-form-item label="套件名称">
+					<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入"/>
+				</el-form-item>
+				<el-form-item label="套件类型">
+					<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable>
+						<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="Web执行器" v-if='SuiteSave.type === 2'>
+					<el-select v-model="SuiteSave.web_executor" placeholder="请选择套件类型" clearable>
+						<el-option v-for="obj in web_executor_list" :label='obj.name' :value="obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="套件条件">
+					<SuiteCondition :keyData='SuiteSave.conditions'></SuiteCondition>
+				</el-form-item>
 		  </el-form>
 		  <template #footer>
 		  			<span class="dialog-footer">
@@ -26,15 +41,16 @@
 		  			  </el-button>
 		  			</span>
 		  </template>
-	  </el-drawer>
+	  </el-dialog>
 	  <el-table :data="suite_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="套件名称" prop="name" min-width="100"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="270">
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="套件名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="套件类型" prop="type_name" width="150" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="270">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addSuite">新增</el-button>
 			</template>
@@ -85,6 +101,7 @@ export default{
 			suiteSearch:{
 				name: '',
 				project: '',
+				type: '',
 			},
 			page_size_params: {
 				page: 1,
@@ -98,13 +115,34 @@ export default{
 			plant_module_list: [],
 			module_list: [],
 			ViewVisible: false,
+			caseType:[
+				{
+					value: 1,
+					label: 'API',
+				},
+				{
+					value: 2,
+					label: 'WEB UI',
+				},
+				{
+					value: 3,
+					label: 'ANDROID UI',
+				},
+				{
+					value: 4,
+					label: 'IOS UI',
+				},
+			],
 			runSuiteForm: {
 				env_id: '',
 				suite_id: '',
 			},
+			web_executor_list: [],
 			SuiteSave:{
 				project: '',
 				name: '',
+				type: '',
+				web_executor: '',
 				conditions: [],
 			},
 			role_names: [],
@@ -203,13 +241,19 @@ export default{
 				this.suite_list = {...response.data}
 			}
 		},
+		async getWebExecutors(){
+			const response = await this.$api.getWebExecutors({project: this.projectInfo.id, type: 2})
+			if (response.status === 200){
+				this.web_executor_list = [...response.data.results]
+			}
+		},
 	},
 	created() {
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
 		this.getSuites()
-		
+		this.getWebExecutors()
 	}
 }
 </script>

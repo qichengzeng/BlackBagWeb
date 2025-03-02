@@ -25,6 +25,7 @@
 				  <el-tag v-if='scope.row.type ===3' effect="dark" type="primary" round>ComStep</el-tag>
 		      </template>
 		</el-table-column>
+		<el-table-column label="步骤关键字" prop="keyword" width="100" align="center"/>
 		<el-table-column label="步骤名称" prop="desc" min-width="300" align="center">
 			<template #default='scope'>
 				<el-tooltip effect="dark" :content="scope.row.desc" placement="top-start">
@@ -49,11 +50,10 @@
 		<el-table-column label="更新人" prop="update_by_name"  min-width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
-		<el-table-column align="center" width="100">
+		<el-table-column align="center" width="100" v-if="isCanChoose === true">
 			<template #default="scope">
 			  <el-button v-if="isCanChoose === true && is_com === false" size="small" type='primary' @click="chooseStepData(scope.row)">选择</el-button>
 			  <el-button v-if="isCanChoose === true && is_com === true" size="small" type='primary' @click="chooseComStepData(scope.row)">选择</el-button>
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editStep(scope.row)">编辑</el-button>
 			</template>
 		</el-table-column>
 	  </el-table>

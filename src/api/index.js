@@ -56,6 +56,22 @@ export default {
 	deleteEnv(id){
 		return http_request.delete(`/env/env/${id}/`)
 	},
+	// selenium执行机管理接口
+	getWebExecutors(params){
+		return http_request.get('/env/web_executor/', {params: params})
+	},
+	getWebExecutor(id){
+		return http_request.get(`/env/web_executor/${id}`)
+	},
+	updateWebExecutor(id, params){
+		return http_request.put(`/env/web_executor/${id}/`, params)
+	},
+	createWebExecutor(params){
+		return http_request.post('/env/web_executor/', params)
+	},
+	deleteWebExecutor(id){
+		return http_request.delete(`/env/web_executor/${id}/`)
+	},
 	// 变量管理接口
 	getPars(params){
 		return http_request.get('/env/params/', {params: params})

@@ -10,25 +10,39 @@
 		</el-form-item>
 	  </el-form>
 	  <el-table :data="report_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="报告名称" prop="name" min-width="100"/>
-		<el-table-column label="执行环境" prop="run_env_name" min-width="100"/>
-		<el-table-column label="用例总数" prop="all_case_number" min-width="100"/>
-		<el-table-column label="成功用例数" prop="success_case_number" min-width="100"/>
-		<el-table-column label="失败用例数" prop="fail_case_number" min-width="100"/>
-		<el-table-column label="错误用例数" prop="error_case_number" min-width="100"/>
-		<el-table-column label="执行人" prop="create_by_name"  min-width="70"/>
-		<el-table-column label="用例开始时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="用例结束时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column label="执行进度"  align="left" min-width="150">
+		<el-table-column label="序号" width="60" type="index" align="center"/>
+		<el-table-column label="报告名称" prop="name" min-width="100" align="center">
+			<template #default="scope">
+				<el-link :href="`/#/report/listView?id=${scope.row.id}`" type='primary'>{{ scope.row.name }}</el-link>
+			</template>
+		</el-table-column>
+		<el-table-column label="执行环境" prop="run_env_name" width="100" align="center"/>
+		<el-table-column label="用例总数" prop="all_case_number" width="80" align="center"/>
+		<el-table-column label="成功用例数" prop="success_case_number" width="100" align="center"/>
+		<el-table-column label="成功率" prop="success_percent" width="80" align="center">
+			<template #default="scope">
+				<el-text type='primary'>{{ scope.row.success_percent }}%</el-text>
+			</template>
+		</el-table-column>
+		<el-table-column label="失败用例数" prop="fail_case_number" width="100" align="center"/>
+		<el-table-column label="失败率" prop="success_percent" width="80" align="center">
+			<template #default="scope">
+				<el-text type='danger'>{{ scope.row.fail_percent }}%</el-text>
+			</template>
+		</el-table-column>
+		<el-table-column label="错误用例数" prop="error_case_number" width="100" align="center"/>
+		<el-table-column label="错误率" prop="success_percent" width="80" align="center">
+			<template #default="scope">
+				<el-text type='danger'>{{ scope.row.error_percent }}%</el-text>
+			</template>
+		</el-table-column>
+		<el-table-column label="执行人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="用例开始时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="用例结束时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column label="执行进度"  width="150" align="center">
 			<template #default="scope">
 				  <el-tag v-if='(scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number === 1' effect="dark">已完成</el-tag>
 			      <el-progress v-else :percentage="((scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number * 100).toFixed(2)"  :stroke-width="10" striped striped-flow/>
-			</template>
-		</el-table-column>
-		<el-table-column align="center" min-width="100">
-			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="View" size="small" type='primary' @click="view(scope.row)">查看</el-button>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -106,9 +120,6 @@ export default{
 		},
 		handleSizeChange(){
 			this.getReports()
-		},
-		view(row){
-			this.$router.push({path: '/report/listView', query: {id: row.id}})
 		},
 		search(){
 			this.getReports()

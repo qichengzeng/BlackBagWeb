@@ -289,6 +289,7 @@ export default{
 	data() {
 		return {
 			step_active_tab: '',
+			step_id: '',
 			step_response_tab: '',
 			one_step_obj: {},
 			localValue: this.value,
@@ -365,20 +366,20 @@ export default{
 			this.bindParamsVisible = false
 		},
 		bind_step_params(name){
-			const value =  '${' + `stepResponse[${this.step_active_tab}].stepParams.${name}}`
+			const value =  '${' + `stepResponse.${this.step_id}.stepParams.${name}}`
 			this.localValue = value
 			this.$emit('update:value', value)
 			this.StepParamsVisible = false
 		},
 		bind_step_headers(name){
-			const value =  '${' + `stepResponse[${this.step_active_tab}].apiRequestHeaders.${name}}`
+			const value =  '${' + `stepResponse.${this.step_id}.apiRequestHeaders.${name}}`
 			this.localValue = value
 			this.$emit('update:value', value)
 			this.StepParamsVisible = false
 		},
 		bind_body_params(row){
 			if (row.parentId === null){
-				const value = '${' + `stepResponse[${this.step_active_tab}].apiRequestBody.${row.name}}`
+				const value = '${' + `stepResponse.${this.step_id}.apiRequestBody.${row.name}}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
@@ -388,7 +389,7 @@ export default{
 				if (json_path.endsWith('.')){
 					json_path = json_path.slice(0, -1)
 				}
-				const value = '${' + `stepResponse[${this.step_active_tab}].apiRequestBody.${json_path}}`
+				const value = '${' + `stepResponse.${this.step_id}.apiRequestBody.${json_path}}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
@@ -396,7 +397,7 @@ export default{
 		},
 		bind_response_body(row){
 			if (row.parentId === null){
-				const value = '${' + `stepResponse[${this.step_active_tab}].apiResponseBody.${row.name}}`
+				const value = '${' + `stepResponse.${this.step_id}.apiResponseBody.${row.name}}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
@@ -406,7 +407,7 @@ export default{
 				if (json_path.endsWith('.')){
 					json_path = json_path.slice(0, -1)
 				}
-				const value = '${' + `stepResponse[${this.step_active_tab}].apiResponseBody.${json_path}}`
+				const value = '${' + `stepResponse.${this.step_id}.apiResponseBody.${json_path}}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
@@ -430,37 +431,37 @@ export default{
 		},
 		toStepParams(){
 			this.step_response_tab = 'stepParams'
-			const step_id = this.slice_steps[this.step_active_tab].id
-			this.getStep(step_id)
+			this.step_id = this.slice_steps[this.step_active_tab].id
+			this.getStep(this.step_id)
 		},
 		handlerStepParams(){
 			if (this.step_response_tab === 'apiStatusCode'){
-				const value =  '${' + `stepResponse[${this.step_active_tab}].apiStatusCode}`
+				const value =  '${' + `stepResponse.${this.step_id}.apiStatusCode}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
 			}else if(this.step_response_tab === 'apiUrl'){
-				const value =  '${' + `stepResponse[${this.step_active_tab}].apiUrl}`
+				const value =  '${' + `stepResponse.${this.step_id}.apiUrl}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
 			}else if(this.step_response_tab === 'apiResponseHeaders'){
-				const value =  '${' + `stepResponse[${this.step_active_tab}].apiResponseHeaders}`
+				const value =  '${' + `stepResponse.${this.step_id}.apiResponseHeaders}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
 			}else if(this.step_response_tab === 'apiResponseCookies'){
-				const value =  '${' + `stepResponse[${this.step_active_tab}].apiResponseCookies}`
+				const value =  '${' + `stepResponse.${this.step_id}.apiResponseCookies}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
 			}else if(this.step_response_tab === 'apiMethod'){
-				const value =  '${' + `stepResponse[${this.step_active_tab}].apiMethod}`
+				const value =  '${' + `stepResponse.${this.step_id}.apiMethod}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
 			}else if(this.step_response_tab === 'funcReturn'){
-				const value =  '${' + `stepResponse[${this.step_active_tab}].funcReturn}`
+				const value =  '${' + `stepResponse.${this.step_id}.funcReturn}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
@@ -611,7 +612,6 @@ export default{
 		if (this.is_case_params){
 			this.bind_case_params = [...this.case_table_data.slice(0, this.index)]
 		}else{
-			console.log(this.step_index, '000')
 			this.bind_case_params = [...this.case_table_data]
 			this.slice_steps = [...this.steps.slice(0, this.step_index + 1)]
 		}

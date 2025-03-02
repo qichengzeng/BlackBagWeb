@@ -1,40 +1,32 @@
 <template>
-  <el-table :data="keyData">
-  		<el-table-column label="序号" width="70" type="index"/>
-  		<el-table-column label="用例过滤方式" prop="method" align="center">
+  <el-table :data="keyData" height="250px">
+  		<el-table-column label="用例过滤方式" prop="method" align="center" min-width="200px">
   			<template #default="scope">
 				<el-select v-model="scope.row.method" style="width: 100%;">
 					<el-option v-for="obj in method" :label="obj.lable" :value="obj.id" ></el-option>
 				</el-select>
   			</template>
   		</el-table-column>
-  		<el-table-column label="用例过滤值" prop="value" align="center">
+  		<el-table-column label="用例过滤值" prop="value" align="center" min-width="200px">
   			<template #default="scope">
-				<el-select v-model="scope.row.value" style="width: 100%;" v-if="scope.row.method ===1">
-					<el-option v-for="obj in [{id: 1, lable: 'API'}, {id:2, 'lable': 'UI'}]" :label="obj.lable" :value="obj.id" ></el-option>
-				</el-select>
-				<el-select v-model="scope.row.value" style="width: 100%;" v-if="scope.row.method ===3">
+				<el-select v-model="scope.row.value" style="width: 100%;" v-if="scope.row.method ===3" multiple>
 					<el-option v-for="obj in tag_list" :label="obj.name" :value="obj.id" ></el-option>
 				</el-select>
 				<el-cascader collapse-tags v-model='scope.row.value' :options="plant_module_list" :props="props" clearable style="width: 100%;" v-if="scope.row.method ===2"/>
   			</template>
   		</el-table-column>
-		<el-table-column label="与或非" prop="andOr" align="center" width="200px">
+		<el-table-column label="与或非" prop="andOr" align="center" width="150px">
 			<template #default="scope">
 				<el-select v-model="scope.row.andOr" style="width: 100%;">
 					<el-option v-for="value in and_or_list" :label="value" :value="value" ></el-option>
 				</el-select>
 			</template>
 		</el-table-column>
-  		<el-table-column align="center" width="400px">
+  		<el-table-column align="center" width="100px">
 			<template #header>
 				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly">新增</el-button>
 			</template>
   			<template #default="scope">
-  			  <el-button :icon="Plus" size="small" type='primary' @click="addApiParams(scope.$index)" :disabled="readOnly">新增</el-button>
-  			  <el-button :icon="CopyDocument" size="small" type='primary' @click="copyApiParams(scope.$index, scope.row)" :disabled="readOnly" >复制</el-button>
-  			  <el-button :icon="Top" @click="topApiParams(scope.$index)" size="small" type="primary" :disabled="readOnly">上移</el-button>
-  			  <el-button :icon="Bottom" @click="bottomApiParams(scope.$index)" size="small" type="primary" :disabled="readOnly">下移</el-button>
   			  <el-button :icon="Delete" @click="deleteApiParams(scope.$index)" size="small" type="danger" :disabled="readOnly">删除</el-button>
   			</template>
   		</el-table-column>
@@ -76,10 +68,6 @@ export default{
 			plant_module_list: [],
 			method: [
 				{
-				id: 1,
-				lable: '按用例类型过滤',
-				},
-				{
 				id: 2,
 				lable: '按用例模块过滤',
 				},
@@ -90,7 +78,7 @@ export default{
 			],
 			tag_list: [],
 			json_row_data: {
-				method: 1,
+				method: 3,
 				value: '',
 				andOr: 'And'
 				
