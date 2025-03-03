@@ -802,7 +802,7 @@ export default{
 				if(set_id_zero){
 					this.one_step_obj.id = 0
 				}else if(is_com_step){
-					const step_type = this.one_step_obj.type
+					const step_type = this.one_step_obj.com_step_type
 					this.one_step_obj.type = this.StepType.ComStep
 					this.one_step_obj.com_step_type = step_type
 				}
@@ -863,7 +863,7 @@ export default{
 			}
 		},
 		async getWebExecutors(){
-			const response = await this.$api.getWebExecutors({project: this.projectInfo.id, type: 1})
+			const response = await this.$api.getWebExecutors({project: this.projectInfo.id, type: '1,2'})
 			if (response.status === 200){
 				this.web_executor_list = [...response.data.results]
 			}

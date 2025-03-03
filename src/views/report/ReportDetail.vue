@@ -246,7 +246,7 @@ export default{
 			  return row.case_plant === value
 		},
 		filterModule(value, row){
-			  return row.case_module === value
+			  return row.case_plant + '_' + row.case_module === value
 		},
 		filterType(value, row){
 			  return row.case_type === value

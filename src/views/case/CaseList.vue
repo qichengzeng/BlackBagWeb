@@ -60,30 +60,30 @@
 		</el-form-item>
 	  </el-form>
 	  <el-table :data="case_list.results" class='table' @row-dblclick='editStep'>
-		<el-table-column label="ID" width="70" type="index" align="center"/>
+		<el-table-column label="ID" width="70" prop="id" align="center"/>
 		<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 			<template #default='scope'>
 				<el-tooltip effect="dark" :content="scope.row.name" placement="top-start">
-					<el-link v-if='scope.row.name.length <= 10' type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
-					<el-link else type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name.slice(0, 10) }}...</el-link>
+					<el-link v-if='scope.row.name.length < 7' type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
+					<el-link v-if='scope.row.name.length >= 7' type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name.slice(0, 7) }}...</el-link>
 				</el-tooltip>
 			</template>
 		</el-table-column>
 		<el-table-column label="用例类型" prop="type_name" width="100" align="center"/>
 		<el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
-		<el-table-column label="所属平台" prop="plant_name" width="100" align="center"/>
-		<el-table-column label="所属模块" prop="module_name" width="100" align="center"/>
+		<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
+		<el-table-column label="所属模块" prop="module_name" min-width="100" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
-		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
-		<el-table-column align="center" width="300">
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="270">
 			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addCase">新增</el-button>
+				<el-button v-if='permission.has_add_permission' type='primary' @click="addCase" size='small'>新增</el-button>
 			</template>
 			<template #default="scope">
 			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCase(scope.row)">编辑</el-button>
-			  <el-button size='small' type="primary" @click="copy(scope.row)">复制</el-button>
+			  <el-button size='small' type="primary" @click="copy(scope.row)" :icon="CopyDocument" >复制</el-button>
 			  <el-button v-if="permission.has_delete_permission"
 				@click="deleteCase(scope.row.id)"
 				size="small"
@@ -112,7 +112,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, CopyDocument} from '@element-plus/icons-vue'
 
 export default{
 	computed:{
@@ -208,6 +208,7 @@ export default{
 			Plus,
 			View,
 			EditPen,
+			CopyDocument
 		}
 	},
 	methods:{
@@ -221,8 +222,17 @@ export default{
 		search(){
 			this.getCases()
 		},
+		async copyCase(id){
+			const response = await this.$api.copyCase({case_id: id})
+			if (response.status === 200){
+				this.getCases()
+				ElMessage({message: "复制成功", type: 'success'})
+			}
+		},
 		copy(row_data){
-			this.$router.push({path: '/test/caseCopy', query: {id: row_data.id}})
+			this.caseForm = {...row_data}
+			this.caseForm.name = this.caseForm.name + '副本'
+			this.createCase()
 		},
 		formatter_tag(row, column, cellValue, index){
 			if (row.tag_name.length !=0){

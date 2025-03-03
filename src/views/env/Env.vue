@@ -201,8 +201,8 @@
 			</el-dialog>
 			<el-table :data="web_executor_list.results" class='table'>
 					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="执行机名称" prop="name" width="200" align="center"/>
-					<el-table-column label="执行机类型" prop="type" width="150" align="center">
+					<el-table-column label="执行机名称" prop="name" width="150" align="center"/>
+					<el-table-column label="执行机类型" prop="type" width="100" align="center">
 						<template #default="scope">
 							<el-text v-if="scope.row.type === 1" type="success">StandAlone</el-text>
 							<el-text v-if="scope.row.type === 2" type="primary">Hub</el-text>
