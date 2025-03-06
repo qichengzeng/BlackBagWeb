@@ -1,5 +1,5 @@
 <template>
-  <el-table :data="keyData" height="250px">
+  <el-table :data="keyData" height="170px">
   		<el-table-column label="用例过滤方式" prop="method" align="center" min-width="200px">
   			<template #default="scope">
 				<el-select v-model="scope.row.method" style="width: 100%;">

@@ -39,7 +39,7 @@
 		<el-table-column label="执行人" prop="create_by_name"  width="100" align="center"/>
 		<el-table-column label="用例开始时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="用例结束时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column label="执行进度"  width="150" align="center">
+		<el-table-column label="执行进度"  width="150" prop="status" align="center">
 			<template #default="scope">
 				  <el-tag v-if='(scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number === 1' effect="dark">已完成</el-tag>
 			      <el-progress v-else :percentage="((scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number * 100).toFixed(2)"  :stroke-width="10" striped striped-flow/>

@@ -29,6 +29,9 @@
 						<el-option v-for="obj in web_executor_list" :label='obj.name' :value="obj.id" />
 					</el-select>
 				</el-form-item>
+				<el-form-item label="用例失败重试次数">
+					<el-input-number v-model="SuiteSave.rerun_times" :precision="0" :step="1" :min='0' :max="3" style='width: 100%;'/>
+				</el-form-item>
 				<el-form-item label="套件条件">
 					<SuiteCondition :keyData='SuiteSave.conditions'></SuiteCondition>
 				</el-form-item>
@@ -46,6 +49,7 @@
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="套件名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="套件类型" prop="type_name" width="150" align="center"/>
+		<el-table-column label="用例失败重试" prop="rerun_times" width="150" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -144,6 +148,7 @@ export default{
 				type: '',
 				web_executor: '',
 				conditions: [],
+				rerun_times: 0,
 			},
 			role_names: [],
 		}

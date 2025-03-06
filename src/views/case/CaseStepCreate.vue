@@ -147,8 +147,11 @@
 							</el-form-item>
 						</el-col>
 						<el-col :span="5">
-							<el-form-item label="步骤执行失败重试次数:">
-								<el-input-number v-model="one_step_obj.fail_is_rerun" :precision="0" :step="1" :min='0' :max="10" />
+							<el-form-item label="步骤执行失败:">
+								<el-select v-model="one_step_obj.fail_is_continue" placeholder="请选择步骤类型">
+									<el-option label='停止测试' :value="false" />
+									<el-option label='继续执行并忽略失败' :value="true" />
+								</el-select>
 							</el-form-item>
 						</el-col>
 					</el-row>
@@ -291,7 +294,12 @@
 		         <el-switch v-model="row.is_run" @change='isRunChange(row, row.id)'/>
 		       </template>
 		     </vxe-column>
-			 <vxe-column field="fail_is_rerun" title="失败重试" width="100" align="center"/>
+			 <vxe-column field="fail_is_continue" title="步骤失败" width="100" align="center">
+				 <template #default="{ row, rowIndex }">
+					 <span v-if='row.fail_is_continue === true'>继续执行</span>
+					  <span v-if='row.fail_is_continue === false'>停止测试</span>
+				 </template>
+			 </vxe-column>
 			 <vxe-column field="create_by_name" title="创建人" width="100" align="center"/>
 			 <vxe-column field="update_by_name" title="更新人" width="100" align="center"/>
 			 <vxe-column field="create_time" title="创建时间" width="160" align="center"/>
@@ -399,7 +407,7 @@ export default{
 				com_step_type: '',//步骤类型
 				keyword: '',//步骤关键字
 				is_run: true, //步骤是否执行
-				fail_is_rerun: 0, //步骤失败是否重复执行
+				fail_is_continue: false, //步骤失败是否重复执行
 				api_all: '',//返回的api总数据
 				api_service: '', //api所属服务
 				api_method: '', //api请求方法

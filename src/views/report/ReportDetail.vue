@@ -96,7 +96,7 @@
 					  	</el-table-column>
 					  	<el-table-column label='执行结果' align="center" min-width="80"  :filters="[{ text: '成功', value: '1' }, { text: '失败', value: '2' }, { text: '错误', value: '3' }]" :filter-method="filterResult">
 					  		<template #default="scope">
-					  		  <span v-if="scope.row.result_value === '失败'" style="color: #409eff;">{{ scope.row.result_value}}</span>
+					  		  <span v-if="scope.row.result_value === '失败'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
 					  		  <span v-if="scope.row.result_value === '错误'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
 					  		  <span v-if="scope.row.result_value === '成功'" style="color: #00FF00;">{{ scope.row.result_value}}</span>
 					  		</template>
