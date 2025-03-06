@@ -2,34 +2,37 @@
 	<div class="task_plan">
 	  <el-form :inline="true" :model="taskSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="套件名称">
-			<el-input v-model="taskSearch.suite_name" placeholder="请输入" clearable/>
+			<el-input v-model="taskSearch.suite_name" placeholder="请输入套件名称" clearable/>
 		</el-form-item>
 		<el-form-item label="环境名称">
-			<el-input v-model="taskSearch.env_name" placeholder="请输入" clearable/>
+			<el-input v-model="taskSearch.env_name" placeholder="请输入环境名称" clearable/>
 		</el-form-item>
 		<el-form-item>
 			<el-button type="primary" @click="reset">重置</el-button>
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-drawer v-model="editDialogVisible" direction="rtl" :show-close="false" :title="title" :size="600">
-		  <el-form :model="TaskSave" label-position='left' label-width="100px">
-		  			<el-form-item label="定时策略">
-		  				<el-input v-model="TaskSave.crontab" autocomplete="off" placeholder="请输入"/>
-		  			</el-form-item>
-		  			<el-form-item label="是否启用">
-		  				<el-switch v-model="TaskSave.enabled" />
-		  			</el-form-item>
-					<el-form-item label="环境名称">
-						<el-select v-model="TaskSave.env" placeholder="请选择环境" style="width: 100%;">
-							<el-option v-for="item in env_list" :label="item.name" :value="item.id"/>
-						</el-select>
-					</el-form-item>
-					<el-form-item label="套件名称">
-						<el-select v-model="TaskSave.suite" placeholder="请选择套件" style="width: 100%;">
-							<el-option v-for="item in suite_list" :label="item.name" :value="item.id"/>
-						</el-select>
-					</el-form-item>
+	  <el-dialog v-model="editDialogVisible" direction="rtl" :show-close="false" :title="title" width="600">
+		  <el-form :model="TaskSave" label-position='top' label-width="100px">
+			<el-form-item label="定时策略">
+				<el-input v-model="TaskSave.crontab" autocomplete="off" placeholder="请输入定时策略"/>
+			</el-form-item>
+			<el-form-item label="定时策略">				
+				<el-input type='textarea' v-model="TaskSave.desc" autocomplete="off" placeholder="请输入定时策略描述"/>
+			</el-form-item>
+			<el-form-item label="是否启用">
+				<el-switch v-model="TaskSave.enabled" />
+			</el-form-item>
+			<el-form-item label="环境名称">
+				<el-select v-model="TaskSave.env" placeholder="请选择环境" style="width: 100%;">
+					<el-option v-for="item in env_list" :label="item.name" :value="item.id"/>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="套件名称">
+				<el-select v-model="TaskSave.suite" placeholder="请选择套件" style="width: 100%;">
+					<el-option v-for="item in suite_list" :label="item.name" :value="item.id"/>
+				</el-select>
+			</el-form-item>
 		  </el-form>
 		  <template #footer>
 		  			<span class="dialog-footer">
@@ -39,22 +42,23 @@
 		  			  </el-button>
 		  			</span>
 		  </template>
-	  </el-drawer>
+	  </el-dialog>
 	  <el-table :data="task_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="任务策略" prop="crontab" min-width="100"/>
-		<el-table-column label="是否启用" min-width="100">
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="任务策略" prop="crontab" width="100" align="center"/>
+		<el-table-column label="策略描述" prop="desc" min-width="100" align="center"/>
+		<el-table-column label="是否启用" width="100" align="center">
 			<template #default="scope">
 			    <el-switch v-model="scope.row.enabled" @change='change(scope.row)' />
 			</template>
 		</el-table-column>
-		<el-table-column label="套件名称" prop="suite_name" min-width="100"/>
-		<el-table-column label="环境名称" prop="env_name" min-width="100"/>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="70"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="70"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="270">
+		<el-table-column label="套件名称" prop="suite_name" min-width="100" align="center"/>
+		<el-table-column label="环境名称" prop="env_name" width="100"  align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="180">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addTask">新增</el-button>
 			</template>
@@ -125,6 +129,7 @@ export default{
 				project: '',
 				suite: '',
 				env: '',
+				desc: '',
 				crontab: '',
 				enabled: true,
 			},
