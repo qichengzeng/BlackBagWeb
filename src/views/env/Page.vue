@@ -17,7 +17,7 @@
 			<el-form-item label="页面名称">
 				<el-input v-model="PageSave.name" autocomplete="off" placeholder="请输入"/>
 			</el-form-item>
-			<el-form-item label="页面地址">
+			<el-form-item label="页面地址或Activity">
 				<el-input v-model="PageSave.url" autocomplete="off" placeholder="请输入"/>
 			</el-form-item>
 			<el-form-item label="所属模块">
@@ -36,7 +36,7 @@
 	  <el-table :data="page_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="页面名称" prop="name" min-width="70" align="center"/>
-		<el-table-column label="页面地址" prop="url" min-width="100" align="center"/>
+		<el-table-column label="页面地址或Activity" prop="url" min-width="100" align="center"/>
 		<el-table-column label="模块名称" prop="module_name" min-width="70" align="center"/>
 		<el-table-column label="平台名称" prop="plant_name" min-width="70" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>

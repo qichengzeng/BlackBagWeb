@@ -7,6 +7,12 @@
 		<el-form-item label="元素名称">
 			<el-input v-model="elementSearch.name" placeholder="请输入元素名称" clearable/>
 		</el-form-item>
+		<el-form-item label="元素类型">
+			<el-select v-model="elementSearch.type" style="width: 150px;" clearable placeholder="请选择元素类型">
+				<el-option label="web" value="web" ></el-option>
+				<el-option label="app" value="app" ></el-option>
+			</el-select>
+		</el-form-item>
 		<el-form-item label="定位方式">
 			<el-select v-model="elementSearch.by" style="width: 150px;" clearable>
 				<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
@@ -25,13 +31,35 @@
 			<el-form-item label="元素名称">
 				<el-input v-model="elementSave.name" autocomplete="off" placeholder="请输入元素名称"/>
 			</el-form-item>
-			<el-form-item label="定位方式">
+			<el-form-item label="元素类型">
+				<el-select v-model="elementSave.type" placeholder="请选择元素类型">
+					<el-option label="web" value="web" ></el-option>
+					<el-option label="app" value="app" ></el-option>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="定位方式" v-if='elementSave.type === "web"'>
 				<el-select v-model="elementSave.by" style="width: 100%;" placeholder="请选择定位方式">
 					<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
 				</el-select>
 			</el-form-item>
-			<el-form-item label="元素值">
+			<el-form-item label="元素值"  v-if='elementSave.type === "web"'>
 				<el-input v-model="elementSave.value" autocomplete="off" placeholder="请输入元素值"/>
+			</el-form-item>
+			<el-form-item label="android定位方式" v-if='elementSave.type === "app"'>
+				<el-select v-model="elementSave.by" style="width: 100%;" placeholder="请选择定位方式">
+					<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="元素值"  v-if='elementSave.type === "app"'>
+				<el-input v-model="elementSave.value" autocomplete="off" placeholder="请输入元素值"/>
+			</el-form-item>
+			<el-form-item label="ios定位方式" v-if='elementSave.type === "app"'>
+				<el-select v-model="elementSave.ios_by" style="width: 100%;" placeholder="请选择定位方式">
+					<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="元素值"  v-if='elementSave.type === "app"'>
+				<el-input v-model="elementSave.ios_value" autocomplete="off" placeholder="请输入元素值"/>
 			</el-form-item>
 			<el-form-item label="所属页面">
 				<el-cascader placeholder="请选择所属页面" collapse-tags v-model='elementSave.page' :options="module_page_list" :props="editProps" clearable style="margin-bottom: 15px; width: 100%;"/>
@@ -48,16 +76,16 @@
 	  </el-dialog>
 	  <el-table :data="page_list.results" class='table'>
 		<el-table-column label="ID" width="70" prop="id"/>
-		<el-table-column label="元素名称" prop="name" width="150" align="center"/>
+		<el-table-column label="元素名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="元素类型" prop="type" width="100" align="center"/>
 		<el-table-column label="定位方式" prop="by" width="100" align="center"/>
-		<el-table-column label="元素值" prop="value" min-width="100" align="center"/>
 		<el-table-column label="页面名称" prop="page_name" width="100" align="center"/>
 		<el-table-column label="模块名称" prop="module_name" width="100" align="center"/>
-		<el-table-column label="平台名称" prop="plant_name" width="100" align="center"/>
+		<el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
-		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 		<el-table-column align="center" width="180">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addElement">新增</el-button>
@@ -118,7 +146,30 @@ export default{
 				value: 'id',
 				label: 'name',
 			},
-			by_list:['id', 'xpath', 'link text', 'partial link text', 'name', 'tag name', 'class name', 'css selector'],
+			by_list:[
+				'id',
+				'xpath',
+				'link text',
+				'partial link text',
+				'name',
+				'tag name',
+				'class name',
+				'css selector',
+				'-ios predicate string',
+				'-ios class chain',
+				'-android uiautomator',
+				'-android viewtag',
+				'-android datamatcher',
+				'-android viewmatcher',
+				'accessibility id',
+				'-image',
+				'-custom',
+				'-flutter semantics label',
+				'-flutter type',
+				'-flutter key',
+				'-flutter text',
+				'-flutter text containing'
+			],
 			editProps:{
 				emitPath: false,
 				value: 'id',
@@ -132,6 +183,7 @@ export default{
 				by: '',
 				page_id: '',
 				page_list: [],
+				type: '',
 			},
 			page_size_params: {
 				page: 1,
@@ -150,6 +202,9 @@ export default{
 				page: '',
 				by: '',
 				value: '',
+				type: 'web',
+				ios_value: '',
+				ios_by: ''
 			},
 			role_names: [],
 		}
@@ -207,6 +262,7 @@ export default{
 		},
 		addElement(){
 			this.elementSave = {}
+			this.elementSave.type = 'web'
 			this.title = '新增元素'
 			this.editDialogVisible = true
 			this.isAdd = true

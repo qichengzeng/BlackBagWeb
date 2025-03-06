@@ -67,9 +67,9 @@
 			  </div>
 		  </el-tab-pane>
 	      <el-tab-pane label="平台环境列表" name="second">
-			<el-form :inline="true" :model="envPlantSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
-					<el-form-item label="平台域名">
-						<el-input v-model="envPlantSearch.host" placeholder="请输入" clearable/>
+			<el-form :inline="true" :model="envPlantSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
+					<el-form-item label="域名或包名">
+						<el-input v-model="envPlantSearch.host" placeholder="请输入域名或包名" clearable/>
 					</el-form-item>
 					<el-form-item label="平台名称">
 						<el-select v-model="envPlantSearch.plant" placeholder="请选择" clearable>
@@ -87,33 +87,36 @@
 					</el-form-item>
 			</el-form>
 			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
-					  <el-form :model="envPlantSave" label-position='top' label-width="70px">
-						<el-form-item label="平台域名">
-							<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="请输入平台域名"/>
-						</el-form-item>
-						<el-form-item label="平台名称">
-							<el-select v-model="envPlantSave.plant" placeholder="请选择平台名称" clearable>
-								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
-							</el-select>
-						</el-form-item>
-						<el-form-item label="环境名称">
-							<el-select v-model="envPlantSave.env" placeholder="请选择环境名称" clearable>
-								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-							</el-select>
-						</el-form-item>
-					  </el-form>
-					  <template #footer>
-						<span class="dialog-footer">
-						  <el-button @click="envEditDialogVisible = false">取消</el-button>
-						  <el-button type="primary" @click="saveEnvPlant">
-							确认
-						  </el-button>
-						</span>
-					  </template>
+				  <el-form :model="envPlantSave" label-position='top' label-width="70px">
+					<el-form-item label="域名或包名">
+						<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="请输入域名或包名"/>
+					</el-form-item>
+					<el-form-item label="APP主入口Activity">
+						<el-input v-model="envPlantSave.activity" autocomplete="off" placeholder="请输入入口activity名"/>
+					</el-form-item>
+					<el-form-item label="平台名称">
+						<el-select v-model="envPlantSave.plant" placeholder="请选择平台名称" clearable>
+							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="环境名称">
+						<el-select v-model="envPlantSave.env" placeholder="请选择环境名称" clearable>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
+					</el-form-item>
+				  </el-form>
+				  <template #footer>
+					<span class="dialog-footer">
+					  <el-button @click="envEditDialogVisible = false">取消</el-button>
+					  <el-button type="primary" @click="saveEnvPlant">
+						确认
+					  </el-button>
+					</span>
+				  </template>
 			</el-dialog>
 			<el-table :data="envPlantList.results" class='table'>
 					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="域名" prop="host" min-width="100" align="center"/>
+					<el-table-column label="域名或包名" prop="host" min-width="100" align="center"/>
 					<el-table-column label="所属平台" prop="plant_name" min-width="70" align="center"/>
 					<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
 					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -205,6 +208,7 @@ export default{
 				host: '',
 				env: '',
 				plant: '',
+				activity: '',
 			},
 			role_names: [],
 		}
