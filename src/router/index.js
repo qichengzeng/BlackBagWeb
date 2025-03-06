@@ -142,6 +142,11 @@ const routes = [
 			component: () => import(/* webpackChunkName: "selenium" */ '../views/script/Selenium.vue'),
 		},
 		{
+			path: '/common/appium',
+			name: 'appium',
+			component: () => import(/* webpackChunkName: "selenium" */ '../views/script/Appium.vue'),
+		},
+		{
 			path: '/test/case',
 			name: 'case',
 			component: () => import(/* webpackChunkName: "CaseList" */ '../views/case/CaseList.vue'),

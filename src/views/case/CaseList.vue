@@ -131,12 +131,9 @@ export default{
 				},
 				{
 					value: 3,
-					label: 'ANDROID UI',
+					label: 'APP UI',
 				},
-				{
-					value: 4,
-					label: 'IOS UI',
-				},
+				
 			],
 			tag_list: '',
 			caseForm:{

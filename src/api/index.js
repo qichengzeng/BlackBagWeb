@@ -271,6 +271,9 @@ export default {
 	getSeleniumKey(params){
 		return http_request.get('/test/selenium/', {params: params})
 	},
+	getAppiumKey(params){
+		return http_request.get('/test/appium/', {params: params})
+	},
 	getFuncs(params){
 		return http_request.get('/test/funcs/', {params: params})
 	},

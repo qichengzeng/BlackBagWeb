@@ -18,7 +18,7 @@
 				<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
 			</el-select>
 		</el-form-item>
-		<el-form-item label="所属平台" style="margin-right: 0px;">
+		<el-form-item label="所属页面" style="margin-right: 0px;">
 		</el-form-item>
 		<el-cascader collapse-tags v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 		<el-form-item>

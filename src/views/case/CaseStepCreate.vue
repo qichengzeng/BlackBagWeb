@@ -31,7 +31,10 @@
 	<el-dialog v-model="chooseSeleniumVisible" title="请选择Selenium关键字" :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <SeleniumList :isCanChoose='true' v-model:chooseSeleniumVisible='chooseSeleniumVisible' @setSeleniumData='setSeleniumData'></SeleniumList>
 	</el-dialog>
-	<el-drawer v-model="lookLogVisible"  direction="rtl" :show-close='false' :size="1400" destroy-on-close>
+	<el-dialog v-model="chooseAppiumVisible" title="请选择Appium关键字" :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	    <AppiumList :isCanChoose='true' v-model:chooseAppiumVisible='chooseAppiumVisible' @setAppiumData='setAppiumData'></AppiumList>
+	</el-dialog>
+	<el-drawer v-model="lookLogVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='false' destroy-on-close>
 		<template #header="{ close, titleId, titleClass }">
 			  <h4>测试历史</h4>
 		      <el-text style="margin-left: 50px;">总执行次数 : {{ case_info.all_run_times }}</el-text>
@@ -185,6 +188,9 @@
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium' label="Selenium关键字" name='selenium_func' >
 						<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData'></SeleniumFunc>
 					</el-tab-pane>
+					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium' label="Appium关键字" name='appium_func' >
+						<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData'></SeleniumFunc>
+					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeScript || one_step_obj.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
 						<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px"></BodyEdit>
 					</el-tab-pane>
@@ -284,6 +290,7 @@
 			   <template #default="{ row }">
 					<el-tag v-if='row.type ===5' effect="dark" type="primary" round>Request</el-tag>
 					<el-tag v-if='row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
+					<el-tag v-if='row.type ===7' effect="dark" type="success" round>Appium</el-tag>
 					<el-tag v-if='row.type ===1' effect="dark" type="info" round>UserCustomizeFunction</el-tag>
 					<el-tag v-if='row.type ===4' effect="dark" type="warning" round>UserCustomizeScript</el-tag>
 					<el-tag v-if='row.type ===3' effect="dark" type="primary" round>ComStep</el-tag>
@@ -333,6 +340,7 @@ import PythonFunctionList from '../../components/PythonFunctionList.vue'
 import FuncAndParams from '../../components/FuncAndParams.vue'
 import StepList from '../../components/StepList.vue'
 import SeleniumList from '../../components/SeleniumList.vue'
+import AppiumList from '../../components/AppiumList.vue'
 import BodyEdit from '../../components/BodyEdit.vue'
 import PythonFunc from '../../components/PythonFunc.vue'
 import SeleniumFunc from '../../components/SeleniumFunc.vue'
@@ -381,8 +389,10 @@ export default{
 			chooseApiVisible: false,
 			choosePythonFuncVisible: false,
 			chooseSeleniumVisible: false,
+			chooseAppiumVisible: false,
 			pythonFuncData: {},
 			seleniumFuncData: {},
+			appiumFuncData: {},
 			chooseStepVisible: false,
 			chooseComStepVisible: false,
 			loadApiVisible: false,
@@ -443,7 +453,8 @@ export default{
 			StepType:{
 				UserCustomizeFunction: 1,     
 				Request: 5,                  
-				Selenium: 2,                  
+				Selenium: 2, 
+				Appium: 7,
 				ComStep:3,         
 				Step: 6,		
 				UserCustomizeScript: 4
@@ -469,6 +480,7 @@ export default{
 		ApiList,
 		StepList,
 		SeleniumList,
+		AppiumList,
 		StepParams,
 	},
 	computed:{
@@ -547,6 +559,12 @@ export default{
 			this.one_step_obj.func_params = [...data.params]
 			this.chooseSeleniumVisible = false
 		},
+		setAppiumData(data){
+			this.one_step_obj.keyword = data.name
+			this.appiumFuncData = {...data}
+			this.one_step_obj.func_params = [...data.params]
+			this.chooseAppiumVisible = false
+		},
 		setStepData(data){
 			const case_id = data.case_info[0].id
 			this.getStep(case_id, data.id, true)
@@ -575,6 +593,10 @@ export default{
 				this.one_step_obj.com_step_type = this.StepType.Selenium
 				this.one_step_obj.step_active_tab = 'selenium_func'
 				this.chooseSeleniumVisible = true
+			}else if(this.one_step_obj.type === this.StepType.Appium){
+				this.one_step_obj.com_step_type = this.StepType.Appium
+				this.one_step_obj.step_active_tab = 'appium_func'
+				this.chooseAppiumVisible = true
 			}else if(this.one_step_obj.type === this.StepType.Step){
 				this.chooseStepVisible = true
 			}else if(this.one_step_obj.type === this.StepType.ComStep){
