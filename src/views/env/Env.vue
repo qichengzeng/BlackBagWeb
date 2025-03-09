@@ -256,6 +256,109 @@
 				/>
 			</div>
 		</el-tab-pane>
+		<el-tab-pane label="App执行机" name="four" lazy>
+			<el-form :inline="true" :model="appExecutorSearch" label-width="100px" style="min-width: 1200px;">
+				<el-form-item label="设备类型">
+					<el-select v-model="appExecutorSearch.platform_name" placeholder="请选择设备类型" style='width: 250px' clearable>
+						<el-option label='Android' value="1" />
+						<el-option label='iOS' value="2" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="设备名称">
+					<el-input v-model="appExecutorSearch.device_name" placeholder="请输入设备名称" clearable/>
+				</el-form-item>
+				<el-form-item>
+					<el-button type="primary" @click="resetAppExecutor">重置</el-button>
+					<el-button type="primary" @click="searchAppExecutor">搜索</el-button>
+				</el-form-item>
+			</el-form>
+			<el-dialog v-model="editAppExecutorVisible" :title="appExecutorTitle" width="600" >
+			  <el-form :model="appExecutorSave" label-position='top'>
+				<el-form-item label="设备类型">
+					<el-select v-model="appExecutorSave.platform_name" placeholder="请选择">
+						<el-option label='Android' :value="1" />
+						<el-option label='iOS' :value="2" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="设备名称">
+					<el-input v-model="appExecutorSave.device_name" autocomplete="off" placeholder="请输入设备名称"/>
+				</el-form-item>
+				<el-form-item label="设备版本号">
+					<el-input v-model="appExecutorSave.platform_version" autocomplete="off" placeholder="请输入设备版本号"/>
+				</el-form-item>
+				<el-form-item label="所属Hub地址">
+					<el-input v-model="appExecutorSave.hub_url" autocomplete="off" placeholder="请输入所属Hub地址"/>
+				</el-form-item>
+				<el-form-item label="所属Node">
+					<el-input v-model="appExecutorSave.node_url" autocomplete="off" placeholder="请输入所属Node地址"/>
+				</el-form-item>
+			  </el-form>
+			  <template #footer>
+				<span class="dialog-footer">
+				  <el-button @click="editAppExecutorVisible = false">取消</el-button>
+				  <el-button type="primary" @click="saveAppExecutor">
+					确认
+				  </el-button>
+				</span>
+			  </template>
+			</el-dialog>
+			<el-table :data="app_executor_list.results" class='table'>
+					<el-table-column label="序号" width="70" type="index" align="center"/>
+					<el-table-column label="设备名称" prop="device_name" width="150" align="center"/>
+					<el-table-column label="设备类型" prop="platform_name" width="100" align="center">
+						<template #default="scope">
+							<el-text v-if="scope.row.platform_name === 1" type="success">Android</el-text>
+							<el-text v-if="scope.row.platform_name === 2" type="primary">iOS</el-text>
+						</template>
+					</el-table-column>
+					<el-table-column label="设备版本号" prop="platform_version" width="100" align="center"/>
+					<el-table-column label="Hub地址" prop="hub_url" min-width="100" align="center">
+						<template #default="scope">
+							<el-link  :href='scope.row.hub_url' target='_blank'>{{ scope.row.hub_url }}</el-link>
+						</template>
+					</el-table-column>
+					<el-table-column label="Node地址" prop="node_url" min-width="100" align="center">
+						<template #default="scope">
+							<el-link  :href='scope.row.node_url' target='_blank'>{{ scope.row.node_url }}</el-link>
+						</template>
+					</el-table-column>
+					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+					<el-table-column align="center" width="180">
+						<template #header>
+							<el-button v-if='permission.has_add_permission' type='primary' @click="addAppExecutor">新增</el-button>
+						</template>
+						<template #default="scope">
+						  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editAppExecutor(scope.row)">编辑</el-button
+						  >
+						  <el-button v-if="permission.has_delete_permission"
+							@click="deleteAppExecutor(scope.row.id)"
+							size="small"
+							type="danger"
+						  :icon="Delete"
+							>删除</el-button
+						  >
+						</template>
+					</el-table-column>
+			</el-table>
+			<div style="margin: 10px">
+				<el-pagination
+				  v-model:current-page="page_size_params.page"
+				  v-model:page-size="page_size_params.size"
+				  :page-sizes="[10, 20, 30, 50]"
+				  :small="small"
+				  :disabled="disabled"
+				  :background="background"
+				  :hide-on-single-page="false"
+				  layout="total, sizes, prev, pager, next, jumper"
+				  :total="env_list.count"
+				  @size-change="handleSizeChange"
+				  @current-change="handleCurrentChange"
+				/>
+			</div>
+		</el-tab-pane>
 	  </el-tabs>
 	</div>
 </template>
@@ -298,6 +401,7 @@ export default{
 			params_list: [],
 			ViewVisible: false,
 			editExecutorVisible: false,
+			editAppExecutorVisible: false,
 			envSave:{
 				project: '',
 				name: ''
@@ -314,6 +418,11 @@ export default{
 				type: '',
 				project: '',
 			},
+			appExecutorSearch:{
+				device_name: '',
+				type: '',
+				project: '',
+			},
 			executorSave:{
 				project: '',
 				name: '',
@@ -321,8 +430,19 @@ export default{
 				type: '',
 				vnc_url: '',
 			},
+			appExecutorSave:{
+				project: '',
+				device_name: '',
+				hub_url: '',
+				platform_name: '',
+				platform_version: '',
+				node_url: '',
+				vnc_url: '',
+			},
 			executorTitle: '',
+			appExecutorTitle: '',
 			web_executor_list: [],
+			app_executor_list: [],
 			role_names: [],
 		}
 	},
@@ -356,6 +476,9 @@ export default{
 		searchExecutor(){
 			this.getWebExecutors()
 		},
+		searchAppExecutor(){
+			this.getAppExecutors()
+		},
 		reset(){
 			for(let key in this.envSearch){
 				this.envSearch[key] = ''
@@ -372,6 +495,13 @@ export default{
 			for(let key in this.webExecutorSearch){
 				if (key != 'env'){
 					this.webExecutorSearch[key] = ''
+				}
+			}
+		},
+		resetAppExecutor(){
+			for(let key in this.appExecutorSearch){
+				if (key != 'env'){
+					this.appExecutorSearch[key] = ''
 				}
 			}
 		},
@@ -395,6 +525,12 @@ export default{
 			console.log(this.executorSave, '11')
 			this.editExecutorVisible = true
 		},
+		editAppExecutor(row_data){
+			this.isAdd = false
+			this.appExecutorTitle = '编辑设备'
+			this.appExecutorSave = {...row_data}
+			this.editAppExecutorVisible = true
+		},
 		addEnv(){
 			this.envSave = {}
 			this.editDialogVisible = true
@@ -411,6 +547,12 @@ export default{
 			this.executorSave = {}
 			this.isAdd = true
 			this.executorTitle = '新增Web执行机'
+		},
+		addAppExecutor(){
+			this.editAppExecutorVisible = true
+			this.appExecutorSave = {}
+			this.isAdd = true
+			this.appExecutorTitle = '新增设备'
 		},
 		save(){
 			if (this.isAdd){
@@ -431,6 +573,13 @@ export default{
 				this.createWebExecutor()
 			}else{
 				this.updateWebExecutor()
+			}
+		},
+		saveAppExecutor(){
+			if (this.isAdd){
+				this.createAppExecutor()
+			}else{
+				this.updateAppExecutor()
 			}
 		},
 		async createEnv(){
@@ -458,6 +607,14 @@ export default{
 				this.getWebExecutors()
 			}
 		},
+		async createAppExecutor(){
+			this.appExecutorSave.project = this.projectInfo.id
+			const response = await this.$api.createAppExecutor(this.appExecutorSave)
+			if(response.status === 201){
+				this.editAppExecutorVisible = false
+				this.getAppExecutors()
+			}
+		},
 		async updateEnv(){
 			this.envSave.project = this.projectInfo.id
 			const response = await this.$api.updateEnv(this.envSave.id, this.envSave)
@@ -482,6 +639,14 @@ export default{
 				this.getWebExecutors()
 			}
 		},
+		async updateAppExecutor(){
+			this.appExecutorSave.project = this.projectInfo.id
+			const response = await this.$api.updateAppExecutor(this.appExecutorSave.id, this.appExecutorSave)
+			if(response.status === 200){
+				this.editAppExecutorVisible = false
+				this.getAppExecutors()
+			}
+		},
 		async deleteEnv(id){
 			const response = await this.$api.deleteEnv(id)
 			if (response.status === 204){
@@ -498,6 +663,12 @@ export default{
 			const response = await this.$api.deleteWebExecutor(id)
 			if (response.status === 204){
 				this.getWebExecutors()
+			}
+		},
+		async deleteAppExecutor(id){
+			const response = await this.$api.deleteAppExecutor(id)
+			if (response.status === 204){
+				this.getAppExecutors()
 			}
 		},
 		async getEnvs(){
@@ -523,6 +694,13 @@ export default{
 				this.web_executor_list = {...response.data}
 			}
 		},
+		async getAppExecutors(){
+			this.appExecutorSearch.project = this.projectInfo.id
+			const response = await this.$api.getAppExecutors(Object.assign(this.appExecutorSearch, this.page_size_params))
+			if (response.status === 200){
+				this.app_executor_list = {...response.data}
+			}
+		},
 		async getRoles(params){
 			const response = await this.$api.getRoles(params)
 			if (response.status === 200){
@@ -539,6 +717,7 @@ export default{
 		this.paramsSearch.env = this.default_env_id
 		this.getPars()
 		this.getWebExecutors()
+		this.getAppExecutors()
 	}
 }
 </script>

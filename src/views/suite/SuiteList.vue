@@ -20,13 +20,23 @@
 					<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入"/>
 				</el-form-item>
 				<el-form-item label="套件类型">
-					<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable>
+					<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable @change='change'>
 						<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
 					</el-select>
 				</el-form-item>
 				<el-form-item label="Web执行器" v-if='SuiteSave.type === 2'>
-					<el-select v-model="SuiteSave.web_executor" placeholder="请选择套件类型" clearable>
+					<el-select v-model="SuiteSave.web_executor" placeholder="请选择执行器" clearable>
 						<el-option v-for="obj in web_executor_list" :label='obj.name' :value="obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="APP设备" v-if='SuiteSave.type === 3'>
+					<el-select v-model="SuiteSave.web_executor" placeholder="请选择设备" clearable>
+						<el-option v-for="obj in android_executor_list" :label='obj.device_name' :value="obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="APP设备" v-if='SuiteSave.type === 4'>
+					<el-select v-model="SuiteSave.web_executor" placeholder="请选择设备" clearable>
+						<el-option v-for="obj in ios_executor_list" :label='obj.device_name' :value="obj.id" />
 					</el-select>
 				</el-form-item>
 				<el-form-item label="用例失败重试次数">
@@ -142,6 +152,8 @@ export default{
 				suite_id: '',
 			},
 			web_executor_list: [],
+			android_executor_list: [],
+			ios_executor_list: [],
 			SuiteSave:{
 				project: '',
 				name: '',
@@ -203,6 +215,15 @@ export default{
 			this.editDialogVisible = true
 			this.isAdd = true
 		},
+		change(){
+			if (this.SuiteSave.type ===2){
+				this.getWebExecutors()
+			}else if(this.SuiteSave.type === 3){
+				this.getAppExecutors(1)
+			}else if(this.SuiteSave.type === 4){
+				this.getAppExecutors(2)
+			}
+		},
 		save(){
 			if (this.isAdd){
 				this.createSuite()
@@ -252,6 +273,18 @@ export default{
 				this.web_executor_list = [...response.data.results]
 			}
 		},
+		async getAndroidExecutors(){
+			const response = await this.$api.getAppExecutors({project: this.projectInfo.id, platform_name: 1})
+			if (response.status === 200){
+				this.android_executor_list = [...response.data.results]
+			}
+		},
+		async getIosExecutors(){
+			const response = await this.$api.getAppExecutors({project: this.projectInfo.id, platform_name: 1})
+			if (response.status === 200){
+				this.ios_executor_list = [...response.data.results]
+			}
+		},
 	},
 	created() {
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
@@ -259,6 +292,8 @@ export default{
 		})
 		this.getSuites()
 		this.getWebExecutors()
+		this.getAndroidExecutors()
+		this.getIosExecutors()
 	}
 }
 </script>

@@ -6,7 +6,7 @@ import router from '../router/index.js'
 
 const http_request = axios.create({
     // baseURL: 'http://39.101.141.162:8000',
-	baseURL: 'http://172.28.104.158:8000',
+	baseURL: 'http://127.0.0.1:8000',
 	validateStatus: function(status){
 		return true
 	}
@@ -71,6 +71,22 @@ export default {
 	},
 	deleteWebExecutor(id){
 		return http_request.delete(`/env/web_executor/${id}/`)
+	},
+	// appium执行机管理接口
+	getAppExecutors(params){
+		return http_request.get('/env/app_executor/', {params: params})
+	},
+	getAppExecutor(id){
+		return http_request.get(`/env/app_executor/${id}`)
+	},
+	updateAppExecutor(id, params){
+		return http_request.put(`/env/app_executor/${id}/`, params)
+	},
+	createAppExecutor(params){
+		return http_request.post('/env/app_executor/', params)
+	},
+	deleteAppExecutor(id){
+		return http_request.delete(`/env/app_executor/${id}/`)
 	},
 	// 变量管理接口
 	getPars(params){

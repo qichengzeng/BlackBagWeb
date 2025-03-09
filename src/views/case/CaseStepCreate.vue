@@ -261,6 +261,9 @@
 			<el-select v-if='case_info.type === 2 ' v-model="caseRunForm.executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" clearable>
 				<el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
 			</el-select>
+			<el-select v-if='case_info.type === 3 ' v-model="caseRunForm.executor_id" placeholder="请选择APP设备" :teleported='false' size="small" clearable>
+				<el-option v-for="(item, index) in this.app_executor_list" :label="item.device_name" :value="item.id" />
+			</el-select>
 		</div>
 	</div>
 	<div class='step_list'>
@@ -375,6 +378,7 @@ export default{
 				executor_id: ''
 			},
 			web_executor_list: [],
+			app_executor_list: [],
 			run_result: '',
 			apiData: '',
 			josn_root_type: ['object', 'array'],
@@ -619,6 +623,8 @@ export default{
 			}else{
 				if(this.case_info.type === 2 && this.caseRunForm.executor_id === ''){
 					ElMessage({message: '请选择Web执行机', type: 'error'})
+				}else if(this.case_info.type === 3 && this.caseRunForm.executor_id === ''){
+					ElMessage({message: '请选择设备', type: 'error'})
 				}else{
 					this.caseRun()
 				}
@@ -828,6 +834,8 @@ export default{
 				}
 				else if(this.one_step_obj.type === this.StepType.Selenium){
 					this.getSeleniumKey(this.one_step_obj.keyword)
+				}else if(this.one_step_obj.type === this.StepType.Appium){
+					this.getAppiumKey(this.one_step_obj.keyword)
 				}
 				if(set_id_zero){
 					this.one_step_obj.id = 0
@@ -880,6 +888,12 @@ export default{
 				this.seleniumFuncData = {...response.data.results[0]}
 			}
 		},
+		async getAppiumKey(name){
+			const response = await this.$api.getAppiumKey(Object.assign({name: name, find_equal: 'true'}, this.page_size_params))
+			if (response.status === 200){
+				this.appiumFuncData = {...response.data.results[0]}
+			}
+		},
 		async getPython(id){
 			const response = await this.$api.getPython(id)
 			if (response.status === 200){
@@ -898,6 +912,12 @@ export default{
 				this.web_executor_list = [...response.data.results]
 			}
 		},
+		async getAppExecutors(){
+			const response = await this.$api.getAppExecutors({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.app_executor_list = [...response.data.results]
+			}
+		},
 	},
 	created(){
 		this.one_step_obj_tmp = {...this.one_step_obj}
@@ -907,6 +927,7 @@ export default{
 		this.getCheck()
 		this.getPars()
 		this.getWebExecutors()
+		this.getAppExecutors()
 	},
 }
 

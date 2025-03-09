@@ -35,7 +35,7 @@
 		   <el-row style='background-color: white;'>
 		   	<el-col :span=24>
 		   		<el-collapse v-model="activeNames" style="margin-top: 15px;">
-		   			  <el-collapse-item title="selenium关键字" name="1">
+		   			  <el-collapse-item title="关键字名称" name="1">
 		   				<BodyEdit v-model='seleniumFuncData.name' lang='text' height="50px"></BodyEdit>
 		   			  </el-collapse-item>
 		   		</el-collapse>
