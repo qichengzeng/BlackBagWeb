@@ -133,7 +133,7 @@
 					<el-row :gutter="20">
 						<el-col :span="10">
 							<el-form-item label="步骤名称:">
-								<FuncAndParams :value='one_step_obj.desc' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>
+								<FuncAndParams :value='one_step_obj.desc' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>								
 								<!-- <el-input v-model="one_step_obj.desc"></el-input> -->
 							</el-form-item>
 						</el-col>
@@ -159,7 +159,7 @@
 						</el-col>
 					</el-row>
 					<el-row :gutter="20" v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
-						<el-col :span="8">
+						<el-col :span="6">
 							<el-form-item label="所属服务:">
 								<el-select v-model="one_step_obj.api_service" disabled>
 									<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
@@ -167,7 +167,12 @@
 								<!-- <el-input v-model="step.api_service" disabled></el-input> -->
 							</el-form-item>
 						</el-col>
-						<el-col :span="14">
+						<el-col :span="3">
+							<el-form-item label="是否设置为公共请求头:">
+								<el-switch v-model="one_step_obj.common_headers" />
+							</el-form-item>
+						</el-col>
+						<el-col :span="13">
 							<el-input v-model="one_step_obj.api_uri" disabled>
 								  <template #prepend>
 									<el-select v-model="one_step_obj.api_method" disabled style="width: 100px;">
@@ -421,6 +426,7 @@ export default{
 				com_step_type: '',//步骤类型
 				keyword: '',//步骤关键字
 				is_run: true, //步骤是否执行
+				common_headers: false, //步骤是否添加请求头
 				fail_is_continue: false, //步骤失败是否重复执行
 				api_all: '',//返回的api总数据
 				api_service: '', //api所属服务
@@ -658,6 +664,7 @@ export default{
 		},
 		editStepTwo(row){
 			this.editStepDetailVisible = true
+			this.one_step_obj.step_index = row.step_index
 			this.getStep(this.$route.query.id, row.id)
 		},
 		editStep({row, column}){
@@ -699,6 +706,8 @@ export default{
 			this.one_step_obj.api_json_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_json))
 			this.one_step_obj.api_data_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_data))
 			this.one_step_obj.api_response_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_response))
+			console.log(this.one_step_obj.api_json, 'json')
+			console.log(this.one_step_obj.api_json_tree, 'json_tre')
 			for (let index = this.one_step_obj.api_json.length - 1; index >= 0; index--) {
 			  delete this.one_step_obj.api_json[index].children
 			  delete this.one_step_obj.api_json[index]._X_ROW_CHILD

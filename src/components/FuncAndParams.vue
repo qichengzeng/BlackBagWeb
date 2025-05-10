@@ -1,5 +1,5 @@
 <template>
-	<el-tooltip v-if='localValue.toString().length > 20' effect="dark" :content="localValue" placement="top-start">
+	<!-- <el-tooltip v-if='localValue.toString().length > 20' effect="dark" :content="localValue" placement="top-start">
 		<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur">
 		   <template #suffix>
 				 <el-dropdown @command="handleCommand">
@@ -14,8 +14,8 @@
 				  </el-dropdown>
 		   </template>
 		</el-input>
-	</el-tooltip>
-	<el-input v-if='localValue.toString().length <= 20' v-model="localValue"  @focus="handleFocus" @blur="handleBlur">
+	</el-tooltip> -->
+	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur">
 	   <template #suffix>
 			 <el-dropdown @command="handleCommand">
 				<el-icon><Menu /></el-icon>
@@ -277,7 +277,8 @@ export default{
 			default: false
 		},
 		'steps':{
-			type: Array
+			type: Array,
+			default: [],
 		}
 	},
 	setup() {
@@ -515,7 +516,7 @@ export default{
 				  }
 				  paramsKeyParts.push(formattedParam);
 				}
-				const params_key = paramsKeyParts.join(',');
+				const params_key = paramsKeyParts.join('|&|');
 				let function_name
 				if (this.func_values[0] === this.StepType.PlatformSystemFunction){
 					function_name = this.func_values[this.func_values.length - 1]
@@ -526,8 +527,8 @@ export default{
 					this.localValue = `f{${function_name}}`
 					this.$emit('update:value', `f{${function_name}}`);
 				}else{
-					this.localValue = `f{${function_name},${params_key}}`
-					this.$emit('update:value', `f{${function_name},${params_key}}`);
+					this.localValue = `f{${function_name}|&|${params_key}}`
+					this.$emit('update:value', `f{${function_name}|&|${params_key}}`);
 				}
 				this.funcVisible = false
 			}else{
@@ -609,6 +610,7 @@ export default{
 		},
 	},
 	created() {
+		//判断是否是用例参数，如果不是用例参数，就可以引用上一个步骤的所有用例参数
 		if (this.is_case_params){
 			this.bind_case_params = [...this.case_table_data.slice(0, this.index)]
 		}else{
