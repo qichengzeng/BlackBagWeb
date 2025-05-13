@@ -1,7 +1,62 @@
 <template>
+	<el-dialog v-model="editCaseVisible" :title="title" width="600">
+	    <el-form :model="caseForm" label-position='top'>
+			<el-form-item label="造数用例名称">
+				<el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入造数用例名称" style="width: 960px;"/>
+			</el-form-item>
+			<el-form-item label="所属模块">
+				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
+			</el-form-item>
+			<el-form-item label="用例类型">
+				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable>
+					<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+				</el-select>
+			</el-form-item>
+			<el-form-item label="是否设为数据工厂数据">
+				<el-switch v-model="caseForm.is_data_factory" disabled/>
+				<el-tooltip placement="right" effect="light">
+				    <template #content>
+						建议需要用来测试数据构造的用例可开启开关
+					</template>
+				    <el-icon color='green'><InfoFilled /></el-icon>
+				</el-tooltip>
+				<span>开启后会在造数列表显示</span>
+			</el-form-item>
+			<el-form-item label="用例标签:">
+				<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
+					<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
+				</el-select>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+			<span class="dialog-footer">
+				<el-button @click="editCaseVisible = false">取消</el-button>
+				<el-button type="primary" v-if='title === "新增造数用例"' @click="createCase">确认</el-button>
+				<el-button type="primary" v-if='title === "编辑造数用例"' @click="updateCase">确认</el-button>
+			</span>
+	    </template>
+	</el-dialog>
+	<el-dialog v-model="runTimesVisible" title="执行造数用例" width="400">
+	    <el-form :model="caseForm" label-position='left'>
+			<el-form-item label="用例执行次数" label-width="100">
+				<el-input-number v-model="caseRunForm.run_times" :min="1" style="width: 100%;"/>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+			<span class="dialog-footer">
+				<el-button @click="runTimesVisible = false">取消</el-button>
+				<el-button type="primary" @click="run">执行</el-button>
+			</span>
+	    </template>
+	</el-dialog>
 	<div class="common-layout">
-	    <el-container>
-	      <el-aside width="300px" style="margin-top: 20px; margin-left: 10px; height: 800px; background-color: white;">
+		<div style="margin-bottom: 15px">
+		    <el-form-item label="左侧树宽度" label-width="100">
+		    	<el-input-number v-model="asideWidth" :min="300" :step="100" style="width: 100%;"/>
+		    </el-form-item>
+		</div>
+		<el-container>
+		  <el-aside style="margin-top: 20px; margin-left: 10px; height: 750px; background-color: white;" :style="{ width: `${asideWidth}px` }">
 			   <vxe-tree
 			         ref="treeRef"
 					 :show-line="true"
@@ -18,33 +73,33 @@
 						 <span>{{ node.name }}</span>
 					 </template>
 					 <template #extra="{ node }">
-					    <vxe-button v-if='node.hasOwnProperty("params")' mode="text" status="success" @click='toFactoryCase(node.id, true)'>查看</vxe-button>
+					    <vxe-button v-if='node.hasOwnProperty("params")' mode="text" status="success" @click='runFactory'>执行</vxe-button>
 					 </template>
 			    </vxe-tree>
 		  </el-aside>
-	      <el-main>
+		  <el-main>
 			  <div class="module">
 			    <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
-			  	<el-form-item label="用例名称">
-			  		<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
-			  	</el-form-item>
-			  	<el-form-item label="用例类型">
-			  		<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
-			  			<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
-			  		</el-select>
-			  	</el-form-item>
-			  	<el-form-item>
-			  		<el-button type="primary" @click="reset">重置</el-button>
-			  		<el-button type="primary" @click="search">搜索</el-button>
-			  	</el-form-item>
+					<el-form-item label="用例名称">
+						<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
+					</el-form-item>
+					<el-form-item label="用例类型">
+						<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
+							<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+						</el-select>
+					</el-form-item>
+					<el-form-item>
+						<el-button type="primary" @click="reset">重置</el-button>
+						<el-button type="primary" @click="search">搜索</el-button>
+					</el-form-item>
 			    </el-form>
 			    <el-table :data="case_list.results" class='table'>
 			  	<el-table-column label="序号" width="70" type="index" align="center"/>
 			  	<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 					<template #default='scope'>
 						<el-tooltip effect="dark" :content="scope.row.name" placement="top-start">
-							<el-link v-if='scope.row.name.length <= 10' type="primary" @click="toFactoryCase(scope.row.id, false)">{{ scope.row.name }}</el-link>
-							<el-link else type="primary" @click="toFactoryCase(scope.row.id, false)">{{ scope.row.name.slice(0, 10) }}...</el-link>
+							<el-link v-if='scope.row.name.length <= 10' type="primary" @click="editStepTwo(scope.row)">{{ scope.row.name }}</el-link>
+							<el-link else type="primary" @click="editStepTwo(scope.row)">{{ scope.row.name.slice(0, 10) }}...</el-link>
 						</el-tooltip>
 					</template>
 				</el-table-column>
@@ -54,6 +109,22 @@
 			  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 			  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 			  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+				<el-table-column align="center" width="270">
+					<template #header>
+						<el-button v-if='permission.has_add_permission' type='primary' @click="addCase" size='small'>新增</el-button>
+					</template>
+					<template #default="scope">
+					  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCase(scope.row)">编辑</el-button>
+					  <el-button size='small' type="primary" @click="copy(scope.row)" :icon="CopyDocument" >复制</el-button>
+					  <el-button v-if="permission.has_delete_permission"
+						@click="deleteCase(scope.row.id)"
+						size="small"
+						type="danger"
+					  :icon="Delete"
+						>删除</el-button
+					  >
+					</template>
+				</el-table-column>
 			  	<!-- <el-table-column align="center" width="100">
 			  		<template #default="scope">
 			  		  <el-button v-if="permission.has_edit_permission" size="small" type='primary' @click="toFactoryCase(scope.row.id, false)">查看</el-button>
@@ -74,7 +145,7 @@
 			    </div>
 			  </div>
 		  </el-main>
-	    </el-container>
+		</el-container>
 	</div>
 </template>
 
@@ -85,17 +156,45 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
 export default{
 	computed:{
-		...mapState(['pathPermission', 'projectInfo']),
+		...mapState(['pathPermission', 'projectInfo', 'env_id']),
 	},
 	data() {
 		return {
 			moduleTree: [],
 			permission: {},
+			asideWidth: 300,
+			fillRatio: 30,
 			caseSearch:{
 				name: '',
 				project: '',
 				type: '',
 				is_data_factory: true,
+			},
+			caseRunForm:{
+				env_id: '',
+				case_id: '',
+				executor_id: '',
+				run_times: 1,
+			},
+			caseFormTmp:{
+				project: '',
+				id: '',
+				module: '',
+				name: '',
+				type: '',
+				tag: '',
+				params: [],//用例局部变量
+				is_data_factory: true
+			},
+			caseForm:{
+				project: '',
+				id: '',
+				module: '',
+				name: '',
+				type: '',
+				tag: '',
+				params: [],//用例局部变量
+				is_data_factory: true
 			},
 			caseType:[
 				{
@@ -120,11 +219,20 @@ export default{
 				size: 10,
 			},
 			count: 1,
-			title: '新增模块',
+			editCaseVisible: false,
+			runTimesVisible: false,
+			title: '新增造数用例',
 			isAdd: true,
 			editDialogVisible: false,
 			case_list: [],
 			plant_list: [],
+			tag_list: [],
+			plant_module_list: [],
+			moduleEditProps:{
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
 			ViewVisible: false,
 			currentNode: {},
 			moduleSave:{
@@ -153,13 +261,69 @@ export default{
 		         $tree.setAllExpandNode(true)
 		      }
 		},
-		toFactoryCase(id, need_split){
-			if (need_split){
-				const case_id = id.split('_')[1]
-				this.$router.push({path: '/factory/list/FactoryCaseEdit', query: {id: case_id}})
-			}else{
-				this.$router.push({path: '/factory/list/FactoryCaseEdit', query: {id: id}})
+		async createCase(){
+			this.caseForm.project = this.projectInfo.id
+			const response = await this.$api.createCase(this.caseForm)
+			if (response.status === 201){
+				this.editCaseVisible = false
+				this.getCases()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
+		},
+		copy(row_data){
+			this.caseForm = {...row_data}
+			this.caseForm.name = this.caseForm.name + '副本'
+			this.createCase()
+		},
+		async updateCase(){
+			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
+			if (response.status === 200){
+				this.editCaseVisible = false
+				this.getCases()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		async getTags(){
+			const response = await this.$api.getTags({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.tag_list = response.data.results
+			}
+		},
+		editStepTwo(row){
+			this.$router.push({name: 'caseStepEdit', query: {id: row.id}})
+		},
+		run(){
+			if(!this.env_id){
+				ElMessage({message: '请选择执行环境', type: 'error'})
+			}else{
+				if(this.case_info.type === 2 && this.caseRunForm.executor_id === ''){
+					ElMessage({message: '请选择Web执行机', type: 'error'})
+				}else if(this.case_info.type === 3 && this.caseRunForm.executor_id === ''){
+					ElMessage({message: '请选择设备', type: 'error'})
+				}else{
+					this.caseRun()
+				}
+				
+			}
+		},
+		runFactory(){
+			this.runTimesVisible = true
+		},
+		editCase(row_data){
+			this.editCaseVisible = true
+			this.title = '编辑造数用例'
+			this.caseForm = {...row_data}
+		},
+		async deleteCase(id){
+			const response = await this.$api.deleteCase(id)
+			if (response.status === 204){
+				this.getCases()
+			}
+		},
+		addCase(){
+			this.title = '新增造数用例'
+			this.caseForm = {...this.caseFormTmp}
+			this.editCaseVisible = true
 		},
 		handleCurrentChange(){
 			this.getCases()
@@ -173,6 +337,12 @@ export default{
 		reset(){
 			for(let key in this.caseSearch){
 				this.caseSearch[key] = ''
+			}
+		},
+		async getPlantModule(){
+			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.plant_module_list = response.data.results
 			}
 		},
 		async getPlantModuleCase(){
@@ -198,6 +368,8 @@ export default{
 		})
 		this.getCases()
 		this.getPlantModuleCase()
+		this.getPlantModule()
+		this.getTags()
 	}
 }
 </script>
