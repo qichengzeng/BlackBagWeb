@@ -263,10 +263,10 @@
 			<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
 			<el-button class='action_btn' type="primary" @click="run">执行用例</el-button>
 			<el-button class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
-			<el-select v-if='case_info.type === 2 ' v-model="caseRunForm.executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" clearable>
+			<el-select v-if='isWebUI' v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" >
 				<el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
 			</el-select>
-			<el-select v-if='case_info.type === 3 ' v-model="caseRunForm.executor_id" placeholder="请选择APP设备" :teleported='false' size="small" clearable>
+			<el-select v-if='isAppUI' v-model="caseRunForm.app_executor_id" placeholder="请选择APP设备" :teleported='false' size="small" >
 				<el-option v-for="(item, index) in this.app_executor_list" :label="item.device_name" :value="item.id" />
 			</el-select>
 		</div>
@@ -380,7 +380,8 @@ export default{
 			caseRunForm:{
 				env_id: '',
 				case_id: '',
-				executor_id: ''
+				web_executor_id: '',
+				app_executor_id: '',
 			},
 			web_executor_list: [],
 			app_executor_list: [],
@@ -495,6 +496,12 @@ export default{
 	},
 	computed:{
 		...mapState(['projectInfo', 'env_id']),
+		isWebUI() {
+		  return this.case_info.type?.includes?.('WEB_UI') || false;
+		},
+		isAppUI() {
+		  return this.case_info.type?.includes?.('APP_UI') || false;
+		}
 	},
 	methods: {
 		handleUpdateDesc(one_step_obj, newValue) {
@@ -627,10 +634,10 @@ export default{
 			if(!this.env_id){
 				ElMessage({message: '请选择执行环境', type: 'error'})
 			}else{
-				if(this.case_info.type === 2 && this.caseRunForm.executor_id === ''){
+				if(this.isWebUI && this.caseRunForm.web_executor_id === ''){
 					ElMessage({message: '请选择Web执行机', type: 'error'})
-				}else if(this.case_info.type === 3 && this.caseRunForm.executor_id === ''){
-					ElMessage({message: '请选择设备', type: 'error'})
+				}else if(this.isAppUI && this.caseRunForm.app_executor_id === ''){
+					ElMessage({message: '请选择手机设备', type: 'error'})
 				}else{
 					this.caseRun()
 				}

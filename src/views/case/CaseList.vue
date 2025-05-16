@@ -8,8 +8,9 @@
 				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
 			</el-form-item>
 			<el-form-item label="用例类型">
-				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable>
-					<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable multiple @change='selectTypeChange' @visible-change='visible_change'>
+					<el-option :disabled='ApiSelectVisible' v-for="case_type in caseType.slice(0, 1)" :label='case_type' :value="case_type" />
+					<el-option :disabled='UiSelectVisible' v-for="case_type in caseType.slice(1)" :label='case_type' :value="case_type" />
 				</el-select>
 			</el-form-item>
 			<el-form-item label="是否设为数据工厂数据">
@@ -39,11 +40,11 @@
 	<div class="case">
 	  <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="用例名称">
-			<el-input v-model="caseSearch.name" placeholder="请输入" clearable/>
+			<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
 		</el-form-item>
 		<el-form-item label="用例类型">
 			<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
-				<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+				<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
 			</el-select>
 		</el-form-item>
 		<el-form-item label="用例标签">
@@ -69,7 +70,7 @@
 				</el-tooltip>
 			</template>
 		</el-table-column>
-		<el-table-column label="用例类型" prop="type_name" width="100" align="center"/>
+		<el-table-column label="用例类型" prop="type" width="100" align="center" />
 		<el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
 		<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
 		<el-table-column label="所属模块" prop="module_name" min-width="100" align="center"/>
@@ -120,21 +121,7 @@ export default{
 	},
 	data() {
 		return {
-			caseType:[
-				{
-					value: 1,
-					label: 'API',
-				},
-				{
-					value: 2,
-					label: 'WEB UI',
-				},
-				{
-					value: 3,
-					label: 'APP UI',
-				},
-				
-			],
+			caseType:['API', 'WEB_UI', 'APP_UI'],
 			tag_list: '',
 			caseForm:{
 				project: '',
@@ -175,7 +162,7 @@ export default{
 				method: '',
 				url: '',
 				project: '',
-				tag_list: [],
+				type: '',
 				tag: '',
 				module_list: []
 			},
@@ -188,6 +175,8 @@ export default{
 			case_list: [],
 			service_list: [],
 			ViewVisible: false,
+			ApiSelectVisible: false,
+			UiSelectVisible: false,
 			plant_module_list: [],
 			moduleSave:{
 				project: '',
@@ -219,6 +208,30 @@ export default{
 		search(){
 			this.getCases()
 		},
+		selectTypeChange(value){
+			if(value.includes('API')){
+				this.UiSelectVisible = true
+				this.ApiSelectVisible = false
+			}else if(value.includes('WEB_UI') || value.includes('APP_UI')){
+				this.ApiSelectVisible = true
+				this.UiSelectVisible = false
+			}else{
+				this.ApiSelectVisible = false
+				this.UiSelectVisible = false
+			}
+		},
+		visible_change(){
+			if (this.caseForm.type.includes('API')){
+				this.UiSelectVisible = true
+				this.ApiSelectVisible = false
+			}else if(this.caseForm.type.includes('WEB_UI') || this.caseForm.type.includes('APP_UI')){
+				this.UiSelectVisible = false
+				this.ApiSelectVisible = true
+			}else{
+				this.ApiSelectVisible = false
+				this.UiSelectVisible = false
+			}
+		},
 		async copyCase(id){
 			const response = await this.$api.copyCase({case_id: id})
 			if (response.status === 200){
@@ -236,6 +249,18 @@ export default{
 				var tags = []
 				for (var i = 0; i < row.tag_name.length; i++) {  
 				  tags[i] = row.tag_name[i].name
+				}
+				return tags.join('/')
+			}else{
+				return '-'
+			}
+			
+		},
+		formatter_type(row, column, cellValue, index){
+			if (row.type.length !=0){
+				var types = []
+				for (var i = 0; i < row.type.length; i++) {  
+				  types[i] = row.type[i].name
 				}
 				return tags.join('/')
 			}else{

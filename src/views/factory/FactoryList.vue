@@ -8,8 +8,9 @@
 				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
 			</el-form-item>
 			<el-form-item label="用例类型">
-				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable>
-					<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable multiple @change='selectTypeChange' @visible-change='visible_change'>
+					<el-option :disabled='ApiSelectVisible' v-for="case_type in caseType.slice(0, 1)" :label='case_type' :value="case_type" />
+					<el-option :disabled='UiSelectVisible' v-for="case_type in caseType.slice(1)" :label='case_type' :value="case_type" />
 				</el-select>
 			</el-form-item>
 			<el-form-item label="是否设为数据工厂数据">
@@ -85,7 +86,7 @@
 					</el-form-item>
 					<el-form-item label="用例类型">
 						<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
-							<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+							<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
 						</el-select>
 					</el-form-item>
 					<el-form-item>
@@ -103,7 +104,7 @@
 						</el-tooltip>
 					</template>
 				</el-table-column>
-			  	<el-table-column label="用例类型" prop="type_name" min-width="100" align="center"/>
+			  	<el-table-column label="用例类型" prop="type" min-width="100" align="center"/>
 				<el-table-column label="执行次数" prop="run_times" width="80" align="center"/>
 			  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 			  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
@@ -181,7 +182,7 @@ export default{
 				id: '',
 				module: '',
 				name: '',
-				type: '',
+				type: [],
 				tag: '',
 				params: [],//用例局部变量
 				is_data_factory: true
@@ -191,29 +192,14 @@ export default{
 				id: '',
 				module: '',
 				name: '',
-				type: '',
+				type: [],
 				tag: '',
 				params: [],//用例局部变量
 				is_data_factory: true
 			},
-			caseType:[
-				{
-					value: 1,
-					label: 'API',
-				},
-				{
-					value: 2,
-					label: 'WEB UI',
-				},
-				{
-					value: 3,
-					label: 'ANDROID UI',
-				},
-				{
-					value: 4,
-					label: 'IOS UI',
-				},
-			],
+			caseType:['API', 'WEB_UI', 'APP_UI'],
+			ApiSelectVisible: false,
+			UiSelectVisible: false,
 			page_size_params: {
 				page: 1,
 				size: 10,
@@ -260,6 +246,30 @@ export default{
 		      if ($tree) {
 		         $tree.setAllExpandNode(true)
 		      }
+		},
+		selectTypeChange(value){
+			if(value.includes('API')){
+				this.UiSelectVisible = true
+				this.ApiSelectVisible = false
+			}else if(value.includes('WEB_UI') || value.includes('APP_UI')){
+				this.ApiSelectVisible = true
+				this.UiSelectVisible = false
+			}else{
+				this.ApiSelectVisible = false
+				this.UiSelectVisible = false
+			}
+		},
+		visible_change(){
+			if (this.caseForm.type.includes('API')){
+				this.UiSelectVisible = true
+				this.ApiSelectVisible = false
+			}else if(this.caseForm.type.includes('WEB_UI') || this.caseForm.type.includes('APP_UI')){
+				this.UiSelectVisible = false
+				this.ApiSelectVisible = true
+			}else{
+				this.ApiSelectVisible = false
+				this.UiSelectVisible = false
+			}
 		},
 		async createCase(){
 			this.caseForm.project = this.projectInfo.id
