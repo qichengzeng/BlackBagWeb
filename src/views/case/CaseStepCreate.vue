@@ -653,7 +653,11 @@ export default{
 			}
 		},
 		run(){
-			if(!this.env_id){
+			if(this.check_case_has_web_step() && !this.case_info.type.includes('WEB_UI')){
+				ElMessage({message: '步骤类型包含Selenium类型，请修改用例类型包含WEB_UI', type: 'error'})
+			}else if(this.check_case_has_app_step() && !this.case_info.type.includes('APP_UI')){
+				ElMessage({message: '步骤类型包含Appium类型，请修改用例类型包含APP_UI', type: 'error'})
+			}else if(!this.env_id){
 				ElMessage({message: '请选择执行环境', type: 'error'})
 			}else{
 				if(this.isWebUI && this.caseRunForm.web_executor_id === ''){
@@ -665,6 +669,30 @@ export default{
 				}
 				
 			}
+		},
+		//判断用例步骤中是否含有web_ui 步骤类型
+		check_case_has_web_step(){
+			const steps = this.case_info.step
+			const step_type_list = steps.filter(step => step.type === this.StepType.Selenium)
+			const com_type_list = steps.filter(step => step.com_step_type === this.StepType.Selenium)
+			if (step_type_list.length != 0 || com_type_list.length !=0){
+				return true
+			}else{
+				return false
+			}
+			
+		},
+		//判断用例步骤中是否含有app_ui 步骤类型
+		check_case_has_app_step(){
+			const steps = this.case_info.step
+			const step_type_list = steps.filter(step => step.type === this.StepType.Appium)
+			const com_type_list = steps.filter(step => step.com_step_type === this.StepType.Appium)
+			if (step_type_list.length != 0 || com_type_list.length !=0){
+				return true
+			}else{
+				return false
+			}
+			
 		},
 		async caseRun(){
 			this.runTimesVisible = false
