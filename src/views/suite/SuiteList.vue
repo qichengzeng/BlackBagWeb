@@ -4,11 +4,11 @@
 		<el-form-item label="套件名称">
 			<el-input v-model="suiteSearch.name" placeholder="请输入套件名称" clearable/>
 		</el-form-item>
-		<el-form-item label="套件类型">
+		<!-- <el-form-item label="套件类型">
 			<el-select v-model="suiteSearch.type" placeholder="请选择套件类型" clearable>
 				<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
 			</el-select>
-		</el-form-item>
+		</el-form-item> -->
 		<el-form-item>
 			<el-button type="primary" @click="reset">重置</el-button>
 			<el-button type="primary" @click="search">搜索</el-button>
@@ -20,27 +20,26 @@
 					<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入"/>
 				</el-form-item>
 				<el-form-item label="套件类型">
-					<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable @change='change'>
-						<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
+					<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable @change='change' multiple>
+						<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
 					</el-select>
 				</el-form-item>
-				<el-form-item label="Web执行器" v-if='SuiteSave.type === 2'>
-					<el-select v-model="SuiteSave.web_executor" placeholder="请选择执行器" clearable>
+				<el-form-item label="执行器" v-if='SuiteSave.type.includes("WEB_UI")'>
+					<el-select  v-model="SuiteSave.web_executor" placeholder="请选择WEB执行器" clearable v-if='SuiteSave.type.includes("WEB_UI")'>
 						<el-option v-for="obj in web_executor_list" :label='obj.name' :value="obj.id" />
 					</el-select>
-				</el-form-item>
-				<el-form-item label="APP设备" v-if='SuiteSave.type === 3'>
-					<el-select v-model="SuiteSave.web_executor" placeholder="请选择设备" clearable>
+					<el-select  v-model="SuiteSave.app_executor" placeholder="请选择APP执行器" clearable v-if='SuiteSave.type.includes("APP_UI")'>
 						<el-option v-for="obj in android_executor_list" :label='obj.device_name' :value="obj.id" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="APP设备" v-if='SuiteSave.type === 4'>
-					<el-select v-model="SuiteSave.web_executor" placeholder="请选择设备" clearable>
-						<el-option v-for="obj in ios_executor_list" :label='obj.device_name' :value="obj.id" />
 					</el-select>
 				</el-form-item>
 				<el-form-item label="用例失败重试次数">
 					<el-input-number v-model="SuiteSave.rerun_times" :precision="0" :step="1" :min='0' :max="3" style='width: 100%;'/>
+				</el-form-item>
+				<el-form-item label="是否多任务并发执行">
+					<el-select v-model="SuiteSave.is_multi">
+						<el-option label='否' :value="false" />
+						<el-option label='是' :value="true" />
+					</el-select>
 				</el-form-item>
 				<el-form-item label="套件条件">
 					<SuiteCondition :keyData='SuiteSave.conditions'></SuiteCondition>
@@ -129,24 +128,7 @@ export default{
 			plant_module_list: [],
 			module_list: [],
 			ViewVisible: false,
-			caseType:[
-				{
-					value: 1,
-					label: 'API',
-				},
-				{
-					value: 2,
-					label: 'WEB UI',
-				},
-				{
-					value: 3,
-					label: 'ANDROID UI',
-				},
-				{
-					value: 4,
-					label: 'IOS UI',
-				},
-			],
+			caseType:['API','WEB_UI', 'APP_UI'],
 			runSuiteForm: {
 				env_id: '',
 				suite_id: '',
@@ -157,8 +139,10 @@ export default{
 			SuiteSave:{
 				project: '',
 				name: '',
-				type: '',
+				type: [],
 				web_executor: '',
+				app_executor: '',
+				is_multi: false,
 				conditions: [],
 				rerun_times: 0,
 			},
