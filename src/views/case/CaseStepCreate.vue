@@ -1,4 +1,23 @@
 <template>
+	<el-dialog v-model="runTimesVisible" title="执行用例" width="400">
+	    <el-form :model="caseForm" label-position='left'>
+			<el-form-item label="用例执行次数" label-width="100">
+				<el-input-number v-model="caseRunForm.run_times" :min="1" style="width: 100%;"/>
+			</el-form-item>
+			<el-form-item label="是否异步执行" label-width="100">
+				<el-select v-model="caseRunForm.is_async" placeholder="请选择用例类型" >
+					<el-option label='是' :value='true'/>
+					<el-option  label='否' :value='false' />
+				</el-select>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+			<span class="dialog-footer">
+				<el-button @click="runTimesVisible = false">取消</el-button>
+				<el-button type="primary" @click="caseRun">执行</el-button>
+			</span>
+	    </template>
+	</el-dialog>
 	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" :z-index='9998' :append-to-body='true' destroy-on-close>
 	    <el-checkbox-group v-model="loadTypeList">
 	        <el-checkbox label="Headers" />
@@ -380,9 +399,12 @@ export default{
 			caseRunForm:{
 				env_id: '',
 				case_id: '',
+				run_times: 1,
+				is_async: true,
 				web_executor_id: '',
 				app_executor_id: '',
 			},
+			runTimesVisible: false,
 			web_executor_list: [],
 			app_executor_list: [],
 			run_result: '',
@@ -639,12 +661,13 @@ export default{
 				}else if(this.isAppUI && this.caseRunForm.app_executor_id === ''){
 					ElMessage({message: '请选择手机设备', type: 'error'})
 				}else{
-					this.caseRun()
+					this.runTimesVisible = true
 				}
 				
 			}
 		},
 		async caseRun(){
+			this.runTimesVisible = false
 			this.caseRunForm.env_id = this.env_id
 			this.caseRunForm.case_id = this.$route.query.id
 			const response = await this.$api.caseRun(this.caseRunForm)

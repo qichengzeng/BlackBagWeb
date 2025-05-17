@@ -13,7 +13,7 @@
 					<el-option :disabled='UiSelectVisible' v-for="case_type in caseType.slice(1)" :label='case_type' :value="case_type" />
 				</el-select>
 			</el-form-item>
-			<el-form-item label="是否设为数据工厂数据">
+			<!-- <el-form-item label="是否设为数据工厂数据">
 				<el-switch v-model="caseForm.is_data_factory" />
 				<el-tooltip placement="right" effect="light">
 				    <template #content>
@@ -22,7 +22,7 @@
 				    <el-icon color='green'><InfoFilled /></el-icon>
 				</el-tooltip>
 				<span>开启后会在造数列表显示</span>
-			</el-form-item>
+			</el-form-item> -->
 			<el-form-item label="用例标签:">
 				<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
 					<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
@@ -70,7 +70,7 @@
 				</el-tooltip>
 			</template>
 		</el-table-column>
-		<el-table-column label="用例类型" prop="type" width="100" align="center" />
+		<el-table-column label="用例类型" prop="type" width="150" align="center" />
 		<el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
 		<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
 		<el-table-column label="所属模块" prop="module_name" min-width="100" align="center"/>
@@ -164,7 +164,8 @@ export default{
 				project: '',
 				type: '',
 				tag: '',
-				module_list: []
+				module_list: [],
+				is_data_factory: false
 			},
 			page_size_params: {
 				page: 1,

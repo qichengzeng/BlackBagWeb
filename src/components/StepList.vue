@@ -25,7 +25,7 @@
 				  <el-tag v-if='scope.row.type ===3' effect="dark" type="primary" round>ComStep</el-tag>
 		      </template>
 		</el-table-column>
-		<el-table-column label="步骤关键字" prop="keyword" width="100" align="center"/>
+		<el-table-column label="步骤关键字" prop="keyword" width="150" align="center"/>
 		<el-table-column label="步骤名称" prop="desc" min-width="300" align="center">
 			<template #default='scope'>
 				<el-tooltip effect="dark" :content="scope.row.desc" placement="top-start">

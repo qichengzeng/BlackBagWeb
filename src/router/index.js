@@ -152,6 +152,11 @@ const routes = [
 			component: () => import(/* webpackChunkName: "CaseList" */ '../views/case/CaseList.vue'),
 		},
 		{
+			path: '/test/factory',
+			name: 'FactoryList',
+			component: () => import(/* webpackChunkName: "FactoryList" */ '../views/case/FactoryList.vue'),
+		},
+		{
 			path: '/test/tag',
 			name: 'tag',
 			component: () => import(/* webpackChunkName: "TagList" */ '../views/case/TagList.vue'),
@@ -215,11 +220,6 @@ const routes = [
 			path: '/report/listView',
 			name: 'reportViewDetail',
 			component: () => import(/* webpackChunkName: "reportDetail" */ '../views/report/ReportDetail.vue'),
-		},
-		{
-			path: '/factory/list',
-			name: 'FactoryList',
-			component: () => import(/* webpackChunkName: "FactoryList" */ '../views/factory/FactoryList.vue'),
 		},
 		{
 			path: '/factory/list/FactoryCaseEdit',
