@@ -1,0 +1,439 @@
+<template>
+	<el-dialog v-model="editCaseVisible" :title="title" width="600">
+	    <el-form :model="caseForm" label-position='top'>
+			<el-form-item label="造数用例名称">
+				<el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入造数用例名称" style="width: 960px;"/>
+			</el-form-item>
+			<el-form-item label="所属模块">
+				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
+			</el-form-item>
+			<el-form-item label="用例类型">
+				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable multiple @change='selectTypeChange' @visible-change='visible_change'>
+					<el-option :disabled='ApiSelectVisible' v-for="case_type in caseType.slice(0, 1)" :label='case_type' :value="case_type" />
+					<el-option :disabled='UiSelectVisible' v-for="case_type in caseType.slice(1)" :label='case_type' :value="case_type" />
+				</el-select>
+			</el-form-item>
+			<!-- <el-form-item label="是否设为数据工厂数据">
+				<el-switch v-model="caseForm.is_data_factory" disabled/>
+				<el-tooltip placement="right" effect="light">
+				    <template #content>
+						建议需要用来测试数据构造的用例可开启开关
+					</template>
+				    <el-icon color='green'><InfoFilled /></el-icon>
+				</el-tooltip>
+				<span>开启后会在造数列表显示</span>
+			</el-form-item> -->
+			<el-form-item label="用例标签:">
+				<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
+					<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
+				</el-select>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+			<span class="dialog-footer">
+				<el-button @click="editCaseVisible = false">取消</el-button>
+				<el-button type="primary" v-if='title === "新增造数用例"' @click="createCase">确认</el-button>
+				<el-button type="primary" v-if='title === "编辑造数用例"' @click="updateCase">确认</el-button>
+			</span>
+	    </template>
+	</el-dialog>
+	<div class="module">
+	  <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+			<el-form-item label="用例名称">
+				<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
+			</el-form-item>
+			<el-form-item label="用例类型">
+				<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
+					<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
+				</el-select>
+			</el-form-item>
+			<el-form-item label="所属模块" style="margin-right: 0px;">
+			</el-form-item>
+			<el-cascader collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
+			<el-form-item>
+				<el-button type="primary" @click="reset">重置</el-button>
+				<el-button type="primary" @click="search">搜索</el-button>
+			</el-form-item>
+	  </el-form>
+	  <el-table :data="case_list.results" class='table'>
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="用例名称" prop="name" width="300" align="center">
+			<template #default='scope'>
+				<el-link  type="primary" @click="editStepTwo(scope.row)">{{ scope.row.name }}</el-link>
+			</template>
+		</el-table-column>
+		<el-table-column label="用例类型" prop="type" min-width="100" align="center"/>
+		<el-table-column label="造数执行次数" prop="all_run_times" width="150" align="center"/>
+		<el-table-column label="造数成功次数" prop="all_success_times" width="150" align="center"/>
+		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		<el-table-column align="center" width="270">
+			<template #header>
+				<el-button v-if='permission.has_add_permission' type='primary' @click="addCase" size='small'>新增</el-button>
+			</template>
+			<template #default="scope">
+			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCase(scope.row)">编辑</el-button>
+			  <el-button size='small' type="primary" @click="copy(scope.row)" :icon="CopyDocument" >复制</el-button>
+			  <el-button v-if="permission.has_delete_permission"
+				@click="deleteCase(scope.row.id)"
+				size="small"
+				type="danger"
+			  :icon="Delete"
+				>删除</el-button
+			  >
+			</template>
+		</el-table-column>
+		<!-- <el-table-column align="center" width="100">
+			<template #default="scope">
+			  <el-button v-if="permission.has_edit_permission" size="small" type='primary' @click="toFactoryCase(scope.row.id, false)">查看</el-button>
+			</template>
+		</el-table-column> -->
+	  </el-table>
+	  <div style="margin: 10px">
+	  	<el-pagination
+	  	  v-model:current-page="page_size_params.page"
+	  	  v-model:page-size="page_size_params.size"
+	  	  :page-sizes="[10, 20, 30, 50]"
+	  	  :hide-on-single-page="false"
+	  	  layout="total, sizes, prev, pager, next, jumper"
+	  	  :total="case_list.count"
+	  	  @size-change="handleSizeChange"
+	  	  @current-change="handleCurrentChange"
+	  	/>
+	  </div>
+	</div>
+	<!-- <div class="common-layout">
+		<div style="margin-bottom: 15px">
+		    <el-form-item label="左侧树宽度" label-width="100">
+		    	<el-input-number v-model="asideWidth" :min="300" :step="100" style="width: 100%;"/>
+		    </el-form-item>
+		</div>
+		<el-container>
+		  <el-aside style="margin-top: 20px; margin-left: 10px; height: 750px; background-color: white;" :style="{ width: `${asideWidth}px` }">
+			   <vxe-tree
+			         ref="treeRef"
+					 :show-line="true"
+					 @current-change='moduleSelect'
+					 trigger="node"
+					 :node-config="{isHover: true, isCurrent: true}"
+			         transform
+			         title-field="name"
+			         key-field="id"
+			         parent-field="parent_id"
+			         :data="moduleTree">
+					 <template #title="{ node }">
+						 <vxe-icon v-if='node.hasOwnProperty("params")' status="primary" name="dot"></vxe-icon>
+						 <vxe-icon v-else status="primary" name="folder"></vxe-icon>
+						 <span>{{ node.name }}</span>
+					 </template>
+					 <template #extra="{ node }">
+					    <vxe-button v-if='node.hasOwnProperty("params")' mode="text" status="success" @click='runFactory'>执行</vxe-button>
+					 </template>
+			    </vxe-tree>
+		  </el-aside>
+		  <el-main>
+			  
+		  </el-main>
+		</el-container>
+	</div> -->
+</template>
+
+<script>
+import {mapState, mapActions, mapGetters} from 'vuex'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+
+export default{
+	computed:{
+		...mapState(['pathPermission', 'projectInfo', 'env_id']),
+	},
+	data() {
+		return {
+			moduleTree: [],
+			permission: {},
+			asideWidth: 300,
+			fillRatio: 30,
+			caseSearch:{
+				name: '',
+				project: '',
+				type: '',
+				module: '',
+				module_list: [],
+				is_data_factory: true,
+			},
+			caseRunForm:{
+				env_id: '',
+				case_id: '',
+				executor_id: '',
+				run_times: 1,
+			},
+			caseFormTmp:{
+				project: '',
+				id: '',
+				module: '',
+				name: '',
+				type: [],
+				tag: '',
+				params: [],//用例局部变量
+				is_data_factory: true
+			},
+			caseForm:{
+				project: '',
+				id: '',
+				module: '',
+				name: '',
+				type: [],
+				tag: '',
+				params: [],//用例局部变量
+				is_data_factory: true
+			},
+			caseType:['API', 'WEB_UI', 'APP_UI'],
+			ApiSelectVisible: false,
+			UiSelectVisible: false,
+			page_size_params: {
+				page: 1,
+				size: 10,
+			},
+			count: 1,
+			editCaseVisible: false,
+			runTimesVisible: false,
+			title: '新增造数用例',
+			isAdd: true,
+			editDialogVisible: false,
+			case_list: [],
+			plant_list: [],
+			tag_list: [],
+			plant_module_list: [],
+			moduleEditProps:{
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
+			props: {
+				multiple: true,
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
+			ViewVisible: false,
+			currentNode: {},
+			moduleSave:{
+				project: '',
+				name: '',
+				plant: '',
+				parent: 0,
+			},
+			role_names: [],
+		}
+	},
+	setup() {
+		return {
+			Edit,
+			Delete,
+			Plus,
+			View,
+			EditPen,
+		}
+	},
+	methods:{
+		...mapActions(['getRolePermission']),
+		expandAllEvent () {
+		      const $tree = this.$refs.treeRef
+		      if ($tree) {
+		         $tree.setAllExpandNode(true)
+		      }
+		},
+		moduleSelect({ node, checked, $event }){
+			console.log(node)
+			this.caseSearch.module = node.id
+			this.getCases()
+			
+		},
+		selectTypeChange(value){
+			if(value.includes('API')){
+				this.UiSelectVisible = true
+				this.ApiSelectVisible = false
+			}else if(value.includes('WEB_UI') || value.includes('APP_UI')){
+				this.ApiSelectVisible = true
+				this.UiSelectVisible = false
+			}else{
+				this.ApiSelectVisible = false
+				this.UiSelectVisible = false
+			}
+		},
+		visible_change(){
+			if (this.caseForm.type.includes('API')){
+				this.UiSelectVisible = true
+				this.ApiSelectVisible = false
+			}else if(this.caseForm.type.includes('WEB_UI') || this.caseForm.type.includes('APP_UI')){
+				this.UiSelectVisible = false
+				this.ApiSelectVisible = true
+			}else{
+				this.ApiSelectVisible = false
+				this.UiSelectVisible = false
+			}
+		},
+		async createCase(){
+			this.caseForm.project = this.projectInfo.id
+			const response = await this.$api.createCase(this.caseForm)
+			if (response.status === 201){
+				this.editCaseVisible = false
+				this.getCases()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		copy(row_data){
+			this.caseForm = {...row_data}
+			this.caseForm.name = this.caseForm.name + '副本'
+			this.createCase()
+		},
+		async updateCase(){
+			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
+			if (response.status === 200){
+				this.editCaseVisible = false
+				this.getCases()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		async getTags(){
+			const response = await this.$api.getTags({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.tag_list = response.data.results
+			}
+		},
+		editStepTwo(row){
+			this.$router.push({name: 'caseStepEdit', query: {id: row.id}})
+		},
+		run(){
+			if(!this.env_id){
+				ElMessage({message: '请选择执行环境', type: 'error'})
+			}else{
+				if(this.case_info.type === 2 && this.caseRunForm.executor_id === ''){
+					ElMessage({message: '请选择Web执行机', type: 'error'})
+				}else if(this.case_info.type === 3 && this.caseRunForm.executor_id === ''){
+					ElMessage({message: '请选择设备', type: 'error'})
+				}else{
+					this.caseRun()
+				}
+				
+			}
+		},
+		runFactory(){
+			this.runTimesVisible = true
+		},
+		editCase(row_data){
+			this.editCaseVisible = true
+			this.title = '编辑造数用例'
+			this.caseForm = {...row_data}
+		},
+		async deleteCase(id){
+			const response = await this.$api.deleteCase(id)
+			if (response.status === 204){
+				this.getCases()
+			}
+		},
+		addCase(){
+			this.title = '新增造数用例'
+			this.caseForm = {...this.caseFormTmp}
+			this.editCaseVisible = true
+		},
+		handleCurrentChange(){
+			this.getCases()
+		},
+		handleSizeChange(){
+			this.getCases()
+		},
+		search(){
+			this.getCases()
+		},
+		reset(){
+			for(let key in this.caseSearch){
+				if(key === 'module_list'){
+					this.caseSearch[key] = []
+				}else{
+					this.caseSearch[key] = ''
+				}
+			}
+		},
+		async getPlantModule(){
+			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.plant_module_list = response.data.results
+			}
+		},
+		async getPlantModuleCase(){
+			const response = await this.$api.getAllPlantModuleCase({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.moduleTree = response.data.results
+				this.expandAllEvent()
+			}
+		},
+		async getCases(){
+			this.caseSearch.project = this.projectInfo.id
+			this.caseSearch.is_data_factory = true
+			const data = Object.assign(this.caseSearch, this.page_size_params)
+			this.caseSearch.module = this.caseSearch.module_list.join(',')
+			const response = await this.$api.getCases(data)
+			if (response.status === 200){
+				this.case_list = {...response.data}
+			}
+		},
+	},
+	created() {
+		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+			this.permission = {...res.result}
+		})
+		this.getCases()
+		this.getPlantModuleCase()
+		this.getPlantModule()
+		this.getTags()
+	}
+}
+</script>
+
+<style scoped>
+	.module{
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	.module .searchForm{
+		width: 100%;
+		flex: 1;
+		background-color: white;
+		padding: 15px 15px 0 15px;
+		margin-bottom: 5px;
+	}
+	.module .el-form--inline .el-form-item{
+		margin-bottom: 10px;
+	}
+	.module .table{
+		background-color: white;
+		flex: 1;
+	}
+	.searchForm .el-input{
+		width: 150px;
+	}
+	.searchForm .el-select{
+		width: 150px;
+	}
+	.dialog .el-input{
+		width: 300px;
+	}
+	.dialog .el-select{
+		width: 300px;
+	}
+	.form .el-select{
+		width: 300px;
+	}
+	.el-button{
+		width: 70px;
+	}
+	.el-icon{
+		margin-left: 10px;
+	}
+	
+</style>
