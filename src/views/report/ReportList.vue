@@ -4,6 +4,9 @@
 		<el-form-item label="报告名称">
 			<el-input v-model="reportSearch.name" placeholder="请输入" clearable/>
 		</el-form-item>
+		<!-- <el-form-item label="套件名称">
+			<el-input v-model="reportSearch.name" placeholder="请输入" clearable/>
+		</el-form-item> -->
 		<el-form-item>
 			<el-button type="primary" @click="reset">重置</el-button>
 			<el-button type="primary" @click="search">搜索</el-button>
@@ -16,6 +19,7 @@
 				<el-link :href="`/#/report/listView?id=${scope.row.id}`" type='primary'>{{ scope.row.name }}</el-link>
 			</template>
 		</el-table-column>
+		<el-table-column label="所属套件" prop="suite_name" width="100" align="center"/>
 		<el-table-column label="执行环境" prop="run_env_name" width="100" align="center"/>
 		<el-table-column label="用例总数" prop="all_case_number" width="80" align="center"/>
 		<el-table-column label="成功用例数" prop="success_case_number" width="100" align="center"/>

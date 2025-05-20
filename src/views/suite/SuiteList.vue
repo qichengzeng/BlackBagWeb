@@ -1,4 +1,23 @@
 <template>
+	<el-dialog v-model="runTimesVisible" title="执行套件" width="400">
+	    <el-form :model="caseForm" label-position='left'>
+			<el-form-item label="测试报告名称" label-width="100">
+				<el-input v-model='runSuiteForm.title' placeholder="请输入测试报告名称"></el-input>
+			</el-form-item>
+			<el-form-item label="是否异步执行" label-width="100">
+				<el-select v-model="runSuiteForm.is_async" >
+					<el-option label='是' :value='true'/>
+					<el-option  label='否' :value='false' />
+				</el-select>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+			<span class="dialog-footer">
+				<el-button @click="runTimesVisible = false">取消</el-button>
+				<el-button type="primary" @click="caseRun">执行</el-button>
+			</span>
+	    </template>
+	</el-dialog>
 	<div class="suite">
 	  <el-form :inline="true" :model="suiteSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="套件名称">
@@ -14,50 +33,52 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-dialog v-model="editDialogVisible" :show-close="false" :title="title" width="800" style="max-height: 660px;">
+	  <el-dialog v-model="editDialogVisible" :show-close="false" :title="title" width="800" style="max-height: 820px;">
 		  <el-form :model="SuiteSave" label-position='top' label-width="100px">
 				<el-form-item label="套件名称">
-					<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入"/>
+					<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入套件名称"/>
 				</el-form-item>
 				<el-form-item label="套件类型">
 					<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable @change='change' multiple>
 						<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
 					</el-select>
 				</el-form-item>
-				<el-form-item label="执行器" v-if='SuiteSave.type.includes("WEB_UI")'>
-					<el-select  v-model="SuiteSave.web_executor" placeholder="请选择WEB执行器" clearable v-if='SuiteSave.type.includes("WEB_UI")'>
+				<el-form-item label="是否需要Web执行器" >
+					<el-select  v-model="SuiteSave.web_executor" placeholder="请选择WEB执行器" clearable>
 						<el-option v-for="obj in web_executor_list" :label='obj.name' :value="obj.id" />
 					</el-select>
-					<el-select  v-model="SuiteSave.app_executor" placeholder="请选择APP执行器" clearable v-if='SuiteSave.type.includes("APP_UI")'>
+				</el-form-item>
+				<el-form-item label="是否需要App执行器">
+					<el-select  v-model="SuiteSave.app_executor" placeholder="请选择APP执行器" clearable>
 						<el-option v-for="obj in android_executor_list" :label='obj.device_name' :value="obj.id" />
 					</el-select>
 				</el-form-item>
 				<el-form-item label="用例失败重试次数">
 					<el-input-number v-model="SuiteSave.rerun_times" :precision="0" :step="1" :min='0' :max="3" style='width: 100%;'/>
 				</el-form-item>
-				<el-form-item label="是否多任务并发执行">
+				<!-- <el-form-item label="是否多任务并发执行">
 					<el-select v-model="SuiteSave.is_multi">
 						<el-option label='否' :value="false" />
 						<el-option label='是' :value="true" />
 					</el-select>
-				</el-form-item>
+				</el-form-item> -->
 				<el-form-item label="套件条件">
 					<SuiteCondition :keyData='SuiteSave.conditions'></SuiteCondition>
 				</el-form-item>
 		  </el-form>
 		  <template #footer>
-		  			<span class="dialog-footer">
-		  			  <el-button @click="editDialogVisible = false">取消</el-button>
-		  			  <el-button type="primary" @click="save">
-		  				确认
-		  			  </el-button>
-		  			</span>
+			<span class="dialog-footer">
+			  <el-button @click="editDialogVisible = false">取消</el-button>
+			  <el-button type="primary" @click="save">
+				确认
+			  </el-button>
+			</span>
 		  </template>
 	  </el-dialog>
 	  <el-table :data="suite_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="套件名称" prop="name" min-width="100" align="center"/>
-		<el-table-column label="套件类型" prop="type_name" width="150" align="center"/>
+		<el-table-column label="套件类型" prop="type" width="180" align="center"/>
 		<el-table-column label="用例失败重试" prop="rerun_times" width="150" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
@@ -121,6 +142,7 @@ export default{
 				size: 10,
 			},
 			count: 1,
+			runTimesVisible: false,
 			title: '新增请求头',
 			isAdd: true,
 			editDialogVisible: false,
@@ -131,7 +153,10 @@ export default{
 			caseType:['API','WEB_UI', 'APP_UI'],
 			runSuiteForm: {
 				env_id: '',
+				is_async: false,
 				suite_id: '',
+				title: ''
+				
 			},
 			web_executor_list: [],
 			android_executor_list: [],
@@ -165,14 +190,18 @@ export default{
 			if(!this.env_id){
 				ElMessage({message: '请选择执行环境', type: 'error'})
 			}else{
-				this.runSuite(obj)
+				this.runTimesVisible = true
+				this.runSuiteForm.suite_id = obj.id
 			}
 		},
-		async runSuite(obj){
+		caseRun(){
+			this.runSuite()
+		},
+		async runSuite(){
+			this.runTimesVisible = false
 			this.runSuiteForm.env_id = this.env_id
-			this.runSuiteForm.suite_id = obj.id
 			const response = await this.$api.runSuite(this.runSuiteForm)
-			ElMessage({message: "【" + obj.name + '套件】' + '执行中，可在报告模块查看进度', type: 'success'})
+			ElMessage({message: '套件执行中，可在报告模块查看进度', type: 'success'})
 		},
 		handleCurrentChange(){
 			this.getSuites()

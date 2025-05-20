@@ -23,6 +23,7 @@
 				  <el-tag v-if='scope.row.type ===1' effect="dark" type="info" round>UserCustomizeFunction</el-tag>
 				  <el-tag v-if='scope.row.type ===4' effect="dark" type="warning" round>UserCustomizeScript</el-tag>
 				  <el-tag v-if='scope.row.type ===3' effect="dark" type="primary" round>ComStep</el-tag>
+				  <el-tag v-if='scope.row.type ===7' effect="dark" type="danger" round>Appium</el-tag>
 		      </template>
 		</el-table-column>
 		<el-table-column label="步骤关键字" prop="keyword" width="150" align="center"/>
@@ -122,7 +123,8 @@ export default{
 				UserCustomizeFunction: 1,     
 				Request: 5,                  
 				Selenium: 2,                  
-				UserCustomizeScript: 4
+				UserCustomizeScript: 4,
+				Appium: 7
 			},
 			page_size_params: {
 				page: 1,

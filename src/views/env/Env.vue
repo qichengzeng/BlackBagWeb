@@ -166,6 +166,12 @@
 				<el-form-item label="执行机名称">
 					<el-input v-model="webExecutorSearch.name" placeholder="请输入执行机名称" clearable/>
 				</el-form-item>
+				<el-form-item label="状态">
+					<el-select v-model="webExecutorSearch.status" placeholder="请选择" style="width: 80px;" clearable>
+						<el-option label='启用' :value="1" />
+						<el-option label='禁用' :value="2" />
+					</el-select>
+				</el-form-item>
 				<el-form-item>
 					<el-button type="primary" @click="resetExecutor">重置</el-button>
 					<el-button type="primary" @click="searchExecutor">搜索</el-button>
@@ -189,6 +195,12 @@
 				<el-form-item label="Web执行机VNC地址">
 					<el-input v-model="executorSave.vnc_url" autocomplete="off" placeholder="请输入执行机VNC地址"/>
 				</el-form-item>
+				<el-form-item label="状态">
+					<el-select v-model="executorSave.status" placeholder="请选择">
+						<el-option label='启用' :value="1" />
+						<el-option label='禁用' :value="2" />
+					</el-select>
+				</el-form-item>
 			  </el-form>
 			  <template #footer>
 				<span class="dialog-footer">
@@ -201,8 +213,8 @@
 			</el-dialog>
 			<el-table :data="web_executor_list.results" class='table'>
 					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="执行机名称" prop="name" width="150" align="center"/>
-					<el-table-column label="执行机类型" prop="type" width="100" align="center">
+					<el-table-column label="执行机名称" prop="name" width="200" align="center"/>
+					<el-table-column label="执行机类型" prop="type" width="150" align="center">
 						<template #default="scope">
 							<el-text v-if="scope.row.type === 1" type="success">StandAlone</el-text>
 							<el-text v-if="scope.row.type === 2" type="primary">Hub</el-text>
@@ -219,6 +231,7 @@
 							<el-link  :href='scope.row.vnc_url' target='_blank'>{{ scope.row.vnc_url }}</el-link>
 						</template>
 					</el-table-column>
+					<el-table-column label="状态" prop="status_name" width="60" align="center"></el-table-column>
 					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -267,6 +280,12 @@
 				<el-form-item label="设备名称">
 					<el-input v-model="appExecutorSearch.device_name" placeholder="请输入设备名称" clearable/>
 				</el-form-item>
+				<el-form-item label="状态">
+					<el-select v-model="appExecutorSearch.status" placeholder="请选择" style="width: 80px;" clearable>
+						<el-option label='启用' :value="1" />
+						<el-option label='禁用' :value="2" />
+					</el-select>
+				</el-form-item>
 				<el-form-item>
 					<el-button type="primary" @click="resetAppExecutor">重置</el-button>
 					<el-button type="primary" @click="searchAppExecutor">搜索</el-button>
@@ -291,6 +310,12 @@
 				</el-form-item>
 				<el-form-item label="所属Node">
 					<el-input v-model="appExecutorSave.node_url" autocomplete="off" placeholder="请输入所属Node地址"/>
+				</el-form-item>
+				<el-form-item label="状态">
+					<el-select v-model="appExecutorSave.status" placeholder="请选择">
+						<el-option label='启用' :value="1" />
+						<el-option label='禁用' :value="2" />
+					</el-select>
 				</el-form-item>
 			  </el-form>
 			  <template #footer>
@@ -321,6 +346,8 @@
 						<template #default="scope">
 							<el-link  :href='scope.row.node_url' target='_blank'>{{ scope.row.node_url }}</el-link>
 						</template>
+					</el-table-column>
+					<el-table-column label="状态" prop="status_name" width="70" align="center">
 					</el-table-column>
 					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
@@ -417,11 +444,13 @@ export default{
 				name: '',
 				type: '',
 				project: '',
+				status: 1
 			},
 			appExecutorSearch:{
 				device_name: '',
 				type: '',
 				project: '',
+				status: 1
 			},
 			executorSave:{
 				project: '',
@@ -429,6 +458,7 @@ export default{
 				url: '',
 				type: '',
 				vnc_url: '',
+				status: 1
 			},
 			appExecutorSave:{
 				project: '',
@@ -438,6 +468,7 @@ export default{
 				platform_version: '',
 				node_url: '',
 				vnc_url: '',
+				status: 1
 			},
 			executorTitle: '',
 			appExecutorTitle: '',
