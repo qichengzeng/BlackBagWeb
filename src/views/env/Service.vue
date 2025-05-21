@@ -312,16 +312,46 @@ export default{
 			}
 		},
 		async deleteService(id){
-			const response = await this.$api.deleteService(id)
-			if (response.status === 204){
-				this.getServices()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteService(id)
+				  if (response.status === 204){
+					  this.getServices()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async deleteEnvService(id){
-			const response = await this.$api.deleteEnvService(id)
-			if (response.status === 204){
-				this.getEnvServices()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteEnvService(id)
+				  if (response.status === 204){
+					  this.getEnvServices()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getService(id){
 			const response = await this.$api.getService(id)

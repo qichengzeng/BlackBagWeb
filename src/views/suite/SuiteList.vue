@@ -261,10 +261,25 @@ export default{
 			}
 		},
 		async deleteSuite(id){
-			const response = await this.$api.deleteSuite(id)
-			if (response.status === 204){
-				this.getSuites()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteSuite(id)
+				  if (response.status === 204){
+					  this.getSuites()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getSuite(id){
 			const response = await this.$api.getSuite(id)

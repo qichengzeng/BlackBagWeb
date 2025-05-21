@@ -197,11 +197,26 @@ export default{
 			}
 		},
 		async deleteUser(id){
-			const response = await this.$api.deleteUser(id)
-			if (response.status === 204){
-				this.getRoles(Object.assign(this.userSearch, this.page_size_params))
-				this.getUsers()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteUser(id)
+				  if (response.status === 204){
+					  this.getRoles(Object.assign(this.userSearch, this.page_size_params))
+					  this.getUsers()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getUsers(){
 			const response = await this.$api.getUsers(Object.assign(this.userSearch, this.page_size_params))

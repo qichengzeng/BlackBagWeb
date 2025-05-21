@@ -291,10 +291,25 @@ export default{
 			}
 		},
 		async deleteElement(id){
-			const response = await this.$api.deleteElement(id)
-			if (response.status === 204){
-				this.getElements()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteElement(id)
+				  if (response.status === 204){
+					  this.getElements()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getElement(id){
 			const response = await this.$api.getElement(id)

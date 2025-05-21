@@ -216,10 +216,25 @@ export default{
 			}
 		},
 		async deleteModule(id){
-			const response = await this.$api.deleteModule(id)
-			if (response.status === 204){
-				this.getModules()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteModule(id)
+				  if (response.status === 204){
+					  this.getModules()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getModule(id){
 			const response = await this.$api.getModule(id)

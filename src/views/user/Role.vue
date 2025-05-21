@@ -161,11 +161,25 @@ export default{
 			}
 		},
 		async deleteRole(id){
-			const response = await this.$api.deleteRole(id)
-			if (response.status === 204){
-				this.getRoles()
-
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteRole(id)
+				  if (response.status === 204){
+					  this.getRoles()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getRoles(){
 			const response = await this.$api.getRoles(Object.assign(this.roleSearch, this.page_size_params))

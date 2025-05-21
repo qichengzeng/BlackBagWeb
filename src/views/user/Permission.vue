@@ -213,10 +213,25 @@ export default{
 			}
 		},
 		async deletePermission(id){
-			const response = await this.$api.deletePermission(id)
-			if (response.status === 204){
-				this.getPermssions()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deletePermission(id)
+				  if (response.status === 204){
+					  this.getPermssions()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getInterfaces(){
 				const response = await this.$api.getInterfaces({project: this.projectInfo.id})

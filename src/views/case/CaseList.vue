@@ -306,10 +306,25 @@ export default{
 			}
 		},
 		async deleteCase(id){
-			const response = await this.$api.deleteCase(id)
-			if (response.status === 204){
-				this.getCases()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteCase(id)
+				  if (response.status === 204){
+					  this.getCases()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getPlantModule(){
 			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})

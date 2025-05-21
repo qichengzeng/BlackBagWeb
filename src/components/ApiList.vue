@@ -206,10 +206,25 @@ export default{
 			}
 		},
 		async deleteApi(id){
-			const response = await this.$api.deleteApi(id)
-			if (response.status === 204){
-				this.getApis()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteApi(id)
+				  if (response.status === 204){
+					  this.getApis()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getServices(){
 			const response = await this.$api.getServices({project: this.projectInfo.id})
