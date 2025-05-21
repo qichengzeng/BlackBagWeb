@@ -679,28 +679,88 @@ export default{
 			}
 		},
 		async deleteEnv(id){
-			const response = await this.$api.deleteEnv(id)
-			if (response.status === 204){
-				this.getEnvs()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteEnv(id)
+				  if (response.status === 204){
+					 this.getEnvs()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async deleteParams(id){
-			const response = await this.$api.deletePar(id)
-			if (response.status === 204){
-				this.getPars()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deletePar(id)
+				  if (response.status === 204){
+					 this.getPars()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async deleteWebExecutor(id){
-			const response = await this.$api.deleteWebExecutor(id)
-			if (response.status === 204){
-				this.getWebExecutors()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteWebExecutor(id)
+				  if (response.status === 204){
+					 this.getWebExecutors()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async deleteAppExecutor(id){
-			const response = await this.$api.deleteAppExecutor(id)
-			if (response.status === 204){
-				this.getAppExecutors()
-			}
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteAppExecutor(id)
+				  if (response.status === 204){
+					 this.getAppExecutors()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async getEnvs(){
 			this.envSearch.project = this.projectInfo.id

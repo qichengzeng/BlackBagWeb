@@ -6,7 +6,7 @@ import router from '../router/index.js'
 
 const http_request = axios.create({
 //    baseURL: 'http://39.101.141.162:8000',
-	baseURL: 'http://127.0.0.1:8000',
+	baseURL: 'http://192.168.2.202:8000',
 	validateStatus: function(status){
 		return true
 	}
@@ -120,6 +120,22 @@ export default {
 	deleteService(id){
 		return http_request.delete(`/env/service/${id}/`)
 	},
+	// Db管理接口
+	getDbs(params){
+		return http_request.get('/env/db/', {params: params})
+	},
+	getDb(id){
+		return http_request.get(`/env/db/${id}`)
+	},
+	updateDb(id, params){
+		return http_request.put(`/env/db/${id}/`, params)
+	},
+	createDb(params){
+		return http_request.post('/env/db/', params)
+	},
+	deleteDb(id){
+		return http_request.delete(`/env/db/${id}/`)
+	},
 	// 环境服务管理接口
 	getEnvServices(params){
 		return http_request.get('/env/env_service/', {params: params})
@@ -135,6 +151,22 @@ export default {
 	},
 	deleteEnvService(id){
 		return http_request.delete(`/env/env_service/${id}/`)
+	},
+	// DB服务管理接口
+	getEnvDbs(params){
+		return http_request.get('/env/env_db/', {params: params})
+	},
+	getEnvDb(id){
+		return http_request.get(`/env/env_db/${id}`)
+	},
+	updateEnvDb(id, params){
+		return http_request.put(`/env/env_db/${id}/`, params)
+	},
+	createEnvDb(params){
+		return http_request.post('/env/env_db/', params)
+	},
+	deleteEnvDb(id){
+		return http_request.delete(`/env/env_db/${id}/`)
 	},
 	// 平台管理接口
 	getPlants(params){
