@@ -156,6 +156,7 @@ export default{
 			const response = await this.$api.createTag(this.tagSave)
 			if(response.status === 201){
 				this.getTags()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateTag(){
@@ -163,6 +164,7 @@ export default{
 			if(response.status === 200){
 				this.menuSave = {}
 				this.getTags()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteTag(id){

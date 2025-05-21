@@ -203,6 +203,7 @@ export default{
 			const response = await this.$api.createPermission(this.menuSave)
 			if(response.status === 201){
 				this.getPermssions()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updatePermission(){
@@ -210,6 +211,7 @@ export default{
 			if(response.status === 200){
 				this.menuSave = {}
 				this.getPermssions()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deletePermission(id){

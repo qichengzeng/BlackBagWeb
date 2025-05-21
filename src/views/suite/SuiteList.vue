@@ -250,6 +250,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getSuites()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateSuite(){
@@ -258,6 +259,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getSuites()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteSuite(id){

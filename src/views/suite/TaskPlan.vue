@@ -193,6 +193,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getTasks()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateTask(){
@@ -201,6 +202,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getTasks()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteTask(id){

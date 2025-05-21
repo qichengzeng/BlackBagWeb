@@ -288,6 +288,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getServices()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async createEnvService(){
@@ -295,6 +296,7 @@ export default{
 			if(response.status === 201){
 				this.envEditDialogVisible = false
 				this.getEnvServices()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateService(){
@@ -302,6 +304,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getServices()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateEnvService(){
@@ -309,6 +312,7 @@ export default{
 			if(response.status === 200){
 				this.envEditDialogVisible = false
 				this.getEnvServices()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteService(id){

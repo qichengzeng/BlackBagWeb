@@ -195,6 +195,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getModules()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateModule(){

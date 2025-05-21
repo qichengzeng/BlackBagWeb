@@ -255,12 +255,14 @@ export default{
 			const response = await this.$api.createApi(this.apiForm)
 			if (response.status === 201){
 				this.$router.push({name: 'api'})
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateApi(){
 			const response = await this.$api.updateApi(this.apiForm.id, this.apiForm)
 			if (response.status === 200){
 				this.$router.push({name: 'api'})
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		saveApi(){

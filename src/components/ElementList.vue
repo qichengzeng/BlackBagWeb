@@ -280,6 +280,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getElements()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateElement(){
@@ -288,6 +289,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getElements()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteElement(id){

@@ -180,6 +180,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getPages()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updatePage(){
@@ -188,6 +189,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getPages()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deletePage(id){

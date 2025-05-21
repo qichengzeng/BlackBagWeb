@@ -172,6 +172,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getHeaders()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateHeader(){
@@ -180,6 +181,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getHeaders()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteHeader(id){

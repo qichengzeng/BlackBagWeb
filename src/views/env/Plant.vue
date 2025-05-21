@@ -290,6 +290,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getPlants()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async createEnvPlant(){
@@ -297,6 +298,7 @@ export default{
 			if(response.status === 201){
 				this.envEditDialogVisible = false
 				this.getEnvPlants()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updatePlant(){
@@ -304,6 +306,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getPlants()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateEnvPlant(){
@@ -311,6 +314,7 @@ export default{
 			if(response.status === 200){
 				this.envEditDialogVisible = false
 				this.getEnvPlants()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deletePlant(id){

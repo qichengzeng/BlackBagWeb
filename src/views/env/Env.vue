@@ -619,6 +619,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getEnvs()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async createPar(){
@@ -628,6 +629,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getPars()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async createWebExecutor(){
@@ -636,6 +638,7 @@ export default{
 			if(response.status === 201){
 				this.editExecutorVisible = false
 				this.getWebExecutors()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async createAppExecutor(){
@@ -644,6 +647,7 @@ export default{
 			if(response.status === 201){
 				this.editAppExecutorVisible = false
 				this.getAppExecutors()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateEnv(){
@@ -652,6 +656,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getEnvs()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updatePar(){
@@ -660,6 +665,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getPars()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateWebExecutor(){
@@ -668,6 +674,7 @@ export default{
 			if(response.status === 200){
 				this.editExecutorVisible = false
 				this.getWebExecutors()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateAppExecutor(){
@@ -676,6 +683,7 @@ export default{
 			if(response.status === 200){
 				this.editAppExecutorVisible = false
 				this.getAppExecutors()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteEnv(id){

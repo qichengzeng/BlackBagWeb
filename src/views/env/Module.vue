@@ -204,6 +204,7 @@ export default{
 				this.editDialogVisible = false
 				this.getModules()
 				this.getPlantModuleTwo()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateModule(){
@@ -213,6 +214,7 @@ export default{
 				this.editDialogVisible = false
 				this.getModules()
 				this.getPlantModuleTwo()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteModule(id){

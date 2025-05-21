@@ -197,10 +197,7 @@ export default{
 			const response = await this.$api.updateInterface(this.interfaceForm.id, this.interfaceForm)
 			if(response.status === 200){
 				this.getInterfaces(this.page_size_params)
-				ElMessage({
-				  type: 'success',
-				  message: '更新成功',
-				})
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async createInterface(){
@@ -208,10 +205,7 @@ export default{
 			const response = await this.$api.createInterface(this.interfaceForm)
 			if(response.status === 201){
 				this.getInterfaces(this.page_size_params)
-				ElMessage({
-				  type: 'success',
-				  message: '添加成功',
-				})
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteInterface(id){

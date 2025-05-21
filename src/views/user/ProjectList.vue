@@ -208,6 +208,7 @@ export default{
 			if(response.status === 201){
 				this.editDialogVisible = false
 				this.getProjects()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updateProject(){
@@ -215,6 +216,7 @@ export default{
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getProjects()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deleteProject(id){

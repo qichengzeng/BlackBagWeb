@@ -225,6 +225,7 @@ export default{
 			if(response.status === 201){
 				this.editDrawerVisible = false
 				this.getPythons()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async updatePython(){
@@ -233,6 +234,7 @@ export default{
 			if(response.status === 200){
 				this.editDrawerVisible = false
 				this.getPythons()
+				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
 		async deletePython(id){
