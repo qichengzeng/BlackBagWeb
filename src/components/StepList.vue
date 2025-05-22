@@ -18,12 +18,13 @@
 		<el-table-column label="步骤id" width="70" prop="id" align="center"/>
 		<el-table-column label="步骤类型" width="180" align="center">
 		      <template #default="scope">
-		          <el-tag v-if='scope.row.type ===5' effect="dark" type="primary" round>Request</el-tag>
+		          <el-tag v-if='scope.row.type ===5' effect="dark" type="success" round>Request</el-tag>
 				  <el-tag v-if='scope.row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
-				  <el-tag v-if='scope.row.type ===1' effect="dark" type="info" round>UserCustomizeFunction</el-tag>
-				  <el-tag v-if='scope.row.type ===4' effect="dark" type="warning" round>UserCustomizeScript</el-tag>
-				  <el-tag v-if='scope.row.type ===3' effect="dark" type="primary" round>ComStep</el-tag>
-				  <el-tag v-if='scope.row.type ===7' effect="dark" type="danger" round>Appium</el-tag>
+				  <el-tag v-if='scope.row.type ===1' effect="dark" type="success" round>UserCustomizeFunction</el-tag>
+				  <el-tag v-if='scope.row.type ===4' effect="dark" type="success" round>UserCustomizeScript</el-tag>
+				  <el-tag v-if='scope.row.type ===3' effect="dark" type="success" round>ComStep</el-tag>
+				  <el-tag v-if='scope.row.type ===7' effect="dark" type="success" round>Appium</el-tag>
+				  <el-tag v-if='scope.row.type ===8' effect="dark" type="success" round>SQL</el-tag>
 		      </template>
 		</el-table-column>
 		<el-table-column label="步骤关键字" prop="keyword" width="150" align="center"/>
@@ -124,7 +125,8 @@ export default{
 				Request: 5,                  
 				Selenium: 2,                  
 				UserCustomizeScript: 4,
-				Appium: 7
+				Appium: 7,
+				SQL: 8
 			},
 			page_size_params: {
 				page: 1,

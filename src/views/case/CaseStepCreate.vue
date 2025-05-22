@@ -218,6 +218,25 @@
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeScript || one_step_obj.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
 						<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px"></BodyEdit>
 					</el-tab-pane>
+					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL' label="SQL" name='sql' >
+						<el-form inline='true'>
+							<el-form-item label="数据库名称:">
+								<el-select v-model="one_step_obj.database_name" placeholder="请选择" clearable  style='width: 200px;'>
+									<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
+								</el-select>
+							</el-form-item>
+							<el-form-item label="SQL类型:" style="margin-left: 15px;">
+								<el-select v-model="one_step_obj.keyword" style='width: 200px;'>
+								   <el-option label="SelectFetchone" value="SelectFetchone" ></el-option>
+								   <el-option label="SelectFetchall" value="SelectFetchall" ></el-option>
+								   <el-option label="Update" value="Update" ></el-option>
+								   <el-option label="Delete" value="Delete" ></el-option>
+								   <el-option label="Insert" value="Insert" ></el-option>
+								</el-select>
+							</el-form-item>
+						</el-form>
+						<BodyEdit v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" v-if='one_step_obj.keyword != "Insert"'></BodyEdit>
+					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
 						<Header :tableData='one_step_obj.api_headers' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Header>
 					</el-tab-pane>
@@ -315,12 +334,13 @@
 			 </vxe-column>
 			 <vxe-column field="type" title="步骤类型" width="160" align="center">
 			   <template #default="{ row }">
-					<el-tag v-if='row.type ===5' effect="dark" type="primary" round>Request</el-tag>
+					<el-tag v-if='row.type ===5' effect="dark" type="success" round>Request</el-tag>
 					<el-tag v-if='row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
 					<el-tag v-if='row.type ===7' effect="dark" type="success" round>Appium</el-tag>
-					<el-tag v-if='row.type ===1' effect="dark" type="info" round>UserCustomizeFunction</el-tag>
-					<el-tag v-if='row.type ===4' effect="dark" type="warning" round>UserCustomizeScript</el-tag>
-					<el-tag v-if='row.type ===3' effect="dark" type="primary" round>ComStep</el-tag>
+					<el-tag v-if='row.type ===1' effect="dark" type="success" round>UserCustomizeFunction</el-tag>
+					<el-tag v-if='row.type ===4' effect="dark" type="success" round>UserCustomizeScript</el-tag>
+					<el-tag v-if='row.type ===3' effect="dark" type="success" round>ComStep</el-tag>
+					<el-tag v-if='row.type ===8' effect="dark" type="success" round>SQL</el-tag>
 			   </template>
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="100" align="center">
@@ -396,6 +416,7 @@ export default{
 			name: '',
 			//用例信息
 			case_info: {},
+			db_list: [],
 			caseRunForm:{
 				env_id: '',
 				case_id: '',
@@ -444,6 +465,7 @@ export default{
 				step_index: '',
 				step_active_tab: 'json',
 				project: 0,//所属项目
+				database_name: '', //所属数据库
 				desc: '您好呀！请输入测试步骤的描述', //步骤名称
 				type: '', //步骤类型
 				com_step_type: '',//步骤类型
@@ -490,7 +512,8 @@ export default{
 				Appium: 7,
 				ComStep:3,         
 				Step: 6,		
-				UserCustomizeScript: 4
+				UserCustomizeScript: 4,
+				SQL: 8
 			},
 		}
 	},
@@ -640,6 +663,9 @@ export default{
 				this.chooseStepVisible = true
 			}else if(this.one_step_obj.type === this.StepType.ComStep){
 				this.chooseComStepVisible = true
+			}else if(this.one_step_obj.type === this.StepType.SQL){
+				this.one_step_obj.step_active_tab = 'sql'
+				this.one_step_obj.com_step_type = this.StepType.SQL
 			}
 		},
 		handleCommand(command){
@@ -714,10 +740,16 @@ export default{
 			this.getCaseLogs()
 		},
 		async getCaseLogs(){
-			const query_data  = {case: this.$route.query.id, is_data_factory: false, result: this.run_result}
+			const query_data  = {case: this.$route.query.id, result: this.run_result}
 			const response = await this.$api.getCaseLogs(Object.assign(query_data, this.page_size_params))
 			if (response.status === 200){
 				this.case_logs = {...response.data}
+			}
+		},
+		async getDbs(){
+			const response = await this.$api.getDbs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.db_list = {...response.data}
 			}
 		},
 		editStepTwo(row){
@@ -988,6 +1020,7 @@ export default{
 	},
 	created(){
 		this.one_step_obj_tmp = {...this.one_step_obj}
+		this.getDbs()
 		this.getServices()
 		this.getfuncs()
 		this.getCase()

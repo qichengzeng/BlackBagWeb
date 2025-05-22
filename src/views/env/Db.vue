@@ -115,7 +115,7 @@
 							<el-input v-model="envDbSave.host" autocomplete="off" placeholder="请输入数据库地址"/>
 						</el-form-item>
 						<el-form-item label="数据库端口号">
-							<el-input v-model="envDbSave.port" autocomplete="off" placeholder="请输入数据库端口号"/>
+							<el-input-number v-model="envDbSave.port" :step="2" style="width: 100%;"/>
 						</el-form-item>
 						<el-form-item label="数据库用户名">
 							<el-input v-model="envDbSave.username" autocomplete="off" placeholder="请输入数据库用户名"/>
@@ -227,7 +227,7 @@ export default{
 				id: '',
 				username: '',
 				password: '',
-				port: '',
+				port: 3306,
 				name: '',
 				host: '',
 				env: '',
