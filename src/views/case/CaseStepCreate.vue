@@ -938,6 +938,7 @@ export default{
 				}
 				if(set_id_zero){
 					this.one_step_obj.id = 0
+					this.one_step_obj.type = this.one_step_obj.com_step_type
 				}else if(is_com_step){
 					const step_type = this.one_step_obj.com_step_type
 					this.one_step_obj.type = this.StepType.ComStep
