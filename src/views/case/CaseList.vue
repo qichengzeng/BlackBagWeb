@@ -60,14 +60,11 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="case_list.results" class='table' @row-dblclick='editStep'>
+	  <el-table :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'>
 		<el-table-column label="ID" width="70" prop="id" align="center"/>
 		<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 			<template #default='scope'>
-				<el-tooltip effect="dark" :content="scope.row.name" placement="top-start">
-					<el-link v-if='scope.row.name.length < 7' type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
-					<el-link v-if='scope.row.name.length >= 7' type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name.slice(0, 7) }}...</el-link>
-				</el-tooltip>
+				<el-link type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
 			</template>
 		</el-table-column>
 		<el-table-column label="用例类型" prop="type" width="150" align="center" />

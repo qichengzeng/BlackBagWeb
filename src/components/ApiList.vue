@@ -25,7 +25,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="api_list.results" class='table'>
+	  <el-table :data="api_list.results" class='table' :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="接口名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="请求方法" prop="method" width="80" align="center"/>
