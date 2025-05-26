@@ -24,54 +24,146 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<div class="header">
-	  <el-form :inline="true" :model="headerSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="请求头名称">
-			<el-input v-model="headerSearch.name" placeholder="请输入" clearable/>
-		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
-		</el-form-item>
-	  </el-form>
-	  <el-table :data="header_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index" align="center"/>
-		<el-table-column label="请求头名称" prop="name" min-width="100" align="center"/>
-		<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
-		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="180">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addHeader">新增</el-button>
-			</template>
-			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editHeader(scope.row)">编辑</el-button
-			  >
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteHeader(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
-			</template>
-		</el-table-column>
-	  </el-table>
-	  <div style="margin: 10px">
-	  	<el-pagination
-	  	  v-model:current-page="page_size_params.page"
-	  	  v-model:page-size="page_size_params.size"
-	  	  :page-sizes="[10, 20, 30, 50]"
-	  	  :hide-on-single-page="false"
-	  	  layout="total, sizes, prev, pager, next, jumper"
-	  	  :total="header_list.count"
-	  	  @size-change="handleSizeChange"
-	  	  @current-change="handleCurrentChange"
-	  	/>
-	  </div>
-	</div>
+	<el-dialog v-model="editDialogVisibleCookie" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
+	    <el-form :model="HeaderSave" label-width="100px">
+			<el-row :gutter="20">
+				<el-col :span="8">
+					<el-form-item label="Cookie名称:">
+						<el-input v-model="CookieSave.name" autocomplete="off" placeholder="请输入" style="width: 960px;"/>
+					</el-form-item>
+				</el-col>
+				<el-col :span="8">
+					<el-form-item label="Cookie类型:">
+						<el-select v-model="CookieSave.type" clearable>
+							<el-option label='Cookie' :value="1" />
+							<el-option label='Session' :value="2" />
+							<el-option label='LocalStorage' :value="3" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span="8">
+					<el-form-item label="所属平台:">
+						<el-select v-model="CookieSave.plant" clearable>
+							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+			</el-row>
+			<Header :tableData='CookieSave.value'></Header>
+	    </el-form>
+	    <template #footer>
+			<span class="dialog-footer">
+				<el-button @click="editDialogVisibleCookie = false">取消</el-button>
+				<el-button type="primary" @click="saveCookie">确认</el-button>
+			</span>
+	    </template>
+	</el-dialog>
+	<el-tabs
+	  v-model="activeName"
+	  type="card">
+	  <el-tab-pane label="请求头列表" name="first" lazy>
+		  <div class="header">
+		    <el-form :inline="true" :model="headerSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
+		  	<el-form-item label="请求头名称">
+		  		<el-input v-model="headerSearch.name" placeholder="请输入" clearable/>
+		  	</el-form-item>
+		  	<el-form-item>
+		  		<el-button type="primary" @click="reset">重置</el-button>
+		  		<el-button type="primary" @click="search">搜索</el-button>
+		  	</el-form-item>
+		    </el-form>
+		    <el-table :data="header_list.results" class='table'>
+		  	<el-table-column label="序号" width="70" type="index" align="center"/>
+		  	<el-table-column label="请求头名称" prop="name" min-width="100" align="center"/>
+		  	<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
+		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		  	<el-table-column align="center" width="180">
+		  		<template #header>
+		  			<el-button v-if='permission.has_add_permission' type='primary' @click="addHeader">新增</el-button>
+		  		</template>
+		  		<template #default="scope">
+		  		  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editHeader(scope.row)">编辑</el-button
+		  		  >
+		  		  <el-button v-if="permission.has_delete_permission"
+		  			@click="deleteHeader(scope.row.id)"
+		  			size="small"
+		  			type="danger"
+		  		  :icon="Delete"
+		  			>删除</el-button
+		  		  >
+		  		</template>
+		  	</el-table-column>
+		    </el-table>
+		    <div style="margin: 10px">
+		    	<el-pagination
+		    	  v-model:current-page="page_size_params.page"
+		    	  v-model:page-size="page_size_params.size"
+		    	  :page-sizes="[10, 20, 30, 50]"
+		    	  :hide-on-single-page="false"
+		    	  layout="total, sizes, prev, pager, next, jumper"
+		    	  :total="header_list.count"
+		    	  @size-change="handleSizeChange"
+		    	  @current-change="handleCurrentChange"
+		    	/>
+		    </div>
+		  </div>
+	  </el-tab-pane>
+	  <el-tab-pane label="Cookie列表" name="second" lazy>
+	  		  <div class="Cookies">
+	  		    <el-form :inline="true" :model="cookieSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
+	  		  	<el-form-item label="Cookie名称">
+	  		  		<el-input v-model="cookieSearch.name" placeholder="请输入" clearable/>
+	  		  	</el-form-item>
+	  		  	<el-form-item>
+	  		  		<el-button type="primary" @click="resetCookie">重置</el-button>
+	  		  		<el-button type="primary" @click="searchCookie">搜索</el-button>
+	  		  	</el-form-item>
+	  		    </el-form>
+	  		    <el-table :data="cookie_list.results" class='table'>
+	  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
+	  		  	<el-table-column label="Cookie名称" prop="name" min-width="100" align="center"/>
+				<el-table-column label="Cookie类型" prop="type_name" min-width="100" align="center"/>
+				<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
+	  		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+	  		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+	  		  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+	  		  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+	  		  	<el-table-column align="center" width="180">
+	  		  		<template #header>
+	  		  			<el-button v-if='permission.has_add_permission' type='primary' @click="addCookie">新增</el-button>
+	  		  		</template>
+	  		  		<template #default="scope">
+	  		  		  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCookie(scope.row)">编辑</el-button
+	  		  		  >
+	  		  		  <el-button v-if="permission.has_delete_permission"
+	  		  			@click="deleteHeader(scope.row.id)"
+	  		  			size="small"
+	  		  			type="danger"
+	  		  		  :icon="Delete"
+	  		  			>删除</el-button
+	  		  		  >
+	  		  		</template>
+	  		  	</el-table-column>
+	  		    </el-table>
+	  		    <div style="margin: 10px">
+	  		    	<el-pagination
+	  		    	  v-model:current-page="page_size_params.page"
+	  		    	  v-model:page-size="page_size_params.size"
+	  		    	  :page-sizes="[10, 20, 30, 50]"
+	  		    	  :hide-on-single-page="false"
+	  		    	  layout="total, sizes, prev, pager, next, jumper"
+	  		    	  :total="header_list.count"
+	  		    	  @size-change="handleSizeChange"
+	  		    	  @current-change="handleCurrentChange"
+	  		    	/>
+	  		    </div>
+	  		  </div>
+	  </el-tab-pane>
+	</el-tabs>
+	
 </template>
 
 <script>
@@ -95,16 +187,24 @@ export default{
 				name: '',
 				project: '',
 			},
+			cookieSearch:{
+				name: '',
+				project: '',
+			},
 			page_size_params: {
 				page: 1,
 				size: 10,
 			},
+			activeName: 'first',
 			count: 1,
 			title: '新增请求头',
 			service_list: [],
+			plant_list: [],
 			isAdd: true,
 			editDialogVisible: false,
+			editDialogVisibleCookie: false,
 			header_list: [],
+			cookie_list: [],
 			plant_module_list: [],
 			module_list: [],
 			ViewVisible: false,
@@ -113,6 +213,13 @@ export default{
 				name: '',
 				service: '',
 				value: [],
+			},
+			CookieSave:{
+				project: '',
+				name: '',
+				plant: '',
+				value: [],
+				type: 1
 			},
 			role_names: [],
 		}
@@ -142,15 +249,34 @@ export default{
 				this.headerSearch[key] = ''
 			}
 		},
+		searchCookie(){
+			this.getCookies()
+		},
+		resetCookie(){
+			for(let key in this.cookieSearch){
+				this.cookieSearch[key] = ''
+			}
+		},
 		editHeader(row_data){
 			this.isAdd = false
 			this.title = '编辑请求头'
 			this.getHeader(row_data.id)
 			this.editDialogVisible = true
 		},
+		editCookie(row_data){
+			this.isAdd = false
+			this.title = '编辑Cookie'
+			this.getCookie(row_data.id)
+			this.editDialogVisibleCookie = true
+		},
 		addHeader(){
 			this.title = '新增请求头'
 			this.editDialogVisible = true
+			this.isAdd = true
+		},
+		addCookie(){
+			this.title = '新增Cookie'
+			this.editDialogVisibleCookie = true
 			this.isAdd = true
 		},
 		async getServices(){
@@ -159,11 +285,24 @@ export default{
 				this.service_list = response.data.results
 			}
 		},
+		async getPlants(){
+			const response = await this.$api.getPlants({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.plant_list = response.data.results
+			}
+		},
 		save(){
 			if (this.isAdd){
 				this.createHeader()
 			}else{
 				this.updateHeader()
+			}
+		},
+		saveCookie(){
+			if (this.isAdd){
+				this.createCookie()
+			}else{
+				this.updateCookie()
 			}
 		},
 		async createHeader(){
@@ -175,12 +314,30 @@ export default{
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
+		async createCookie(){
+			this.CookieSave.project = this.projectInfo.id
+			const response = await this.$api.createCookie(this.CookieSave)
+			if(response.status === 201){
+				this.editDialogVisibleCookie = false
+				this.getCookies()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
 		async updateHeader(){
 			this.HeaderSave.project = this.projectInfo.id
 			const response = await this.$api.updateHeader(this.HeaderSave.id, this.HeaderSave)
 			if(response.status === 200){
 				this.editDialogVisible = false
 				this.getHeaders()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		async updateCookie(){
+			this.CookieSave.project = this.projectInfo.id
+			const response = await this.$api.updateCookie(this.CookieSave.id, this.CookieSave)
+			if(response.status === 200){
+				this.editDialogVisibleCookie = false
+				this.getCookies()
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
@@ -205,10 +362,37 @@ export default{
 				  
 			    }).catch(() => {})
 		},
+		async deleteCookie(id){
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteCookie(id)
+				  if (response.status === 204){
+					  this.getCookies()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
+		},
 		async getHeader(id){
 			const response = await this.$api.getHeader(id)
 			if (response.status === 200){
 				this.HeaderSave = {...response.data.result}
+			}
+		},
+		async getCookie(id){
+			const response = await this.$api.getCookie(id)
+			if (response.status === 200){
+				this.CookieSave = {...response.data.result}
 			}
 		},
 		async getHeaders(){
@@ -219,13 +403,23 @@ export default{
 				this.header_list = {...response.data}
 			}
 		},
+		async getCookies(){
+			this.cookieSearch.project = this.projectInfo.id
+			this.CookieSave.project = this.projectInfo.id
+			const response = await this.$api.getCookies(Object.assign(this.cookieSearch, this.page_size_params))
+			if (response.status === 200){
+				this.cookie_list = {...response.data}
+			}
+		},
 	},
 	created() {
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
 		this.getHeaders()
+		this.getCookies()
 		this.getServices()
+		this.getPlants()
 		
 	}
 }

@@ -280,6 +280,22 @@ export default {
 	deleteHeader(id){
 		return http_request.delete(`/env/header/${id}/`)
 	},
+	// cookie
+	getCookies(params){
+		return http_request.get('/env/cookie/', {params: params})
+	},
+	getCookie(id){
+		return http_request.get(`/env/cookie/${id}`)
+	},
+	updateCookie(id, params){
+		return http_request.put(`/env/cookie/${id}/`, params)
+	},
+	createCookie(params){
+		return http_request.post('/env/cookie/', params)
+	},
+	deleteCookie(id){
+		return http_request.delete(`/env/cookie/${id}/`)
+	},
 	// 脚本接口
 	getPythons(params){
 		return http_request.get('/script/python/', {params: params})
