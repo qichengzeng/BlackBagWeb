@@ -787,14 +787,14 @@ export default{
 			}
 		},
 		async getWebExecutors(){
-			this.webExecutorSearch.project = this.projectInfo.id
+			// this.webExecutorSearch.project = this.projectInfo.id
 			const response = await this.$api.getWebExecutors(Object.assign(this.webExecutorSearch, this.page_size_params))
 			if (response.status === 200){
 				this.web_executor_list = {...response.data}
 			}
 		},
 		async getAppExecutors(){
-			this.appExecutorSearch.project = this.projectInfo.id
+			// this.appExecutorSearch.project = this.projectInfo.id
 			const response = await this.$api.getAppExecutors(Object.assign(this.appExecutorSearch, this.page_size_params))
 			if (response.status === 200){
 				this.app_executor_list = {...response.data}

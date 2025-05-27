@@ -1007,13 +1007,15 @@ export default{
 			}
 		},
 		async getWebExecutors(){
-			const response = await this.$api.getWebExecutors({project: this.projectInfo.id, type: '1,2', status: 1})
+			//project: this.projectInfo.id, s
+			const response = await this.$api.getWebExecutors({type: '1,2', status: 1})
 			if (response.status === 200){
 				this.web_executor_list = [...response.data.results]
 			}
 		},
 		async getAppExecutors(){
-			const response = await this.$api.getAppExecutors({project: this.projectInfo.id, status: 1})
+			//project: this.projectInfo.id, 
+			const response = await this.$api.getAppExecutors({status: 1})
 			if (response.status === 200){
 				this.app_executor_list = [...response.data.results]
 			}
