@@ -312,6 +312,22 @@ export default {
 	deletePython(id){
 		return http_request.delete(`/script/python/${id}/`)
 	},
+	// 枚举值接口
+	getEnums(params){
+		return http_request.get('/script/enum/', {params: params})
+	},
+	getEnum(id){
+		return http_request.get(`/script/enum/${id}`)
+	},
+	updateEnum(id, params){
+		return http_request.put(`/script/enum/${id}/`, params)
+	},
+	createEnum(params){
+		return http_request.post('/script/enum/', params)
+	},
+	deleteEnum(id){
+		return http_request.delete(`/script/enum/${id}/`)
+	},
 	// API接口
 	getApis(params){
 		return http_request.get('/interface/api/', {params: params})
