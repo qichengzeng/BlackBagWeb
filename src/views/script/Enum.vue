@@ -29,7 +29,7 @@
 	</el-dialog>
 	<div class="enum">
 	  <el-form :inline="true" :model="enumSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="请求头名称">
+		<el-form-item label="枚举值名称">
 			<el-input v-model="enumSearch.name" placeholder="请输入" clearable/>
 		</el-form-item>
 		<el-form-item>
@@ -41,17 +41,17 @@
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="枚举值名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="枚举值描述" prop="desc" min-width="100" align="center"/>
-		<el-table-column label="所属模块" prop="module" min-width="100" align="center"/>
+		<el-table-column label="所属模块" prop="module_name" min-width="100" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 		<el-table-column align="center" width="180">
 			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addHeader">新增</el-button>
+				<el-button v-if='permission.has_add_permission' type='primary' @click="addEnum">新增</el-button>
 			</template>
 			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editHeader(scope.row)">编辑</el-button
+			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editEnum(scope.row)">编辑</el-button
 			  >
 			  <el-button v-if="permission.has_delete_permission"
 				@click="deleteHeader(scope.row.id)"
@@ -70,7 +70,7 @@
 	  	  :page-sizes="[10, 20, 30, 50]"
 	  	  :hide-on-single-page="false"
 	  	  layout="total, sizes, prev, pager, next, jumper"
-	  	  :total="header_list.count"
+	  	  :total="enum_list.count"
 	  	  @size-change="handleSizeChange"
 	  	  @current-change="handleCurrentChange"
 	  	/>
@@ -113,12 +113,19 @@ export default{
 			title: '新增请求头',
 			service_list: [],
 			plant_list: [],
+			enum_list: [],
 			isAdd: true,
 			editDialogVisible: false,
-			header_list: [],
 			plant_module_list: [],
 			module_list: [],
 			ViewVisible: false,
+			EnumSaveTmp:{
+				project: '',
+				name: '',
+				desc: '',
+				module: '',
+				value: [],
+			},
 			EnumSave:{
 				project: '',
 				name: '',
@@ -160,7 +167,9 @@ export default{
 			this.getEnum(row_data.id)
 			this.editDialogVisible = true
 		},
-		addHeader(){
+		addEnum(){
+			this.EnumSave = {...this.EnumSaveTmp}
+			this.EnumSave.value = []
 			this.title = '新增枚举值'
 			this.editDialogVisible = true
 			this.isAdd = true
@@ -257,23 +266,23 @@ export default{
 </script>
 
 <style scoped>
-	.header{
+	.enum{
 		width: 100%;
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
 	}
-	.header .searchForm{
+	.enum .searchForm{
 		width: 100%;
 		flex: 1;
 		background-color: white;
 		padding: 15px 15px 0 15px;
 		margin-bottom: 5px;
 	}
-	.header .el-form--inline .el-form-item{
+	.enum .el-form--inline .el-form-item{
 		margin-bottom: 15px;
 	}
-	.header .table{
+	.enum .table{
 		background-color: white;
 		flex: 1;
 	}

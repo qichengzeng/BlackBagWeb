@@ -22,6 +22,7 @@
 				<template #dropdown>
 				  <el-dropdown-menu>
 					<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'bind_enum'}">枚举值引用</el-dropdown-item>
 					<el-dropdown-item :command="{type: 'bind_env_params'}">环境变量引用</el-dropdown-item>
 					<el-dropdown-item :command="{type: 'bind_step_params'}" v-if='!is_case_params'>步骤变量引用</el-dropdown-item>
 				  </el-dropdown-menu>
@@ -56,6 +57,23 @@
 				</vxe-table>
 			</el-tab-pane>
 		</el-tabs>
+	</el-dialog>
+	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" >
+		<el-select style="width: 100%; margin-bottom: 20px;" placeholder="请选择枚举值" @change='enumChange' v-model="enum_name" filterable>
+			<template  v-for="enum_obj in enum_list.results">
+				<el-option :label="enum_obj.name" :value='enum_obj.value' :vale-key='enum_obj.value'></el-option>
+			</template>
+		</el-select>
+		<vxe-table header-align="center" :data="enum_value_list" height="450">
+			<vxe-column field="name" title="变量名称" width="250" align="center"/>
+			<vxe-column field="value" title="变量值" width="250" align="center"/>
+			<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
+			<vxe-column title="操作" width="100" header-align="center" align="center">
+			   <template #default="{ row, rowIndex }">
+					<el-button type='success' @click="bind_enum(row.value)">绑定</el-button>
+			   </template>
+			</vxe-column>
+		</vxe-table>
 	</el-dialog>
 	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1300"   style="height: 600px;" destroy-on-close>
 		<el-tabs tab-position="left"  style='height:500px' v-model="step_active_tab"  @tab-change='toStepParams'>
@@ -299,6 +317,9 @@ export default{
 			bind_active_name: 'env_bind',
 			bind_case_params: [],
 			StepParamsVisible: false,
+			bindEnumVisible: false,
+			enum_name: [],
+			enum_value_list: [],
 			StepType:{
 				PlatformSystemFunction: -1,   
 				UserCustomizeFunction: 1,     
@@ -330,6 +351,7 @@ export default{
 			func_desc: "",
 			func_package: '',
 			func_params: [],
+			enum_list: [],
 			func_name: '',
 			func_run_result: '',
 			type_list: ['Str', 'Int', 'Float', "Dict", "List", 'Bool'],
@@ -339,6 +361,9 @@ export default{
 		handleFocus() {
 			this.localValue = this.value
 		},
+		enumChange(value){
+			this.enum_value_list = value
+		},
 		handleBlur() {
 		    this.$emit('update:value', this.localValue);
 		},
@@ -347,6 +372,8 @@ export default{
 			   this.funcVisible = true	
 		   }else if(command.type === 'bind_env_params'){
 			   this.bindParamsVisible = true	
+		   }else if(command.type === 'bind_enum'){
+			   this.bindEnumVisible = true
 		   }else{
 			   this.StepParamsVisible = true	
 		   }
@@ -359,6 +386,11 @@ export default{
 			this.localValue = value
 			this.$emit('update:value', value)
 			this.bindParamsVisible = false
+		},
+		bind_enum(value){
+			this.localValue = value
+			this.$emit('update:value', value)
+			this.bindEnumVisible = false
 		},
 		bind_case(name){
 			const value = '${' + `caseParams.${name}` + '}'
@@ -575,6 +607,12 @@ export default{
 				this.func_params = response.data.result.params
 			}
 		},
+		async getEnums(){
+			const response = await this.$api.getEnums({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.enum_list = {...response.data}
+			}
+		},
 		async singleRunFunction(){
 			if (this.func_values.length !==0){
 				const func_type = this.func_values[0]
@@ -610,6 +648,7 @@ export default{
 		},
 	},
 	created() {
+		this.getEnums()
 		//判断是否是用例参数，如果不是用例参数，就可以引用上一个步骤的所有用例参数
 		if (this.is_case_params){
 			this.bind_case_params = [...this.case_table_data.slice(0, this.index)]
