@@ -37,107 +37,168 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<div class="module">
-	  <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
-			<el-form-item label="用例名称">
-				<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
-			</el-form-item>
-			<el-form-item label="用例类型">
-				<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
-					<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
-				</el-select>
-			</el-form-item>
-			<el-form-item label="所属模块" style="margin-right: 0px;">
-			</el-form-item>
-			<el-cascader collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
-			<el-form-item>
-				<el-button type="primary" @click="reset">重置</el-button>
-				<el-button type="primary" @click="search">搜索</el-button>
-			</el-form-item>
-	  </el-form>
-	  <el-table :data="case_list.results" class='table'>
-		<el-table-column label="序号" width="70" type="index" align="center"/>
-		<el-table-column label="用例名称" prop="name" width="300" align="center">
-			<template #default='scope'>
-				<el-link  type="primary" @click="editStepTwo(scope.row)">{{ scope.row.name }}</el-link>
-			</template>
-		</el-table-column>
-		<el-table-column label="用例类型" prop="type" min-width="100" align="center"/>
-		<el-table-column label="造数执行次数" prop="all_run_times" width="150" align="center"/>
-		<el-table-column label="造数成功次数" prop="all_success_times" width="150" align="center"/>
-		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="270">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addCase" size='small'>新增</el-button>
-			</template>
-			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCase(scope.row)">编辑</el-button>
-			  <el-button size='small' type="primary" @click="copy(scope.row)" :icon="CopyDocument" >复制</el-button>
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteCase(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
-			</template>
-		</el-table-column>
-		<!-- <el-table-column align="center" width="100">
-			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" size="small" type='primary' @click="toFactoryCase(scope.row.id, false)">查看</el-button>
-			</template>
-		</el-table-column> -->
-	  </el-table>
-	  <div style="margin: 10px">
-	  	<el-pagination
-	  	  v-model:current-page="page_size_params.page"
-	  	  v-model:page-size="page_size_params.size"
-	  	  :page-sizes="[10, 20, 30, 50]"
-	  	  :hide-on-single-page="false"
-	  	  layout="total, sizes, prev, pager, next, jumper"
-	  	  :total="case_list.count"
-	  	  @size-change="handleSizeChange"
-	  	  @current-change="handleCurrentChange"
-	  	/>
-	  </div>
-	</div>
-	<!-- <div class="common-layout">
-		<div style="margin-bottom: 15px">
-		    <el-form-item label="左侧树宽度" label-width="100">
-		    	<el-input-number v-model="asideWidth" :min="300" :step="100" style="width: 100%;"/>
-		    </el-form-item>
-		</div>
-		<el-container>
-		  <el-aside style="margin-top: 20px; margin-left: 10px; height: 750px; background-color: white;" :style="{ width: `${asideWidth}px` }">
-			   <vxe-tree
-			         ref="treeRef"
-					 :show-line="true"
-					 @current-change='moduleSelect'
-					 trigger="node"
-					 :node-config="{isHover: true, isCurrent: true}"
-			         transform
-			         title-field="name"
-			         key-field="id"
-			         parent-field="parent_id"
-			         :data="moduleTree">
-					 <template #title="{ node }">
-						 <vxe-icon v-if='node.hasOwnProperty("params")' status="primary" name="dot"></vxe-icon>
-						 <vxe-icon v-else status="primary" name="folder"></vxe-icon>
-						 <span>{{ node.name }}</span>
-					 </template>
-					 <template #extra="{ node }">
-					    <vxe-button v-if='node.hasOwnProperty("params")' mode="text" status="success" @click='runFactory'>执行</vxe-button>
-					 </template>
-			    </vxe-tree>
-		  </el-aside>
-		  <el-main>
-			  
-		  </el-main>
-		</el-container>
-	</div> -->
+	<el-tabs v-model='case_model' type="card">
+		<el-tab-pane label="树结构模式" name='tree' lazy='true'>
+			<div class="common-layout">
+				<el-container>
+				  <el-aside style=" margin-left: 10px; height: 780px; background-color: white;" :style="{ width: `${asideWidth}px` }">
+					   <vxe-tree
+					         ref="treeRef"
+							 :show-line="true"
+							 @current-change='moduleSelect'
+							 trigger="node"
+							 :node-config="{isHover: true, isCurrent: true}"
+					         transform
+					         title-field="name"
+					         key-field="id"
+					         parent-field="parent_id"
+					         :data="moduleTree">
+							 <template #title="{ node }">
+								 <vxe-icon v-if='node.hasOwnProperty("params")' status="primary" name="dot"></vxe-icon>
+								 <vxe-icon v-else status="primary" name="folder"></vxe-icon>
+								 <span>{{ node.name }}</span>
+							 </template>
+					    </vxe-tree>
+				  </el-aside>
+				  <el-main>
+					  <div class="module_tree">
+					    <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+					  		<el-form-item label="用例名称">
+					  			<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
+					  		</el-form-item>
+					  		<el-form-item label="用例类型">
+					  			<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
+					  				<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
+					  			</el-select>
+					  		</el-form-item>
+					  		<el-form-item>
+					  			<el-button type="primary" @click="reset">重置</el-button>
+					  			<el-button type="primary" @click="search">搜索</el-button>
+					  		</el-form-item>
+					    </el-form>
+					    <el-table :data="case_list.results" class='table'>
+					  	<el-table-column label="序号" width="70" type="index" align="center"/>
+					  	<el-table-column label="用例名称" prop="name" width="150" align="center">
+					  		<template #default='scope'>
+					  			<el-link  type="primary" @click="editStepTwo(scope.row)">{{ scope.row.name }}</el-link>
+					  		</template>
+					  	</el-table-column>
+					  	<el-table-column label="用例类型" prop="type" min-width="100" align="center"/>
+					  	<el-table-column label="执行次数" prop="all_run_times" width="100" align="center"/>
+					  	<el-table-column label="成功次数" prop="all_success_times" width="100" align="center"/>
+					  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+					  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+					  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+					  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+					  	<el-table-column align="center" width="270">
+					  		<template #header>
+					  			<el-button v-if='permission.has_add_permission' type='primary' @click="addCase" size='small'>新增</el-button>
+					  		</template>
+					  		<template #default="scope">
+					  		  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCase(scope.row)">编辑</el-button>
+					  		  <el-button size='small' type="primary" @click="copy(scope.row)" :icon="CopyDocument" >复制</el-button>
+					  		  <el-button v-if="permission.has_delete_permission"
+					  			@click="deleteCase(scope.row.id)"
+					  			size="small"
+					  			type="danger"
+					  		  :icon="Delete"
+					  			>删除</el-button
+					  		  >
+					  		</template>
+					  	</el-table-column>
+					  	<!-- <el-table-column align="center" width="100">
+					  		<template #default="scope">
+					  		  <el-button v-if="permission.has_edit_permission" size="small" type='primary' @click="toFactoryCase(scope.row.id, false)">查看</el-button>
+					  		</template>
+					  	</el-table-column> -->
+					    </el-table>
+					    <div style="margin: 10px">
+					    	<el-pagination
+					    	  v-model:current-page="page_size_params.page"
+					    	  v-model:page-size="page_size_params.size"
+					    	  :page-sizes="[10, 20, 30, 50]"
+					    	  :hide-on-single-page="false"
+					    	  layout="total, sizes, prev, pager, next, jumper"
+					    	  :total="case_list.count"
+					    	  @size-change="handleSizeChange"
+					    	  @current-change="handleCurrentChange"
+					    	/>
+					    </div>
+					  </div>
+				  </el-main>
+				</el-container>
+			</div>
+		</el-tab-pane>
+		<el-tab-pane label="列表模式" name='list' lazy='true'>
+			<div class="module">
+			  <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+					<el-form-item label="用例名称">
+						<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
+					</el-form-item>
+					<el-form-item label="用例类型">
+						<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
+							<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="所属模块" style="margin-right: 0px;">
+					</el-form-item>
+					<el-cascader collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
+					<el-form-item>
+						<el-button type="primary" @click="reset">重置</el-button>
+						<el-button type="primary" @click="search">搜索</el-button>
+					</el-form-item>
+			  </el-form>
+			  <el-table :data="case_list.results" class='table'>
+				<el-table-column label="序号" width="70" type="index" align="center"/>
+				<el-table-column label="用例名称" prop="name" width="300" align="center">
+					<template #default='scope'>
+						<el-link  type="primary" @click="editStepTwo(scope.row)">{{ scope.row.name }}</el-link>
+					</template>
+				</el-table-column>
+				<el-table-column label="用例类型" prop="type" min-width="100" align="center"/>
+				<el-table-column label="造数执行次数" prop="all_run_times" width="150" align="center"/>
+				<el-table-column label="造数成功次数" prop="all_success_times" width="150" align="center"/>
+				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+				<el-table-column align="center" width="270">
+					<template #header>
+						<el-button v-if='permission.has_add_permission' type='primary' @click="addCase" size='small'>新增</el-button>
+					</template>
+					<template #default="scope">
+					  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCase(scope.row)">编辑</el-button>
+					  <el-button size='small' type="primary" @click="copy(scope.row)" :icon="CopyDocument" >复制</el-button>
+					  <el-button v-if="permission.has_delete_permission"
+						@click="deleteCase(scope.row.id)"
+						size="small"
+						type="danger"
+					  :icon="Delete"
+						>删除</el-button
+					  >
+					</template>
+				</el-table-column>
+				<!-- <el-table-column align="center" width="100">
+					<template #default="scope">
+					  <el-button v-if="permission.has_edit_permission" size="small" type='primary' @click="toFactoryCase(scope.row.id, false)">查看</el-button>
+					</template>
+				</el-table-column> -->
+			  </el-table>
+			  <div style="margin: 10px">
+			  	<el-pagination
+			  	  v-model:current-page="page_size_params.page"
+			  	  v-model:page-size="page_size_params.size"
+			  	  :page-sizes="[10, 20, 30, 50]"
+			  	  :hide-on-single-page="false"
+			  	  layout="total, sizes, prev, pager, next, jumper"
+			  	  :total="case_list.count"
+			  	  @size-change="handleSizeChange"
+			  	  @current-change="handleCurrentChange"
+			  	/>
+			  </div>
+			</div>
+		</el-tab-pane>
+	</el-tabs>
 </template>
 
 <script>
@@ -163,6 +224,7 @@ export default{
 				module_list: [],
 				is_data_factory: true,
 			},
+			case_model: 'tree',
 			caseRunForm:{
 				env_id: '',
 				case_id: '',
@@ -246,10 +308,25 @@ export default{
 		      }
 		},
 		moduleSelect({ node, checked, $event }){
-			console.log(node)
-			this.caseSearch.module = node.id
-			this.getCases()
-			
+			this.caseSearch.module_list = this.getAllIds(node)
+			this.getCases(false)
+		},
+		getAllIds(node) {
+		  // 如果节点为空，返回空数组
+		  if (!node) return [];
+		  
+		  // 初始化结果数组（包含当前节点ID）
+		  const ids = [node.id];
+		  
+		  // 递归处理子节点
+		  if (node.children && Array.isArray(node.children)) {
+		    node.children.forEach(child => {
+		      // 递归获取子节点的ID并合并到结果数组
+		      ids.push(...this.getAllIds(child));
+		    });
+		  }
+		  
+		  return ids;
 		},
 		selectTypeChange(value){
 			if(value.includes('API')){
