@@ -421,7 +421,7 @@ export default{
 				env_id: '',
 				case_id: '',
 				run_times: 1,
-				is_async: true,
+				is_async: false,
 				web_executor_id: '',
 				app_executor_id: '',
 			},
@@ -1014,7 +1014,7 @@ export default{
 			}
 		},
 		async getAppExecutors(){
-			//project: this.projectInfo.id, 
+			//project: this.projectInfo.id, s
 			const response = await this.$api.getAppExecutors({status: 1})
 			if (response.status === 200){
 				this.app_executor_list = [...response.data.results]

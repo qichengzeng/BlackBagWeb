@@ -129,10 +129,12 @@ export default {
 		type: Array
 	},
 	'case_params_data':{
-		type: Array
+		type: Array,
+		default: []
 	},
 	'steps':{
 		type: Array,
+		default: []
 	},
 	'step_index':{
 		type: Number
