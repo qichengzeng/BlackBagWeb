@@ -466,7 +466,7 @@ export default{
 				step_active_tab: 'json',
 				project: 0,//所属项目
 				database_name: '', //所属数据库
-				desc: '您好呀！请输入测试步骤的描述', //步骤名称
+				desc: '', //步骤名称
 				type: '', //步骤类型
 				com_step_type: '',//步骤类型
 				keyword: '',//步骤关键字

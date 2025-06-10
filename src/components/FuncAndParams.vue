@@ -357,6 +357,12 @@ export default{
 			type_list: ['Str', 'Int', 'Float', "Dict", "List", 'Bool'],
 		}
 	},
+	watch: {
+	    value(value) {
+	      // 当父组件传入的值变化时，更新显示值
+	      this.localValue = value;
+	    }
+	},
 	methods: {
 		handleFocus() {
 			this.localValue = this.value
