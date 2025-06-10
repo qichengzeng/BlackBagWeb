@@ -141,7 +141,7 @@
 	</el-dialog>
 	<el-drawer class='step' v-model="editStepDetailVisible" :title="`测试用例步骤->${one_step_obj.desc}`" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 	   <template #header>
-		  <el-text type='primary'>测试用例步骤->{{ one_step_obj.desc }}</el-text>
+		  <el-text type='primary'>测试用例步骤ID_{{ one_step_obj.id }}->{{ one_step_obj.desc }}</el-text>
 		</template>
 		<el-tabs v-model='single_step_tab'> 
 			<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
