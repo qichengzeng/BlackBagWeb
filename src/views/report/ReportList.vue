@@ -12,7 +12,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="report_list.results" class='table'>
+	  <el-table :data="report_list.results" class='table' :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="60" type="index" align="center"/>
 		<el-table-column label="报告名称" prop="name" min-width="100" align="center">
 			<template #default="scope">

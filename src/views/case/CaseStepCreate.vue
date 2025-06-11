@@ -150,7 +150,7 @@
 			<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true'>
 				<el-form :inline="false">
 					<el-row :gutter="20">
-						<el-col :span="10">
+						<el-col :span="9">
 							<el-form-item label="步骤名称:">
 								<FuncAndParams :value='one_step_obj.desc' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>								
 								<!-- <el-input v-model="one_step_obj.desc"></el-input> -->
@@ -164,16 +164,21 @@
 							</el-form-item>
 						</el-col>
 						<el-col :span="3">
-							<el-form-item label="步骤是否执行:">
-								<el-switch v-model="one_step_obj.is_run" />
+							<el-form-item label="超时时间:">
+								<el-input-number v-model="one_step_obj.timeout" :step="1"  :precision="0" :min='1' style="width: 100%;"/>
 							</el-form-item>
 						</el-col>
-						<el-col :span="5">
+						<el-col :span="3">
 							<el-form-item label="步骤执行失败:">
 								<el-select v-model="one_step_obj.fail_is_continue" placeholder="请选择步骤类型">
 									<el-option label='停止测试' :value="false" />
 									<el-option label='继续执行并忽略失败' :value="true" />
 								</el-select>
+							</el-form-item>
+						</el-col>
+						<el-col :span="3">
+							<el-form-item label="步骤是否执行:">
+								<el-switch v-model="one_step_obj.is_run" />
 							</el-form-item>
 						</el-col>
 					</el-row>
@@ -464,6 +469,7 @@ export default{
 				id: 0,
 				step_index: '',
 				step_active_tab: 'json',
+				timeout: 7,
 				project: 0,//所属项目
 				database_name: '', //所属数据库
 				desc: '', //步骤名称

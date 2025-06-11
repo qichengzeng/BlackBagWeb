@@ -20,6 +20,13 @@
 			<el-form-item label="项目描述">
 				<el-input v-model="projectSave.desc" autocomplete="off" placeholder="请输入" type="textarea"/>
 			</el-form-item>
+			<el-form-item label="消息推送类型">
+				<el-select v-model="projectSave.msg_push_type">
+					<el-option  label='飞书' :value="1" />
+					<el-option  label='钉钉' :value="2" />
+					<el-option  label='邮箱' :value="3" />
+				</el-select>
+			</el-form-item>
 			<el-form-item label="消息地址">
 				<el-input v-model="projectSave.url" autocomplete="off" placeholder="请输入" />
 			</el-form-item>
@@ -137,6 +144,7 @@ export default{
 				name: '',
 				desc: '',
 				user: [],
+				msg_push_type: 2,
 				url: '',
 				user_names: [],
 				create_by: '',
