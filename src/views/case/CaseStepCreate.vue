@@ -295,7 +295,7 @@
 		    <div style="flex: auto">
 			  <el-button type="primary" @click="()=>{this.editStepDetailVisible=false; this.getCase()}">取消</el-button>
 		      <!-- <el-button @click="saveStep" type="primary">保存</el-button> -->
-		      <el-button type="primary" @click="saveStepClose">保存</el-button>
+		      <el-button type="primary" @click="saveStepClose" :loading='loading'>保存</el-button>
 		    </div>
 		</template>
 	</el-drawer>
@@ -430,6 +430,7 @@ export default{
 				web_executor_id: '',
 				app_executor_id: '',
 			},
+			loading: false,
 			runTimesVisible: false,
 			web_executor_list: [],
 			app_executor_list: [],
@@ -759,6 +760,7 @@ export default{
 			}
 		},
 		editStepTwo(row){
+			this.loading = false
 			this.editStepDetailVisible = true
 			this.one_step_obj.step_index = row.step_index
 			this.getStep(this.$route.query.id, row.id)
@@ -864,6 +866,7 @@ export default{
 				    }
 				  )
 				    .then(() => {
+						this.loading = true
 						this.remove_vxe_table_info()
 						if (this.one_step_obj.id === 0){
 							this.CreateStep()
@@ -876,6 +879,7 @@ export default{
 				      
 				})
 			}else{
+				this.loading = true
 				this.remove_vxe_table_info()
 				if (this.one_step_obj.id === 0){
 					this.CreateStep()
