@@ -6,7 +6,7 @@ import router from '../router/index.js'
 
 const http_request = axios.create({
 //    baseURL: 'http://39.101.141.162:8000',
-	baseURL: 'http://192.168.2.202:8000',
+	baseURL: 'http://192.168.2.204:8000',
 	validateStatus: function(status){
 		return true
 	}
@@ -14,7 +14,7 @@ const http_request = axios.create({
 
 
 http_request.interceptors.request.use(function(config){
-	if (config.url != '/user/login/' && config.url != '/user/register/'){
+	if (config.url != '/user/login/' && config.url != '/user/navigation/'){
 		config.headers['Authorization'] = 'Bearer ' + JSON.parse(window.localStorage.getItem('token'))
 	}
 	return config
@@ -40,6 +40,38 @@ http_request.interceptors.response.use(function(res){
 
 
 export default {
+	// 导航分组接口
+	getGroups(params){
+		return http_request.get('/user/group/', {params: params})
+	},
+	getGroup(id){
+		return http_request.get(`/user/group/${id}`)
+	},
+	updateGroup(id, params){
+		return http_request.put(`/user/group/${id}/`, params)
+	},
+	createGroup(params){
+		return http_request.post('/user/group/', params)
+	},
+	deleteGroup(id){
+		return http_request.delete(`/user/group/${id}/`)
+	},
+	// 导航接口
+	getNavigations(params){
+		return http_request.get('/user/navigation/', {params: params})
+	},
+	getNavigation(id){
+		return http_request.get(`/user/navigation/${id}`)
+	},
+	updateNavigation(id, params){
+		return http_request.put(`/user/navigation/${id}/`, params)
+	},
+	createNavigation(params){
+		return http_request.post('/user/navigation/', params)
+	},
+	deleteNavigation(id){
+		return http_request.delete(`/user/navigation/${id}/`)
+	},
 	// 环境管理接口
 	getEnvs(params){
 		return http_request.get('/env/env/', {params: params})

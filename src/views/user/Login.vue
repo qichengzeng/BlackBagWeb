@@ -25,6 +25,8 @@
 <!-- 				  <label style="color: white; position: absolute; left: 200px; font-family: Arial; font-size: 14px;">没有账号?</label> -->
 				  <!-- <el-link type="success">点击注册</el-link> -->
 <!-- 				  <label class="to_register" @click="jumpRegister" >点击注册</label> -->
+				  <!-- <el-link type="primary" class='to_guide' @click='()=>{this.$router.push({name: "navigation"})}'>导航页</el-link> -->
+				  <router-link :to="{ name: 'navigation' }" target="_blank" class='to_guide'>导航页</router-link>
 				</el-form-item>
 				<el-form-item>
 				  <el-button type="primary" @click="login" style="width: 100%;">登录</el-button>
@@ -158,7 +160,7 @@ export default {
 		margin: calc((100vh - 400px)/2) auto;
 		text-align: center;
 	}
-	.to_register{
+	.to_guide{
 		color: white;
 		position: absolute;
 		left: 270px;

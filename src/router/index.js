@@ -14,11 +14,11 @@ const routes = [
     name: 'login',
     component: () => import(/* webpackChunkName: "login" */ '../views/user/Login.vue')
   },
-  // {
-  //   path: '/user/register',
-  //   name: 'register',
-  //   component: () => import(/* webpackChunkName: "about" */ '../views/Register.vue')
-  // },
+  {
+    path: '/user/navigation',
+    name: 'navigation',
+    component: () => import(/* webpackChunkName: "about" */ '../views/Navigation.vue')
+  },
   {
     path: '/projectManager',
     name: 'projectManager',
@@ -250,7 +250,7 @@ async function getUserPermission(id){
 
 
 async function hasPermission(path){
-	if (['/user/login', '/user/register', '/projectManager', '/project/index', '/myProjects', '/project/list', '/project/appeal', '/project/myAppeal'].includes(path)){
+	if (['/user/login', '/user/navigation', '/projectManager', '/project/index', '/myProjects', '/project/list', '/project/appeal', '/project/myAppeal'].includes(path)){
 		return true
 	}
 	// let role_permissions = JSON.parse(window.localStorage.getItem('role_permissions'))
