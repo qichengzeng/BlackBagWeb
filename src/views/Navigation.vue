@@ -50,11 +50,14 @@
 			      <el-form-item label="导航名称" label-width="120px">
 			        <el-input v-model="saveNavigation.name" autocomplete="off" placeholder="请输入导航名称"/>
 			      </el-form-item>
+				  <el-form-item label="背景颜色" label-width="120px">
+				    <el-color-picker v-model="saveNavigation.color" />
+				  </el-form-item>
+				  <el-form-item label="图标地址" label-width="120px">
+				    <el-input v-model="saveNavigation.icon_url" autocomplete="off" placeholder="请输入导航图标地址"/>
+				  </el-form-item>
 				  <el-form-item label="导航地址" label-width="120px">
 				    <el-input v-model="saveNavigation.url" autocomplete="off" placeholder="请输入项目地址"/>
-				  </el-form-item>
-				  <el-form-item label="导航描述" label-width="120px">
-				    <el-input type='textarea' v-model="saveNavigation.desc" autocomplete="off" placeholder="请输入导航描述"/>
 				  </el-form-item>
 			    </el-form>
 			    <template #footer>
@@ -66,7 +69,7 @@
 			    </template>
 			</el-dialog>
 			<div v-for='group_obj in group_list' :key="group_obj.id">
-				<el-card style="margin-top: 20px;" class='box-card' v-if='group_obj.navigation_set.length !=0'>
+				<el-card style="margin-top: 20px;" class='box-card' v-if='group_obj.navigation_set.length !=0 || search.key == ""'>
 				    <template #header>
 				      <div class="card-header">
 				        <span>{{ group_obj.name }}</span>
@@ -83,11 +86,16 @@
 				      </div>
 				    </template>
 					<div style="float: left; margin-left: 20px; margin-bottom: 20px;" v-for="navigation_obj in group_obj.navigation_set">
-						<el-card style="width: 100px; height:100px; margin-bottom: 5px;" @click='jumpLink(navigation_obj.url)'>
-							<span>{{ navigation_obj.desc }}</span>
+						<el-card :style="{'margin-bottom': '10px','background-color': navigation_obj.color,'border-radius':'25px', 'overflow': 'hidden','box-shadow':'0 2px 12px 0 rgba(0,0,0,0.1)'}" @click='jumpLink(navigation_obj.url)'>
+							<el-avatar
+							  @click='jumpLink(navigation_obj.url)'
+							  :src="navigation_obj.icon_url" 
+							  :size="40"
+							></el-avatar>
 						</el-card>
 						<el-dropdown @command="handleCommandN">
-						    <el-link :underline="false" @click='jumpLink(navigation_obj.url)' type="primary" style="display: inline-block; text-align: center; width: 100px; overflow: hidden">{{ navigation_obj.name }}</el-link>
+							<el-link v-if='navigation_obj.name.length > 4' :underline="false" @click='jumpLink(navigation_obj.url)' type="primary" style="text-align: center; max-width: ;: 80px;">{{ navigation_obj.name.slice(0, 5) + '...'}}</el-link>
+							<el-link v-else :underline="false" @click='jumpLink(navigation_obj.url)' type="primary" style="text-align: center; width: 80px;">{{ navigation_obj.name }}</el-link>
 						    <template #dropdown>
 						      <el-dropdown-menu>
 						        <el-dropdown-item :command="{type: 0, navigation_obj: navigation_obj}">编辑</el-dropdown-item>
@@ -124,7 +132,8 @@ export default {
 			saveNavigation:{
 				name: '',
 				url: '',
-				desc: '',
+				color: '#409eff',
+				icon_url: '',
 				group: '',
 				group_name: '',
 			},
