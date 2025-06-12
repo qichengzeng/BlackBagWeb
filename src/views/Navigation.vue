@@ -11,6 +11,11 @@
 						<template #prefix>
 							<el-icon class="el-input__icon"><search /></el-icon>
 						</template>
+						<template #prepend>
+							<el-select v-model="search.id" style="width: 150px; color: black;" @change="changePlaceholder" clearable multiple collapse-tags collapse-tags-tooltip placeholder="请选择分组">
+								<el-option v-for='group_obj in group_list' :label="group_obj.name" :value=group_obj.id />
+							</el-select>
+						</template>
 						<template #append>
 							<el-button @click='getGroups'>搜索</el-button>
 						</template>
@@ -127,6 +132,8 @@ export default {
 			},
 			search:{
 				key: '',
+				id: [],
+				ids: '',
 			},
 			group_list: [],
 			saveNavigation:{
@@ -178,6 +185,7 @@ export default {
 			
 		},
 		async getGroups(){
+			this.search.ids = this.search.id.join(',')
 			const response = await this.$api.getGroups(this.search)
 			if (response.status === 200){
 				this.group_list = response.data.results
