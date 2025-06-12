@@ -248,7 +248,7 @@
 					<el-tab-pane lazy='true'  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Params" name='params' >
 						<Params :tableData='one_step_obj.api_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Params>
 					</el-tab-pane>
-					<el-tab-pane  lazy='true' label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+					<el-tab-pane  label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 							<el-select v-model="one_step_obj.api_json_type" style='width: 200px;'>
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
@@ -256,7 +256,7 @@
 						</el-form-item>
 						<Json :tableData='one_step_obj.api_json' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
 					</el-tab-pane>
-					<el-tab-pane  lazy='true' label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+					<el-tab-pane  label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 							<el-select v-model="one_step_obj.api_data_type" style='width: 200px;'>
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
@@ -264,7 +264,7 @@
 						</el-form-item>
 						<Json :tableData='one_step_obj.api_data' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
 					</el-tab-pane>
-					<el-tab-pane  lazy='true' label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
+					<el-tab-pane  label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
 						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 							<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
 							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
@@ -766,6 +766,7 @@ export default{
 			this.getStep(this.$route.query.id, row.id)
 		},
 		editStep({row, column}){
+			this.loading = false
 			this.editStepDetailVisible = true
 			this.getStep(this.$route.query.id, row.id)
 		},
