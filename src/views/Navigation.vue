@@ -32,9 +32,12 @@
 		</div>
 		<div class='project_context'>
 			<el-dialog v-model="addGroupDialogVisible" :title="group_title" width="500px" >
-			    <el-form :model="addGroupForm" label-position='left'>
-			      <el-form-item label="分组名称:" label-width="80px">
+			    <el-form :model="addGroupForm" label-position='top'>
+			      <el-form-item label="分组名称" label-width="80px">
 			        <el-input v-model="addGroupForm.name" autocomplete="off" placeholder="请输入分组名称"/>
+				  </el-form-item>
+				  <el-form-item label="排序值" label-width="80px">
+					<el-input-number v-model="addGroupForm.sort" :precision="0" :step="1" style="width: 100%;" />
 				  </el-form-item>
 			    </el-form>
 			    <template #footer>
@@ -143,6 +146,7 @@ export default {
 			addNavigationDialogVisible: false,
 			addGroupForm: {
 				name: '',
+				sort: 0,
 			},
 			search:{
 				key: '',
