@@ -99,8 +99,22 @@
 							></el-avatar>
 						</el-card>
 						<el-dropdown @command="handleCommandN">
-							<el-link v-if='navigation_obj.name.length > 4' :underline="false" @click='jumpLink(navigation_obj.url)' type="primary" style="text-align: center; max-width: ;: 80px;">{{ navigation_obj.name.slice(0, 5) + '...'}}</el-link>
-							<el-link v-else :underline="false" @click='jumpLink(navigation_obj.url)' type="primary" style="text-align: center; width: 80px;">{{ navigation_obj.name }}</el-link>
+							<el-link 
+							  :underline="false" 
+							  @click='jumpLink(navigation_obj.url)' 
+							  type="primary" 
+							  style="
+							    text-align: center; 
+							    width: 80px; 
+							    display: inline-block; 
+							    white-space: normal; 
+							    word-wrap: break-word;
+							    vertical-align: top;
+							    line-height: 1.2;
+							  "
+							>
+							  {{ navigation_obj.name }}
+							</el-link>
 						    <template #dropdown>
 						      <el-dropdown-menu>
 						        <el-dropdown-item :command="{type: 0, navigation_obj: navigation_obj}">编辑</el-dropdown-item>

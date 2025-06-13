@@ -585,6 +585,7 @@ export default{
 			this.change_step_index({old_step_id: oldRow.id, new_step_id: newRow.id, case_id: this.$route.query.id})
 		},
 		addStep(){
+			this.loading = false
 			this.editStepDetailVisible = true
 			this.one_step_obj = {...this.one_step_obj_tmp}
 		},
@@ -643,7 +644,7 @@ export default{
 			const case_id = data.case_info[0].id
 			this.getStep(case_id, data.id, false, true)
 			this.chooseComStepVisible = false
-			this.single_step_tab = 'step_params_info'
+			// this.single_step_tab = 'step_params_info'
 		},
 		actionChange(){
 			if (this.one_step_obj.type === this.StepType.Request){
