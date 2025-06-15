@@ -2,15 +2,27 @@
 	<el-dialog v-model="editDialogVisible" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
 	    <el-form :model="HeaderSave" label-width="100px">
 			<el-row :gutter="20">
-				<el-col :span="12">
+				<el-col :span="10">
 					<el-form-item label="请求头名称:">
 						<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
-				<el-col :span="12">
+				<el-col :span="9">
 					<el-form-item label="所属服务:">
 						<el-select v-model="HeaderSave.service" clearable>
 							<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span="5">
+					<el-form-item label="是否批跑:">
+						<el-select v-model="HeaderSave.is_all_run" clearable v-if='isAdd'>
+							<el-option label='是' :value="true" />
+							<el-option label='否' :value="false" />
+						</el-select>
+						<el-select v-model="HeaderSave.is_all_run" clearable v-if='!isAdd' disabled>
+							<el-option label='是' :value="true" />
+							<el-option label='否' :value="false" />
 						</el-select>
 					</el-form-item>
 				</el-col>
@@ -27,12 +39,12 @@
 	<el-dialog v-model="editDialogVisibleCookie" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
 	    <el-form :model="HeaderSave" label-width="100px">
 			<el-row :gutter="20">
-				<el-col :span="8">
+				<el-col :span="7">
 					<el-form-item label="Cookie名称:">
 						<el-input v-model="CookieSave.name" autocomplete="off" placeholder="请输入" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
-				<el-col :span="8">
+				<el-col :span="6">
 					<el-form-item label="Cookie类型:">
 						<el-select v-model="CookieSave.type" clearable>
 							<el-option label='Cookie' :value="1" />
@@ -41,10 +53,22 @@
 						</el-select>
 					</el-form-item>
 				</el-col>
-				<el-col :span="8">
+				<el-col :span="6">
 					<el-form-item label="所属平台:">
 						<el-select v-model="CookieSave.plant" clearable>
 							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span="5">
+					<el-form-item label="是否批跑:">
+						<el-select v-model="CookieSave.is_all_run" clearable v-if='isAdd'>
+							<el-option label='是' :value="true" />
+							<el-option label='否' :value="false" />
+						</el-select>
+						<el-select v-model="CookieSave.is_all_run" clearable v-if='!isAdd' disabled>
+							<el-option label='是' :value="true" />
+							<el-option label='否' :value="false" />
 						</el-select>
 					</el-form-item>
 				</el-col>
@@ -75,6 +99,7 @@
 		    <el-table :data="header_list.results" class='table'>
 		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  	<el-table-column label="请求头名称" prop="name" min-width="100" align="center"/>
+			<el-table-column label="是否批跑" prop="is_all_run_tag" min-width="100" align="center"/>
 		  	<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
 		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
@@ -126,6 +151,7 @@
 	  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 	  		  	<el-table-column label="Cookie名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="Cookie类型" prop="type_name" min-width="100" align="center"/>
+				<el-table-column label="是否批跑" prop="is_all_run_tag" min-width="100" align="center"/>
 				<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
 	  		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 	  		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
@@ -139,7 +165,7 @@
 	  		  		  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCookie(scope.row)">编辑</el-button
 	  		  		  >
 	  		  		  <el-button v-if="permission.has_delete_permission"
-	  		  			@click="deleteHeader(scope.row.id)"
+	  		  			@click="deleteCookie(scope.row.id)"
 	  		  			size="small"
 	  		  			type="danger"
 	  		  		  :icon="Delete"
@@ -211,6 +237,7 @@ export default{
 			HeaderSave:{
 				project: '',
 				name: '',
+				is_all_run: false,
 				service: '',
 				value: [],
 			},
@@ -218,6 +245,7 @@ export default{
 				project: '',
 				name: '',
 				plant: '',
+				is_all_run: false,
 				value: [],
 				type: 1
 			},

@@ -10,6 +10,16 @@
 					<el-option  label='否' :value='false' />
 				</el-select>
 			</el-form-item>
+			<!-- <el-form-item label="Headers" label-width="100">
+				<el-select v-model="caseRunForm.header_id" placeholder="请选择Headers" clearable>
+					<el-option v-for='obj in header_list.results' :label='obj.name' :value='obj.id'/>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="Cookies" label-width="100">
+				<el-select v-model="caseRunForm.cooke_id" placeholder="请选择Cookies" clearable>
+					<el-option v-for='obj in cookie_list.results' :label='obj.name' :value='obj.id'/>
+				</el-select>
+			</el-form-item> -->
 	    </el-form>
 	    <template #footer>
 			<span class="dialog-footer">
@@ -418,6 +428,8 @@ export default{
 	},
 	data() {
 		return {
+			// header_list:[],
+			// cookie_list: [],
 			name: '',
 			//用例信息
 			case_info: {},
@@ -429,6 +441,8 @@ export default{
 				is_async: false,
 				web_executor_id: '',
 				app_executor_id: '',
+				// header_id: '',
+				// cooke_id: ''
 			},
 			loading: false,
 			runTimesVisible: false,
@@ -547,7 +561,7 @@ export default{
 		StepParams,
 	},
 	computed:{
-		...mapState(['projectInfo', 'env_id']),
+		...mapState(['projectInfo', 'env_id', 'user_id']),
 		isWebUI() {
 		  return this.case_info.type?.includes?.('WEB_UI') || false;
 		},
@@ -1032,6 +1046,18 @@ export default{
 				this.app_executor_list = [...response.data.results]
 			}
 		},
+		async getHeaders(){
+			const response = await this.$api.getHeaders({project: this.projectInfo.id, create_by: this.user_id})
+			if (response.status === 200){
+				this.header_list = {...response.data}
+			}
+		},
+		async getCookies(){
+			const response = await this.$api.getCookies({project: this.projectInfo.id, create_by: this.user_id})
+			if (response.status === 200){
+				this.cookie_list = {...response.data}
+			}
+		},
 	},
 	created(){
 		this.one_step_obj_tmp = {...this.one_step_obj}
@@ -1043,6 +1069,8 @@ export default{
 		this.getPars()
 		this.getWebExecutors()
 		this.getAppExecutors()
+		// this.getHeaders()
+		// this.getCookies()
 	},
 }
 
