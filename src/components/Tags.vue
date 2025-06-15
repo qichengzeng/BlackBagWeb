@@ -15,6 +15,25 @@
 	      </div>
 	    </template>
 	</el-dialog>
+	<el-dialog v-model="colorSettingVisible" title="美化设置" width="450" append-to-body='append_to_body' :show-close='show_close'>
+	    <el-form :model="userSave" label-position='left' label-width="140px" inline>
+			<el-form-item label="左侧菜单背景颜色:">
+				<el-color-picker v-model="userSave.menu_background_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="左侧菜单文字颜色:">
+				<el-color-picker v-model="userSave.menu_text_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="左侧菜单高亮颜色:">
+				<el-color-picker v-model="userSave.active_text_color" show-alpha />
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="colorSettingVisible = false">取消</el-button>
+	        <el-button @click="color_setting">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
 	<div class='header'>
 		<div style="float: left;">
 			<el-scrollbar style="width: 1000px;">
@@ -36,6 +55,7 @@
 					<el-dropdown-menu>
 					  <el-dropdown-item command="0">全屏显示</el-dropdown-item>
 					  <el-dropdown-item divided command="5">导航跳转</el-dropdown-item>
+					  <el-dropdown-item divided command="6">美化设置</el-dropdown-item>
 					  <el-dropdown-item divided command="4">帮助文档</el-dropdown-item>
 					  <el-dropdown-item command="1" divided>选择项目</el-dropdown-item>
 					  <el-dropdown-item command="3" divided>修改密码</el-dropdown-item>
@@ -63,12 +83,16 @@ export default {
 	data() {
 		return {
 			env_list: [],
+			colorSettingVisible: false,
 			value: '',
 			modifyPwdVisible: false,
 			userSave: {
 				id: '',
 				password: '',
-				password_confirm: ''
+				password_confirm: '',
+				menu_background_color: '',
+				menu_text_color: '',
+				active_text_color: '',
 			}
 		}
 	},
@@ -95,6 +119,22 @@ export default {
 			if(response.status === 200){
 				ElMessage({message: '修改成功', type: 'success'})
 				this.modifyPwdVisible = false
+				
+			}
+		},
+		async color_setting(){
+			this.userSave.id = this.user_id
+			const response = await this.$api.color_setting(this.userSave)
+			if(response.status === 200){
+				ElMessage({message: '修改成功', type: 'success'})
+				this.colorSettingVisible = false
+				
+			}
+		},
+		async get_color_setting(){
+			const response = await this.$api.get_color_setting({id: this.user_id})
+			if(response.status === 200){
+				this.userSave = {...response.data.result}
 				
 			}
 		},
@@ -159,6 +199,9 @@ export default {
 				window.open('https://gitee.com/zengqicheng/black-bag-test/wikis/pages', '_blank');
 			}else if(command === '5'){
 				this.$router.push({name: 'navigation'})
+			}else if(command === '6'){
+				this.colorSettingVisible = true
+				this.get_color_setting()
 			}
 		}
 	},

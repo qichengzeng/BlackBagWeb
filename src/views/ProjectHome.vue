@@ -2,7 +2,7 @@
 	<div class="all">
 		<el-container direction="horizontal">
 			<el-aside width="200px">
-				<Menu></Menu>
+				<Menu :userSave='userSave'></Menu>
 			</el-aside>
 			<el-container direction="vertical" class='right'>
 				<el-header height="50px" style="padding: 0; z-index: 1000; white-space: nowrap;">
@@ -20,10 +20,32 @@
 <script>
 import Menu from '../components/Menu.vue'
 import Tags from '../components/Tags.vue'
+import {mapState, mapActions, mapMutations} from 'vuex'
 export default {
+	data() {
+		return {
+			userSave: {}
+		}
+	},
 	components:{
 		Menu,
 		Tags,
+	},
+	computed: {
+		...mapState(['user_id', 'pathPermission'])
+	},
+	methods: {
+		  ...mapMutations(['addTags', 'setPathPermission']),
+		  async get_color_setting(){
+		  	const response = await this.$api.get_color_setting({id: this.user_id})
+		  	if(response.status === 200){
+		  		this.userSave = {...response.data.result}
+		  		
+		  	}
+		  },
+	},
+	created() {
+		  this.get_color_setting()
 	}
 }
 </script>

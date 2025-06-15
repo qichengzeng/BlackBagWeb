@@ -482,6 +482,12 @@ export default {
 	modify_pwd(params){
 		return http_request.post(`/user/modify_pwd/`, params)
 	},
+	color_setting(params){
+		return http_request.post(`/user/color_setting/`, params)
+	},
+	get_color_setting(params){
+		return http_request.post(`/user/get_color_setting/`, params)
+	},
 	createUser(params){
 		return http_request.post('/user/users/', params)
 	},

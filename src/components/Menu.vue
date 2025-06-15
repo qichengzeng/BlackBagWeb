@@ -1,11 +1,15 @@
 <template>
+	<!-- <el-radio-group v-model="isCollapse" style="margin-bottom: 20px">
+	    <el-radio-button :value="false">expand</el-radio-button>
+	    <el-radio-button :value="true">collapse</el-radio-button>
+	  </el-radio-group> -->
     <el-menu
 		  :default-active="$route.path"
-		  background-color="white"
-		  style="height: 100vh; position: fixed; overflow-y: auto; width: 200px;"
-		  active-text-color="#409eff"
+		  :background-color='userSave.menu_background_color'
+		  style="height: 100vh; position: fixed; overflow-y: auto; width:200px;"
+		  :active-text-color="userSave.active_text_color"
 		  class="menu"
-		  text-color="black"
+		  :text-color="userSave.menu_text_color"
 		  router
 		  @open="handleOpen"
 		  @close="handleClose"
@@ -39,7 +43,13 @@ export default {
   data() {
   	return {
 		menus: '',
+		isCollapse: true,
   	}
+  },
+  props: {
+  	'userSave': {
+  		type: Object
+  	},
   },
   computed: {
   	...mapState(['role_id', 'pathPermission'])
@@ -57,7 +67,7 @@ export default {
 		  if (response.status === 200){
 			  this.menus = {...response.data.result.role_permissions}
 		  }
-	  }
+	  },
   },
   created() {
 	  this.getRole()
