@@ -221,7 +221,7 @@
 						<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData'></SeleniumFunc>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeScript || one_step_obj.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
-						<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px"></BodyEdit>
+						<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL' label="SQL" name='sql' >
 						<el-form inline='true'>

@@ -12,7 +12,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-dialog v-model="editDrawerVisible" :title="title" :show-close='false' width='800' style="height: 860px">
+	  <el-drawer v-model="editDrawerVisible"  direction="rtl" :title="title" size="calc(100vw - 200px)" :show-close='false' destroy-on-close>
 		  <el-form :model="PythonSave" label-position='top' label-width="70px">
 			  <el-form-item label="函数名称">
 			  	<el-input v-model="PythonSave.name" autocomplete="off" placeholder="请输入函数名称(函数名称请和函数体函数名保持一致)"/>
@@ -54,7 +54,7 @@
 			  </el-button>
 			</span>
 		  </template>
-	  </el-dialog>
+	  </el-drawer>
 	  <el-table :data="page_list.results" class='table'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="函数名称" prop="name" width="150" align="center"/>

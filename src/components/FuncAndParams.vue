@@ -99,6 +99,7 @@
 							</vxe-column>
 						</vxe-table>
 					</el-tab-pane>
+					<el-tab-pane key="runTimes" label="runTimes" name="runTimes" lazy='true'></el-tab-pane>
 					<el-tab-pane key="apiUrl" label="apiUrl" name="apiUrl" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request" >
 					</el-tab-pane>
 					<el-tab-pane key="apiMethod" label="apiMethod" name="apiMethod" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
@@ -476,6 +477,11 @@ export default{
 		handlerStepParams(){
 			if (this.step_response_tab === 'apiStatusCode'){
 				const value =  '${' + `stepResponse.${this.step_id}.apiStatusCode}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'runTimes'){
+				const value =  '${' + `stepResponse.${this.step_id}.runTimes}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false

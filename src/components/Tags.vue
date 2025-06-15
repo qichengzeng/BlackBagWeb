@@ -35,8 +35,8 @@
 				  <template #dropdown>
 					<el-dropdown-menu>
 					  <el-dropdown-item command="0">全屏显示</el-dropdown-item>
-					  <el-dropdown-item divided command="4">帮助文档
-					  </el-dropdown-item>
+					  <el-dropdown-item divided command="5">导航跳转</el-dropdown-item>
+					  <el-dropdown-item divided command="4">帮助文档</el-dropdown-item>
 					  <el-dropdown-item command="1" divided>选择项目</el-dropdown-item>
 					  <el-dropdown-item command="3" divided>修改密码</el-dropdown-item>
 					  <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
@@ -157,6 +157,8 @@ export default {
 				this.modifyPwdVisible = true
 			}else if(command ==='4'){
 				window.open('https://gitee.com/zengqicheng/black-bag-test/wikis/pages', '_blank');
+			}else if(command === '5'){
+				this.$router.push({name: 'navigation'})
 			}
 		}
 	},

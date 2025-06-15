@@ -16,31 +16,12 @@
 				<Printer />
 			</el-icon>
 		</el-tooltip>
-		<el-tooltip content="设置用例变量">
-			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="set_case_params">
-				<Printer />
-			</el-icon>
-		</el-tooltip>
 		<el-tooltip content="追加用例日志">
 			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="pushLog">
 				<Printer />
 			</el-icon>
 		</el-tooltip>
-		<el-tooltip content="获取用例环境变量">
-			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="get_env_params">
-				<Printer />
-			</el-icon>
-		</el-tooltip>
-		<el-tooltip content="获取用例变量">
-			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="get_case_params">
-				<Printer />
-			</el-icon>
-		</el-tooltip>
-		<el-tooltip content="获取步骤变量">
-			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="get_step_params">
-				<Printer />
-			</el-icon>
-		</el-tooltip>
+		<ScriptAndParams :value='script_text' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue($event)"></ScriptAndParams>
 	</div>
 	<div>
 		<v-ace-editor :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' theme='chrome' :style="{height: height}"/>
@@ -59,6 +40,7 @@ import 'ace-builds/src-noconflict/theme-chrome';
 import 'ace-builds/src-noconflict/theme-monokai';
 import 'ace-builds/src-noconflict/ext-language_tools';
 import { VxeUI } from 'vxe-pc-ui';
+import ScriptAndParams from './ScriptAndParams.vue';
 import ace from 'ace-builds';
 import { View, Switch, Plus, Printer, CopyDocument, Top, Bottom, Connection, Menu, UploadFilled, Setting, Loading} from '@element-plus/icons-vue'
 ace.config.set('basePath', 'https://cdn.jsdelivr.net./npm/ace-builds@' + require('ace-builds').version + '/src-noconflict/');
@@ -80,14 +62,23 @@ export default{
 		}
 	},
 	components: {
-		VAceEditor
+		VAceEditor,
+		ScriptAndParams
 	}, 
 	data() {
 	 	return {
-			isCanJson: true
+			isCanJson: true,
+			script_text: '',
 		}
 	},
 	methods: {
+		handleUpdateValue(newValue) {
+			if(this.is_function){
+				this.dataEdit = this.dataEdit + '\n' + '\t'  + newValue; // 更新父组件的数据
+			}else{
+				this.dataEdit = this.dataEdit + '\n' + newValue
+			}
+		},
 		get_step_params(){
 			if(this.is_function){
 				this.dataEdit = this.dataEdit + '\n' + '\t' + 'params_name = case_params.stepResponse[0].apiResponseBody'
@@ -192,6 +183,25 @@ export default{
 		},
 		is_function: {
 			default: true
+		},
+		'func_list':{
+			type: Array,
+			default: []
+		},
+		'bind_env_params':{
+			type: Array,
+			default: []
+		},
+		'case_params_data':{
+			type: Array,
+			default: []
+		},
+		'steps':{
+			type: Array,
+			default: []
+		},
+		'step_index':{
+			type: Number
 		}
 	},
 	created() {
