@@ -21,7 +21,7 @@
 				<el-icon><Menu /></el-icon>
 				<template #dropdown>
 				  <el-dropdown-menu>
-					<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'func_generate'}" v-if='depth===0'>参数构造器</el-dropdown-item>
 					<el-dropdown-item :command="{type: 'bind_enum'}">枚举值引用</el-dropdown-item>
 					<el-dropdown-item :command="{type: 'bind_env_params'}">环境变量引用</el-dropdown-item>
 					<el-dropdown-item :command="{type: 'bind_step_params'}" v-if='!is_case_params'>步骤变量引用</el-dropdown-item>
@@ -75,7 +75,7 @@
 			</vxe-column>
 		</vxe-table>
 	</el-dialog>
-	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1300"   style="height: 600px;" destroy-on-close draggable>
+	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1300"   style="height: 600px;" destroy-on-close draggable :z-index="99999999999">
 		<el-tabs tab-position="left"  style='height:500px' v-model="step_active_tab"  @tab-change='toStepParams'>
 			<el-tab-pane v-for="step, index in slice_steps" :key="index" :name="index" lazy='true'>
 				<template #label>
@@ -180,7 +180,7 @@
 			</el-tab-pane>
 		</el-tabs>
 	</el-dialog>
-	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' draggable>
+	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' draggable >
 		<el-row style='background-color: white;'>
 		   <el-col :span="10">
 			   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">
@@ -201,10 +201,11 @@
 			   	</el-table-column>
 			   	<el-table-column label="参数值" prop="exp" align="center" min-width="200px">
 			   		<template #default="scope">
-						<el-input v-if="scope.row.type ==='Str' || scope.row.type=== 'Dict'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
+						<FuncAndParams  v-if="depth < maxDepth" :depth="depth + 1" :zIndex='zIndex + 1' :value='scope.row.value' :row='row' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"/>
+						<!-- <el-input v-if="scope.row.type ==='Str' || scope.row.type=== 'Dict'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
 						<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
 						<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
-						<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
+						<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/> -->
 			   		</template>
 			   	</el-table-column>
 			   </el-table>
@@ -260,8 +261,10 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {Menu, InfoFilled} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import BodyEdit from './BodyEdit.vue'
+import FuncAndParams from './FuncAndParams.vue'
 
 export default{
+	name: 'FuncAndParams',
 	computed:{
 		...mapState(['projectInfo']),
 	},
@@ -298,6 +301,14 @@ export default{
 		'steps':{
 			type: Array,
 			default: [],
+		},
+		'depth':{
+			type: Number,
+			default: 0
+		},
+		'zIndex':{
+			type: Number,
+			default: 2000
 		}
 	},
 	setup() {
@@ -308,13 +319,14 @@ export default{
 	},
 	data() {
 		return {
+			maxDepth: 3,
 			step_active_tab: '',
 			step_id: '',
 			step_response_tab: '',
 			one_step_obj: {},
 			localValue: this.value,
 			slice_steps: [],
-			activeNames: '1',
+			activeNames: [],
 			bind_active_name: 'env_bind',
 			bind_case_params: [],
 			StepParamsVisible: false,
@@ -365,6 +377,9 @@ export default{
 	    }
 	},
 	methods: {
+		handleUpdateValue(row, newValue) {
+		      row.value = newValue; // 更新父组件的数据
+		},
 		handleFocus() {
 			this.localValue = this.value
 		},
@@ -378,11 +393,11 @@ export default{
 		   if(command.type === 'func_generate'){
 			   this.funcVisible = true	
 		   }else if(command.type === 'bind_env_params'){
-			   this.bindParamsVisible = true	
+			   this.bindParamsVisible = true
 		   }else if(command.type === 'bind_enum'){
 			   this.bindEnumVisible = true
 		   }else{
-			   this.StepParamsVisible = true	
+			   this.StepParamsVisible = true
 		   }
 		 },
 		updateEditRow(key, value) {
