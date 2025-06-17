@@ -5,11 +5,11 @@
 	  </el-radio-group> -->
     <el-menu
 		  :default-active="$route.path"
-		  :background-color='userSave.menu_background_color'
+		  :background-color='userColor.menu_background_color'
 		  style="height: 100vh; position: fixed; overflow-y: auto; width:200px;"
-		  :active-text-color="userSave.active_text_color"
+		  :active-text-color="userColor.active_text_color"
 		  class="menu"
-		  :text-color="userSave.menu_text_color"
+		  :text-color="userColor.menu_text_color"
 		  router
 		  @open="handleOpen"
 		  @close="handleClose"
@@ -47,7 +47,7 @@ export default {
   	}
   },
   props: {
-  	'userSave': {
+  	'userColor': {
   		type: Object
   	},
   },

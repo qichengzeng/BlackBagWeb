@@ -1,15 +1,15 @@
 <template>
-	<div class="all">
+	<div class="all" :style="{backgroundColor: userColor.body_background_color}">
 		<el-container direction="horizontal">
 			<el-aside width="200px">
-				<Menu :userSave='userSave'></Menu>
+				<Menu :userColor='userColor'></Menu>
 			</el-aside>
 			<el-container direction="vertical" class='right'>
 				<el-header height="50px" style="padding: 0; z-index: 1000; white-space: nowrap;">
-					<Tags></Tags>
+					<Tags :userColor='userColor'></Tags>
 				</el-header>
-				<el-main class='body'>
-					<router-view :key="$route.path"></router-view>
+				<el-main class='body' :style="{backgroundColor: userColor.body_background_color}">
+					<router-view :key="$route.path" :style="{backgroundColor: userColor.body_background_color}"></router-view>
 				</el-main>
 			</el-container>
 		</el-container>
@@ -24,7 +24,7 @@ import {mapState, mapActions, mapMutations} from 'vuex'
 export default {
 	data() {
 		return {
-			userSave: {}
+			userColor: {}
 		}
 	},
 	components:{
@@ -39,7 +39,7 @@ export default {
 		  async get_color_setting(){
 		  	const response = await this.$api.get_color_setting({id: this.user_id})
 		  	if(response.status === 200){
-		  		this.userSave = {...response.data.result}
+		  		this.userColor = {...response.data.result}
 		  		
 		  	}
 		  },

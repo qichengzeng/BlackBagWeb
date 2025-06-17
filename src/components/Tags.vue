@@ -26,6 +26,12 @@
 			<el-form-item label="左侧菜单高亮颜色:">
 				<el-color-picker v-model="userSave.active_text_color" show-alpha />
 			</el-form-item>
+			<el-form-item label="顶部背景颜色:">
+				<el-color-picker v-model="userSave.tag_background_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="主背景颜色:">
+				<el-color-picker v-model="userSave.body_background_color" show-alpha />
+			</el-form-item>
 	    </el-form>
 	    <template #footer>
 	      <div class="dialog-footer">
@@ -34,7 +40,7 @@
 	      </div>
 	    </template>
 	</el-dialog>
-	<div class='header'>
+	<div class='header' :style="{backgroundColor: userColor.tag_background_color}">
 		<div style="float: left;">
 			<el-scrollbar style="width: 1000px;">
 				<span v-for="tag in tags" class='titleTag'>
@@ -93,8 +99,15 @@ export default {
 				menu_background_color: '',
 				menu_text_color: '',
 				active_text_color: '',
+				tag_background_color: '',
+				body_background_color: ''
 			}
 		}
+	},
+	props: {
+		'userColor': {
+			type: Object
+		},
 	},
 	created(){
 		this.getEnvs()
@@ -128,6 +141,7 @@ export default {
 			if(response.status === 200){
 				ElMessage({message: '修改成功', type: 'success'})
 				this.colorSettingVisible = false
+				window.location.reload()
 				
 			}
 		},

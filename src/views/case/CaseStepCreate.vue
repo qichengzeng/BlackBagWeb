@@ -259,27 +259,42 @@
 						<Params :tableData='one_step_obj.api_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Params>
 					</el-tab-pane>
 					<el-tab-pane  label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
-							<el-select v-model="one_step_obj.api_json_type" style='width: 200px;'>
-							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
-							</el-select>
-						</el-form-item>
+						<el-form inline='true'>
+							<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+								<el-select v-model="one_step_obj.api_json_type" style='width: 200px;'>
+								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+								</el-select>
+							</el-form-item>
+							<el-form-item label="JSON请求体:" style="margin-left: 15px;">
+								<FuncAndParams :value='one_step_obj.json_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateJson(one_step_obj, $event)"></FuncAndParams>
+							</el-form-item>
+						</el-form>
 						<Json :tableData='one_step_obj.api_json' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
 					</el-tab-pane>
 					<el-tab-pane  label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
-							<el-select v-model="one_step_obj.api_data_type" style='width: 200px;'>
-							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
-							</el-select>
-						</el-form-item>
+						<el-form inline='true'>
+							<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+								<el-select v-model="one_step_obj.api_data_type" style='width: 200px;'>
+								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+								</el-select>
+							</el-form-item>
+							<el-form-item label="Data请求体:" style="margin-left: 15px;">
+								<FuncAndParams :value='one_step_obj.data_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateData(one_step_obj, $event)"></FuncAndParams>
+							</el-form-item>
+						</el-form>
 						<Json :tableData='one_step_obj.api_data' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
 					</el-tab-pane>
 					<el-tab-pane  label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
-						<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
-							<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
-							   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
-							</el-select>
-						</el-form-item>
+						<el-form inline='true'>
+							<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+								<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
+								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+								</el-select>
+							</el-form-item>
+							<el-form-item label="Response请求体:" style="margin-left: 15px;">
+								<FuncAndParams :value='one_step_obj.response_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateResponse(one_step_obj, $event)"></FuncAndParams>
+							</el-form-item>
+						</el-form>
 						<Response :tableData='one_step_obj.api_response'  :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
 					</el-tab-pane>
 				</el-tabs>
@@ -499,6 +514,9 @@ export default{
 				api_method: '', //api请求方法
 				api_uri: '',//api请求网址
 				api_headers: [], //api 请求头
+				response_body_deal: '',
+				data_body_deal: '', 
+				json_body_deal: '',
 				api_json: [], //api 请求体
 				api_json_tree: [],
 				api_json_type: 'object',
@@ -572,6 +590,15 @@ export default{
 	methods: {
 		handleUpdateDesc(one_step_obj, newValue) {
 		      one_step_obj.desc = newValue; // 更新父组件的数据
+		},
+		handleUpdateJson(one_step_obj, newValue) {
+		      one_step_obj.json_body_deal = newValue; // 更新父组件的数据
+		},
+		handleUpdateData(one_step_obj, newValue) {
+		      one_step_obj.data_body_deal = newValue; // 更新父组件的数据
+		},
+		handleUpdateResponse(one_step_obj, newValue) {
+		      one_step_obj.response_body_deal = newValue; // 更新父组件的数据
 		},
 		resultChange(){
 			this.getCaseLogs()
@@ -820,8 +847,6 @@ export default{
 			this.one_step_obj.api_json_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_json))
 			this.one_step_obj.api_data_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_data))
 			this.one_step_obj.api_response_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_response))
-			console.log(this.one_step_obj.api_json, 'json')
-			console.log(this.one_step_obj.api_json_tree, 'json_tre')
 			for (let index = this.one_step_obj.api_json.length - 1; index >= 0; index--) {
 			  delete this.one_step_obj.api_json[index].children
 			  delete this.one_step_obj.api_json[index]._X_ROW_CHILD
@@ -832,9 +857,9 @@ export default{
 			}
 			this.delExtraInfo(this.one_step_obj.api_json_tree)
 			for (let index = this.one_step_obj.api_data.length - 1; index >= 0; index--) {
-			  delete one_step_obj.api_data[index].children
-			  delete one_step_obj.api_data[index]._X_ROW_CHILD
-			  delete one_step_obj.api_data[index]._X_ROW_KEY
+			  delete this.one_step_obj.api_data[index].children
+			  delete this.one_step_obj.api_data[index]._X_ROW_CHILD
+			  delete this.one_step_obj.api_data[index]._X_ROW_KEY
 			  if(this.one_step_obj.api_data_tree[index].parentId !== null){
 				  this.one_step_obj.api_data_tree.splice(index, 1)
 			  }

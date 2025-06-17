@@ -30,7 +30,7 @@
 			  </el-dropdown>
 	   </template>
 	</el-input>
-	<el-dialog v-model="bindParamsVisible" title="环境变量引用" width="920" style="height: 600px;">
+	<el-dialog v-model="bindParamsVisible" title="环境变量引用" width="920" style="height: 600px;" draggable>
 		<el-tabs v-model='bind_active_name' type='card'>
 			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
 				<vxe-table header-align="center" :data="bind_env_params" height="450">
@@ -58,7 +58,7 @@
 			</el-tab-pane>
 		</el-tabs>
 	</el-dialog>
-	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" >
+	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" draggable>
 		<el-select style="width: 100%; margin-bottom: 20px;" placeholder="请选择枚举值" @change='enumChange' v-model="enum_name" filterable>
 			<template  v-for="enum_obj in enum_list.results">
 				<el-option :label="enum_obj.name" :value='enum_obj.value' :vale-key='enum_obj.value'></el-option>
@@ -75,7 +75,7 @@
 			</vxe-column>
 		</vxe-table>
 	</el-dialog>
-	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1300"   style="height: 600px;" destroy-on-close>
+	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1300"   style="height: 600px;" destroy-on-close draggable>
 		<el-tabs tab-position="left"  style='height:500px' v-model="step_active_tab"  @tab-change='toStepParams'>
 			<el-tab-pane v-for="step, index in slice_steps" :key="index" :name="index" lazy='true'>
 				<template #label>
@@ -180,7 +180,7 @@
 			</el-tab-pane>
 		</el-tabs>
 	</el-dialog>
-	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' >
+	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' draggable>
 		<el-row style='background-color: white;'>
 		   <el-col :span="10">
 			   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">
