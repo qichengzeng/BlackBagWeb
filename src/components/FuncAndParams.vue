@@ -30,7 +30,7 @@
 			  </el-dropdown>
 	   </template>
 	</el-input>
-	<el-dialog v-model="bindParamsVisible" title="环境变量引用" width="920" style="height: 600px;" draggable>
+	<el-dialog v-model="bindParamsVisible" title="环境变量引用" width="920" style="height: 600px;" draggable :append-to-body='true'>
 		<el-tabs v-model='bind_active_name' type='card'>
 			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
 				<vxe-table header-align="center" :data="bind_env_params" height="450">
@@ -58,7 +58,7 @@
 			</el-tab-pane>
 		</el-tabs>
 	</el-dialog>
-	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" draggable>
+	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" draggable :append-to-body='true'>
 		<el-select style="width: 100%; margin-bottom: 20px;" placeholder="请选择枚举值" @change='enumChange' v-model="enum_name" filterable>
 			<template  v-for="enum_obj in enum_list.results">
 				<el-option :label="enum_obj.name" :value='enum_obj.value' :vale-key='enum_obj.value'></el-option>
@@ -75,7 +75,7 @@
 			</vxe-column>
 		</vxe-table>
 	</el-dialog>
-	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1300"   style="height: 600px;" destroy-on-close draggable :z-index="99999999999">
+	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1300"   style="height: 600px;" destroy-on-close draggable :append-to-body='true'>
 		<el-tabs tab-position="left"  style='height:500px' v-model="step_active_tab"  @tab-change='toStepParams'>
 			<el-tab-pane v-for="step, index in slice_steps" :key="index" :name="index" lazy='true'>
 				<template #label>
@@ -644,21 +644,21 @@ export default{
 			if (this.func_values.length !==0){
 				const func_type = this.func_values[0]
 				const keyword = this.func_values[this.func_values.length - 1]
+				for (const key in this.func_params) {
+				   if (this.func_params[key].value === null){
+					   ElMessage({
+					     type: 'error',
+					     message: '请先填写函数入参值',
+					   })
+					   return
+					}
+				}
 				if (func_type === this.StepType.PlatformSystemFunction){
 					const response = await this.$api.singleRunFunction({name: keyword, params: this.func_params})
 					if (response.status === 200){
 						this.func_run_result = response.data.result.result.toString()
 					}
 				}else{
-					for (const key in this.func_params) {
-					   if (this.func_params[key].value === null){
-						   ElMessage({
-						     type: 'error',
-						     message: '请先填写函数入参值',
-						   })
-						   return
-						}
-					}
 					const python_func_data = {name: this.func_name, script: this.func_script, package: this.func_package, params: this.func_params}
 					const response = await this.$api.singleRunUserFunction({python_func_obj: python_func_data})
 					if (response.status === 200){

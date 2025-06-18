@@ -31,9 +31,9 @@
 		  		</el-select>
 		  	</template>
 		  </vxe-column>
-		  <vxe-column title="最大循环次数" field="max_loop_times" align="center" width="200px">
+		  <vxe-column title="最大循环次数" field="max_loop_times" align="center" width="350px">
 		  	<template #default="{ row, rowIndex }">
-		  		<el-input-number v-if='rowIndex ===0' v-model="row.max_loop_times" :step="1"  :precision="0" :min='1' style="width: 100%;"/>
+				<FuncAndParams v-if='rowIndex ===0' :value='row.max_loop_times' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
 		  	</template>
 		  </vxe-column>
 		  <vxe-column title="操作" width="110"  header-align="left">
@@ -125,6 +125,9 @@ export default {
     }
   },
   methods: {
+	handleUpdateValue(row, newValue) {
+	      row.max_loop_times = newValue; // 更新父组件的数据
+	},
 	handleUpdateActValue(row, newValue) {
 	      row.act_value = newValue; // 更新父组件的数据
 	},
