@@ -41,43 +41,36 @@
 	    </template>
 	</el-dialog>
 	<div class='header' :style="{backgroundColor: userColor.tag_background_color}">
-		<div style="float: left;">
-			<el-scrollbar style="width: 1000px;">
-				<span v-for="tag in tags" class='titleTag'>
-					<el-tag :key="tag.name" :effect="getTagEffect(tag)" closable size="large"   @click="toJump(tag)" @close='toClose(tag)'>{{ tag.name }}</el-tag>
-				</span>
-				<span class='titleTag'>
-					<el-tag v-if='tags.length >= 2' effect="light" size="large" @click="clearTag">关闭所有标签</el-tag>
-				</span>
-			</el-scrollbar>
+		<el-scrollbar style=" flex: 1">
+			<span v-for="tag in tags" class='titleTag'>
+				<el-tag :key="tag.name" :effect="getTagEffect(tag)" closable size="large"   @click="toJump(tag)" @close='toClose(tag)'>{{ tag.name }}</el-tag>
+			</span>
+			<span class='titleTag'>
+				<el-tag v-if='tags.length >= 2' effect="light" size="large" @click="clearTag">关闭所有标签</el-tag>
+			</span>
+		</el-scrollbar>
+		<el-dropdown @command="handleCommand" class='header_user' style=" margin-left: auto; margin-top: -40px; margin-right: 20px;">
+			  <span style="color: #409eff; display: inline-block; vertical-align: middle; font-size: 16px; line-height: 28px;">{{ user_name }}
+				  <el-icon size="16" style="position: relative; top: 3px;"><arrow-down /></el-icon>
+				  <!-- <el-avatar :size="32" icon="UserFilled" style="background-color: #409eff;"></el-avatar> -->
+			  </span>
+			  <template #dropdown>
+				<el-dropdown-menu>
+				  <el-dropdown-item command="0">全屏显示</el-dropdown-item>
+				  <el-dropdown-item divided command="5">导航跳转</el-dropdown-item>
+				  <el-dropdown-item divided command="6">美化设置</el-dropdown-item>
+				  <el-dropdown-item divided command="4">帮助文档</el-dropdown-item>
+				  <el-dropdown-item command="1" divided>选择项目</el-dropdown-item>
+				  <el-dropdown-item command="3" divided>修改密码</el-dropdown-item>
+				  <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
+				</el-dropdown-menu>
+			  </template>
+		</el-dropdown>
+		<div>
+			
 		</div>
-		<div style="float: right; overflow-x: hidden;">
-			<el-dropdown @command="handleCommand" class='header_user' >
-				  <span style="color: #409eff; display: inline-block; vertical-align: middle; font-size: 16px; line-height: 28px;">{{ user_name }}
-					  <el-icon size="16" style="position: relative; top: 3px;"><arrow-down /></el-icon>
-					  <!-- <el-avatar :size="32" icon="UserFilled" style="background-color: #409eff;"></el-avatar> -->
-				  </span>
-				  <template #dropdown>
-					<el-dropdown-menu>
-					  <el-dropdown-item command="0">全屏显示</el-dropdown-item>
-					  <el-dropdown-item divided command="5">导航跳转</el-dropdown-item>
-					  <el-dropdown-item divided command="6">美化设置</el-dropdown-item>
-					  <el-dropdown-item divided command="4">帮助文档</el-dropdown-item>
-					  <el-dropdown-item command="1" divided>选择项目</el-dropdown-item>
-					  <el-dropdown-item command="3" divided>修改密码</el-dropdown-item>
-					  <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
-					</el-dropdown-menu>
-				  </template>
-			</el-dropdown>
-			<!-- <el-select v-model="env_id" class="env" placeholder="请选择环境" @change="changeEnv">
-				<el-option
-				  v-for="item in env_list.results"
-				  :key="item.id"
-				  :label="item.name"
-				  :value="item.id"
-				/>
-			</el-select> -->
-		</div>
+		<!-- <div style="float: right;">
+		</div> -->
 	</div>
 </template>
 
@@ -221,11 +214,9 @@ export default {
 
 <style scoped>
 	.header{
-		clear: both;
 		height: 50px;
 		min-width: 1500px;
 		width: 100%;
-		position: fixed;
 		border-bottom: 1px solid rgb(204, 204, 204);
 		background-color: white;
 		padding: 9px 7px;
@@ -239,23 +230,9 @@ export default {
 	}
 	.header .header_user{
 		float: right;
-		position: absolute;
-		right: 220px;
+		/* position: absolute; */
+		/* right: 220px; */
 		top: 11px;
-	}
-	.header .full{
-		float: right;
-		position: absolute;
-		right: 380px;
-		top: 11px;
-	}
-	.header .env{
-		outline-color: #409eff;
-		width: 120px;
-		float: right;
-		top: 9px;
-		position: absolute;
-		right: 380px;
 	}
 	.header .header_user:hover {
 	  cursor: pointer;

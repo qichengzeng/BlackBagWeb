@@ -57,7 +57,7 @@ export default createStore({
 		  })
 		  if(!obj){
 			 state.tags.push(obj_item)
-			 if (state.tags.length >=9){
+			 if (state.tags.length >=11){
 			 	state.tags.splice(1, 1)
 			 }
 			 
