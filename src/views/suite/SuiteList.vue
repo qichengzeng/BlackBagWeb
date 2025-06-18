@@ -1,6 +1,16 @@
 <template>
 	<el-dialog v-model="runTimesVisible" title="执行套件" width="400">
-	    <el-form :model="caseForm" label-position='left'>
+	    <el-form :model="runSuiteForm" label-position='left'>
+			<el-form-item label="执行环境" label-width="100">
+				<el-select v-model="runSuiteForm.env_id" class="env" placeholder="请选择环境">
+					<el-option
+					  v-for="item in env_list.results"
+					  :key="item.id"
+					  :label="item.name"
+					  :value="item.id"
+					/>
+				</el-select>
+			</el-form-item>
 			<el-form-item label="测试报告名称" label-width="100">
 				<el-input v-model='runSuiteForm.title' placeholder="请输入测试报告名称"></el-input>
 			</el-form-item>
@@ -158,6 +168,7 @@ export default{
 				title: ''
 				
 			},
+			env_list: [],
 			web_executor_list: [],
 			android_executor_list: [],
 			ios_executor_list: [],
@@ -187,19 +198,18 @@ export default{
 	methods:{
 		...mapActions(['getRolePermission']),
 		run(obj){
-			if(!this.env_id){
-				ElMessage({message: '请选择执行环境', type: 'error'})
-			}else{
-				this.runTimesVisible = true
-				this.runSuiteForm.suite_id = obj.id
-			}
+			this.runTimesVisible = true
+			this.runSuiteForm.suite_id = obj.id
 		},
 		caseRun(){
+			if(!this.runSuiteForm.env_id){
+				ElMessage({message: '请选择执行环境', type: 'error'})
+				return 
+			}
 			this.runSuite()
 		},
 		async runSuite(){
 			this.runTimesVisible = false
-			this.runSuiteForm.env_id = this.env_id
 			const response = await this.$api.runSuite(this.runSuiteForm)
 			ElMessage({message: '套件执行中，可在报告模块查看进度', type: 'success'})
 		},
@@ -315,6 +325,12 @@ export default{
 				this.ios_executor_list = [...response.data.results]
 			}
 		},
+		async getEnvs(){
+			const response = await this.$api.getEnvs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.env_list = {...response.data}
+			}
+		},
 	},
 	created() {
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
@@ -324,6 +340,7 @@ export default{
 		this.getWebExecutors()
 		this.getAndroidExecutors()
 		this.getIosExecutors()
+		this.getEnvs()
 	}
 }
 </script>

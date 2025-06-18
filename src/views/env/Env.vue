@@ -70,7 +70,7 @@
 	    <el-tab-pane label="全局环境变量" name="second" lazy>
 			<el-form :inline="true" :model="paramsSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 				    <el-form-item label="环境名称">
-				    	<el-select v-model="paramsSearch.env" placeholder="请选择" @change="changeEnv">
+				    	<el-select v-model="paramsSearch.env" placeholder="请选择" @change="changeEnv" clearable>
 				    		<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 				    	</el-select>
 				    </el-form-item>

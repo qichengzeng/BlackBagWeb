@@ -69,14 +69,14 @@
 					</el-dropdown-menu>
 				  </template>
 			</el-dropdown>
-			<el-select v-model="env_id" class="env" placeholder="请选择环境" @change="changeEnv">
+			<!-- <el-select v-model="env_id" class="env" placeholder="请选择环境" @change="changeEnv">
 				<el-option
 				  v-for="item in env_list.results"
 				  :key="item.id"
 				  :label="item.name"
 				  :value="item.id"
 				/>
-			</el-select>
+			</el-select> -->
 		</div>
 	</div>
 </template>
@@ -108,9 +108,6 @@ export default {
 		'userColor': {
 			type: Object
 		},
-	},
-	created(){
-		this.getEnvs()
 	},
 	computed:{
 		...mapState(['tags', 'user_name', 'projectInfo', 'env_id', 'user_id']),

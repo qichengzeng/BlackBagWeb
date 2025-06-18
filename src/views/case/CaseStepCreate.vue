@@ -1,6 +1,16 @@
 <template>
 	<el-dialog v-model="runTimesVisible" title="执行用例" width="400">
 	    <el-form :model="caseForm" label-position='left'>
+			<el-form-item label="执行环境" label-width="100">
+				<el-select v-model="caseRunForm.env_id" class="env" placeholder="请选择环境">
+					<el-option
+					  v-for="item in env_list.results"
+					  :key="item.id"
+					  :label="item.name"
+					  :value="item.id"
+					/>
+				</el-select>
+			</el-form-item>
 			<el-form-item label="用例执行次数" label-width="100">
 				<el-input-number v-model="caseRunForm.run_times" :min="1" style="width: 100%;"/>
 			</el-form-item>
@@ -541,6 +551,7 @@ export default{
 				page: 1,
 				size: 1,
 			},
+			env_list: [],
 			method: [],
 			case_logs: {},
 			service_list: [],
@@ -588,6 +599,12 @@ export default{
 		}
 	},
 	methods: {
+		async getEnvs(){
+			const response = await this.$api.getEnvs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.env_list = {...response.data}
+			}
+		},
 		handleUpdateDesc(one_step_obj, newValue) {
 		      one_step_obj.desc = newValue; // 更新父组件的数据
 		},
@@ -732,8 +749,6 @@ export default{
 				ElMessage({message: '步骤类型包含Selenium类型，请修改用例类型包含WEB_UI', type: 'error'})
 			}else if(this.check_case_has_app_step() && !this.case_info.type.includes('APP_UI')){
 				ElMessage({message: '步骤类型包含Appium类型，请修改用例类型包含APP_UI', type: 'error'})
-			}else if(!this.env_id){
-				ElMessage({message: '请选择执行环境', type: 'error'})
 			}else{
 				if(this.isWebUI && this.caseRunForm.web_executor_id === ''){
 					ElMessage({message: '请选择Web执行机', type: 'error'})
@@ -770,8 +785,11 @@ export default{
 			
 		},
 		async caseRun(){
+			if(!this.caseRunForm.env_id){
+				ElMessage({message: '请选择执行环境', type: 'error'})
+				return
+			}
 			this.runTimesVisible = false
-			this.caseRunForm.env_id = this.env_id
 			this.caseRunForm.case_id = this.$route.query.id
 			const response = await this.$api.caseRun(this.caseRunForm)
 			if (response.status === 200){
@@ -1094,6 +1112,7 @@ export default{
 		this.getPars()
 		this.getWebExecutors()
 		this.getAppExecutors()
+		this.getEnvs()
 		// this.getHeaders()
 		// this.getCookies()
 	},
