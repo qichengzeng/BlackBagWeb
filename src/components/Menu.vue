@@ -82,15 +82,17 @@ export default {
 	  handleExpand(){
 		if (this.isExpand){
 			this.isExpand = false
-			this.openedMenus = []
-			console.log(this.openedMenus, '111')
+			for (let i = 0; i < this.menus.length; i++) {
+				this.$refs.menu.close(this.menus[i].id)
+			}
 		}else{
 			this.isExpand = true
-			const tmp = []
 			for (let i = 0; i < this.menus.length; i++) {
-			  tmp.push(this.menus[i].id)
+			    console.log('Menu ref:', this.$refs.menu, this.menus[i].id)
+				this.$refs.menu.open(this.menus[i].id)
 			}
-			this.openedMenus = [...tmp]
+			
+			this.openedMenus = this.menus.map(item => item.id)
 		}
 	  },
 	  async getRole(){

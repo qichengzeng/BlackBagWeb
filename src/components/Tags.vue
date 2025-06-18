@@ -217,6 +217,7 @@ export default {
 		height: 50px;
 		min-width: 1500px;
 		width: 100%;
+		border-bottom: red;
 		border-bottom: 1px solid rgb(204, 204, 204);
 		background-color: white;
 		padding: 9px 7px;
