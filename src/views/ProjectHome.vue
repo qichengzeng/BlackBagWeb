@@ -1,14 +1,14 @@
 <template>
 	<div class="all" :style="{backgroundColor: userColor.body_background_color}">
 		<el-container direction="horizontal">
-			<el-aside width="200px">
-				<Menu :userColor='userColor'></Menu>
+			<el-aside :width="aside_width">
+				<Menu :userColor='userColor' :width='aside_width' @collapse-change="handleCollapseChange"></Menu>
 			</el-aside>
 			<el-container direction="vertical" class='right'>
 				<el-header height="50px" style="padding: 0; z-index: 1000; white-space: nowrap;">
 					<Tags :userColor='userColor'></Tags>
 				</el-header>
-				<el-main class='body' :style="{backgroundColor: userColor.body_background_color}">
+				<el-main class='body' :style="{backgroundColor: userColor.body_background_color}" >
 					<router-view :key="$route.path" :style="{backgroundColor: userColor.body_background_color}"></router-view>
 				</el-main>
 			</el-container>
@@ -24,7 +24,8 @@ import {mapState, mapActions, mapMutations} from 'vuex'
 export default {
 	data() {
 		return {
-			userColor: {}
+			userColor: {},
+			aside_width: '200px',
 		}
 	},
 	components:{
@@ -43,6 +44,9 @@ export default {
 		  		
 		  	}
 		  },
+		 handleCollapseChange(isCollapsed) {
+		        this.aside_width = isCollapsed ? '64px' : '200px';
+		 },
 	},
 	created() {
 		  this.get_color_setting()

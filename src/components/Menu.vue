@@ -1,25 +1,28 @@
 <template>
-	<!-- <el-radio-group v-model="isCollapse" style="margin-bottom: 20px">
-	    <el-radio-button :value="false">expand</el-radio-button>
-	    <el-radio-button :value="true">collapse</el-radio-button>
-	  </el-radio-group> -->
     <el-menu
+		  ref="menu"
 		  :default-active="$route.path"
 		  :background-color='userColor.menu_background_color'
-		  style="height: 100vh; position: fixed; overflow-y: auto; width:200px;"
+		  :style="{height: '100vh', position: 'fixed', 'overflow-y': 'auto', width: width }"
 		  :active-text-color="userColor.active_text_color"
 		  class="menu"
+		  :default-openeds="openedMenus"
 		  :text-color="userColor.menu_text_color"
+		  :collapse="isCollapse"
 		  router
-		  @open="handleOpen"
-		  @close="handleClose"
 		>
 		  <div class='title'>
-		  	<img src="../assets/images/logo_black.png">
-		  	<label>测试平台</label>
-		  </div>
-		  <template v-for="menu_obj, key in menus" :key='key'>
-			  <el-sub-menu :index="key"  v-if="menu_obj.has_permission === true">
+			<el-tooltip :content="isCollapse ? '展开菜单' : '折叠菜单'"  placement="right">
+				<el-icon @click="handleClose" :style="{'margin-top': '20px', 'margin-left': '25px', color: userColor.menu_text_color}"><Menu/></el-icon>
+			</el-tooltip>
+			<!-- <img src="../assets/images/logo_black.png" v-if='!isCollapse' :style="{color: userColor.menu_text_color}"> -->
+			<label :style="{color: userColor.menu_text_color}" v-if='!isCollapse'>测试平台</label>
+			<el-tooltip :content="isExpand ? '全部收起' : '全部展开'"  placement="right" v-if='!isCollapse'>
+				<el-icon @click="handleExpand" :style="{'margin-top': '20px', 'margin-left': '25px', color: userColor.menu_text_color}"><Menu/></el-icon>
+			</el-tooltip>
+		 </div>
+		  <template v-for="menu_obj in menus">
+			  <el-sub-menu :index="menu_obj.id"  :key='menu_obj.id' v-if="menu_obj.has_permission === true" >
 					<template #title>
 						<el-icon><component :is="menu_obj.icon"></component></el-icon>
 						<span>{{ menu_obj.name }}</span>
@@ -39,17 +42,28 @@
 
 <script>
 import {mapState, mapActions, mapMutations} from 'vuex'
+import { Menu} from '@element-plus/icons-vue'
 export default {
+  setup() {
+  	return {
+  		Menu,
+  	}
+  },
   data() {
   	return {
 		menus: '',
-		isCollapse: true,
+		isCollapse: false,
+		isExpand: false,
+		openedMenus: [],
   	}
   },
   props: {
   	'userColor': {
   		type: Object
   	},
+	'width':{
+		type: String,
+	}
   },
   computed: {
   	...mapState(['role_id', 'pathPermission'])
@@ -62,13 +76,37 @@ export default {
 		  this.setPathPermission(Object.assign(this.pathPermission, newPathPermission))
 		  this.addTags({path: path, name: name})
 	  },
+	  handleClose() {
+	        this.isCollapse = !this.isCollapse; // 切换折叠状态
+	  },
+	  handleExpand(){
+		if (this.isExpand){
+			this.isExpand = false
+			this.openedMenus = []
+			console.log(this.openedMenus, '111')
+		}else{
+			this.isExpand = true
+			const tmp = []
+			for (let i = 0; i < this.menus.length; i++) {
+			  tmp.push(this.menus[i].id)
+			}
+			this.openedMenus = [...tmp]
+		}
+	  },
 	  async getRole(){
 		  const response = await this.$api.getRole(this.role_id)
 		  if (response.status === 200){
-			  this.menus = {...response.data.result.role_permissions}
+			  this.menus = [...response.data.result.role_permissions]
 		  }
 	  },
   },
+   watch: {
+      // 监听 isCollapse 的变化
+      isCollapse(newVal) {
+        // 触发事件，通知父组件
+        this.$emit('collapse-change', newVal);
+      },
+    },
   created() {
 	  this.getRole()
 	  const topic_info = window.localStorage.getItem('topic_info')
@@ -83,7 +121,6 @@ export default {
 	.title {
 		margin: unset;
 		height: 60px;
-		color: black;
 	}
 	.title img{
 		position: relative;
@@ -94,8 +131,8 @@ export default {
 	}
 	.title label {
 		position: relative;
-		left: 30px;
-		top: 12px;
+		left: 13px;
+		top: 8px;
 		display: inline-block;
 		font-size: 20px;
 		font-style: italic;
