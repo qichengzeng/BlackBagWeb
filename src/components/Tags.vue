@@ -29,6 +29,15 @@
 			<el-form-item label="顶部背景颜色:">
 				<el-color-picker v-model="userSave.tag_background_color" show-alpha />
 			</el-form-item>
+			<el-form-item label="顶部标签背景颜色:">
+				<el-color-picker v-model="userSave.el_tag_background_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="顶部标签高亮颜色:">
+				<el-color-picker v-model="userSave.height_tag_background_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="顶部文字颜色:">
+				<el-color-picker v-model="userSave.tag_text_color" show-alpha />
+			</el-form-item>
 			<el-form-item label="主背景颜色:">
 				<el-color-picker v-model="userSave.body_background_color" show-alpha />
 			</el-form-item>
@@ -41,16 +50,10 @@
 	    </template>
 	</el-dialog>
 	<div class='header' :style="{backgroundColor: userColor.tag_background_color}">
-		<el-scrollbar style=" flex: 1">
-			<span v-for="tag in tags" class='titleTag'>
-				<el-tag :key="tag.name" :effect="getTagEffect(tag)" closable size="large"   @click="toJump(tag)" @close='toClose(tag)'>{{ tag.name }}</el-tag>
-			</span>
-			<span class='titleTag'>
-				<el-tag v-if='tags.length >= 2' effect="light" size="large" @click="clearTag">关闭所有标签</el-tag>
-			</span>
-		</el-scrollbar>
-		<el-dropdown @command="handleCommand" class='header_user' style=" margin-left: auto; margin-top: -40px; margin-right: 20px;">
-			  <span style="color: #409eff; display: inline-block; vertical-align: middle; font-size: 16px; line-height: 28px;">{{ user_name }}
+		<el-tag v-for="tag in tags" :style="{backgroundColor:  (tag.path === $route.path) ? userColor.height_tag_background_color : userColor.el_tag_background_color, color: userColor.tag_text_color, border: '0', 'margin-right': '4px'}" :key="tag.name"   size="large"  closable  @click="toJump(tag)" @close='toClose(tag)'>{{ tag.name }}</el-tag>
+		<el-tag v-if='tags.length >= 2' size="large" @click="clearTag" :style="{backgroundColor: userColor.el_tag_background_color, color: userColor.tag_text_color, border: '0'}">关闭所有标签</el-tag>
+		<el-dropdown @command="handleCommand" class='header_user' :style="{'margin-left': 'auto', 'margin-top': '-10px', 'margin-right': '20px'}">
+			  <span :style="{'color': userColor.tag_text_color, 'display': 'inline-block', 'vertical-align': 'middle', 'font-size': '16px', 'line-height': '28px'}">{{ user_name }}
 				  <el-icon size="16" style="position: relative; top: 3px;"><arrow-down /></el-icon>
 				  <!-- <el-avatar :size="32" icon="UserFilled" style="background-color: #409eff;"></el-avatar> -->
 			  </span>
@@ -93,6 +96,9 @@ export default {
 				menu_text_color: '',
 				active_text_color: '',
 				tag_background_color: '',
+				el_tag_background_color: '', 
+				tag_text_color: '',
+				height_tag_background_color: '',
 				body_background_color: ''
 			}
 		}
@@ -217,8 +223,8 @@ export default {
 		height: 50px;
 		min-width: 1500px;
 		width: 100%;
-		border-bottom: red;
-		border-bottom: 1px solid rgb(204, 204, 204);
+		/* border-bottom: red; */
+		/* border-bottom: 1px solid rgb(204, 204, 204); */
 		background-color: white;
 		padding: 9px 7px;
 		box-sizing: border-box;
