@@ -3,6 +3,7 @@
 		  ref="menu"
 		  :default-active="$route.path"
 		  :background-color='userColor.menu_background_color'
+		  :collapse-transition='false'
 		  :style="{height: '100vh', position: 'fixed', 'overflow-y': 'auto', width: width }"
 		  :active-text-color="userColor.active_text_color"
 		  class="menu"

@@ -24,88 +24,84 @@
 		      </div>
 		    </template>
 		</el-dialog>
-		<el-page-header @back="()=>{this.$router.push({name: 'api'})}" style='min-width: 400px'>
-			  <template #content>
-			    <div>
-				  <span>{{ title }}</span>
-			    </div>
-			  </template>
-			  <template #extra>
-			    <div class="flex items-center">
-			      <el-button type="primary" @click='saveApi' style='margin-right:30px' >保存</el-button>
-			    </div>
-			  </template>
-			  <el-form :model="caseForm" style='margin:0'>
-			  	<el-tabs v-model="active_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-			  	    <el-tab-pane label="接口基础信息" name="api_base_info">
-						<el-row :gutter="20">
-							<el-col :span="8">
-								<el-form-item label="接口名称:">
-									<el-input v-model="apiForm.name"></el-input>
-								</el-form-item>
-							</el-col>
-							<el-col :span="16">
-								<el-form-item label="所属模块:">
-									<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
-								</el-form-item>
-							</el-col>
-						</el-row>
-						<el-row :gutter="20">
-							<el-col :span="4">
-								<el-form-item label="所属服务:">
-									<el-select v-model="apiForm.service" clearable>
-										<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<el-col :span="4">
-								<el-form-item label="请求方法:">
-									<el-select v-model="apiForm.method" clearable>
-										<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<el-col :span="16">
-								<el-form-item label="接口地址:">
-									<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
-								</el-form-item>
-							</el-col>
-							<!-- <el-col :span="4">
-								<el-form-item label="请求头:">
-									<el-select v-model="apiForm.headers" @change='setHeaderValue'>
-										<el-option v-for="header_obj in header_list" :label='header_obj.name' :value="header_obj.id" />
-									</el-select>
-								</el-form-item>
-							</el-col> -->
-						</el-row>
-						<div class='api_request_info'>
-							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-								<el-tab-pane label="Headers" name="headers">
-									<Header :tableData='apiForm.headers' :func_list='func_list'></Header>
-								</el-tab-pane>
-								<el-tab-pane label="Params" name="params">
-									<Params :tableData='apiForm.params' :func_list='func_list'></Params>
-								</el-tab-pane>
-								<el-tab-pane label="Json" name="json">
-									<Json :tableData='apiForm.json' :func_list='func_list'></Json>
-								</el-tab-pane>
-								<el-tab-pane label="Data" name="data">
-									<Json :tableData='apiForm.data' :func_list='func_list'></Json>
-								</el-tab-pane>
-								<el-tab-pane label="Response" name="response">
-									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
-									    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
-									       <Response :tableData='item.response_data' :func_list='func_list'></Response>
-									    </el-tab-pane>
-									</el-tabs>
-								</el-tab-pane>
-							</el-tabs>
-						</div>
-						<el-tab-pane label="接口执行配置" name="api_run_config"></el-tab-pane>
-			  		</el-tab-pane>
-			  	</el-tabs>
-			  </el-form>
-			</el-page-header>
+		<div style='float: right'>
+		  <el-button type="primary" @click='saveApi' style='margin-right:15px' >保存</el-button>
+		</div>
+		<div style="float: right;">
+		  <el-button type="primary" @click="()=>{this.$router.push({name: 'api'})}" style='margin-right:10px' >返回</el-button>
+		</div>
+		<div style="clear: both;">
+			<el-form :model="caseForm" style='margin:0'>
+				<el-tabs v-model="active_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+				    <el-tab-pane label="接口基础信息" name="api_base_info">
+									<el-row :gutter="20">
+										<el-col :span="8">
+											<el-form-item label="接口名称:">
+												<el-input v-model="apiForm.name"></el-input>
+											</el-form-item>
+										</el-col>
+										<el-col :span="16">
+											<el-form-item label="所属模块:">
+												<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
+											</el-form-item>
+										</el-col>
+									</el-row>
+									<el-row :gutter="20">
+										<el-col :span="4">
+											<el-form-item label="所属服务:">
+												<el-select v-model="apiForm.service" clearable>
+													<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
+												</el-select>
+											</el-form-item>
+										</el-col>
+										<el-col :span="4">
+											<el-form-item label="请求方法:">
+												<el-select v-model="apiForm.method" clearable>
+													<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
+												</el-select>
+											</el-form-item>
+										</el-col>
+										<el-col :span="16">
+											<el-form-item label="接口地址:">
+												<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
+											</el-form-item>
+										</el-col>
+										<!-- <el-col :span="4">
+											<el-form-item label="请求头:">
+												<el-select v-model="apiForm.headers" @change='setHeaderValue'>
+													<el-option v-for="header_obj in header_list" :label='header_obj.name' :value="header_obj.id" />
+												</el-select>
+											</el-form-item>
+										</el-col> -->
+									</el-row>
+									<div class='api_request_info'>
+										<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+											<el-tab-pane label="Headers" name="headers">
+												<Header :tableData='apiForm.headers' :func_list='func_list'></Header>
+											</el-tab-pane>
+											<el-tab-pane label="Params" name="params">
+												<Params :tableData='apiForm.params' :func_list='func_list'></Params>
+											</el-tab-pane>
+											<el-tab-pane label="Json" name="json">
+												<Json :tableData='apiForm.json' :func_list='func_list'></Json>
+											</el-tab-pane>
+											<el-tab-pane label="Data" name="data">
+												<Json :tableData='apiForm.data' :func_list='func_list'></Json>
+											</el-tab-pane>
+											<el-tab-pane label="Response" name="response">
+												<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
+												    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
+												       <Response :tableData='item.response_data' :func_list='func_list'></Response>
+												    </el-tab-pane>
+												</el-tabs>
+											</el-tab-pane>
+										</el-tabs>
+									</div>
+									<el-tab-pane label="接口执行配置" name="api_run_config"></el-tab-pane>
+					</el-tab-pane>
+				</el-tabs>
+			</el-form>
+		</div>
 	</div>
 </template>
 

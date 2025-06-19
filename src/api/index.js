@@ -6,7 +6,7 @@ import router from '../router/index.js'
 
 const http_request = axios.create({
 //    baseURL: 'http://39.101.141.162:8000',
-	baseURL: 'http://127.0.0.1:8000',
+	baseURL: 'http://192.168.2.204:8000',
 	validateStatus: function(status){
 		return true
 	}
@@ -565,6 +565,9 @@ export default {
 	},
 	json_to_list(params){
 		return http_request.post('/json_to_list/', params)
+	},
+	import_api(params){
+		return http_request.post('/import_api/', params)
 	},
 	createInterface(params){
 		return http_request.post('/interfaces/', params)

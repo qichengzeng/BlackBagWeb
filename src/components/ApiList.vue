@@ -1,4 +1,31 @@
 <template>
+	<el-dialog v-model="apiExportVisible" title="导入接口文档" width="800">
+	    <el-form :model="apiExportSet" label-position='top'>
+			<el-form-item label="导入类型" label-width="70">
+				<el-select v-model="apiExportSet.exportType" class="env" placeholder="请选择类型">
+					<el-option label="open-api-json" value="open-api-json"/>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="所属服务">
+				<el-select v-model="apiExportSet.service" placeholder="请选择" clearable :teleported='false'>
+					<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
+				</el-select>
+			</el-form-item>
+			<el-form-item label="所属模块">
+				<el-cascader collapse-tags v-model='apiExportSet.module' :options="plant_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
+			</el-form-item>
+			<el-form-item label="uri前缀" label-width="70">
+				<el-input v-model="apiExportSet.uri" placeholder="请输入uri前缀"></el-input>
+			</el-form-item>
+			<v-ace-editor v-model:value='apiExportSet.value' lang='json' theme='chrome' style="height: 400px" :options='editOption'/>
+	    </el-form>
+		<template #footer>
+			<span class="dialog-footer">
+				<el-button @click="apiExportVisible = false; apiExportSet.uri = ''">取消</el-button>
+				<el-button type="primary" @click="exportApi">确定</el-button>
+			</span>
+	    </template>
+	</el-dialog>
 	<div class="api">
 	  <el-form :inline="true" :model="apiSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="接口名称">
@@ -40,6 +67,7 @@
 		<el-table-column align="center" width="180">
 			<template #header>
 				<el-button v-if='permission.has_add_permission' type='primary' @click="addApi">新增</el-button>
+				<el-button v-if='permission.has_add_permission' type='primary' @click="apiExportVisible = true">导入</el-button>
 			</template>
 			<template #default="scope">
 			  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="chooseApiId(scope.row)">选择</el-button>
@@ -70,6 +98,15 @@
 </template>
 
 <script>
+import {VAceEditor} from 'vue3-ace-editor';
+import 'ace-builds/src-noconflict/snippets/json';
+import 'ace-builds/src-noconflict/mode-json';
+import 'ace-builds/src-noconflict/snippets/python';
+import 'ace-builds/src-noconflict/mode-python';
+import 'ace-builds/src-noconflict/theme-chrome';
+import 'ace-builds/src-noconflict/theme-monokai';
+import 'ace-builds/src-noconflict/ext-language_tools';
+import ace from 'ace-builds';
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
@@ -98,6 +135,19 @@ export default{
 	},
 	data() {
 		return {
+			apiExportSet:{
+				service: '',
+				exportType: 'open-api-json',
+				uri: '',
+				value: '',
+				module: ''
+			},
+			moduleProps:{
+				emitPath: false,
+				value: 'id',
+				label: 'name',
+			},
+			apiExportVisible: false,
 			props: {
 				multiple: true,
 				emitPath: false,
@@ -122,9 +172,9 @@ export default{
 				project: '',
 				module_list: []
 			},
-			page_size_params: {
-				page: 1,
-				size: 10,
+			page_size_params: {
+				page: 1,
+				size: 10,
 			},
 			count: 1,
 			title: '新增模块',
@@ -152,6 +202,9 @@ export default{
 			EditPen,
 		}
 	},
+	components: {
+		VAceEditor,
+	},
 	methods:{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
@@ -159,6 +212,10 @@ export default{
 		},
 		handleSizeChange(){
 			this.getApis()
+		},
+		exportApi(){
+			this.apiExportVisible = false
+			this.import_api()
 		},
 		search(){
 			this.getApis()
@@ -182,28 +239,15 @@ export default{
 		addApi(){
 			this.$router.push({name: 'apiCreate'})
 		},
-		save(){
-			if (this.isAdd){
-				this.createModule()
-			}else{
-				this.updateModule()
-			}
-		},
-		async createApi(){
-			this.moduleSave.project = this.projectInfo.id
-			const response = await this.$api.createModule(this.moduleSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getModules()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
-		},
-		async updateModule(){
-			this.moduleSave.project = this.projectInfo.id
-			const response = await this.$api.updateModule(this.moduleSave.id, this.moduleSave)
+		async import_api(){
+			this.apiExportSet.project = this.projectInfo.id
+			const response = await this.$api.import_api(this.apiExportSet)
 			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getModules()
+				this.getApis()
+				ElMessage({
+				  type: 'success',
+				  message: '导入成功',
+				})
 			}
 		},
 		async deleteApi(id){

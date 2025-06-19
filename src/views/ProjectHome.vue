@@ -5,7 +5,7 @@
 				<Menu :userColor='userColor' :width='aside_width' @collapse-change="handleCollapseChange"></Menu>
 			</el-aside>
 			<el-container direction="vertical" class='right'>
-				<el-header height="50px" style="padding: 0; z-index: 1000; white-space: nowrap;">
+				<el-header height="50px" :style="{'padding': '0', 'z-index': '1000', 'white-space': 'nowrap', 'position': 'fixed', width: `calc(100% - ${aside_width})`}">
 					<Tags :userColor='userColor'></Tags>
 				</el-header>
 				<el-main class='body' :style="{backgroundColor: userColor.body_background_color}" >
@@ -62,6 +62,7 @@ export default {
 	.body{
 		background-color: #f7f8fa;
 		padding: 5px;
+		margin-top: 50px
 	}
 	.right{
 		/* max-width: 1200px; */

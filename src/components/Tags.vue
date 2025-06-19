@@ -50,7 +50,7 @@
 	    </template>
 	</el-dialog>
 	<div class='header' :style="{backgroundColor: userColor.tag_background_color}">
-		<el-tag v-for="tag in tags" :style="{backgroundColor:  (tag.path === $route.path) ? userColor.height_tag_background_color : userColor.el_tag_background_color, color: userColor.tag_text_color, border: '0', 'margin-right': '4px'}" :key="tag.name"   size="large"  closable  @click="toJump(tag)" @close='toClose(tag)'>{{ tag.name }}</el-tag>
+		<el-tag v-for="tag in tags" :style="{backgroundColor:  ($route.path.includes(tag.path)) ? userColor.height_tag_background_color : userColor.el_tag_background_color, color: userColor.tag_text_color, border: '0', 'margin-right': '4px'}" :key="tag.name"   size="large"  closable  @click="toJump(tag)" @close='toClose(tag)'>{{ tag.name }}</el-tag>
 		<el-tag v-if='tags.length >= 2' size="large" @click="clearTag" :style="{backgroundColor: userColor.el_tag_background_color, color: userColor.tag_text_color, border: '0'}">关闭所有标签</el-tag>
 		<el-dropdown @command="handleCommand" class='header_user' :style="{'margin-left': 'auto', 'margin-top': '-10px', 'margin-right': '20px'}">
 			  <span :style="{'color': userColor.tag_text_color, 'display': 'inline-block', 'vertical-align': 'middle', 'font-size': '16px', 'line-height': '28px'}">{{ user_name }}
@@ -221,7 +221,7 @@ export default {
 <style scoped>
 	.header{
 		height: 50px;
-		min-width: 1500px;
+		/* min-width: 1500px; */
 		width: 100%;
 		/* border-bottom: red; */
 		/* border-bottom: 1px solid rgb(204, 204, 204); */
@@ -237,8 +237,6 @@ export default {
 	}
 	.header .header_user{
 		float: right;
-		/* position: absolute; */
-		/* right: 220px; */
 		top: 11px;
 	}
 	.header .header_user:hover {
