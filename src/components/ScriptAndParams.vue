@@ -1,15 +1,30 @@
 <template>
+	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur" v-if='depth>1'>
+	   <template #suffix>
+			 <el-dropdown @command="handleCommand">
+				<el-icon><Menu /></el-icon>
+				<template #dropdown>
+				  <el-dropdown-menu>
+					<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'bind_enum'}">枚举值引用</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'bind_env_params'}">环境变量引用</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'bind_step_params'}" v-if='!is_case_params'>步骤变量引用</el-dropdown-item>
+				  </el-dropdown-menu>
+				</template>
+			  </el-dropdown>
+	   </template>
+	</el-input>
 	<el-dropdown @command="handleCommand" style="margin-top: 2.2px;">
-					<el-icon><Menu /></el-icon>
-					<template #dropdown>
-					  <el-dropdown-menu>
-						<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
-						<el-dropdown-item :command="{type: 'bind_enum'}">枚举值引用</el-dropdown-item>
-						<el-dropdown-item :command="{type: 'bind_env_params'}">环境变量引用</el-dropdown-item>
-						<el-dropdown-item :command="{type: 'bind_step_params'}" v-if='!is_case_params'>步骤变量引用</el-dropdown-item>
-					  </el-dropdown-menu>
-					</template>
-	 </el-dropdown>
+		<el-icon><Menu /></el-icon>
+		<template #dropdown>
+		  <el-dropdown-menu>
+			<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
+			<el-dropdown-item :command="{type: 'bind_enum'}">枚举值引用</el-dropdown-item>
+			<el-dropdown-item :command="{type: 'bind_env_params'}">环境变量引用</el-dropdown-item>
+			<el-dropdown-item :command="{type: 'bind_step_params'}" v-if='!is_case_params'>步骤变量引用</el-dropdown-item>
+		  </el-dropdown-menu>
+		</template>
+	</el-dropdown>
 	<el-dialog v-model="bindParamsVisible" title="环境变量引用" width="920" style="height: 600px;" draggable>
 		<el-tabs v-model='bind_active_name' type='card'>
 			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
@@ -181,10 +196,7 @@
 			   	</el-table-column>
 			   	<el-table-column label="参数值" prop="exp" align="center" min-width="200px">
 			   		<template #default="scope">
-						<el-input v-if="scope.row.type ==='Str' || scope.row.type=== 'Dict'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
-						<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
-						<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
-						<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
+						<FuncAndParams  v-if="depth < maxDepth" :depth="depth + 1" :zIndex='zIndex + 1' :value='scope.row.value' :row='row' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"/>
 			   		</template>
 			   	</el-table-column>
 			   </el-table>
@@ -240,13 +252,18 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {Menu, InfoFilled} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import BodyEdit from './BodyEdit.vue'
+import FuncAndParams from './FuncAndParams.vue'
+import ScriptAndParams from './ScriptAndParams.vue'
+
 
 export default{
+	name: 'ScriptAndParams',
 	computed:{
 		...mapState(['projectInfo']),
 	},
 	components:{
-		BodyEdit
+		BodyEdit,
+		FuncAndParams
 	},
 	emits: ['update:value'],
 	props: {
@@ -278,6 +295,14 @@ export default{
 		'steps':{
 			type: Array,
 			default: [],
+		},
+		'depth':{
+			type: Number,
+			default: 0
+		},
+		'zIndex':{
+			type: Number,
+			default: 2000
 		}
 	},
 	setup() {
@@ -288,6 +313,7 @@ export default{
 	},
 	data() {
 		return {
+			maxDepth: 3,
 			step_active_tab: '',
 			step_id: '',
 			step_response_tab: '',

@@ -231,6 +231,9 @@
 					</el-row>
 				</el-form>
 				<el-tabs v-model='one_step_obj.step_active_tab'>
+					<el-tab-pane  lazy='true'  label="setup" name='setup' >
+						<BodyEdit v-model='one_step_obj.setup' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
+					</el-tab-pane>
 					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeFunction || one_step_obj.com_step_type === StepType.UserCustomizeFunction' label="Python函数" name='python_func' >
 						<PythonFunc :func_params='one_step_obj.func_params' :pythonFuncData='pythonFuncData'></PythonFunc>
 					</el-tab-pane>
@@ -306,6 +309,9 @@
 							</el-form-item>
 						</el-form>
 						<Response :tableData='one_step_obj.api_response'  :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
+					</el-tab-pane>
+					<el-tab-pane  lazy='true'  label="teardown" name='teardown' >
+						<BodyEdit v-model='one_step_obj.teardown' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 					</el-tab-pane>
 				</el-tabs>
 			</el-tab-pane>
@@ -545,6 +551,8 @@ export default{
 				loop: [],//循环执行参数
 				until: [],
 				script: '',
+				teardown: '',
+				setup: '',
 				func_params: [],//函数入参
 			},
 			page_size_params: {
