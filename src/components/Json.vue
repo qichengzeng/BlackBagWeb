@@ -5,7 +5,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="exportApiVisible = false">取消</el-button>
-          <el-button @click="exportJsonFuncDoc" v-if='isApi===true'>确定</el-button>
+          <el-button @click="exportJsonFuncTwo" v-if='isApi===true'>确定</el-button>
 		  <el-button @click="exportJsonFunc" v-if='isApi===false'>确定</el-button>
         </div>
       </template>
@@ -317,7 +317,7 @@ export default {
 			}
 	      } else{
 			  if (value === null){
-			  				  data.type = 'null'
+			  	 data.type = 'null'
 			  }
 	          data.value = value;
 			  this.tableData.push(data)
@@ -356,6 +356,46 @@ export default {
 			const jsonData = JSON.parse(this.exportJson)
 			this.tableData.splice(0, this.tableData.length)
 			this._exportJsonFunc(null, jsonData)
+			this.exportApiVisible = false
+		}catch (e){
+			ElMessage({
+			  type: 'error',
+			  message: 'JSON格式错误',
+			})
+		}
+	},
+	_exportJsonFuncTwo(parentId, dataObj) {
+		console.log('hah1')
+	  for (const key in dataObj) {
+	      const value = dataObj[key];
+	      const dataType = typeof value;
+		  const data = {...this.json_params}
+		  data.id = uuidv4()
+		  data.parentId = parentId
+		  data.name = key
+		  data.type = dataType
+	      if (dataType === 'object' && value !== null) {
+	        data.type = Array.isArray(value) ? 'array' : 'object';
+			this.tableData.push(data)
+			if(data.type === 'array'){
+				this._exportJsonFuncTwo(data.id, value.slice(0, 1))
+			}else{
+				this._exportJsonFuncTwo(data.id, value); // 递归处理子对象
+			}
+	      } else{
+			  if (value === null){
+				  data.type = 'null'
+			  }
+	          data.value = value;
+			  this.tableData.push(data)
+	      }
+	  }
+	},
+	exportJsonFuncTwo(){
+		try{
+			const jsonData = JSON.parse(this.exportJson)
+			this.tableData.splice(0, this.tableData.length)
+			this._exportJsonFuncTwo(null, jsonData)
 			this.exportApiVisible = false
 		}catch (e){
 			ElMessage({
