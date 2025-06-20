@@ -167,7 +167,8 @@ export default {
 		type: Array
 	},
 	'case_params_data':{
-		type: Array
+		type: Array,
+		default: [],
 	},
 	'steps':{
 		type: Array,

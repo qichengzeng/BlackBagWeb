@@ -36,6 +36,7 @@
 		  header-align="center"
 		  :row-config="{height: 45, drag:true, keyField: 'id'}"
 		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false, autoClear: false}"
+		  :checkbox-config="{checkField: 'is_required'}"
           show-overflow
           :data="tableData">
           <vxe-column field="name" title="参数名称" width="400" tree-node align="left" :edit-render="{autofocus: true, placeholder: '参数名称'}">
@@ -43,8 +44,7 @@
                <FuncAndParams :value='row.name' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
-          <vxe-column field="is_required" title="必填" width="80" type='checkbox'>
-          </vxe-column>
+          <vxe-column field="is_required" title="必填" width="80" type='checkbox'></vxe-column>
           <vxe-column field="type" title="参数类型" width="150" :edit-render="{autofocus: true, placeholder: '参数类型'}">
             <template #edit="{ row }">
               <el-select v-model="row.type" @change='typeChange(row)'>

@@ -278,7 +278,7 @@
 								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 								</el-select>
 							</el-form-item>
-							<el-form-item label="JSON请求体:" style="margin-left: 15px;">
+							<el-form-item label="JSON请求体:" style="margin-left: 15px; width: 50%;">
 								<FuncAndParams :value='one_step_obj.json_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateJson(one_step_obj, $event)"></FuncAndParams>
 							</el-form-item>
 						</el-form>
@@ -291,7 +291,7 @@
 								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 								</el-select>
 							</el-form-item>
-							<el-form-item label="Data请求体:" style="margin-left: 15px;">
+							<el-form-item label="Data请求体:" style="margin-left: 15px; width: 50%;">
 								<FuncAndParams :value='one_step_obj.data_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateData(one_step_obj, $event)"></FuncAndParams>
 							</el-form-item>
 						</el-form>
@@ -299,12 +299,12 @@
 					</el-tab-pane>
 					<el-tab-pane  label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
 						<el-form inline='true'>
-							<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
+							<el-form-item label="JSON 根类型:" style="margin-left: 15px; ">
 								<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
 								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 								</el-select>
 							</el-form-item>
-							<el-form-item label="Response请求体:" style="margin-left: 15px;">
+							<el-form-item label="Response请求体:" style="margin-left: 15px; width: 50%;">
 								<FuncAndParams :value='one_step_obj.response_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateResponse(one_step_obj, $event)"></FuncAndParams>
 							</el-form-item>
 						</el-form>

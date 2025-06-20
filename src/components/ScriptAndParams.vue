@@ -127,6 +127,7 @@
 					<el-tab-pane key="apiRequestBody" label="apiRequestBody" name="apiRequestBody" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
 						<vxe-table
 							ref="tableRef"
+							height="700" 
 							header-align="center"
 							:row-config="{height: 45, keyField: 'id'}"
 							:scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
@@ -134,6 +135,13 @@
 							:tree-config="treeConfig"
 						    :data="one_step_obj.api_json">
 						     <vxe-column field="name" title="参数名称" min-width="250" tree-node align="center" />
+							 <vxe-column field="type" title="参数类型" width="120" >
+							   <template #edit="{ row }">
+							     <el-select v-model="row.type" @change='typeChange(row)'>
+							       <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
+							     </el-select>
+							   </template>
+							 </vxe-column>
 							 <vxe-column field="value" title="参数值" min-width="250"  align="center" />
 							 <vxe-column field="explain" title="参数说明" min-width="220"  align="center" />
 							 <vxe-column title="操作" width="100" header-align="center" align="center">
@@ -153,12 +161,20 @@
 						<vxe-table
 							ref="tableRef"
 							header-align="center"
+							height="700" 
 							:row-config="{height: 45, keyField: 'id'}"
 							:scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
 							show-overflow
 							:tree-config="treeConfig"
 						    :data="one_step_obj.api_response">
 						     <vxe-column field="name" title="参数名称" min-width="250" tree-node align="center" />
+							 <vxe-column field="type" title="参数类型" width="120" >
+							   <template #edit="{ row }">
+							     <el-select v-model="row.type" @change='typeChange(row)'>
+							       <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
+							     </el-select>
+							   </template>
+							 </vxe-column>
 							 <vxe-column field="value" title="参数值" min-width="250"  align="center" />
 							 <vxe-column field="explain" title="参数说明" min-width="220"  align="center" />
 							 <vxe-column title="操作" width="100" header-align="center" align="center">
