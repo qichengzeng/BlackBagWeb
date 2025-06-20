@@ -122,6 +122,21 @@ export default{
 				this.$emit('update:chooseApiVisible', value)
 			}
 		},
+		editOption(){
+			return {
+				enablesBasicAutocompletion: true,
+				enableSnippets: true,
+				enableLiveAutocompletion: true,
+				tabSize: 4,
+				fontSize: 18,
+				useworker: true,
+				ShowPrintMargin: false,
+				enableMultiselect: true,
+				showFoldwidgets: true,
+				fadeFoldwidgets: true,
+				wrap:true,
+			}
+		},
 	},
 	emits: ['update:chooseApiVisible', 'setApiData'],
 	props: {

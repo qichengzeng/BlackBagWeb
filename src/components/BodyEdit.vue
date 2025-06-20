@@ -21,6 +21,11 @@
 				<Printer />
 			</el-icon>
 		</el-tooltip>
+		<el-tooltip content="执行request请求">
+			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="run_request">
+				<Printer />
+			</el-icon>
+		</el-tooltip>
 		<ScriptAndParams :value='script_text' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue($event)"></ScriptAndParams>
 	</div>
 	<div>
@@ -123,6 +128,9 @@ export default{
 				this.dataEdit = this.dataEdit + '\n' + 'case_log.append({"title": formatter_log("INFO", "这里输入日志标题"), "value": "这里输入日志内容"})'
 			}
 		},
+		run_request(){
+			this.dataEdit = this.dataEdit + '\n' + 'session[host].request(method=method, url=url, data=data, json=json, params=params, headers=headers)'
+		},
 		copy() {
 		      if (VxeUI.clipboard.copy(this.dataEdit)) {
 		        ElMessage({type: 'success', message: '复制成功'})
@@ -207,6 +215,8 @@ export default{
 	created() {
 		if (typeof this.dataEdit === "number"){
 			this.dataEdit = this.dataEdit.toString()
+		}else if (this.dataEdit === null){
+			this.dataEdit = ''
 		}
 	},
 	computed:{

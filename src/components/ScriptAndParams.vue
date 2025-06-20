@@ -25,12 +25,12 @@
 		  </el-dropdown-menu>
 		</template>
 	</el-dropdown>
-	<el-dialog v-model="bindParamsVisible" title="环境变量引用" width="920" style="height: 600px;" draggable>
+	<el-drawer v-model="bindParamsVisible" title="环境变量引用" size="calc(100vw)" draggable>
 		<el-tabs v-model='bind_active_name' type='card'>
 			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
-				<vxe-table header-align="center" :data="bind_env_params" height="450">
-					<vxe-column field="name" title="变量名称" width="250" align="center"/>
-					<vxe-column field="value" title="变量值" width="250" align="center"/>
+				<vxe-table header-align="center" :data="bind_env_params">
+					<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
+					<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
 					<vxe-column title="操作" width="100" header-align="center" align="center">
 					   <template #default="{ row, rowIndex }">
@@ -40,9 +40,9 @@
 				</vxe-table>
 			</el-tab-pane>
 			<el-tab-pane  lazy='true' label="引用用例变量" name='case_bind' >
-				<vxe-table header-align="center" :data="bind_case_params" height="450">
-					<vxe-column field="name" title="变量名称" width="250" align="center"/>
-					<vxe-column field="value" title="变量值" width="250" align="center"/>
+				<vxe-table header-align="center" :data="bind_case_params">
+					<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
+					<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
 					<vxe-column title="操作" width="100" header-align="center" align="center">
 					   <template #default="{ row, rowIndex }">
@@ -52,7 +52,7 @@
 				</vxe-table>
 			</el-tab-pane>
 		</el-tabs>
-	</el-dialog>
+	</el-drawer>
 	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" draggable>
 		<el-select style="width: 100%; margin-bottom: 20px;" placeholder="请选择枚举值" @change='enumChange' v-model="enum_name" filterable>
 			<template  v-for="enum_obj in enum_list.results">
@@ -60,8 +60,8 @@
 			</template>
 		</el-select>
 		<vxe-table header-align="center" :data="enum_value_list" height="450">
-			<vxe-column field="name" title="变量名称" width="250" align="center"/>
-			<vxe-column field="value" title="变量值" width="250" align="center"/>
+			<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
+			<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 			<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
 			<vxe-column title="操作" width="100" header-align="center" align="center">
 			   <template #default="{ row, rowIndex }">
@@ -70,8 +70,8 @@
 			</vxe-column>
 		</vxe-table>
 	</el-dialog>
-	<el-dialog v-model="StepParamsVisible" title="步骤变量引用" width="1300"   style="height: 600px;" destroy-on-close draggable>
-		<el-tabs tab-position="left"  style='height:500px' v-model="step_active_tab"  @tab-change='toStepParams'>
+	<el-drawer v-model="StepParamsVisible" title="步骤变量引用" size="calc(100vw)"   destroy-on-close draggable>
+		<el-tabs tab-position="left" v-model="step_active_tab"  @tab-change='toStepParams' style="height: 100%">
 			<el-tab-pane v-for="step, index in slice_steps" :key="index" :name="index" lazy='true'>
 				<template #label>
 					<div style="float: left;">
@@ -81,11 +81,11 @@
 						</el-tooltip>
 					</div>
 				</template>
-				<el-tabs tab-position="left"  style='height:500px' v-model="step_response_tab" @tab-change='handlerStepParams'>
+				<el-tabs tab-position="top"  v-model="step_response_tab" @tab-change='handlerStepParams'>
 					<el-tab-pane key="stepParams" label="stepParams" name="stepParams" lazy='true'>
-						<vxe-table header-align="center" :data="step.step_params" height="450">
-							<vxe-column field="name" title="变量名称" width="250" align="center"/>
-							<vxe-column field="value" title="变量值" width="250" align="center"/>
+						<vxe-table header-align="center" :data="step.step_params">
+							<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
+							<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
 							<vxe-column title="操作" width="100" header-align="center" align="center">
 							   <template #default="{ row, rowIndex }">
@@ -95,14 +95,15 @@
 						</vxe-table>
 					</el-tab-pane>
 					<el-tab-pane key="runTimes" label="runTimes" name="runTimes" lazy='true'/>
-					<el-tab-pane key="apiUrl" label="apiUrl" name="apiUrl" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request" >
-					</el-tab-pane>
+					<el-tab-pane key="apiUri" label="apiUri" name="apiUri" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request" />
+					<el-tab-pane key="apiUrl" label="apiUrl" name="apiUrl" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request" />
+					<el-tab-pane key="apiHost" label="apiHost" name="apiHost" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request" />
 					<el-tab-pane key="apiMethod" label="apiMethod" name="apiMethod" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
 					</el-tab-pane>
 					<el-tab-pane key="apiRequestHeaders" label="apiRequestHeaders" name="apiRequestHeaders" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
-						<vxe-table header-align="center" :data="one_step_obj.api_headers" height="450">
-							<vxe-column field="name" title="变量名称" width="250" align="center"/>
-							<vxe-column field="value" title="变量值" width="250" align="center"/>
+						<vxe-table header-align="center" :data="one_step_obj.api_headers">
+							<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
+							<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
 							<vxe-column title="操作" width="100" header-align="center" align="center">
 							   <template #default="{ row, rowIndex }">
@@ -112,9 +113,9 @@
 						</vxe-table>
 					</el-tab-pane>
 					<el-tab-pane key="apiRequestParams" label="apiRequestParams" name="apiRequestParams" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
-						<vxe-table header-align="center" :data="one_step_obj.api_params" height="450">
-							<vxe-column field="name" title="变量名称" width="250" align="center"/>
-							<vxe-column field="value" title="变量值" width="250" align="center"/>
+						<vxe-table header-align="center" :data="one_step_obj.api_params">
+							<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
+							<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
 							<vxe-column title="操作" width="100" header-align="center" align="center">
 							   <template #default="{ row, rowIndex }">
@@ -127,14 +128,13 @@
 						<vxe-table
 							ref="tableRef"
 							header-align="center"
-							height="500"
 							:row-config="{height: 45, keyField: 'id'}"
 							:scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
 							show-overflow
 							:tree-config="treeConfig"
 						    :data="one_step_obj.api_json">
-						     <vxe-column field="name" title="参数名称" width="250" tree-node align="center" />
-							 <vxe-column field="value" title="参数值" width="250"  align="center" />
+						     <vxe-column field="name" title="参数名称" min-width="250" tree-node align="center" />
+							 <vxe-column field="value" title="参数值" min-width="250"  align="center" />
 							 <vxe-column field="explain" title="参数说明" min-width="220"  align="center" />
 							 <vxe-column title="操作" width="100" header-align="center" align="center">
 							    <template #default="{ row, rowIndex }">
@@ -153,14 +153,13 @@
 						<vxe-table
 							ref="tableRef"
 							header-align="center"
-							height="500"
 							:row-config="{height: 45, keyField: 'id'}"
 							:scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
 							show-overflow
 							:tree-config="treeConfig"
 						    :data="one_step_obj.api_response">
-						     <vxe-column field="name" title="参数名称" width="250" tree-node align="center" />
-							 <vxe-column field="value" title="参数值" width="250"  align="center" />
+						     <vxe-column field="name" title="参数名称" min-width="250" tree-node align="center" />
+							 <vxe-column field="value" title="参数值" min-width="250"  align="center" />
 							 <vxe-column field="explain" title="参数说明" min-width="220"  align="center" />
 							 <vxe-column title="操作" width="100" header-align="center" align="center">
 							    <template #default="{ row, rowIndex }">
@@ -174,8 +173,8 @@
 				</el-tabs>
 			</el-tab-pane>
 		</el-tabs>
-	</el-dialog>
-	<el-dialog v-model="funcVisible" title="动态数据设置" width="1300"  :close-on-click-modal='false' :show-close='show_close' draggable>
+	</el-drawer>
+	<el-drawer v-model="funcVisible" title="动态数据设置" size="calc(100vw)"  :close-on-click-modal='false' :show-close='show_close' draggable>
 		<el-row style='background-color: white;'>
 		   <el-col :span="10">
 			   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">
@@ -204,10 +203,10 @@
 		   <el-col :span='1'></el-col>
 		   <el-col :span='13' style='margin-top: 10px;'>
 				<el-row>
-					<el-col :span='18'>
-						<el-cascader :teleported='false' @change="actionChange()" collapse-tags v-model='this.func_values' :options="func_list" :props="editProps" filterable placeholder="请选择函数类型" style="width: 400px;"/>
+					<el-col :span='21'>
+						<el-cascader :teleported='false' @change="actionChange()" collapse-tags v-model='this.func_values' :options="func_list" :props="editProps" filterable placeholder="请选择函数类型"  style="width: calc(45vw);"/>
 					</el-col>
-					<el-col :span='6'>
+					<el-col :span='3'>
 						<el-button  type='primary' @click="singleRunFunction()" style='margin-left: 20px;'>调试</el-button>
 						<el-tooltip placement="right" effect="light">
 						  <template #content>
@@ -220,18 +219,18 @@
 				<el-row style='background-color: white;'>
 					<el-col :span=24>
 						<el-collapse v-model="activeNames" style="margin-top: 15px;">
-							  <el-collapse-item title="函数说明" name="0" v-if='func_values[0] === this.StepType.UserCustomizeFunction'>
-								 <BodyEdit v-model='func_desc' lang='text' height="60px"></BodyEdit>
-							  </el-collapse-item>
-							  <el-collapse-item title="导入模块" name="3" v-if='func_values[0] === this.StepType.UserCustomizeFunction'>
-							  		<BodyEdit v-model='func_package' lang='python' height="60px"></BodyEdit>
-							  </el-collapse-item>
-						      <el-collapse-item title="函数体" name="1">
-								<BodyEdit v-model='func_script' lang='python' height="150px"></BodyEdit>
-						      </el-collapse-item>
-							  <el-collapse-item title="函数运行结果" name="2">
-								  <BodyEdit v-model='func_run_result' lang='text' height="60px"></BodyEdit>
-							  </el-collapse-item>
+							<el-collapse-item title="函数说明" name="0" v-if='func_values[0] === this.StepType.UserCustomizeFunction'>
+								<v-ace-editor v-model:value='func_desc' lang='text' theme='chrome' style="height: 100px" :options='editOption'/>
+							</el-collapse-item>
+							<el-collapse-item title="导入模块" name="3" v-if='func_values[0] === this.StepType.UserCustomizeFunction'>
+								<v-ace-editor v-model:value='func_package' lang='python' theme='chrome' style="height: 200px" :options='editOption'/>
+							</el-collapse-item>
+							<el-collapse-item title="函数体" name="1">
+								<v-ace-editor v-model:value='func_script' lang='python' theme='chrome' style="height: 200px" :options='editOption'/>
+							</el-collapse-item>
+							<el-collapse-item title="函数运行结果" name="2">
+								<v-ace-editor v-model:value='func_run_result' lang='python' theme='chrome' style="height: 100px" :options='editOption'/>
+							</el-collapse-item>
 						</el-collapse>
 					</el-col>
 				</el-row>
@@ -240,11 +239,10 @@
 	    <template #footer>
 	      <div class="dialog-footer">
 			<el-button @click="funcVisible = false">取消</el-button>
-	        <el-button type="primary" @click="insertStaticResult()">插入静态处理结果</el-button>
-			<el-button type="primary" @click="insertDynamicResult()">插入动态处理结果</el-button>
+			<el-button type="primary" @click="insertDynamicResult()">引用该函数</el-button>
 	      </div>
 	    </template>
-	</el-dialog>
+	</el-drawer>
 </template>
 
 <script>
@@ -254,16 +252,40 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import BodyEdit from './BodyEdit.vue'
 import FuncAndParams from './FuncAndParams.vue'
 import ScriptAndParams from './ScriptAndParams.vue'
-
+import {VAceEditor} from 'vue3-ace-editor';
+import 'ace-builds/src-noconflict/snippets/json';
+import 'ace-builds/src-noconflict/mode-json';
+import 'ace-builds/src-noconflict/snippets/python';
+import 'ace-builds/src-noconflict/mode-python';
+import 'ace-builds/src-noconflict/theme-chrome';
+import 'ace-builds/src-noconflict/theme-monokai';
+import 'ace-builds/src-noconflict/ext-language_tools';
+import ace from 'ace-builds';
 
 export default{
 	name: 'ScriptAndParams',
 	computed:{
 		...mapState(['projectInfo']),
+		editOption(){
+			return {
+				enablesBasicAutocompletion: true,
+				enableSnippets: true,
+				enableLiveAutocompletion: true,
+				tabSize: 4,
+				fontSize: 18,
+				useworker: true,
+				ShowPrintMargin: false,
+				enableMultiselect: true,
+				showFoldwidgets: true,
+				fadeFoldwidgets: true,
+				wrap:true,
+			}
+		},
 	},
 	components:{
 		BodyEdit,
-		FuncAndParams
+		FuncAndParams,
+		VAceEditor
 	},
 	emits: ['update:value'],
 	props: {
@@ -371,6 +393,9 @@ export default{
 	    }
 	},
 	methods: {
+		handleUpdateValue(row, newValue) {
+		      row.value = newValue; // 更新父组件的数据
+		},
 		handleFocus() {
 			this.localValue = this.value
 		},
@@ -490,8 +515,18 @@ export default{
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiUri'){
+				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiUri']`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
 			}else if(this.step_response_tab === 'apiUrl'){
 				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiUrl']`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiHost'){
+				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiHost']`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
@@ -545,39 +580,39 @@ export default{
 				  let formattedParam;
 				  switch (param.type) {
 				    case "Str":
-				      formattedParam = `${param.value}`;
+				      formattedParam = `'${param.value}'`;
 				      break;
 				    case "Int":
-				      formattedParam = `int(${param.value})`;
+				      formattedParam = `${param.value}`;
 				      break;
 				    case "Float":
-				      formattedParam = `float(${param.value})`;
+				      formattedParam = `${param.value}`;
 				      break;
 				    case "Dict":
-				      formattedParam = `dict(${param.value})`;
+				      formattedParam = `${param.value}`;
 				      break;
 				    case "List":
-				      formattedParam = `list(${param.value})`;
+				      formattedParam = `${param.value}`;
 				      break;
 				    default:
-				      formattedParam = `bool(${param.value})`;
+				      formattedParam = `${param.value}`;
 				      break;
 				  }
 				  paramsKeyParts.push(formattedParam);
 				}
-				const params_key = paramsKeyParts.join('|&|');
+				const params_key = paramsKeyParts.join(',');
 				let function_name
 				if (this.func_values[0] === this.StepType.PlatformSystemFunction){
-					function_name = this.func_values[this.func_values.length - 1]
+					function_name = 'sys_function.' + this.func_values[this.func_values.length - 1]
 				}else{
-					function_name = this.func_name
+					function_name = 'user_function.' + this.func_name
 				}
 				if(params_key === ''){
 					this.localValue = `f{${function_name}}`
-					this.$emit('update:value', `f{${function_name}}`);
+					this.$emit('update:value', `${function_name}`);
 				}else{
-					this.localValue = `f{${function_name}|&|${params_key}}`
-					this.$emit('update:value', `f{${function_name}|&|${params_key}}`);
+					this.localValue = `${function_name}(${params_key})`
+					this.$emit('update:value', `${function_name}(${params_key})`);
 				}
 				this.funcVisible = false
 			}else{
