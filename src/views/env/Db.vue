@@ -30,6 +30,11 @@
 					</span>
 				  </template>
 			  </el-dialog>
+			  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+			  		<el-button type="primary" @click="reset">重置</el-button>
+			  		<el-button type="primary" @click="search">查询</el-button>
+			  	<el-button v-if='permission.has_add_permission' @click="addUser"  type='primary'>新增</el-button>
+			  </div>
 			  <el-table :data="db_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="数据库名称" prop="name" min-width="100" align="center"/>
@@ -133,31 +138,36 @@
 						</span>
 					  </template>
 			</el-dialog>
+			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+					<el-button type="primary" @click="reset">重置</el-button>
+					<el-button type="primary" @click="search">查询</el-button>
+				<el-button v-if='permission.has_add_permission' @click="addUser"  type='primary'>新增</el-button>
+			</div>
 			<el-table :data="envDbList.results" class='table' size='small' :header-row-style="headerRowStyle">
-					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="数据库类型" prop="type_name" min-width="100" align="center"/>
-					<el-table-column label="数据库名称" prop="db_name" min-width="70" align="center"/>
-					<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
-					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-					<el-table-column align="center" width="180">
-						<template #header>
-							<el-button type='primary' v-if='permission.has_add_permission' @click="addEnvDb">新增</el-button>
-						</template>
-						<template #default="scope">
-						  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editEnvDb(scope.row)">编辑</el-button
-						  >
-						  <el-button v-if='permission.has_delete_permission'
-							@click="deleteEnvDb(scope.row.id)"
-							size="small"
-							type="danger"
-						  :icon="Delete"
-							>删除</el-button
-						  >
-						</template>
-					</el-table-column>
+				<el-table-column label="序号" width="70" type="index" align="center"/>
+				<el-table-column label="数据库类型" prop="type_name" min-width="100" align="center"/>
+				<el-table-column label="数据库名称" prop="db_name" min-width="70" align="center"/>
+				<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
+				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+				<el-table-column align="center" width="180">
+					<template #header>
+						<el-button type='primary' v-if='permission.has_add_permission' @click="addEnvDb">新增</el-button>
+					</template>
+					<template #default="scope">
+					  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editEnvDb(scope.row)">编辑</el-button
+					  >
+					  <el-button v-if='permission.has_delete_permission'
+						@click="deleteEnvDb(scope.row.id)"
+						size="small"
+						type="danger"
+					  :icon="Delete"
+						>删除</el-button
+					  >
+					</template>
+				</el-table-column>
 			</el-table>
 			<div style="margin: 10px">
 				<el-pagination
@@ -479,6 +489,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

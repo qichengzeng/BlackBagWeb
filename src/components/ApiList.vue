@@ -1,6 +1,6 @@
 <template>
 	<el-dialog v-model="apiExportVisible" title="导入接口文档" width="800">
-	    <el-form :model="apiExportSet" label-position='top'>
+	    <el-form :model="apiExportSet" label-position='left'>
 			<el-form-item label="导入类型" label-width="70">
 				<el-select v-model="apiExportSet.exportType" class="env" placeholder="请选择类型">
 					<el-option label="open-api-json" value="open-api-json"/>
@@ -21,40 +21,126 @@
 	    </el-form>
 		<template #footer>
 			<span class="dialog-footer">
-				<el-button @click="apiExportVisible = false; apiExportSet.uri = ''">取消</el-button>
+				<el-button type="primary" @click="()=>{apiExportVisible = false}" style='margin-right:10px' >取消</el-button>
 				<el-button type="primary" @click="exportApi">确定</el-button>
 			</span>
 	    </template>
 	</el-dialog>
+	<el-drawer v-model="CreateApiVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='true' destroy-on-close :title="apiTitle">
+		<el-dialog v-model="responseStatusVisible" title="新增响应返回体" width="300" append-to-body='append_to_body' :show-close='show_close'>
+		    <el-select
+		        :disabled='disabled'
+		        v-model="response_status"
+		        filterable
+		        allow-create
+		        default-first-option
+		        :reserve-keyword="false"
+		        placeholder="请选择或输入响应状态码"
+		      >
+		        <el-option
+		          v-for="item in http_status"
+		          :key="item"
+		          :label="item"
+		          :value="item"
+		        />
+		      </el-select>
+		    <template #footer>
+		      <div class="dialog-footer">
+		        <el-button @click="responseStatusVisible = false">取消</el-button>
+		        <el-button @click="saveResponse">确定</el-button>
+		      </div>
+		    </template>
+		</el-dialog>
+		<div style="clear: both;">
+			<el-form :model="caseForm" style='margin:0' :disabled='readView'>
+				<el-row :gutter="20">
+					<el-col :span="8">
+						<el-form-item label="接口名称">
+							<el-input v-model="apiForm.name"></el-input>
+						</el-form-item>
+					</el-col>
+					<el-col :span="16">
+						<el-form-item label="所属模块">
+							<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
+						</el-form-item>
+					</el-col>
+				</el-row>
+				<el-row :gutter="20">
+					<el-col :span="4">
+						<el-form-item label="所属服务">
+							<el-select v-model="apiForm.service" clearable>
+								<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span="4">
+						<el-form-item label="请求方法">
+							<el-select v-model="apiForm.method" clearable>
+								<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span="16">
+						<el-form-item label="接口地址">
+							<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
+						</el-form-item>
+					</el-col>
+				</el-row>
+				<div class='api_request_info'>
+					<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+						<el-tab-pane label="Headers" name="headers">
+							<Header :tableData='apiForm.headers' :func_list='func_list'></Header>
+						</el-tab-pane>
+						<el-tab-pane label="Params" name="params">
+							<Params :tableData='apiForm.params' :func_list='func_list'></Params>
+						</el-tab-pane>
+						<el-tab-pane label="Json" name="json">
+							<Json :tableData='apiForm.json' :func_list='func_list'></Json>
+						</el-tab-pane>
+						<el-tab-pane label="Data" name="data">
+							<Json :tableData='apiForm.data' :func_list='func_list'></Json>
+						</el-tab-pane>
+						<el-tab-pane label="Response" name="response">
+							<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
+							    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
+							       <Response :tableData='item.response_data' :func_list='func_list'></Response>
+							    </el-tab-pane>
+							</el-tabs>
+						</el-tab-pane>
+					</el-tabs>
+				</div>
+			</el-form>
+		</div> 
+		<template #footer>
+		    <div style="flex: auto" v-if='!readView'>
+			  <el-button type="primary" @click="()=>{this.CreateApiVisible=false; this.getApi()}">取消</el-button>
+		      <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click='saveApi' style='margin-right:15px' >保存</el-button>
+		    </div>
+		</template>
+	</el-drawer>
 	<div class="api">
 	  <el-form :inline="true" :model="apiSearch" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item>
-			<el-input v-model="apiSearch.name" placeholder="请输入接口名称" clearable >
-				<template #prepend>接口名称</template>
-			</el-input>
+		<el-form-item label='接口名称'>
+			<el-input v-model="apiSearch.name" placeholder="请输入接口名称" clearable ></el-input>
 		</el-form-item>
-		<el-form-item>
-			<el-input v-model="apiSearch.url" placeholder="请输入接口地址" clearable >
-				<template #prepend>接口地址</template>
-			</el-input>
+		<el-form-item label="接口地址">
+			<el-input v-model="apiSearch.url" placeholder="请输入接口地址" clearable ></el-input>
 		</el-form-item>
-		<el-form-item>
-			<template #prefix><span>所属服务</span></template>
+		<el-form-item label="所属服务">
 			<el-select v-model="apiSearch.service" placeholder="请选择所属服务" clearable :teleported='false'>
-				
 				<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 			</el-select>
 		</el-form-item>
-		<el-form-item label="所属平台" style="margin-right: 0px;">
+		<el-form-item label="所属平台" style="margin-right: 0px;" placeholder="请选择所属平台">
 		</el-form-item>
 		<el-cascader :teleported='false' collapse-tags v-model='apiSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 		<el-form-item label="请求方法" aria-disabled="true">
-			<el-select v-model="apiSearch.method" clearable :teleported='false'>
+			<el-select v-model="apiSearch.method" clearable :teleported='false' placeholder="请选择请求方法">
 				<el-option v-for="http_method in methods" :label='method' :value="http_method" />
 			</el-select>
 		</el-form-item>
 	  </el-form>
-	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;">
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 		<el-button type="primary" @click="reset">重置</el-button>
 		<el-button type="primary" @click="search">查询</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addApi"  type='primary'>新增</el-button>
@@ -75,7 +161,7 @@
 		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
 			  <el-tooltip content="查看接口文档">
-				<el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="editApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
+				<el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="ViewApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="编辑接口文档">
 				 <el-button v-if="permission.has_edit_permission" :icon="EditPen" size="small" @click="editApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
@@ -117,6 +203,10 @@ import ace from 'ace-builds';
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, UploadFilled} from '@element-plus/icons-vue'
+import Params from './Params.vue'
+import Header from './Header.vue'
+import Json from './Json.vue'
+import Response from './Response.vue'
 
 export default{
 	computed:{
@@ -164,6 +254,11 @@ export default{
 	},
 	data() {
 		return {
+			active_request_tab: 'json',
+			readView: false,
+			responseStatusVisible: false,
+			CreateApiVisible: false,
+			apiTitle: '新增接口文档',
 			apiExportSet:{
 				service: '',
 				exportType: 'open-api-json',
@@ -192,6 +287,27 @@ export default{
 				'OPTIONS',
 				'PATCH'
 			],
+			response_status: '',
+			apiForm:{
+				id: '',
+				module: '',
+				name: '',
+				url: '',
+				method: '',
+				service: '',
+				headers: [],
+				json: [],
+				data: [],
+				body: '',
+				params: [],
+				extract: [],
+				check: [],
+				response: [{
+					'response_status': 200,
+					'response_data': [],
+				},]
+			},
+			http_status: [200, 403, 404, 410, 422, 500, 502, 503, 504],
 			permission: {},
 			apiSearch:{
 				name: '',
@@ -234,11 +350,72 @@ export default{
 	},
 	components: {
 		VAceEditor,
+		Json,
+		Header,
+		Response,
+		Params
 	},
 	methods:{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getApis()
+		},
+		saveResponse(){
+			this.apiForm.response.push({
+				'response_status': this.response_status,
+				'response_data': [],
+			},)
+			this.responseStatusVisible = false
+		},
+		async createApi(){
+			const response = await this.$api.createApi(this.apiForm)
+			if (response.status === 201){
+				this.CreateApiVisible = false
+				this.getApis()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		async updateApi(){
+			const response = await this.$api.updateApi(this.apiForm.id, this.apiForm)
+			if (response.status === 200){
+				this.CreateApiVisible = false
+				this.getApis()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		saveApi(){
+			for (const index in this.apiForm.json){
+				delete this.apiForm.json[index].children
+				delete this.apiForm.json[index]._X_ROW_CHILD
+				delete this.apiForm.json[index]._X_ROW_KEY
+			}
+			for (const index in this.apiForm.data){
+				delete this.apiForm.data[index].children
+				delete this.apiForm.data[index]._X_ROW_CHILD
+				delete this.apiForm.data[index]._X_ROW_KEY
+			}
+			for (const index in this.apiForm.headers){
+				delete this.apiForm.headers[index].children
+				delete this.apiForm.headers[index]._X_ROW_CHILD
+				delete this.apiForm.headers[index]._X_ROW_KEY
+			}
+			for (const index in this.apiForm.params){
+				delete this.apiForm.params[index].children
+				delete this.apiForm.params[index]._X_ROW_CHILD
+				delete this.apiForm.params[index]._X_ROW_KEY
+			}
+			for (const key in this.apiForm.response) {
+				for (const index in this.apiForm.response[key].response_data){
+					delete this.apiForm.response[key].response_data[index].children
+					delete this.apiForm.response[key].response_data[index]._X_ROW_CHILD
+					delete this.apiForm.response[key].response_data[index]._X_ROW_KEY
+				}
+			}
+			if(this.$route.query.id){
+				this.updateApi()
+			}else{
+				this.createApi()
+			}
 		},
 		headerRowStyle() {
 		    return {
@@ -266,15 +443,34 @@ export default{
 				}
 			}
 		},
+		addResponseTab(index, action){
+			if (action==='remove'){
+				this.apiForm.response.splice(index, 1)
+			}else{
+				this.responseStatusVisible = true
+				
+			}
+		},
 		chooseApiId(apiData){
 			this.$emit('update:chooseApiVisible', false)
 			this.$emit('setApiData', apiData)
 		},
 		editApi(row_data){
-			this.$router.push({path: '/interface/apiEdit', query: {id: row_data.id}})
+			this.apiTitle = '编辑接口文档'
+			this.readView = false
+			this.apiForm = {...row_data}
+			this.CreateApiVisible = true
+		},
+		ViewApi(row_data){
+			this.apiTitle = '查看接口文档'
+			this.readView = true
+			this.apiForm = {...row_data}
+			this.CreateApiVisible = true
 		},
 		addApi(){
-			this.$router.push({name: 'apiCreate'})
+			// this.$router.push({name: 'apiCreate'})
+			this.readView = false
+			this.CreateApiVisible = true
 		},
 		async import_api(){
 			this.apiExportSet.project = this.projectInfo.id
@@ -348,6 +544,23 @@ export default{
 		flex-direction: column;
 		overflow: hidden;
 	}
+	.form_label {
+		border-bottom-right-radius: 0;
+		border-right: 0;
+		border-top-right-radius: 0;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		border-radius: var(--el-input-border-radius);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
+		border: 1;
+		box-shadow: 1px 0 0 0 var(--el-input-border-color) inset,0 1px 0 0 var(--el-input-border-color) inset,0 -1px 0 0 var(--el-input-border-color) inset;
+	}
 	.api .searchForm{
 		width: 100%;
 		flex: 1;
@@ -362,20 +575,36 @@ export default{
 		background-color: white;
 		flex: 1;
 	}
-	/* .searchForm .el-input{
-		width: 100%;
+	.searchForm .el-input{
+		width: 300px;
 	}
 	.searchForm .el-select{
 		width: 300px;
-	} */
-	/* .form .el-select{
+	}
+	.form .el-select{
 		width: 300px;
-	} */
+	}
 	.el-button{
 		width: 70px;
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

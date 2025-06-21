@@ -1,22 +1,18 @@
 <template>
 	<div class="user">
-	  <el-form :inline="true" :model="userSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+	  <el-form :inline="true" :model="userSearch" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="用户名称">
-			<el-input v-model="userSearch.username" placeholder="请输入" clearable/>
+			<el-input v-model="userSearch.username" placeholder="请输入用户名称" clearable/>
 		</el-form-item>
 		<el-form-item label="角色名称">
-			<el-input v-model="userSearch.role" placeholder="请输入" clearable/>
+			<el-input v-model="userSearch.role" placeholder="请输入角色名称" clearable/>
 		</el-form-item>
 		<el-form-item label="邮箱">
-			<el-input v-model="userSearch.email" placeholder="请输入" clearable/>
-		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
+			<el-input v-model="userSearch.email" placeholder="请输入邮箱" clearable/>
 		</el-form-item>
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-		  <el-form :model="userSave" label-position='top' label-width="70px">
+		  <el-form :model="userSave" label-position='top' label-width="70px" :disabled='readView'>
 			<el-form-item label="用户名">
 				<el-input v-model="userSave.username" autocomplete="off" placeholder="请输入用户名"/>
 			</el-form-item>
@@ -41,14 +37,17 @@
 			</el-form-item>
 		  </el-form>
 		  <template #footer>
-			<span class="dialog-footer">
-			  <el-button @click="editDialogVisible = false">取消</el-button>
-			  <el-button type="primary" @click="save">
-				确认
-			  </el-button>
-			</span>
-		  </template>
+		  	<span class="dialog-footer" v-if='!readView'>
+		  	  <el-button @click="editDialogVisible = false">取消</el-button>
+		  	  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="save">保存</el-button>
+		  	</span>
+		   </template>
 	  </el-dialog>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  		<el-button type="primary" @click="reset">重置</el-button>
+	  		<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addUser"  type='primary'>新增</el-button>
+	  </div>
 	  <el-table :data="user_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="用户名称" prop="username" min-width="100" align="center"/>
@@ -62,20 +61,18 @@
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="180">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addUser">新增</el-button>
-			</template>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editUser(scope.row)">编辑</el-button
-			  >
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteUser(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-tooltip content="查看用户">
+			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="ViewUser(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑用户">
+				<el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editUser(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除用户">
+				  <el-button v-if="permission.has_delete_permission" @click="deleteUser(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+			  </el-tooltip>
+			  
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -102,9 +99,17 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 export default{
 	computed:{
 		...mapState(['pathPermission']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	data() {
 		return {
+			readView: false,
 			permission: {},
 			userSearch:{
 				username: '',
@@ -171,6 +176,16 @@ export default{
 			this.isAdd = false
 			this.title = '编辑用户'
 			this.userSave = row_data
+			this.readView = false
+			this.userSave.password = ''
+			this.editDialogVisible = true
+			this.getRoles()
+		},
+		ViewUser(row_data){
+			this.isAdd = false
+			this.title = '查看用户'
+			this.userSave = row_data
+			this.readView = true
 			this.userSave.password = ''
 			this.editDialogVisible = true
 			this.getRoles()
@@ -178,6 +193,7 @@ export default{
 		addUser(){
 			this.userSave = {}
 			this.title = '新增用户'
+			this.readView = false
 			this.editDialogVisible = true
 			this.isAdd = true
 			this.getRoles()
@@ -271,10 +287,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -290,6 +306,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

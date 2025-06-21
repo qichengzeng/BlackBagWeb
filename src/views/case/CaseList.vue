@@ -61,7 +61,7 @@
 					    </vxe-tree>
 				  </el-aside>
 				  <el-main>
-					  <div class="case_tree">
+					  <div class="case_tree case">
 					    <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 					  	<el-form-item label="用例名称">
 					  		<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
@@ -76,11 +76,12 @@
 					  			<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
 					  		</el-select>
 					  	</el-form-item>
-					  	<el-form-item>
-					  		<el-button type="primary" @click="reset">重置</el-button>
-					  		<el-button type="primary" @click="search">搜索</el-button>
-					  	</el-form-item>
 					    </el-form>
+						<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+							<el-button type="primary" @click="reset">重置</el-button>
+							<el-button type="primary" @click="search">查询</el-button>
+							<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
+						</div>
 					    <el-table :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					  	<el-table-column label="ID" width="70" prop="id" align="center"/>
 					  	<el-table-column label="用例名称" prop="name" min-width="100" align="center">
@@ -94,13 +95,11 @@
 					  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 					  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-					  	<el-table-column align="center" :width='calcMinWidth'>
-					  		<template #header>
-					  			<el-tooltip content="新增用例">
-					  				<el-button v-if='permission.has_add_permission' @click="addCase" size='small' :icon="Plus" style="width: 36px; height: 24px;"></el-button>
-					  			</el-tooltip>
-					  		</template>
+					  	<el-table-column align="center" :width='calcMinWidth' label="操作">
 					  		<template #default="scope">
+							  <el-tooltip content="查看用例" >
+							  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+							  </el-tooltip>
 					  		  <el-tooltip content="编辑用例">
 					  		  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
 					  		  </el-tooltip>
@@ -149,11 +148,12 @@
 				<el-form-item label="所属模块" style="margin-right: 0px;">
 				</el-form-item>
 				<el-cascader collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
-				<el-form-item>
-					<el-button type="primary" @click="reset">重置</el-button>
-					<el-button type="primary" @click="search">搜索</el-button>
-				</el-form-item>
 			  </el-form>
+			  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+			  	<el-button type="primary" @click="reset">重置</el-button>
+			  	<el-button type="primary" @click="search">查询</el-button>
+			  	<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
+			  </div>
 			  <el-table :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="ID" width="70" prop="id" align="center"/>
 				<el-table-column label="用例名称" prop="name" min-width="100" align="center">
@@ -169,13 +169,11 @@
 				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-				<el-table-column align="center" :width='calcMinWidth'>
-					<template #header>
-						<el-tooltip content="新增用例">
-							<el-button v-if='permission.has_add_permission' @click="addCase" size='small' :icon="Plus" style="width: 36px; height: 24px;"></el-button>
-						</el-tooltip>
-					</template>
+				<el-table-column align="center" :width='calcMinWidth' label="操作">
 					<template #default="scope">
+					  <el-tooltip content="查看用例" >
+					  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+					  </el-tooltip>
 					  <el-tooltip content="编辑用例" >
 					  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
 					  </el-tooltip>
@@ -217,6 +215,7 @@ export default{
 		calcMinWidth() {
 		  let visibleButtons = 0;
 		  if (this.permission.has_add_permission) visibleButtons += 1;  // header中的新增按钮
+		  if (this.permission.has_read_permission) visibleButtons += 1;
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
 		  
@@ -227,7 +226,7 @@ export default{
 		  // }else{
 			 //  width = 90
 		  // }
-		  return Math.max(10, visibleButtons * 60);
+		  return Math.max(10, visibleButtons * 55);
 		}
 	},
 	data() {
@@ -537,10 +536,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.form .el-select{
 		width: 300px;
@@ -550,6 +549,21 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .case .el-form-item__label{
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

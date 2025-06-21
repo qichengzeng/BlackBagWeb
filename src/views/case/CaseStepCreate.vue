@@ -611,7 +611,7 @@ export default{
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
 		  
 		  // 每个按钮约85px，加上一些边距
-		  return Math.max(10, visibleButtons * 55);
+		  return Math.max(10, visibleButtons * 60);
 		}
 	},
 	methods: {

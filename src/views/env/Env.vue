@@ -6,30 +6,29 @@
 	    class="demo-tabs"
 	    @tab-click="handleClick">
 	    <el-tab-pane label="环境列表" name="first" lazy>
-	  	  <el-form :inline="true" :model="envSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+	  	  <el-form :inline="true" :model="envSearch" style="min-width: 1200px;" class='searchForm'>
 	  	  		<el-form-item label="环境名称">
 	  	  			<el-input v-model="envSearch.name" placeholder="请输入环境名称" clearable/>
 	  	  		</el-form-item>
-	  	  		<el-form-item>
-	  	  			<el-button type="primary" @click="reset">重置</el-button>
-	  	  			<el-button type="primary" @click="search">搜索</el-button>
-	  	  		</el-form-item>
 	  	  </el-form>
 	  	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-	  	  		  <el-form :model="envSave" label-position='top'>
+	  	  		  <el-form :model="envSave" label-position='top' :disabled='envView'>
 	  	  			<el-form-item label="环境名称">
-	  	  				<el-input v-model="envSave.name" autocomplete="off" placeholder="请输入"/>
+	  	  				<el-input v-model="envSave.name" autocomplete="off" placeholder="请输入环境名称"/>
 	  	  			</el-form-item>
 	  	  		  </el-form>
 	  	  		  <template #footer>
-	  	  			<span class="dialog-footer">
+	  	  			<span class="dialog-footer" v-if='!envView'>
 	  	  			  <el-button @click="editDialogVisible = false">取消</el-button>
-	  	  			  <el-button type="primary" @click="save">
-	  	  				确认
-	  	  			  </el-button>
+	  	  			  <el-button v-if='permission.has_edit_permission || permission.has_add_permission' type="primary" @click="save">确认</el-button>
 	  	  			</span>
 	  	  		  </template>
 	  	  </el-dialog>
+		  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+			<el-button type="primary" @click="reset">重置</el-button>
+			<el-button type="primary" @click="search">查询</el-button>
+			<el-button v-if='permission.has_add_permission' @click="addEnv"  type='primary'>新增</el-button>
+		  </div>
 	  	  <el-table :data="env_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 	  	  		<el-table-column label="序号" width="70" type="index" align="center"/>
 	  	  		<el-table-column label="环境名称" prop="name" min-width="100" align="center"/>
@@ -37,20 +36,17 @@
 	  	  		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
 	  	  		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
 	  	  		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
-	  	  		<el-table-column align="center" width="180">
-	  	  			<template #header>
-	  	  				<el-button v-if='permission.has_add_permission' type='primary' @click="addEnv">新增</el-button>
-	  	  			</template>
+	  	  		<el-table-column align="center" :width='calcMinWidth' label="操作">
 	  	  			<template #default="scope">
-	  	  			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editEnv(scope.row)">编辑</el-button
-	  	  			  >
-	  	  			  <el-button v-if="permission.has_delete_permission"
-	  	  				@click="deleteEnv(scope.row.id)"
-	  	  				size="small"
-	  	  				type="danger"
-	  	  			  :icon="Delete"
-	  	  				>删除</el-button
-	  	  			  >
+					  <el-tooltip content="查看环境">
+					  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewEnv(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="编辑环境">
+						 <el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editEnv(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="编辑环境">
+					  	<el-button v-if="permission.has_delete_permission" @click="deleteEnv(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
+					  </el-tooltip>
 	  	  			</template>
 	  	  		</el-table-column>
 	  	  </el-table>
@@ -67,50 +63,49 @@
 	  	  	/>
 	  	  </div>
 	    </el-tab-pane>
-	    <el-tab-pane label="全局环境变量" name="second" lazy>
-			<el-form :inline="true" :model="paramsSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
-				    <el-form-item label="环境名称">
-				    	<el-select v-model="paramsSearch.env" placeholder="请选择" @change="changeEnv" clearable>
-				    		<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-				    	</el-select>
-				    </el-form-item>
-					<el-form-item label="变量名称">
-						<el-input v-model="paramsSearch.name" placeholder="请输入" clearable/>
-					</el-form-item>
-					<el-form-item label="变量备注">
-						<el-input v-model="paramsSearch.remark" placeholder="请输入" clearable/>
-					</el-form-item>
-					<el-form-item>
-						<el-button type="primary" @click="resetParams">重置</el-button>
-						<el-button type="primary" @click="searchParams">搜索</el-button>
-					</el-form-item>
+	    <el-tab-pane label="环境变量" name="second" lazy>
+			<el-form :inline="true" :model="paramsSearch" style="min-width: 1200px;" class='searchForm' >
+				<el-form-item label="环境名称">
+					<el-select v-model="paramsSearch.env" placeholder="请选择环境名称" clearable>
+						<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="变量名称">
+					<el-input v-model="paramsSearch.name" placeholder="请输入变量名称" clearable/>
+				</el-form-item>
+				<el-form-item label="变量备注">
+					<el-input v-model="paramsSearch.remark" placeholder="请输入变量备注" clearable/>
+				</el-form-item>
 			</el-form>
 			<el-dialog v-model="editDialogVisible" :title="params_title" width="600" >
-					  <el-form :model="paramsSave" label-position='top'>
-						<el-form-item label="环境名称">
-							<el-select v-model="paramsSave.env" placeholder="请选择">
-								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-							</el-select>
-						</el-form-item>
-						<el-form-item label="变量名称">
-							<el-input v-model="paramsSave.name" autocomplete="off" placeholder="请输入变量名称"/>
-						</el-form-item>
-						<el-form-item label="变量值">
-							<el-input v-model="paramsSave.value" autocomplete="off" placeholder="请输入变量值"/>
-						</el-form-item>
-						<el-form-item label="备注">
-							<el-input v-model="paramsSave.remark" autocomplete="off"  :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入备注说明"/>
-						</el-form-item>
-					  </el-form>
-					  <template #footer>
-						<span class="dialog-footer">
-						  <el-button @click="editDialogVisible = false">取消</el-button>
-						  <el-button type="primary" @click="saveParams">
-							确认
-						  </el-button>
-						</span>
-					  </template>
+			  <el-form :model="paramsSave" label-position='top' :disabled='envUrlView'>
+				<el-form-item label="环境名称">
+					<el-select v-model="paramsSave.env" placeholder="请选择">
+						<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="变量名称">
+					<el-input v-model="paramsSave.name" autocomplete="off" placeholder="请输入变量名称"/>
+				</el-form-item>
+				<el-form-item label="变量值">
+					<el-input v-model="paramsSave.value" autocomplete="off" placeholder="请输入变量值"/>
+				</el-form-item>
+				<el-form-item label="备注">
+					<el-input v-model="paramsSave.remark" autocomplete="off"  :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入备注说明"/>
+				</el-form-item>
+			  </el-form>
+			  <template #footer>
+				<span class="dialog-footer" v-if='!envUrlView'>
+				  <el-button @click="editDialogVisible = false">取消</el-button>
+				  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="saveParams">确认</el-button>
+				</span>
+			  </template>
 			</el-dialog>
+			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+				<el-button type="primary" @click="resetParams">重置</el-button>
+				<el-button type="primary" @click="searchParams">查询</el-button>
+				<el-button v-if='permission.has_add_permission' @click="addParams"  type='primary'>新增</el-button>
+			</div>
 			<el-table :data="params_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="所属环境" prop="env_name" width="150" align="center"/>
@@ -121,20 +116,17 @@
 					<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
 					<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
 					<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
-					<el-table-column align="center" width="180">
-						<template #header>
-							<el-button v-if='permission.has_add_permission' type='primary' @click="addParams">新增</el-button>
-						</template>
+					<el-table-column align="center" :width='calcMinWidth' label="操作">
 						<template #default="scope">
-						  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editParams(scope.row)">编辑</el-button
-						  >
-						  <el-button v-if="permission.has_delete_permission"
-							@click="deleteParams(scope.row.id)"
-							size="small"
-							type="danger"
-						  :icon="Delete"
-							>删除</el-button
-						  >
+						 <el-tooltip content="查看环境变量">
+						 	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewParams(scope.row)"></el-button>
+						 </el-tooltip>
+						 <el-tooltip content="编辑环境变量">
+							 <el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editParams(scope.row)"></el-button>
+						 </el-tooltip>
+						 <el-tooltip content="删除环境变量">
+						 	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteParams(scope.row.id)"></el-button>
+						 </el-tooltip>
 						</template>
 					</el-table-column>
 			</el-table>
@@ -211,6 +203,11 @@
 				</span>
 			  </template>
 			</el-dialog>
+			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+				<el-button type="primary" @click="reset">重置</el-button>
+				<el-button type="primary" @click="search">查询</el-button>
+				<el-button v-if='permission.has_add_permission' @click="addUser"  type='primary'>新增</el-button>
+			</div>
 			<el-table :data="web_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="执行机名称" prop="name" width="200" align="center"/>
@@ -236,7 +233,7 @@
 					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-					<el-table-column align="center" width="180">
+					<el-table-column align="center" :width='calcMinWidth' label="操作">
 						<template #header>
 							<el-button v-if='permission.has_add_permission' type='primary' @click="addExecutor">新增</el-button>
 						</template>
@@ -327,6 +324,11 @@
 				</span>
 			  </template>
 			</el-dialog>
+			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+				<el-button type="primary" @click="reset">重置</el-button>
+				<el-button type="primary" @click="search">查询</el-button>
+				<el-button v-if='permission.has_add_permission' @click="addUser"  type='primary'>新增</el-button>
+			</div>
 			<el-table :data="app_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="设备名称" prop="device_name" width="150" align="center"/>
@@ -353,7 +355,7 @@
 					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-					<el-table-column align="center" width="180">
+					<el-table-column align="center" :width='calcMinWidth' label="操作">
 						<template #header>
 							<el-button v-if='permission.has_add_permission' type='primary' @click="addAppExecutor">新增</el-button>
 						</template>
@@ -398,9 +400,20 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo', 'env_id', 'env_name']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	data() {
 		return {
+			envView: false,
+			envUrlView: false,
+			webExecuteView: false,
+			appExecuteView: false,
 			activeName: 'first',
 			permission: {},
 			envSearch:{
@@ -420,7 +433,7 @@ export default{
 			count: 1,
 			env_name: '',
 			title: '新增环境',
-			params_title: '新增全局环境变量',
+			params_title: '新增环境变量',
 			isAdd: true,
 			default_env_id: '',
 			editDialogVisible: false,
@@ -524,9 +537,8 @@ export default{
 		},
 		resetParams(){
 			for(let key in this.paramsSearch){
-				if (key != 'env'){
-					this.paramsSearch[key] = ''
-				}
+				this.paramsSearch[key] = ''
+				
 			}
 		},
 		resetExecutor(){
@@ -546,21 +558,50 @@ export default{
 		editEnv(row_data){
 			this.isAdd = false
 			this.title = '编辑环境'
+			this.envView = false
 			this.envSave = row_data
 			this.editDialogVisible = true
 		},
+		addEnv(){
+			this.title = '新增环境'
+			this.envView = false
+			this.envSave = {}
+			this.editDialogVisible = true
+			this.isAdd = true
+		},
+		viewEnv(row_data){
+			this.isAdd = false
+			this.title = '查看环境'
+			this.envView = true
+			this.envSave = row_data
+			this.editDialogVisible = true
+		},
+		addParams(){
+			this.isAdd = true
+			this.params_title = '新增环境变量'
+			this.envUrlView = false
+			this.editDialogVisible = true
+			this.paramsSave = {}
+			this.isAdd = true
+		},
 		editParams(row_data){
 			this.isAdd = false
-			this.params_title = '新增全局环境变量'
+			this.params_title = '编辑环境变量'
+			this.envUrlView = false
 			this.paramsSave = {...row_data}
 			this.editDialogVisible = true
-			this.paramsSave.env = this.paramsSearch.env
+		},
+		viewParams(row_data){
+			this.isAdd = false
+			this.params_title = '查看环境变量'
+			this.envUrlView = true
+			this.paramsSave = {...row_data}
+			this.editDialogVisible = true
 		},
 		editExecutor(row_data){
 			this.isAdd = false
 			this.executorTitle = '编辑Web执行机'
 			this.executorSave = {...row_data}
-			console.log(this.executorSave, '11')
 			this.editExecutorVisible = true
 		},
 		editAppExecutor(row_data){
@@ -568,17 +609,6 @@ export default{
 			this.appExecutorTitle = '编辑设备'
 			this.appExecutorSave = {...row_data}
 			this.editAppExecutorVisible = true
-		},
-		addEnv(){
-			this.envSave = {}
-			this.editDialogVisible = true
-			this.isAdd = true
-		},
-		addParams(){
-			this.editDialogVisible = true
-			this.paramsSave = {}
-			this.paramsSave.env = this.paramsSearch.env
-			this.isAdd = true
 		},
 		addExecutor(){
 			this.editExecutorVisible = true
@@ -630,7 +660,6 @@ export default{
 			}
 		},
 		async createPar(){
-			this.paramsSearch.env = this.paramsSave.env
 			this.paramsSave.project = this.projectInfo.id
 			const response = await this.$api.createPar(this.paramsSave)
 			if(response.status === 201){
@@ -819,8 +848,6 @@ export default{
 			this.permission = {...res.result}
 		})
 		this.getEnvs()
-		this.default_env_id = this.env_id
-		this.paramsSearch.env = this.default_env_id
 		this.getPars()
 		this.getWebExecutors()
 		this.getAppExecutors()
@@ -850,10 +877,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -869,6 +896,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

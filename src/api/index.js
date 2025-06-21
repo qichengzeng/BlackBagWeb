@@ -6,7 +6,7 @@ import router from '../router/index.js'
 
 const http_request = axios.create({
 //    baseURL: 'http://39.101.141.162:8000',
-	baseURL: 'http://192.168.2.204:8000',
+	baseURL: 'http://127.0.0.1:8000',
 	validateStatus: function(status){
 		return true
 	}
@@ -26,7 +26,6 @@ http_request.interceptors.response.use(function(res){
 	}
 	if(res.status === 400){
 		for(let error_obj in res.data.result){
-			console.log(error_obj, 'obj')
 			ElMessage({
 			  type: 'error',
 			  duration: 5000,
