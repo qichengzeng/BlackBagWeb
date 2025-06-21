@@ -49,7 +49,7 @@
 			</span>
 		  </template>
 	  </el-dialog>
-	  <el-table :data="user_list.results" class='table'>
+	  <el-table :data="user_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="用户名称" prop="username" min-width="100" align="center"/>
 		<el-table-column label="角色名" prop="role_name" min-width="120" align="center">
@@ -145,6 +145,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getUsers()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleSizeChange(){
 			this.getUsers()

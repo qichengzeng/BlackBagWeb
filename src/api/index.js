@@ -508,8 +508,8 @@ export default {
 		return http_request.delete(`/user/permission/${id}/`)
 	},
 	// 角色管理接口
-	getRole(id){
-		return http_request.get(`/user/role/${id}/`)
+	getRole(id, params){
+		return http_request.get(`/user/role/${id}/`, {params: params})
 	},
 	getRoles(params){
 		return http_request.get('/user/role/', {params: params})

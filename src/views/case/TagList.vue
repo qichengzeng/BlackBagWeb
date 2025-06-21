@@ -22,7 +22,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="tag_list.results" class='table'>
+	  <el-table :data="tag_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="标签名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -110,6 +110,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getTags()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleSizeChange(){
 			this.getTags()

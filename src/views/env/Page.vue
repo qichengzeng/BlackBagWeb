@@ -33,7 +33,7 @@
 			</span>
 		  </template>
 	  </el-dialog>
-	  <el-table :data="page_list.results" class='table'>
+	  <el-table :data="page_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="页面名称" prop="name" min-width="70" align="center"/>
 		<el-table-column label="页面地址或Activity" prop="url" min-width="100" align="center"/>
@@ -138,6 +138,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getPages()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleSizeChange(){
 			this.getPages()

@@ -9,7 +9,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="appium_results.results" class='table'>
+	  <el-table :data="appium_results.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align='left'/>
 		<el-table-column label="关键字名称" prop="name" width="200" align='left'/>
 		<el-table-column label="关键字描述" prop="desc" width="400" align='left'>
@@ -103,6 +103,13 @@ export default{
 		chooseSelenium(seleniumData){
 			this.$emit('update:chooseAppiumVisible', false)
 			this.$emit('setAppiumData', seleniumData)
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleCurrentChange(){
 			this.getAppiumKey()

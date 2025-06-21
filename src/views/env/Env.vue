@@ -30,7 +30,7 @@
 	  	  			</span>
 	  	  		  </template>
 	  	  </el-dialog>
-	  	  <el-table :data="env_list.results" class='table' :show-overflow-tooltip='true'>
+	  	  <el-table :data="env_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 	  	  		<el-table-column label="序号" width="70" type="index" align="center"/>
 	  	  		<el-table-column label="环境名称" prop="name" min-width="100" align="center"/>
 	  	  		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
@@ -111,7 +111,7 @@
 						</span>
 					  </template>
 			</el-dialog>
-			<el-table :data="params_list.results" class='table' :show-overflow-tooltip='true'>
+			<el-table :data="params_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="所属环境" prop="env_name" width="150" align="center"/>
 					<el-table-column label="变量名称" prop="name" width="150" align="center"/>
@@ -211,7 +211,7 @@
 				</span>
 			  </template>
 			</el-dialog>
-			<el-table :data="web_executor_list.results" class='table' :show-overflow-tooltip='true'>
+			<el-table :data="web_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="执行机名称" prop="name" width="200" align="center"/>
 					<el-table-column label="执行机类型" prop="type" width="150" align="center">
@@ -327,7 +327,7 @@
 				</span>
 			  </template>
 			</el-dialog>
-			<el-table :data="app_executor_list.results" class='table' :show-overflow-tooltip='true'>
+			<el-table :data="app_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="设备名称" prop="device_name" width="150" align="center"/>
 					<el-table-column label="设备类型" prop="platform_name" width="100" align="center">
@@ -490,6 +490,13 @@ export default{
 		...mapActions(['getRolePermission', 'getEnvName']),
 		handleCurrentChange(){
 			this.getEnvs()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleSizeChange(){
 			this.getEnvs()

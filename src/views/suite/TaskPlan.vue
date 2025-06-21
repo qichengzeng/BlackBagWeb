@@ -43,7 +43,7 @@
 		  			</span>
 		  </template>
 	  </el-dialog>
-	  <el-table :data="task_list.results" class='table'>
+	  <el-table :data="task_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="任务策略" prop="crontab" width="100" align="center"/>
 		<el-table-column label="策略描述" prop="desc" min-width="100" align="center"/>
@@ -154,6 +154,13 @@ export default{
 				this.editDialogVisible = false
 				this.getTasks()
 			}
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleCurrentChange(){
 			this.getTasks()

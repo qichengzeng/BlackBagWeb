@@ -64,7 +64,7 @@
 			</span>
 		  </template>
 	  </el-dialog>
-	  <el-table :data="project_list.results" class='table'>
+	  <el-table :data="project_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="项目名称" min-width="150" align="center">
 			<template #default="scope">
@@ -165,6 +165,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getProjects()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleSizeChange(){
 			this.getProjects()

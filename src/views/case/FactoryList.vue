@@ -76,7 +76,7 @@
 					  			<el-button type="primary" @click="search">搜索</el-button>
 					  		</el-form-item>
 					    </el-form>
-					    <el-table :data="case_list.results" class='table'>
+					    <el-table :data="case_list.results" class='table'  size='small' :header-row-style="headerRowStyle">
 					  	<el-table-column label="序号" width="70" type="index" align="center"/>
 					  	<el-table-column label="用例名称" prop="name" width="150" align="center">
 					  		<template #default='scope'>
@@ -148,7 +148,7 @@
 						<el-button type="primary" @click="search">搜索</el-button>
 					</el-form-item>
 			  </el-form>
-			  <el-table :data="case_list.results" class='table'>
+			  <el-table :data="case_list.results" class='table'  size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="用例名称" prop="name" width="300" align="center">
 					<template #default='scope'>
@@ -306,6 +306,13 @@ export default{
 		      if ($tree) {
 		         $tree.setAllExpandNode(true)
 		      }
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		moduleSelect({ node, checked, $event }){
 			this.caseSearch.module_list = this.getAllIds(node)

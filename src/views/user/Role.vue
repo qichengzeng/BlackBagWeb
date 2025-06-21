@@ -9,7 +9,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="roles_list.results" class='table'>
+	  <el-table :data="roles_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="角色名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="关联用户个数" prop="users" min-width="120" align="center"/>
@@ -114,6 +114,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getRoles()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleSizeChange(){
 			this.getRoles()

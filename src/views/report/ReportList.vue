@@ -12,7 +12,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="report_list.results" class='table' :show-overflow-tooltip='true'>
+	  <el-table :data="report_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="60" type="index" align="center"/>
 		<el-table-column label="报告名称" prop="name" min-width="100" align="center">
 			<template #default="scope">
@@ -121,6 +121,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getReports()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleSizeChange(){
 			this.getReports()

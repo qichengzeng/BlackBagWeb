@@ -30,7 +30,7 @@
 					</span>
 				  </template>
 			  </el-dialog>
-			  <el-table :data="service_list.results" class='table'>
+			  <el-table :data="service_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="服务名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -227,6 +227,13 @@ export default{
 		},
 		handleSizeChange(){
 			this.getServices()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		search(){
 			this.getServices()

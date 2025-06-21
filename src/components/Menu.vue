@@ -89,15 +89,12 @@ export default {
 		}else{
 			this.isExpand = true
 			for (let i = 0; i < this.menus.length; i++) {
-			    console.log('Menu ref:', this.$refs.menu, this.menus[i].id)
 				this.$refs.menu.open(this.menus[i].id)
 			}
-			
-			this.openedMenus = this.menus.map(item => item.id)
 		}
 	  },
 	  async getRole(){
-		  const response = await this.$api.getRole(this.role_id)
+		  const response = await this.$api.getRole(this.role_id, {is_add: false})
 		  if (response.status === 200){
 			  this.menus = [...response.data.result.role_permissions]
 		  }

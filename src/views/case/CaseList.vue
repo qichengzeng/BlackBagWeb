@@ -81,7 +81,7 @@
 					  		<el-button type="primary" @click="search">搜索</el-button>
 					  	</el-form-item>
 					    </el-form>
-					    <el-table :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'>
+					    <el-table :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					  	<el-table-column label="ID" width="70" prop="id" align="center"/>
 					  	<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 					  		<template #default='scope'>
@@ -94,20 +94,22 @@
 					  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 					  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-					  	<el-table-column align="center" width="270">
+					  	<el-table-column align="center" :width='calcMinWidth'>
 					  		<template #header>
-					  			<el-button v-if='permission.has_add_permission' type='primary' @click="addCase" size='small'>新增</el-button>
+					  			<el-tooltip content="新增用例">
+					  				<el-button v-if='permission.has_add_permission' @click="addCase" size='small' :icon="Plus" style="width: 36px; height: 24px;"></el-button>
+					  			</el-tooltip>
 					  		</template>
 					  		<template #default="scope">
-					  		  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCase(scope.row)">编辑</el-button>
-					  		  <el-button size='small' type="primary" @click="copy(scope.row)" :icon="CopyDocument" >复制</el-button>
-					  		  <el-button v-if="permission.has_delete_permission"
-					  			@click="deleteCase(scope.row.id)"
-					  			size="small"
-					  			type="danger"
-					  		  :icon="Delete"
-					  			>删除</el-button
-					  		  >
+					  		  <el-tooltip content="编辑用例">
+					  		  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+					  		  </el-tooltip>
+					  		  <el-tooltip content="复制用例">
+					  			 <el-button v-if="permission.has_add_permission" size='small' @click="copy(scope.row)" :icon="CopyDocument" style="width: 36px; height: 24px;"></el-button>
+					  		  </el-tooltip>
+					  		  <el-tooltip content="删除用例">
+					  			  <el-button v-if="permission.has_delete_permission" @click="deleteCase(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+					  		  </el-tooltip>
 					  		</template>
 					  	</el-table-column>
 					    </el-table>
@@ -152,7 +154,7 @@
 					<el-button type="primary" @click="search">搜索</el-button>
 				</el-form-item>
 			  </el-form>
-			  <el-table :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'>
+			  <el-table :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="ID" width="70" prop="id" align="center"/>
 				<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 					<template #default='scope'>
@@ -167,20 +169,22 @@
 				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-				<el-table-column align="center" width="270">
+				<el-table-column align="center" :width='calcMinWidth'>
 					<template #header>
-						<el-button v-if='permission.has_add_permission' type='primary' @click="addCase" size='small'>新增</el-button>
+						<el-tooltip content="新增用例">
+							<el-button v-if='permission.has_add_permission' @click="addCase" size='small' :icon="Plus" style="width: 36px; height: 24px;"></el-button>
+						</el-tooltip>
 					</template>
 					<template #default="scope">
-					  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCase(scope.row)">编辑</el-button>
-					  <el-button size='small' type="primary" @click="copy(scope.row)" :icon="CopyDocument" >复制</el-button>
-					  <el-button v-if="permission.has_delete_permission"
-						@click="deleteCase(scope.row.id)"
-						size="small"
-						type="danger"
-					  :icon="Delete"
-						>删除</el-button
-					  >
+					  <el-tooltip content="编辑用例" >
+					  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="复制用例">
+						 <el-button v-if="permission.has_add_permission" size='small' @click="copy(scope.row)" :icon="CopyDocument" style="width: 36px; height: 24px;"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="删除用例">
+						  <el-button v-if="permission.has_delete_permission" @click="deleteCase(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+					  </el-tooltip>
 					</template>
 				</el-table-column>
 			  </el-table>
@@ -210,6 +214,21 @@ import { View, Delete, Edit, Plus, EditPen, CopyDocument} from '@element-plus/ic
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_add_permission) visibleButtons += 1;  // header中的新增按钮
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  
+		  // 每个按钮约85px，加上一些边距
+		  // let width = 0
+		  // if (visibleButtons === 1){
+			 //  width = 100
+		  // }else{
+			 //  width = 90
+		  // }
+		  return Math.max(10, visibleButtons * 60);
+		}
 	},
 	data() {
 		return {
@@ -297,6 +316,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getCases()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		async getPlantModuleCase(){
 			const response = await this.$api.getAllPlantModuleCase({project: this.projectInfo.id})
@@ -479,6 +505,7 @@ export default{
 	created() {
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
+			localStorage.setItem('caseListPermission', JSON.stringify(this.permission))
 		})
 		this.getPlantModuleCase()
 		this.getPlantModule()

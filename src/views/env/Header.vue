@@ -266,6 +266,13 @@ export default{
 		handleCurrentChange(){
 			this.getHeaders()
 		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
+		},
 		handleSizeChange(){
 			this.getHeaders()
 		},

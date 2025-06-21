@@ -74,7 +74,7 @@
 			</span>
 		  </template>
 	  </el-dialog>
-	  <el-table :data="page_list.results" class='table' :show-overflow-tooltip='true'>
+	  <el-table :data="page_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="ID" width="70" prop="id"/>
 		<el-table-column label="元素名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="元素类型" prop="type" width="100" align="center"/>
@@ -234,6 +234,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		chooseElementId(data){
 			this.$emit('setElementData', data)
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleCurrentChange(){
 			this.getElements()

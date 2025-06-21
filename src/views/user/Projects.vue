@@ -55,6 +55,13 @@ export default {
 		handleCommand(command){
 			this.$router.push({name: 'login'})
 		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
+		},
 		toMyProject(){
 			this.$router.push({name: 'myProject'})
 			this.defaultPath = '/myProjects'

@@ -85,7 +85,7 @@
 			</span>
 		  </template>
 	  </el-dialog>
-	  <el-table :data="suite_list.results" class='table'>
+	  <el-table :data="suite_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="套件名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="套件类型" prop="type" width="180" align="center"/>
@@ -207,6 +207,13 @@ export default{
 				return 
 			}
 			this.runSuite()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		async runSuite(){
 			this.runTimesVisible = false

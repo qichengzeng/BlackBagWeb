@@ -12,7 +12,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="appeal_list.results" class='table'>
+	  <el-table :data="appeal_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="项目名称" min-width="150">
 			<template #default="scope">
@@ -101,6 +101,13 @@ export default{
 		},
 		handleSizeChange(){
 			this.getProjectAppeals()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		search(){
 			this.getProjectAppeals()

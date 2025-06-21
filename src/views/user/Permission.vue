@@ -34,7 +34,7 @@
 		<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
+	  <el-dialog v-model="editDialogVisible" :title="title" width="600" size='small' :header-row-style="headerRowStyle">
 		  <el-form :model="menuSave" label-position='top'>
 			<el-form-item label="菜单名称">
 			  <el-input v-model="menuSave.name" autocomplete="off" placeholder="请输入菜单名称"/>
@@ -176,6 +176,13 @@ export default{
 		},
 		search(){
 			this.getPermssions()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		reset(){
 			for(let key in this.menuSearch){

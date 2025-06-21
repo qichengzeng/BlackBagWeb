@@ -27,32 +27,40 @@
 	    </template>
 	</el-dialog>
 	<div class="api">
-	  <el-form :inline="true" :model="apiSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="接口名称">
-			<el-input v-model="apiSearch.name" placeholder="请输入" clearable/>
+	  <el-form :inline="true" :model="apiSearch" style="min-width: 1200px;" class='searchForm'>
+		<el-form-item>
+			<el-input v-model="apiSearch.name" placeholder="请输入接口名称" clearable >
+				<template #prepend>接口名称</template>
+			</el-input>
 		</el-form-item>
-		<el-form-item label="接口地址">
-			<el-input v-model="apiSearch.url" placeholder="请输入" clearable/>
+		<el-form-item>
+			<el-input v-model="apiSearch.url" placeholder="请输入接口地址" clearable >
+				<template #prepend>接口地址</template>
+			</el-input>
 		</el-form-item>
-		<el-form-item label="所属服务">
-			<el-select v-model="apiSearch.service" placeholder="请选择" clearable :teleported='false'>
+		<el-form-item>
+			<template #prefix><span>所属服务</span></template>
+			<el-select v-model="apiSearch.service" placeholder="请选择所属服务" clearable :teleported='false'>
+				
 				<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 			</el-select>
 		</el-form-item>
 		<el-form-item label="所属平台" style="margin-right: 0px;">
 		</el-form-item>
 		<el-cascader :teleported='false' collapse-tags v-model='apiSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
-		<el-form-item label="请求方法">
+		<el-form-item label="请求方法" aria-disabled="true">
 			<el-select v-model="apiSearch.method" clearable :teleported='false'>
 				<el-option v-for="http_method in methods" :label='method' :value="http_method" />
 			</el-select>
 		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
-		</el-form-item>
 	  </el-form>
-	  <el-table :data="api_list.results" class='table' :show-overflow-tooltip='true'>
+	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;">
+		<el-button type="primary" @click="reset">重置</el-button>
+		<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addApi"  type='primary'>新增</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="apiExportVisible = true"  type='primary'>导入</el-button>
+	  </div>
+	  <el-table :data="api_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="接口名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="请求方法" prop="method" width="80" align="center"/>
@@ -64,21 +72,20 @@
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="180">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addApi">新增</el-button>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="apiExportVisible = true">导入</el-button>
-			</template>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
-			  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="chooseApiId(scope.row)">选择</el-button>
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editApi(scope.row)">编辑</el-button>
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteApi(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-tooltip content="查看接口文档">
+				<el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="editApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑接口文档">
+				 <el-button v-if="permission.has_edit_permission" :icon="EditPen" size="small" @click="editApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除接口文档">
+				  <el-button v-if="permission.has_delete_permission" @click="deleteApi(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="选择接口">
+				  <el-button v-if="isCanChoose === true" size="small" @click="chooseApiId(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -109,7 +116,7 @@ import 'ace-builds/src-noconflict/ext-language_tools';
 import ace from 'ace-builds';
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, UploadFilled} from '@element-plus/icons-vue'
 
 export default{
 	computed:{
@@ -137,6 +144,13 @@ export default{
 				wrap:true,
 			}
 		},
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	emits: ['update:chooseApiVisible', 'setApiData'],
 	props: {
@@ -215,6 +229,7 @@ export default{
 			Plus,
 			View,
 			EditPen,
+			UploadFilled,
 		}
 	},
 	components: {
@@ -224,6 +239,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getApis()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleSizeChange(){
 			this.getApis()
@@ -340,15 +362,15 @@ export default{
 		background-color: white;
 		flex: 1;
 	}
-	.searchForm .el-input{
-		width: 150px;
+	/* .searchForm .el-input{
+		width: 100%;
 	}
 	.searchForm .el-select{
-		width: 150px;
-	}
-	.form .el-select{
 		width: 300px;
-	}
+	} */
+	/* .form .el-select{
+		width: 300px;
+	} */
 	.el-button{
 		width: 70px;
 	}

@@ -143,7 +143,7 @@
 			</div>
 		</div>
 	</el-drawer>
-	<el-dialog v-model="editParamsVisible" title="设置用例变量" width="1100" :show-close='false'>
+	<el-dialog  v-model="editParamsVisible" title="设置用例变量" width="1100" :show-close='false'>
 	    <CaseParams :tableData='case_info.params' :func_list='func_list' :bind_env_params='bind_env_params'></CaseParams>
 		<template #footer>
 			<span class="dialog-footer">
@@ -151,7 +151,7 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="editStepParamsVisible" title="设置步骤变量" width="1100" :show-close='false'>
+	<el-dialog  v-model="editStepParamsVisible" title="设置步骤变量" width="1100" :show-close='false'>
 	    <StepParams :tableData='stepRowInfo.step_params' :step_index="stepRowInfo.step_index" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" :steps='case_info.step'></StepParams>
 		<template #footer>
 			<span class="dialog-footer">
@@ -198,7 +198,7 @@
 						</el-col>
 						<el-col :span="3">
 							<el-form-item label="步骤是否执行:">
-								<el-switch v-model="one_step_obj.is_run" />
+								<el-switch v-model="one_step_obj.is_run"/>
 							</el-form-item>
 						</el-col>
 					</el-row>
@@ -336,7 +336,7 @@
 		    <div style="flex: auto">
 			  <el-button type="primary" @click="()=>{this.editStepDetailVisible=false; this.getCase()}">取消</el-button>
 		      <!-- <el-button @click="saveStep" type="primary">保存</el-button> -->
-		      <el-button type="primary" @click="saveStepClose" :loading='loading'>保存</el-button>
+		      <el-button v-if='permission.has_add_permission && one_step_obj.id =="0" || permission.has_edit_permission && one_step_obj != "0"' type="primary" @click="saveStepClose" :loading='loading'>保存</el-button>
 		    </div>
 		</template>
 	</el-drawer>
@@ -346,7 +346,8 @@
 			<el-button class='action_btn' type="primary" @click="()=>{this.$router.go(-1)}">返回</el-button>
 			<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
 			<el-button class='action_btn' type="primary" @click="run">执行用例</el-button>
-			<el-button class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
+			<el-button class='action_btn' type="primary" @click='addStep' v-if='permission.has_add_permission'>添加测试步骤</el-button>
+			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
 			<el-select v-if='isWebUI' v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" >
 				<el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
 			</el-select>
@@ -391,7 +392,7 @@
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="100" align="center">
 		       <template #default="{ row }">
-		         <el-switch v-model="row.is_run" @change='isRunChange(row, row.id)'/>
+		         <el-switch v-model="row.is_run" @change='isRunChange(row, row.id)' :disabled="!permission.has_edit_permission"/>
 		       </template>
 		     </vxe-column>
 			 <vxe-column field="fail_is_continue" title="步骤失败" width="100" align="center">
@@ -404,18 +405,15 @@
 			 <vxe-column field="update_by_name" title="更新人" width="100" align="center"/>
 			 <vxe-column field="create_time" title="创建时间" width="160" align="center"/>
 			 <vxe-column field="update_time" title="更新时间" width="160" align="center"/>
-			 <vxe-column title="操作" width="170"  header-align="left">
-				  <template #header>
-					<el-button type="primary" @click='addStep'>添加测试步骤</el-button>
-				  </template>
+			 <vxe-column title="操作" :width='calcMinWidth'  header-align="center">
 				  <template #default="{ row, rowIndex }">
-					<el-tooltip content="编辑步骤变量">
+					<el-tooltip content="编辑步骤变量" v-if="permission.has_edit_permission">
 						 <el-button :icon="EditPen"  size="small" @click="editStepParams(row)" />
 					</el-tooltip>
-					<el-tooltip content="复制">
+					<el-tooltip content="复制" v-if="permission.has_add_permission">
 						<el-button :icon="CopyDocument" size="small" @click="copyStep(row)" />
 					</el-tooltip>
-					<el-tooltip content="删除">
+					<el-tooltip content="删除" v-if="permission.has_delete_permission">
 						<el-button :icon="Delete" size="small" @click="confimDeleteStep(row.id)" />
 					</el-tooltip>
 				  </template>
@@ -503,6 +501,7 @@ export default{
 			loadResponseIndex: '',
 			loadTypeList: [],
 			permissions: [],
+			permission: {},
 			editParamsVisible: false,
 			editStepParamsVisible: false,
 			stepRowInfo: {},
@@ -604,6 +603,15 @@ export default{
 		},
 		isAppUI() {
 		  return this.case_info.type?.includes?.('APP_UI') || false;
+		},
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_add_permission) visibleButtons += 1;  // header中的新增按钮
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  
+		  // 每个按钮约85px，加上一些边距
+		  return Math.max(10, visibleButtons * 55);
 		}
 	},
 	methods: {
@@ -1111,6 +1119,7 @@ export default{
 		},
 	},
 	created(){
+		this.permission =  JSON.parse(localStorage.getItem('caseListPermission'))
 		this.one_step_obj_tmp = {...this.one_step_obj}
 		this.getDbs()
 		this.getServices()

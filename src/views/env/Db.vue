@@ -30,7 +30,7 @@
 					</span>
 				  </template>
 			  </el-dialog>
-			  <el-table :data="db_list.results" class='table'>
+			  <el-table :data="db_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="数据库名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -133,7 +133,7 @@
 						</span>
 					  </template>
 			</el-dialog>
-			<el-table :data="envDbList.results" class='table'>
+			<el-table :data="envDbList.results" class='table' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="数据库类型" prop="type_name" min-width="100" align="center"/>
 					<el-table-column label="数据库名称" prop="db_name" min-width="70" align="center"/>
@@ -250,6 +250,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getDbs()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleSizeChange(){
 			this.getDbs()

@@ -14,7 +14,7 @@
 			<el-button type="primary" @click="search">搜索</el-button>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="step_list.results" class='table'>
+	  <el-table :data="step_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="步骤id" width="70" prop="id" align="center"/>
 		<el-table-column label="步骤类型" width="180" align="center">
 		      <template #default="scope">
@@ -150,6 +150,13 @@ export default{
 		...mapActions(['getRolePermission']),
 		jumpCase(case_id){
 			this.$router.push({path: '/test/caseEdit', query: {id: case_id}})
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
 		},
 		handleCurrentChange(){
 			this.getSteps()
