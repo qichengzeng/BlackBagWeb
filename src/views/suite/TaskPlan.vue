@@ -7,13 +7,14 @@
 		<el-form-item label="环境名称">
 			<el-input v-model="taskSearch.env_name" placeholder="请输入环境名称" clearable/>
 		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
-		</el-form-item>
 	  </el-form>
+	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addTask" type="primary" >新增</el-button>
+	  </div>
 	  <el-dialog v-model="editDialogVisible" direction="rtl" :show-close="false" :title="title" width="600">
-		  <el-form :model="TaskSave" label-position='top' label-width="100px">
+		  <el-form :model="TaskSave" label-position='top' :disabled='taskView'>
 			<el-form-item label="定时策略">
 				<el-input v-model="TaskSave.crontab" autocomplete="off" placeholder="请输入定时策略"/>
 			</el-form-item>
@@ -35,10 +36,10 @@
 			</el-form-item>
 		  </el-form>
 		  <template #footer>
-		  			<span class="dialog-footer">
+		  			<span class="dialog-footer" v-if='!taskView'>
 		  			  <el-button @click="editDialogVisible = false">取消</el-button>
-		  			  <el-button type="primary" @click="save">
-		  				确认
+		  			  <el-button type="primary" @click="save" v-if='permission.has_add_permission || permission.has_edit_permission'>
+		  				保存
 		  			  </el-button>
 		  			</span>
 		  </template>
@@ -47,9 +48,9 @@
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="任务策略" prop="crontab" width="100" align="center"/>
 		<el-table-column label="策略描述" prop="desc" min-width="100" align="center"/>
-		<el-table-column label="是否启用" width="100" align="center">
+		<el-table-column label="是否启用" width="100" align="center" >
 			<template #default="scope">
-			    <el-switch v-model="scope.row.enabled" @change='change(scope.row)' />
+			    <el-switch v-model="scope.row.enabled" @change='change(scope.row)' :disabled='!permission.has_edit_permission'/>
 			</template>
 		</el-table-column>
 		<el-table-column label="套件名称" prop="suite_name" min-width="100" align="center"/>
@@ -58,19 +59,17 @@
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="180">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addTask">新增</el-button>
-			</template>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editTask(scope.row)">编辑</el-button>
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteTask(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-tooltip content="查看用例" >
+			  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewTask(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑用例" >
+			  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editTask(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除用例">
+			    <el-button v-if="permission.has_delete_permission" @click="deleteTask(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -101,12 +100,20 @@ import SuiteCondition from '../../components/SuiteCondition.vue'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo', 'env_id']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	components: {
 		SuiteCondition
 	},
 	data() {
 		return {
+			taskView: false,
 			permission: {},
 			env_list: '',
 			taskSearch:{
@@ -179,11 +186,20 @@ export default{
 		editTask(row_data){
 			this.isAdd = false
 			this.title = '编辑定时任务'
+			this.taskView = false
+			this.getTask(row_data.id)
+			this.editDialogVisible = true
+		},
+		viewTask(row_data){
+			this.isAdd = false
+			this.title = '查看定时任务'
+			this.taskView = true
 			this.getTask(row_data.id)
 			this.editDialogVisible = true
 		},
 		addTask(){
 			this.title = '新增定时任务'
+			this.taskView = false
 			this.editDialogVisible = true
 			this.isAdd = true
 		},
@@ -294,10 +310,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -317,5 +333,19 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	
+	::v-deep .searchForm .el-form-item__label{
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
+	}
 </style>

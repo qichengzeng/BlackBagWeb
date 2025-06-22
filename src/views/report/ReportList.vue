@@ -1,17 +1,17 @@
 <template>
 	<div class="report">
-	  <el-form :inline="true" :model="reportSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
+	  <el-form :inline="true" :model="reportSearch" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="报告名称">
-			<el-input v-model="reportSearch.name" placeholder="请输入" clearable/>
+			<el-input v-model="reportSearch.name" placeholder="请输入报告名称" clearable/>
 		</el-form-item>
 		<!-- <el-form-item label="套件名称">
 			<el-input v-model="reportSearch.name" placeholder="请输入" clearable/>
 		</el-form-item> -->
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
-		</el-form-item>
 	  </el-form>
+	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  </div>
 	  <el-table :data="report_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="60" type="index" align="center"/>
 		<el-table-column label="报告名称" prop="name" min-width="100" align="center">
@@ -208,10 +208,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -231,5 +231,19 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	
+	::v-deep .searchForm .el-form-item__label{
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
+	}
 </style>

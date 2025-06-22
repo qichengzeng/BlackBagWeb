@@ -38,13 +38,9 @@
 				<el-option v-for="case_type in caseType" :label='case_type.label' :value="case_type.value" />
 			</el-select>
 		</el-form-item> -->
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
-		</el-form-item>
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :show-close="false" :title="title" width="800" style="max-height: 820px;">
-		  <el-form :model="SuiteSave" label-position='top' label-width="100px">
+		  <el-form :model="SuiteSave" label-position='top' :disabled=tagView>
 				<el-form-item label="套件名称">
 					<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入套件名称"/>
 				</el-form-item>
@@ -77,14 +73,17 @@
 				</el-form-item>
 		  </el-form>
 		  <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!tagView'>
 			  <el-button @click="editDialogVisible = false">取消</el-button>
-			  <el-button type="primary" @click="save">
-				确认
-			  </el-button>
+			  <el-button type="primary" @click="save" v-if='permission.has_add_permission || permission.has_eidt_permission'>保存</el-button>
 			</span>
 		  </template>
 	  </el-dialog>
+	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addSuite" type="primary" >新增</el-button>
+	  </div>
 	  <el-table :data="suite_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="套件名称" prop="name" min-width="100" align="center"/>
@@ -94,20 +93,20 @@
 		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="270">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addSuite">新增</el-button>
-			</template>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Cpu" size="small" type='primary' @click="run(scope.row)">执行</el-button>
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editSuite(scope.row)">编辑</el-button>
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteSuite(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-tooltip content="查看用例" >
+			  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewSuite(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="执行用例" >
+			  	 <el-button v-if="permission.has_eidt_permission || permission.has_add_permission" :icon="VideoPlay" @click="run(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑用例" >
+			  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editSuite(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除用例">
+			    <el-button v-if="permission.has_delete_permission" @click="deleteSuite(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -129,18 +128,32 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, Cpu} from '@element-plus/icons-vue'
+import { View, Delete, VideoPlay, Plus, EditPen, Cpu} from '@element-plus/icons-vue'
 import SuiteCondition from '../../components/SuiteCondition.vue'
 
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo', 'env_id']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission && this.permission.has_add_permission){
+			  visibleButtons += 2
+		  }else if(this.permission.has_edit_permission){
+			  visibleButtons += 2
+		  }else{
+			   visibleButtons += 1
+		  }
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	components: {
 		SuiteCondition
 	},
 	data() {
 		return {
+			tagView: false,
 			permission: {},
 			suiteSearch:{
 				name: '',
@@ -187,7 +200,7 @@ export default{
 	},
 	setup() {
 		return {
-			Edit,
+			VideoPlay,
 			Delete,
 			Plus,
 			View,
@@ -236,12 +249,21 @@ export default{
 		},
 		editSuite(row_data){
 			this.isAdd = false
+			this.tagView = false
 			this.title = '编辑套件'
+			this.getSuite(row_data.id)
+			this.editDialogVisible = true
+		},
+		viewSuite(row_data){
+			this.isAdd = false
+			this.title = '查看套件'
+			this.tagView = true
 			this.getSuite(row_data.id)
 			this.editDialogVisible = true
 		},
 		addSuite(){
 			this.title = '新增套件'
+			this.tagView = false
 			this.editDialogVisible = true
 			this.isAdd = true
 		},
@@ -374,10 +396,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -397,5 +419,19 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	
+	::v-deep .searchForm .el-form-item__label{
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
+	}
 </style>

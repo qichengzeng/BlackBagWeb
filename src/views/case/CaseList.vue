@@ -1,6 +1,6 @@
 <template>
 	<el-dialog v-model="editCaseVisible" :title="title" width="600">
-		<el-form :model="caseForm" label-position='top'>
+		<el-form :model="caseForm" label-position='top' :disabled='caseView'>
 			<el-form-item label="用例名称">
 				<el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入用例名称" style="width: 960px;"/>
 			</el-form-item>
@@ -30,7 +30,7 @@
 			</el-form-item>
 		</el-form>
 		<template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!caseView'>
 				<el-button @click="editCaseVisible = false">取消</el-button>
 				<el-button type="primary" v-if='title === "新增用例"' @click="createCase">确认</el-button>
 				<el-button type="primary" v-if='title === "编辑用例"' @click="updateCase">确认</el-button>
@@ -60,7 +60,7 @@
 							 </template>
 					    </vxe-tree>
 				  </el-aside>
-				  <el-main>
+				  <el-main style="padding-top: 0px;">
 					  <div class="case_tree case">
 					    <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 					  	<el-form-item label="用例名称">
@@ -98,7 +98,7 @@
 					  	<el-table-column align="center" :width='calcMinWidth' label="操作">
 					  		<template #default="scope">
 							  <el-tooltip content="查看用例" >
-							  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+							  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
 							  </el-tooltip>
 					  		  <el-tooltip content="编辑用例">
 					  		  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
@@ -172,7 +172,7 @@
 				<el-table-column align="center" :width='calcMinWidth' label="操作">
 					<template #default="scope">
 					  <el-tooltip content="查看用例" >
-					  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+					  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
 					  </el-tooltip>
 					  <el-tooltip content="编辑用例" >
 					  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
@@ -219,18 +219,12 @@ export default{
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
 		  
-		  // 每个按钮约85px，加上一些边距
-		  // let width = 0
-		  // if (visibleButtons === 1){
-			 //  width = 100
-		  // }else{
-			 //  width = 90
-		  // }
 		  return Math.max(10, visibleButtons * 55);
 		}
 	},
 	data() {
 		return {
+			caseView: false,
 			caseType:['API', 'WEB_UI', 'APP_UI'],
 			asideWidth: 300,
 			tag_list: '',
@@ -427,11 +421,19 @@ export default{
 		},
 		editCase(row_data){
 			this.editCaseVisible = true
+			this.caseView = false
 			this.title = '编辑用例'
+			this.caseForm = {...row_data}
+		},
+		viewCase(row_data){
+			this.editCaseVisible = true
+			this.title = '查看用例'
+			this.caseView = true
 			this.caseForm = {...row_data}
 		},
 		addCase(){
 			this.title = '新增用例'
+			this.caseView = false
 			this.caseForm = {...this.caseFormTmp}
 			this.editCaseVisible = true
 		},

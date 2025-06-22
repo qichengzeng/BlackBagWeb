@@ -14,12 +14,14 @@
 		>
 		  <div class='title'>
 			<el-tooltip :content="isCollapse ? '展开菜单' : '折叠菜单'"  placement="right">
-				<el-icon @click="handleClose" :style="{'margin-top': '20px', 'margin-left': '25px', color: userColor.menu_text_color}"><Menu/></el-icon>
+				<el-icon v-if='!isCollapse' @click="handleClose" :style="{'margin-top': '20px', 'margin-left': '24px', color: userColor.menu_text_color}"><Fold/></el-icon>
+				<el-icon v-if='isCollapse' @click="handleClose" :style="{'margin-top': '20px', 'margin-left': '24px', color: userColor.menu_text_color}"><Expand/></el-icon>
 			</el-tooltip>
 			<!-- <img src="../assets/images/logo_black.png" v-if='!isCollapse' :style="{color: userColor.menu_text_color}"> -->
 			<label :style="{color: userColor.menu_text_color}" v-if='!isCollapse'>测试平台</label>
 			<el-tooltip :content="isExpand ? '全部收起' : '全部展开'"  placement="right" v-if='!isCollapse'>
-				<el-icon @click="handleExpand" :style="{'margin-top': '20px', 'margin-left': '25px', color: userColor.menu_text_color}"><Menu/></el-icon>
+				<el-icon v-if='isExpand' @click="handleExpand" :style="{'margin-top': '20px', 'padding-left': '30px', color: userColor.menu_text_color}"><ArrowUp/></el-icon>
+				<el-icon v-if='!isExpand'  @click="handleExpand" :style="{'margin-top': '20px', 'padding-left': '30px', color: userColor.menu_text_color}"><ArrowDown/></el-icon>
 			</el-tooltip>
 		 </div>
 		  <template v-for="menu_obj in menus">
@@ -43,11 +45,15 @@
 
 <script>
 import {mapState, mapActions, mapMutations} from 'vuex'
-import { Menu} from '@element-plus/icons-vue'
+import { Menu, Fold, Expand, ArrowDown, ArrowUp} from '@element-plus/icons-vue'
 export default {
   setup() {
   	return {
-  		Menu,
+  		Fold,
+		Menu,
+		Expand,
+		ArrowDown,
+		ArrowUp
   	}
   },
   data() {

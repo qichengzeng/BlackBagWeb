@@ -563,7 +563,6 @@ export default{
 			case_logs: {},
 			service_list: [],
 			StepType:{
-				UserCustomizeFunction: 1,     
 				Request: 5,                  
 				Selenium: 2, 
 				Appium: 7,

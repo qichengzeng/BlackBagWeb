@@ -89,7 +89,14 @@ export default{
 			return this.menu_list.filter((item)=>{
 				return item.level === 1
 			})
-		}
+		},
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		},
 	},
 	data() {
 		return {
@@ -151,13 +158,6 @@ export default{
 		},
 		handleSizeChange(){
 			this.getRoles()
-		},
-		calcMinWidth() {
-		  let visibleButtons = 0;
-		  if (this.permission.has_read_permission) visibleButtons += 1;
-		  if (this.permission.has_edit_permission) visibleButtons += 1;
-		  if (this.permission.has_delete_permission) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 55);
 		},
 		setValue(obj, value){
 			obj.has_permission = value
@@ -227,6 +227,7 @@ export default{
 			this.CreateRoleVisible = true
 			this.is_add = false
 			this.roleTitle = '编辑角色'
+			this.role_id = row_data.id
 			this.roleView = false
 			this.getRole(row_data.id)
 		},
@@ -309,11 +310,23 @@ export default{
 		},
 		async createRolePermission(){
 			const response = await this.$api.createRolePermission({role_name: this.name, items: this.permissions})
+			if (response.status === 201){
+				  ElMessage({
+					type: 'success',
+					message: '保存成功',
+				  })
+			}
 			this.CreateRoleVisible = false
 			this.getRoles()
 		},
 		async updateRolePermission(id){
 			const response = await this.$api.updateRolePermission(id ,{role_name: this.name, items: this.permissions})
+			if (response.status === 201){
+			  ElMessage({
+				type: 'success',
+				message: '保存成功',
+			  })
+			}
 			this.CreateRoleVisible = false
 			this.getRoles()
 		}

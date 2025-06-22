@@ -2,18 +2,14 @@
 	<div class="project_list">
 	  <el-form :inline="true" :model="projectSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="项目名称">
-			<el-input v-model="projectSearch.name" placeholder="请输入" clearable/>
+			<el-input v-model="projectSearch.name" placeholder="请输入项目名称" clearable/>
 		</el-form-item>
 		<el-form-item label="项目描述">
-			<el-input v-model="projectSearch.desc" placeholder="请输入" clearable/>
-		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
+			<el-input v-model="projectSearch.desc" placeholder="请输入项目描述" clearable/>
 		</el-form-item>
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :title="title"  width='600'>
-		  <el-form :model="projectSave" label-position='top' label-width="70px">
+		  <el-form :model="projectSave" label-position='top' :disabled='projectView'>
 			<el-form-item label="项目名称">
 				<el-input v-model="projectSave.name" autocomplete="off" placeholder="请输入项目名称"/>
 			</el-form-item>
@@ -56,14 +52,17 @@
 			</el-form-item>
 		  </el-form>
 		  <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!projectView'>
 			  <el-button @click="editDialogVisible = false">取消</el-button>
-			  <el-button type="primary" @click="save">
-				确认
-			  </el-button>
+			  <el-button type="primary" @click="save">保存</el-button>
 			</span>
 		  </template>
 	  </el-dialog>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button @click="addProject"  type='primary'>新增</el-button>
+	  </div>
 	  <el-table :data="project_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="项目名称" min-width="150" align="center">
@@ -85,16 +84,23 @@
 		<el-table-column label="更新人" prop="update_by_name"  min-width="80" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150" align="center"/>
-		<el-table-column align="center" width="270">
-			<template #header>
-				<el-button type='primary' @click="addProject">创建项目</el-button>
-			</template>
-			<template #default="scope" width='270px'>
-			  <el-button v-if='scope.row.user.includes(user_id)' :icon="Pointer" size="small" type='primary' @click="enterProject(scope.row)">进入</el-button>
-			  <el-tag v-else-if="scope.row.has_appeal === false"  effect="dark" round style="margin-right: 3px;" type="success">待同意</el-tag>
-			  <el-button v-else  size="small" type='primary' @click="joinProject(scope.row)">申请加入</el-button>
-			  <el-button :icon="Edit" size="small" type='primary' @click="editProject(scope.row)" v-if="user_id === scope.row.create_by">编辑</el-button>
-			  <el-button v-if="user_id === scope.row.create_by" @click="deleteProject(scope.row.id)" size="small" type="danger" :icon="Delete">删除</el-button>
+		<el-table-column align="center" width="200" label="操作">
+			<template #default="scope">
+			  <el-tooltip content="申请加入">
+				<el-button v-if='scope.row.has_appeal === "未申请" && user_id !== scope.row.create_by' size="small" :icon="Message" @click="joinProject(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="进入项目">
+			  	 <el-button v-if="scope.row.user.includes(user_id)"  :icon="Pointer" style="width: 36px; height: 24px;" @click="enterProject(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="查看项目">
+			  	 <el-button v-if="scope.row.user.includes(user_id)" :icon="View" style="width: 36px; height: 24px;" @click="viewProject(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑项目">
+			  	 <el-button v-if="user_id === scope.row.create_by"  :icon="EditPen" style="width: 36px; height: 24px;" @click="editProject(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除项目">
+			  	<el-button v-if="user_id === scope.row.create_by"  @click="deleteProject(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -116,7 +122,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, Pointer} from '@element-plus/icons-vue'
+import { View, Delete, Message, Plus, EditPen, Pointer} from '@element-plus/icons-vue'
 
 export default{
 	computed:{
@@ -124,6 +130,7 @@ export default{
 	},
 	data() {
 		return {
+			projectView: false,
 			projectSearch:{
 				name: '',
 				desc: ''
@@ -153,7 +160,7 @@ export default{
 	},
 	setup() {
 		return {
-			Edit,
+			Message,
 			Delete,
 			Plus,
 			View,
@@ -192,6 +199,14 @@ export default{
 		editProject(row_data){
 			this.isAdd = false
 			this.title = '编辑项目'
+			this.projectView = false
+			this.getProject(row_data.id)
+			this.editDialogVisible = true
+		},
+		viewProject(row_data){
+			this.isAdd = false
+			this.projectView = true
+			this.title = '查看项目'
 			this.getProject(row_data.id)
 			this.editDialogVisible = true
 		},
@@ -204,6 +219,7 @@ export default{
 		},
 		addProject(){
 			this.projectSave = {}
+			this.projectView = false
 			this.projectSave.create_by = this.user_id
 			this.projectSave.user = [this.user_id]
 			this.title = '新增项目'
@@ -307,10 +323,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -326,6 +342,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

@@ -2,35 +2,35 @@
 	<div class="appeal_list">
 	  <el-form :inline="true" :model="appealSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="项目名称">
-			<el-input v-model="appealSearch.project_name" placeholder="请输入" clearable/>
+			<el-input v-model="appealSearch.project_name" placeholder="请输入项目名称" clearable/>
 		</el-form-item>
 		<el-form-item label="项目创建人" label-width="100px">
-			<el-input v-model="appealSearch.project_create_by" placeholder="请输入" clearable/>
-		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
+			<el-input v-model="appealSearch.project_create_by" placeholder="请输入项目创建人" clearable/>
 		</el-form-item>
 	  </el-form>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  </div>
 	  <el-table :data="appeal_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
-		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="项目名称" min-width="150">
+		<el-table-column label="序号" width="70" type="index" align="center"/>
+		<el-table-column label="项目名称" min-width="150" align="center">
 			<template #default="scope">
 				<span style="margin-right: 10px;">{{ scope.row.project_name }}</span>
 			    <el-tag v-if="scope.row.status === true"  effect="dark" round size="small">已加入</el-tag>
-				<el-tag v-else  effect="dark" round size="small">未加入</el-tag>
+				<el-tag v-else  effect="dark" round size="small"  type="info">未加入</el-tag>
 			</template>
 		</el-table-column>
-		<el-table-column label="项目创建人" min-width="150" prop="project_create_by"></el-table-column>
-		<el-table-column label="申请人" prop="create_by_name" min-width="200"></el-table-column>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150"/>
-		<el-table-column align="center" min-width="180">
-			<template #default="scope" min-width='200px'>
-			  <el-tag v-if='scope.row.status === false'  effect="dark" round size="small">待同意</el-tag>
-			  <el-tag v-else  effect="dark" round size="small">已同意</el-tag>
+		<el-table-column label="项目创建人" min-width="150" prop="project_create_by" align="center"></el-table-column>
+		<el-table-column label="申请人" prop="create_by_name" min-width="200" align="center"></el-table-column>
+		<el-table-column label="状态" prop="status" min-width="200" align="center">
+			<template #default="scope">
+			    <el-tag v-if="scope.row.status"  effect="dark" round size="small">已同意</el-tag>
+				<el-tag v-if="!scope.row.status"  effect="dark" round size="small" type="success">待审批</el-tag>
 			</template>
 		</el-table-column>
+		<el-table-column label="申请时间" prop="create_time" sortable min-width="150" align="center"/>
+		<el-table-column label="加入时间" prop="update_time" sortable min-width="150" align="center"/>
 	  </el-table>
 	  <div style="margin: 10px">
 	  	<el-pagination
@@ -148,10 +148,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -167,6 +167,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

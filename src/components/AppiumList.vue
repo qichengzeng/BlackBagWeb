@@ -27,8 +27,8 @@
 			  <el-tooltip content="查看">
 				<el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="viewAppium(scope.row)" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
-			  <el-tooltip content="选择">
-				  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="chooseSelenium(scope.row)">选择</el-button>
+			  <el-tooltip content="选择" append-to=".table">
+				  <el-button v-if="isCanChoose === true" :icon="Pointer"  style="width: 36px; height: 24px;" @click="chooseSelenium(scope.row)"></el-button>
 			  </el-tooltip>
 			</template>
 		</el-table-column>
@@ -51,7 +51,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+import { View, Delete, Pointer, Plus, EditPen} from '@element-plus/icons-vue'
 import BodyEdit from './BodyEdit.vue'
 
 export default{
@@ -95,7 +95,7 @@ export default{
 	},
 	setup() {
 		return {
-			Edit,
+			Pointer,
 			Delete,
 			Plus,
 			View,

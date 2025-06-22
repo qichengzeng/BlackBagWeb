@@ -1,27 +1,28 @@
 <template>
 	<div class="case">
 		<el-dialog v-model="editDialogVisible" :title="title" width="600" >
-		  <el-form :model="tagSave" label-position='top'>
+		  <el-form :model="tagSave" label-position='top' :disabled='tagView'>
 			<el-form-item label="标签名称">
 			  <el-input v-model="tagSave.name" autocomplete="off" placeholder="请输入标签名称"/>
 			</el-form-item>
 		  </el-form>
 		  <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!tagView'>
 			  <el-button @click="editDialogVisible = false">取消</el-button>
-			  <el-button type="primary" @click="save">确认</el-button>
+			  <el-button type="primary" @click="save" v-if='permission.has_add_permission || permission.has_edit_permission'>保存</el-button>
 			</span>
 		  </template>
 		</el-dialog>
 	  <el-form :inline="true" :model="tagSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="标签名称">
-			<el-input v-model="tagSearch.name" placeholder="请输入" clearable/>
-		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
+			<el-input v-model="tagSearch.name" placeholder="请输入标签名称" clearable/>
 		</el-form-item>
 	  </el-form>
+	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addTag" type="primary" >新增</el-button>
+	  </div>
 	  <el-table :data="tag_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="标签名称" prop="name" min-width="100" align="center"/>
@@ -29,19 +30,17 @@
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="180">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addTag">新增</el-button>
-			</template>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editTag(scope.row)">编辑</el-button>
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteTag(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			    <el-tooltip content="查看用例" >
+			    	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewTag(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			    </el-tooltip>
+			    <el-tooltip content="编辑用例" >
+			    	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editTag(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			    </el-tooltip>
+			    <el-tooltip content="删除用例">
+			  	  <el-button v-if="permission.has_delete_permission" @click="deleteTag(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+			    </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -71,9 +70,17 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	data() {
 		return {
+			tagView: false,
 			permission: {},
 			tagSearch:{
 				name: '',
@@ -136,11 +143,20 @@ export default{
 		editTag(row_data){
 			this.isAdd = false
 			this.title = '编辑标签'
+			this.tagView = false
+			this.getTag(row_data.id)
+			this.editDialogVisible = true
+		},
+		viewTag(row_data){
+			this.isAdd = false
+			this.tagView = true
+			this.title = '查看标签'
 			this.getTag(row_data.id)
 			this.editDialogVisible = true
 		},
 		addTag(){
 			this.title = '新增标签'
+			this.tagView = false
 			this.editDialogVisible = true
 			this.isAdd = true
 		},
@@ -235,10 +251,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.form .el-select{
 		width: 300px;
@@ -248,6 +264,21 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>
