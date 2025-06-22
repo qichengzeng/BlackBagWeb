@@ -20,40 +20,34 @@
 		  </el-aside>
 	      <el-main>
 			  <div class="module">
-			    <el-form :inline="true" :model="moduleSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+			    <el-form :inline="true" :model="moduleSearch" style="min-width: 1200px;" class='searchForm'>
 			  	<el-form-item label="模块名称">
 			  		<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable/>
 			  	</el-form-item>
 			  	<el-form-item label="平台名称">
-			  		<el-select v-model="moduleSearch.plant" placeholder="请选择" clearable>
+			  		<el-select v-model="moduleSearch.plant" placeholder="请选择所属平台" clearable>
 			  			<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 			  		</el-select>
 			  	</el-form-item>
-			  	<el-form-item>
-			  		<el-button type="primary" @click="reset">重置</el-button>
-			  		<el-button type="primary" @click="search">搜索</el-button>
-			  	</el-form-item>
 			    </el-form>
 			    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
-			  	  <el-form :model="moduleSave" label-position='top' label-width="70px">
+			  	  <el-form :model="moduleSave" label-position='top' label-width="70px" :disabled='moduleView'>
 			  		<el-form-item label="模块名称">
 			  			<el-input v-model="moduleSave.name" autocomplete="off" placeholder="请输入模块名称"/>
 			  		</el-form-item>
-			  		<!-- <el-form-item label="所属平台">
-			  			<el-select v-model="moduleSave.plant" placeholder="请选择" clearable>
-			  				<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
-			  			</el-select>
-			  		</el-form-item> -->
 			  	  </el-form>
 			  	  <template #footer>
-			  		<span class="dialog-footer">
+			  		<span class="dialog-footer" v-if='!moduleView'>
 			  		  <el-button @click="editDialogVisible = false">取消</el-button>
-			  		  <el-button type="primary" @click="save">
-			  			确认
-			  		  </el-button>
+			  		  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="save">保存</el-button>
 			  		</span>
 			  	  </template>
 			    </el-dialog>
+				<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+					<el-button type="primary" @click="reset">重置</el-button>
+					<el-button type="primary" @click="search">查询</el-button>
+					<el-button v-if='permission.has_add_permission' @click="addModule"  type='primary'>新增</el-button>
+				</div>
 			    <el-table :data="module_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 			  	<el-table-column label="序号" width="70" type="index" align="center"/>
 			  	<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
@@ -62,20 +56,17 @@
 			  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 			  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 			  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-			  	<el-table-column align="center" width="180">
-			  		<template #header>
-			  			<el-button v-if='permission.has_add_permission' type='primary' @click="addEnv">新增</el-button>
-			  		</template>
+			  	<el-table-column align="center" :width='calcMinWidth' label="操作">
 			  		<template #default="scope">
-			  		  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editEnv(scope.row)">编辑</el-button
-			  		  >
-			  		  <el-button v-if="permission.has_delete_permission"
-			  			@click="deleteModule(scope.row.id)"
-			  			size="small"
-			  			type="danger"
-			  		  :icon="Delete"
-			  			>删除</el-button
-			  		  >
+					  <el-tooltip content="查看模块">
+					  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewModule(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="编辑模块">
+					  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editModule(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="删除模块">
+					  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteModule(scope.row.id)"></el-button>
+					  </el-tooltip>
 			  		</template>
 			  	</el-table-column>
 			    </el-table>
@@ -105,9 +96,17 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	data() {
 		return {
+			moduleView: false,
 			moduleTree: [],
 			permission: {},
 			moduleSearch:{
@@ -167,16 +166,24 @@ export default{
 				this.moduleSearch[key] = ''
 			}
 		},
-		editEnv(row_data){
+		viewModule(row_data){
+			this.isAdd = false
+			this.moduleView = true
+			this.title = '查看模块'
+			this.getModule(row_data.id)
+			this.editDialogVisible = true
+		},
+		editModule(row_data){
 			this.isAdd = false
 			this.title = '编辑模块'
+			this.moduleView = false
 			this.getModule(row_data.id)
 			this.editDialogVisible = true
 		},
 		currentChange(event){
 			this.currentNode = {...event.node}
 		},
-		addEnv(){
+		addModule(){
 			if (Object.keys(this.currentNode).length === 0){
 				ElMessage({
 				  type: 'error',
@@ -185,6 +192,7 @@ export default{
 			}else{
 				this.moduleSave = {}
 				this.title = '新增模块'
+				this.moduleView = false
 				this.editDialogVisible = true
 				this.isAdd = true
 			}
@@ -305,10 +313,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;

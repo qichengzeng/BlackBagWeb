@@ -1,6 +1,6 @@
 <template>
 	<el-dialog v-model="apiExportVisible" title="导入接口文档" width="800">
-	    <el-form :model="apiExportSet" label-position='left'>
+	    <el-form :model="apiExportSet" label-position='top'>
 			<el-form-item label="导入类型" label-width="70">
 				<el-select v-model="apiExportSet.exportType" class="env" placeholder="请选择类型">
 					<el-option label="open-api-json" value="open-api-json"/>
@@ -26,7 +26,7 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<el-drawer v-model="CreateApiVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='true' destroy-on-close :title="apiTitle">
+	<el-drawer v-model="CreateApiVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='true' destroy-on-close :title="apiTitle" >
 		<el-dialog v-model="responseStatusVisible" title="新增响应返回体" width="300" append-to-body='append_to_body' :show-close='show_close'>
 		    <el-select
 		        :disabled='disabled'
@@ -51,8 +51,8 @@
 		      </div>
 		    </template>
 		</el-dialog>
-		<div style="clear: both;">
-			<el-form :model="caseForm" style='margin:0' :disabled='readView'>
+		<div style="clear: both;" >
+			<el-form :model="caseForm" style='margin:0' :disabled='readView' class='body'>
 				<el-row :gutter="20">
 					<el-col :span="8">
 						<el-form-item label="接口名称">
@@ -590,7 +590,7 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .el-form-item__label{
+	::v-deep .searchForm .el-form-item__label, ::v-deep .body .el-form-item__label{
 		width: 100px;
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;

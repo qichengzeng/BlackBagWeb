@@ -6,30 +6,29 @@
 	      class="demo-tabs"
 	      @tab-click="handleClick">
 	      <el-tab-pane label="平台列表" name="first">
-			  <el-form :inline="true" :model="plantSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+			  <el-form :inline="true" :model="plantSearch" style="min-width: 1200px;" class='searchForm'>
 			  		<el-form-item label="平台名称">
-			  			<el-input v-model="plantSearch.name" placeholder="请输入" clearable/>
-			  		</el-form-item>
-			  		<el-form-item>
-			  			<el-button type="primary" @click="reset">重置</el-button>
-			  			<el-button type="primary" @click="search">搜索</el-button>
+			  			<el-input v-model="plantSearch.name" placeholder="请输入平台名称" clearable/>
 			  		</el-form-item>
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" width='600'>
-				  <el-form :model="plantSave" label-position='top' label-width="70px">
+				  <el-form :model="plantSave" label-position='top' label-width="70px" :disabled='plantView'>
 					<el-form-item label="平台名称">
 						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入平台名称"/>
 					</el-form-item>
 				  </el-form>
 				  <template #footer>
-					<span class="dialog-footer">
+					<span class="dialog-footer" v-if='!plantView'>
 					  <el-button @click="editDialogVisible = false">取消</el-button>
-					  <el-button type="primary" @click="save">
-						确认
-					  </el-button>
+					  <el-button type="primary" v-if='permission.has_add_permission || permission.has_edit_permission' @click="save">保存</el-button>
 					</span>
 				  </template>
 			  </el-dialog>
+			  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+			  	<el-button type="primary" @click="reset">重置</el-button>
+			  	<el-button type="primary" @click="search">查询</el-button>
+			  	<el-button v-if='permission.has_add_permission' @click="addPlant"  type='primary'>新增</el-button>
+			  </div>
 			  <el-table :data="plant_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="平台名称" prop="name" min-width="100" align="center"/>
@@ -37,19 +36,17 @@
 				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-				<el-table-column align="center" width="180">
-					<template #header>
-						<el-button v-if='permission.has_add_permission' type='primary' @click="addPlant">新增</el-button>
-					</template>
+				<el-table-column align="center" :width='calcMinWidth' label="操作">
 					<template #default="scope">
-					  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editPlant(scope.row)">编辑</el-button>
-					  <el-button v-if='permission.has_delete_permission'
-						@click="deletePlant(scope.row.id)"
-						size="small"
-						type="danger"
-					  :icon="Delete"
-						>删除</el-button
-					  >
+					  <el-tooltip content="查看平台">
+					  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewPlant(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="编辑平台">
+					  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editPlant(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="删除平台">
+					  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deletePlant(scope.row.id)"></el-button>
+					  </el-tooltip>
 					</template>
 				</el-table-column>
 			  </el-table>
@@ -81,13 +78,9 @@
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 						</el-select>
 					</el-form-item>
-					<el-form-item>
-						<el-button type="primary" @click="resetEnv">重置</el-button>
-						<el-button type="primary" @click="searchEnv">搜索</el-button>
-					</el-form-item>
 			</el-form>
 			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
-				  <el-form :model="envPlantSave" label-position='top' label-width="70px">
+				  <el-form :model="envPlantSave" label-position='top' :disabled='envPlantView'>
 					<el-form-item label="域名或包名">
 						<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="请输入域名或包名"/>
 					</el-form-item>
@@ -95,25 +88,28 @@
 						<el-input v-model="envPlantSave.activity" autocomplete="off" placeholder="请输入入口activity名"/>
 					</el-form-item>
 					<el-form-item label="平台名称">
-						<el-select v-model="envPlantSave.plant" placeholder="请选择平台名称" clearable>
+						<el-select v-model="envPlantSave.plant" placeholder="请选择所属平台" clearable>
 							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 						</el-select>
 					</el-form-item>
 					<el-form-item label="环境名称">
-						<el-select v-model="envPlantSave.env" placeholder="请选择环境名称" clearable>
+						<el-select v-model="envPlantSave.env" placeholder="请选择所属环境" clearable>
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 						</el-select>
 					</el-form-item>
 				  </el-form>
 				  <template #footer>
-					<span class="dialog-footer">
+					<span class="dialog-footer" v-if='!envPlantView'>
 					  <el-button @click="envEditDialogVisible = false">取消</el-button>
-					  <el-button type="primary" @click="saveEnvPlant">
-						确认
-					  </el-button>
+					  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="saveEnvPlant">保存</el-button>
 					</span>
 				  </template>
 			</el-dialog>
+			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+				<el-button type="primary" @click="resetEnv">重置</el-button>
+				<el-button type="primary" @click="searchEnv">查询</el-button>
+				<el-button v-if='permission.has_add_permission' @click="addEnvPlant"  type='primary'>新增</el-button>
+			</div>
 			<el-table :data="envPlantList.results" class='table'>
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="域名或包名" prop="host" min-width="100" align="center"/>
@@ -123,20 +119,17 @@
 					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-					<el-table-column align="center" width="180">
-						<template #header>
-							<el-button type='primary' v-if='permission.has_add_permission' @click="addEnvPlant">新增</el-button>
-						</template>
+					<el-table-column align="center" :width='calcMinWidth' label="操作">
 						<template #default="scope">
-						  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editEnvPlant(scope.row)">编辑</el-button
-						  >
-						  <el-button v-if='permission.has_delete_permission'
-							@click="deleteEnvPlant(scope.row.id)"
-							size="small"
-							type="danger"
-						  :icon="Delete"
-							>删除</el-button
-						  >
+						  <el-tooltip content="查看平台环境">
+						  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewEnvPlant(scope.row)"></el-button>
+						  </el-tooltip>
+						  <el-tooltip content="编辑平台环境">
+						  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editEnvPlant(scope.row)"></el-button>
+						  </el-tooltip>
+						  <el-tooltip content="删除平台环境">
+						  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteEnvPlant(scope.row.id)"></el-button>
+						  </el-tooltip>
 						</template>
 					</el-table-column>
 			</el-table>
@@ -168,10 +161,19 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	data() {
 		return {
 			permission: {},
+			plantView: false,
+			envPlantView: false,
 			activeName: 'first',
 			plantSearch:{
 				name: '',
@@ -255,25 +257,43 @@ export default{
 		},
 		editPlant(row_data){
 			this.editDialogVisible = true
+			this.plantView = false
 			this.isAdd = false
 			this.title = '编辑平台'
+			this.getPlant(row_data.id)
+		},
+		viewPlant(row_data){
+			this.editDialogVisible = true
+			this.isAdd = false
+			this.plantView = true
+			this.title = '查看平台'
 			this.getPlant(row_data.id)
 		},
 		addPlant(){
 			this.plantSave = {}
 			this.title = '新增平台'
+			this.plantView = false
 			this.editDialogVisible = true
 			this.isAdd = true
 		},
 		editEnvPlant(row_data){
 			this.isAdd = false
-			this.title = '编辑环境平台'
+			this.title = '编辑平台环境'
+			this.envPlantView = false
+			this.envEditDialogVisible = true
+			this.getEnvPlant(row_data.id)
+		},
+		viewEnvPlant(row_data){
+			this.isAdd = false
+			this.title = '查看平台环境'
+			this.envPlantView = true
 			this.envEditDialogVisible = true
 			this.getEnvPlant(row_data.id)
 		},
 		addEnvPlant(){
 			this.envPlantSave = {}
-			this.title = '新增环境平台'
+			this.title = '新增平台环境'
+			this.envPlantView = false
 			this.envEditDialogVisible = true
 			this.isAdd = true
 		},
@@ -436,10 +456,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;

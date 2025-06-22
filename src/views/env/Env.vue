@@ -80,7 +80,7 @@
 			<el-dialog v-model="editDialogVisible" :title="params_title" width="600" >
 			  <el-form :model="paramsSave" label-position='top' :disabled='envUrlView'>
 				<el-form-item label="环境名称">
-					<el-select v-model="paramsSave.env" placeholder="请选择">
+					<el-select v-model="paramsSave.env" placeholder="请选择环境">
 						<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 					</el-select>
 				</el-form-item>
@@ -147,7 +147,7 @@
 			</div>
 	    </el-tab-pane>
 		<el-tab-pane label="Web执行机" name="thrid" lazy>
-			<el-form :inline="true" :model="webExecutorSearch" label-width="100px" style="min-width: 1200px;">
+			<el-form :inline="true" :model="webExecutorSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
 				<el-form-item label="执行机类型">
 					<el-select v-model="webExecutorSearch.type" placeholder="请选择" style='width: 250px' clearable>
 						<el-option label='StandAlone' value="1" />
@@ -158,33 +158,29 @@
 				<el-form-item label="执行机名称">
 					<el-input v-model="webExecutorSearch.name" placeholder="请输入执行机名称" clearable/>
 				</el-form-item>
-				<el-form-item label="状态">
-					<el-select v-model="webExecutorSearch.status" placeholder="请选择" style="width: 80px;" clearable>
+				<el-form-item label="执行机状态">
+					<el-select v-model="webExecutorSearch.status" placeholder="请选择状态" clearable>
 						<el-option label='启用' :value="1" />
 						<el-option label='禁用' :value="2" />
 					</el-select>
 				</el-form-item>
-				<el-form-item>
-					<el-button type="primary" @click="resetExecutor">重置</el-button>
-					<el-button type="primary" @click="searchExecutor">搜索</el-button>
-				</el-form-item>
 			</el-form>
 			<el-dialog v-model="editExecutorVisible" :title="executorTitle" width="600" >
-			  <el-form :model="executorSave" label-position='top'>
-				<el-form-item label="Web执行机类型">
+			  <el-form :model="executorSave" label-position='top' :disabled='webExecuteView'>
+				<el-form-item label="执行机类型">
 					<el-select v-model="executorSave.type" placeholder="请选择">
 						<el-option label='StandAlone' :value="1" />
 						<el-option label='Hub' :value="2" />
 						<el-option label='Node' :value="3" />
 					</el-select>
 				</el-form-item>
-				<el-form-item label="Web执行机名称">
+				<el-form-item label="执行机名称">
 					<el-input v-model="executorSave.name" autocomplete="off" placeholder="请输入执行机名称"/>
 				</el-form-item>
-				<el-form-item label="Web执行机地址">
+				<el-form-item label="执行机地址">
 					<el-input v-model="executorSave.url" autocomplete="off" placeholder="请输入执行机地址"/>
 				</el-form-item>
-				<el-form-item label="Web执行机VNC地址">
+				<el-form-item label="执行机VNC地址">
 					<el-input v-model="executorSave.vnc_url" autocomplete="off" placeholder="请输入执行机VNC地址"/>
 				</el-form-item>
 				<el-form-item label="状态">
@@ -195,18 +191,16 @@
 				</el-form-item>
 			  </el-form>
 			  <template #footer>
-				<span class="dialog-footer">
+				<span class="dialog-footer" v-if='!webExecuteView'>
 				  <el-button @click="editExecutorVisible = false">取消</el-button>
-				  <el-button type="primary" @click="saveExecutor">
-					确认
-				  </el-button>
+				  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="saveExecutor">保存</el-button>
 				</span>
 			  </template>
 			</el-dialog>
 			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-				<el-button type="primary" @click="reset">重置</el-button>
-				<el-button type="primary" @click="search">查询</el-button>
-				<el-button v-if='permission.has_add_permission' @click="addUser"  type='primary'>新增</el-button>
+				<el-button type="primary" @click="resetExecutor">重置</el-button>
+				<el-button type="primary" @click="searchExecutor">查询</el-button>
+				<el-button v-if='permission.has_add_permission' @click="addExecutor"  type='primary'>新增</el-button>
 			</div>
 			<el-table :data="web_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
@@ -234,19 +228,16 @@
 					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 					<el-table-column align="center" :width='calcMinWidth' label="操作">
-						<template #header>
-							<el-button v-if='permission.has_add_permission' type='primary' @click="addExecutor">新增</el-button>
-						</template>
 						<template #default="scope">
-						  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editExecutor(scope.row)">编辑</el-button
-						  >
-						  <el-button v-if="permission.has_delete_permission"
-							@click="deleteWebExecutor(scope.row.id)"
-							size="small"
-							type="danger"
-						  :icon="Delete"
-							>删除</el-button
-						  >
+						  <el-tooltip content="查看执行机">
+						  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewExecutor(scope.row)"></el-button>
+						  </el-tooltip>
+						  <el-tooltip content="编辑执行机">
+						  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editExecutor(scope.row)"></el-button>
+						  </el-tooltip>
+						  <el-tooltip content="删除执行机">
+						  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteWebExecutor(scope.row.id)"></el-button>
+						  </el-tooltip>
 						</template>
 					</el-table-column>
 			</el-table>
@@ -267,8 +258,8 @@
 			</div>
 		</el-tab-pane>
 		<el-tab-pane label="App执行机" name="four" lazy>
-			<el-form :inline="true" :model="appExecutorSearch" label-width="100px" style="min-width: 1200px;">
-				<el-form-item label="设备类型">
+			<el-form :inline="true" :model="appExecutorSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
+				<el-form-item label="设备类型" >
 					<el-select v-model="appExecutorSearch.platform_name" placeholder="请选择设备类型" style='width: 250px' clearable>
 						<el-option label='Android' value="1" />
 						<el-option label='iOS' value="2" />
@@ -278,20 +269,16 @@
 					<el-input v-model="appExecutorSearch.device_name" placeholder="请输入设备名称" clearable/>
 				</el-form-item>
 				<el-form-item label="状态">
-					<el-select v-model="appExecutorSearch.status" placeholder="请选择" style="width: 80px;" clearable>
+					<el-select v-model="appExecutorSearch.status" placeholder="请选择" clearable>
 						<el-option label='启用' :value="1" />
 						<el-option label='禁用' :value="2" />
 					</el-select>
 				</el-form-item>
-				<el-form-item>
-					<el-button type="primary" @click="resetAppExecutor">重置</el-button>
-					<el-button type="primary" @click="searchAppExecutor">搜索</el-button>
-				</el-form-item>
 			</el-form>
 			<el-dialog v-model="editAppExecutorVisible" :title="appExecutorTitle" width="600" >
-			  <el-form :model="appExecutorSave" label-position='top'>
+			  <el-form :model="appExecutorSave" label-position='top' :disabled='appExecuteView'>
 				<el-form-item label="设备类型">
-					<el-select v-model="appExecutorSave.platform_name" placeholder="请选择">
+					<el-select v-model="appExecutorSave.platform_name" placeholder="请选择设备类型">
 						<el-option label='Android' :value="1" />
 						<el-option label='iOS' :value="2" />
 					</el-select>
@@ -316,18 +303,16 @@
 				</el-form-item>
 			  </el-form>
 			  <template #footer>
-				<span class="dialog-footer">
+				<span class="dialog-footer" v-if='!appExecuteView'>
 				  <el-button @click="editAppExecutorVisible = false">取消</el-button>
-				  <el-button type="primary" @click="saveAppExecutor">
-					确认
-				  </el-button>
+				  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="saveAppExecutor">保存</el-button>
 				</span>
 			  </template>
 			</el-dialog>
 			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-				<el-button type="primary" @click="reset">重置</el-button>
-				<el-button type="primary" @click="search">查询</el-button>
-				<el-button v-if='permission.has_add_permission' @click="addUser"  type='primary'>新增</el-button>
+				<el-button type="primary" @click="resetAppExecutor">重置</el-button>
+				<el-button type="primary" @click="searchAppExecutor">查询</el-button>
+				<el-button v-if='permission.has_add_permission' @click="addAppExecutor"  type='primary'>新增</el-button>
 			</div>
 			<el-table :data="app_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
@@ -356,19 +341,16 @@
 					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 					<el-table-column align="center" :width='calcMinWidth' label="操作">
-						<template #header>
-							<el-button v-if='permission.has_add_permission' type='primary' @click="addAppExecutor">新增</el-button>
-						</template>
 						<template #default="scope">
-						  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editAppExecutor(scope.row)">编辑</el-button
-						  >
-						  <el-button v-if="permission.has_delete_permission"
-							@click="deleteAppExecutor(scope.row.id)"
-							size="small"
-							type="danger"
-						  :icon="Delete"
-							>删除</el-button
-						  >
+						  <el-tooltip content="查看设备">
+						  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewAppExecutor(scope.row)"></el-button>
+						  </el-tooltip>
+						  <el-tooltip content="编辑设备">
+						  	<el-button v-if="permission.has_read_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editAppExecutor(scope.row)"></el-button>
+						  </el-tooltip>
+						  <el-tooltip content="删除设备">
+						  	<el-button v-if="permission.has_read_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteAppExecutor(scope.row.id)"></el-button>
+						  </el-tooltip>
 						</template>
 					</el-table-column>
 			</el-table>
@@ -598,27 +580,45 @@ export default{
 			this.paramsSave = {...row_data}
 			this.editDialogVisible = true
 		},
+		viewExecutor(row_data){
+			this.isAdd = false
+			this.webExecuteView = true
+			this.executorTitle = '查看执行机'
+			this.executorSave = {...row_data}
+			this.editExecutorVisible = true
+		},
 		editExecutor(row_data){
 			this.isAdd = false
-			this.executorTitle = '编辑Web执行机'
+			this.webExecuteView = false
+			this.executorTitle = '编辑执行机'
 			this.executorSave = {...row_data}
 			this.editExecutorVisible = true
 		},
 		editAppExecutor(row_data){
 			this.isAdd = false
+			this.appExecuteView = false
 			this.appExecutorTitle = '编辑设备'
+			this.appExecutorSave = {...row_data}
+			this.editAppExecutorVisible = true
+		},
+		viewAppExecutor(row_data){
+			this.isAdd = false
+			this.appExecuteView = true
+			this.appExecutorTitle = '查看设备'
 			this.appExecutorSave = {...row_data}
 			this.editAppExecutorVisible = true
 		},
 		addExecutor(){
 			this.editExecutorVisible = true
+			this.webExecuteView = false
 			this.executorSave = {}
 			this.isAdd = true
-			this.executorTitle = '新增Web执行机'
+			this.executorTitle = '新增执行机'
 		},
 		addAppExecutor(){
 			this.editAppExecutorVisible = true
 			this.appExecutorSave = {}
+			this.appExecuteView = false
 			this.isAdd = true
 			this.appExecutorTitle = '新增设备'
 		},

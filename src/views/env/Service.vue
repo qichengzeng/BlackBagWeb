@@ -16,20 +16,23 @@
 			  		</el-form-item>
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-				  <el-form :model="serviceSave" label-position='top' label-width="70px">
+				  <el-form :model="serviceSave" label-position='top' :disabled='serviceView'>
 					<el-form-item label="服务名称">
-						<el-input v-model="serviceSave.name" autocomplete="off" placeholder="请输入"/>
+						<el-input v-model="serviceSave.name" autocomplete="off" placeholder="请输入服务名称"/>
 					</el-form-item>
 				  </el-form>
 				  <template #footer>
-					<span class="dialog-footer">
+					<span class="dialog-footer" v-if='!serviceView'>
 					  <el-button @click="editDialogVisible = false">取消</el-button>
-					  <el-button type="primary" @click="save">
-						确认
-					  </el-button>
+					  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="save">保存</el-button>
 					</span>
 				  </template>
 			  </el-dialog>
+			  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+			  	<el-button type="primary" @click="reset">重置</el-button>
+			  	<el-button type="primary" @click="search">查询</el-button>
+			  	<el-button v-if='permission.has_add_permission' @click="addService"  type='primary'>新增</el-button>
+			  </div>
 			  <el-table :data="service_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="服务名称" prop="name" min-width="100" align="center"/>
@@ -37,20 +40,17 @@
 				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-				<el-table-column align="center" width="180">
-					<template #header>
-						<el-button v-if='permission.has_add_permission' type='primary' @click="addService">新增</el-button>
-					</template>
+				<el-table-column align="center" :width='calcMinWidth' label="操作">
 					<template #default="scope">
-					  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editService(scope.row)">编辑</el-button
-					  >
-					  <el-button v-if='permission.has_delete_permission'
-						@click="deleteService(scope.row.id)"
-						size="small"
-						type="danger"
-					  :icon="Delete"
-						>删除</el-button
-					  >
+					  <el-tooltip content="查看服务">
+					  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewService(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="编辑服务">
+					  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editService(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="删除服务">
+					  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteService(scope.row.id)"></el-button>
+					  </el-tooltip>
 					</template>
 				</el-table-column>
 			  </el-table>
@@ -68,50 +68,49 @@
 			  </div>
 		  </el-tab-pane>
 	      <el-tab-pane label="服务环境列表" name="second">
-			<el-form :inline="true" :model="envServiceSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+			<el-form :inline="true" :model="envServiceSearch"  style="min-width: 1200px;" class='searchForm'>
 					<el-form-item label="服务域名">
 						<el-input v-model="envServiceSearch.host" placeholder="请输入服务域名" clearable/>
 					</el-form-item>
 					<el-form-item label="服务名称">
-						<el-select v-model="envServiceSearch.service" placeholder="请选择服务名称" clearable>
+						<el-select v-model="envServiceSearch.service" placeholder="请选择所属服务" clearable>
 							<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 						</el-select>
 					</el-form-item>
 					<el-form-item label="环境名称">
-						<el-select v-model="envServiceSearch.env" placeholder="请选择环境名称" clearable>
+						<el-select v-model="envServiceSearch.env" placeholder="请选择所属环境" clearable>
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 						</el-select>
 					</el-form-item>
-					<el-form-item>
-						<el-button type="primary" @click="resetEnv">重置</el-button>
-						<el-button type="primary" @click="searchEnv">搜索</el-button>
-					</el-form-item>
 			</el-form>
 			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
-					  <el-form :model="envServiceSave" label-position='top'>
+					  <el-form :model="envServiceSave" label-position='top' :disabled='envServiceView'>
 						<el-form-item label="服务域名">
-							<el-input v-model="envServiceSave.host" autocomplete="off" placeholder="请输入"/>
+							<el-input v-model="envServiceSave.host" autocomplete="off" placeholder="请输入服务域名"/>
 						</el-form-item>
 						<el-form-item label="服务名称">
-							<el-select v-model="envServiceSave.service" placeholder="请选择" clearable>
+							<el-select v-model="envServiceSave.service" placeholder="请选择所属服务" clearable>
 								<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 							</el-select>
 						</el-form-item>
 						<el-form-item label="环境名称">
-							<el-select v-model="envServiceSave.env" placeholder="请选择" clearable>
+							<el-select v-model="envServiceSave.env" placeholder="请选择所属环境" clearable>
 								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 							</el-select>
 						</el-form-item>
 					  </el-form>
 					  <template #footer>
-						<span class="dialog-footer">
+						<span class="dialog-footer" v-if='!envServiceView'>
 						  <el-button @click="envEditDialogVisible = false">取消</el-button>
-						  <el-button type="primary" @click="saveEnvService">
-							确认
-						  </el-button>
+						  <el-button type="primary" v-if='permission.has_add_permission || permission.has_edit_permission' @click="saveEnvService">保存</el-button>
 						</span>
 					  </template>
 			</el-dialog>
+			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+				<el-button type="primary" @click="resetEnv">重置</el-button>
+				<el-button type="primary" @click="searchEnv">查询</el-button>
+				<el-button v-if='permission.has_add_permission' @click="addEnvService"  type='primary'>新增</el-button>
+			</div>
 			<el-table :data="envServiceList.results" class='table'>
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="域名" prop="host" min-width="100" align="center"/>
@@ -121,20 +120,17 @@
 					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-					<el-table-column align="center" width="180">
-						<template #header>
-							<el-button type='primary' v-if='permission.has_add_permission' @click="addEnvService">新增</el-button>
-						</template>
+					<el-table-column :width='calcMinWidth' label="操作" align="center">
 						<template #default="scope">
-						  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editEnvService(scope.row)">编辑</el-button
-						  >
-						  <el-button v-if='permission.has_delete_permission'
-							@click="deleteEnvService(scope.row.id)"
-							size="small"
-							type="danger"
-						  :icon="Delete"
-							>删除</el-button
-						  >
+						  <el-tooltip content="查看服务环境">
+						  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewEnvService(scope.row)"></el-button>
+						  </el-tooltip>
+						  <el-tooltip content="编辑服务环境">
+						  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editEnvService(scope.row)"></el-button>
+						  </el-tooltip>
+						  <el-tooltip content="删除服务环境">
+						  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteEnvService(scope.row.id)"></el-button>
+						  </el-tooltip>
 						</template>
 					</el-table-column>
 			</el-table>
@@ -166,10 +162,19 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	data() {
 		return {
 			permission: {},
+			serviceView: false,
+			envServiceView: false,
 			activeName: 'first',
 			serviceSearch:{
 				name: '',
@@ -254,11 +259,20 @@ export default{
 		editService(row_data){
 			this.isAdd = false
 			this.title = '编辑服务'
+			this.serviceView = false
+			this.getService(row_data.id)
+			this.editDialogVisible = true
+		},
+		viewService(row_data){
+			this.isAdd = false
+			this.title = '查看服务'
+			this.serviceView = true
 			this.getService(row_data.id)
 			this.editDialogVisible = true
 		},
 		addService(){
 			this.serviceSave = {}
+			this.serviceView = false
 			this.title = '新增服务'
 			this.editDialogVisible = true
 			this.isAdd = true
@@ -266,12 +280,21 @@ export default{
 		editEnvService(row_data){
 			this.isAdd = false
 			this.title = '编辑环境服务'
+			this.envServiceView = false
+			this.envServiceSave = {...row_data}
+			this.envEditDialogVisible = true
+		},
+		viewEnvService(row_data){
+			this.isAdd = false
+			this.title = '查看环境服务'
+			this.envServiceView = true
 			this.envServiceSave = {...row_data}
 			this.envEditDialogVisible = true
 		},
 		addEnvService(){
 			this.envServiceSave = {}
 			this.title = '新增环境服务'
+			this.envServiceView = false
 			this.envEditDialogVisible = true
 			this.isAdd = true
 		},
@@ -434,10 +457,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;

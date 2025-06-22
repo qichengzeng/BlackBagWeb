@@ -1,10 +1,10 @@
 <template>
 	<el-dialog v-model="editDialogVisible" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
-	    <el-form :model="HeaderSave" label-width="100px">
+	    <el-form :model="HeaderSave" label-width="100px" :disabled='headerView'>
 			<el-row :gutter="20">
 				<el-col :span="10">
 					<el-form-item label="请求头名称:">
-						<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入" style="width: 960px;"/>
+						<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入请求头名称" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
 				<el-col :span="9">
@@ -30,18 +30,18 @@
 			<Header :tableData='HeaderSave.value'></Header>
 	    </el-form>
 	    <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!headerView'>
 				<el-button @click="editDialogVisible = false">取消</el-button>
-				<el-button type="primary" @click="save">确认</el-button>
+				<el-button type="primary" @click="save" v-if='permission.has_add_permission || permission.has_edit_permission'>保存</el-button>
 			</span>
 	    </template>
 	</el-dialog>
 	<el-dialog v-model="editDialogVisibleCookie" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
-	    <el-form :model="HeaderSave" label-width="100px">
+	    <el-form :model="CookieSave" label-width="100px" :disabled='cookieView'>
 			<el-row :gutter="20">
 				<el-col :span="7">
 					<el-form-item label="Cookie名称:">
-						<el-input v-model="CookieSave.name" autocomplete="off" placeholder="请输入" style="width: 960px;"/>
+						<el-input v-model="CookieSave.name" autocomplete="off" placeholder="请输入Cookie名称" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
 				<el-col :span="6">
@@ -76,26 +76,27 @@
 			<Header :tableData='CookieSave.value'></Header>
 	    </el-form>
 	    <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!cookieView'>
 				<el-button @click="editDialogVisibleCookie = false">取消</el-button>
-				<el-button type="primary" @click="saveCookie">确认</el-button>
+				<el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="saveCookie">保存</el-button>
 			</span>
 	    </template>
 	</el-dialog>
 	<el-tabs
 	  v-model="activeName"
 	  type="card">
-	  <el-tab-pane label="请求头列表" name="first" lazy>
+	  <el-tab-pane label="Header列表" name="first" lazy>
 		  <div class="header">
-		    <el-form :inline="true" :model="headerSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
+		    <el-form :inline="true" :model="headerSearch" style="min-width: 1200px;" class='searchForm'>
 		  	<el-form-item label="请求头名称">
-		  		<el-input v-model="headerSearch.name" placeholder="请输入" clearable/>
-		  	</el-form-item>
-		  	<el-form-item>
-		  		<el-button type="primary" @click="reset">重置</el-button>
-		  		<el-button type="primary" @click="search">搜索</el-button>
+		  		<el-input v-model="headerSearch.name" placeholder="请输入请求头名称" clearable/>
 		  	</el-form-item>
 		    </el-form>
+			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+				<el-button type="primary" @click="reset">重置</el-button>
+				<el-button type="primary" @click="search">查询</el-button>
+				<el-button v-if='permission.has_add_permission' @click="addHeader"  type='primary'>新增</el-button>
+			</div>
 		    <el-table :data="header_list.results" class='table'>
 		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  	<el-table-column label="请求头名称" prop="name" min-width="100" align="center"/>
@@ -105,20 +106,17 @@
 		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		  	<el-table-column align="center" width="180">
-		  		<template #header>
-		  			<el-button v-if='permission.has_add_permission' type='primary' @click="addHeader">新增</el-button>
-		  		</template>
+		  	<el-table-column align="center" :width='calcMinWidth' label="操作">
 		  		<template #default="scope">
-		  		  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editHeader(scope.row)">编辑</el-button
-		  		  >
-		  		  <el-button v-if="permission.has_delete_permission"
-		  			@click="deleteHeader(scope.row.id)"
-		  			size="small"
-		  			type="danger"
-		  		  :icon="Delete"
-		  			>删除</el-button
-		  		  >
+				  <el-tooltip content="查看请求头">
+				  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewHeader(scope.row)"></el-button>
+				  </el-tooltip>
+				  <el-tooltip content="编辑请求头">
+				  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editHeader(scope.row)"></el-button>
+				  </el-tooltip>
+				  <el-tooltip content="删除请求头">
+				  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteHeader(scope.row.id)"></el-button>
+				  </el-tooltip>
 		  		</template>
 		  	</el-table-column>
 		    </el-table>
@@ -137,16 +135,17 @@
 		  </div>
 	  </el-tab-pane>
 	  <el-tab-pane label="Cookie列表" name="second" lazy>
-	  		  <div class="Cookies">
-	  		    <el-form :inline="true" :model="cookieSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-	  		  	<el-form-item label="Cookie名称">
-	  		  		<el-input v-model="cookieSearch.name" placeholder="请输入" clearable/>
-	  		  	</el-form-item>
-	  		  	<el-form-item>
-	  		  		<el-button type="primary" @click="resetCookie">重置</el-button>
-	  		  		<el-button type="primary" @click="searchCookie">搜索</el-button>
-	  		  	</el-form-item>
+	  		  <div class="cookie">
+	  		    <el-form :inline="true" :model="cookieSearch"  style="min-width: 1200px;" class='searchForm'>
+					<el-form-item label="Cookie名称">
+						<el-input v-model="cookieSearch.name" placeholder="请输入Cookie名称" clearable/>
+					</el-form-item>
 	  		    </el-form>
+				<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+					<el-button type="primary" @click="resetCookie">重置</el-button>
+					<el-button type="primary" @click="searchCookie">查询</el-button>
+					<el-button v-if='permission.has_add_permission' @click="addCookie"  type='primary'>新增</el-button>
+				</div>
 	  		    <el-table :data="cookie_list.results" class='table'>
 	  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 	  		  	<el-table-column label="Cookie名称" prop="name" min-width="100" align="center"/>
@@ -158,19 +157,16 @@
 	  		  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 	  		  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 	  		  	<el-table-column align="center" width="180">
-	  		  		<template #header>
-	  		  			<el-button v-if='permission.has_add_permission' type='primary' @click="addCookie">新增</el-button>
-	  		  		</template>
 	  		  		<template #default="scope">
-	  		  		  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editCookie(scope.row)">编辑</el-button
-	  		  		  >
-	  		  		  <el-button v-if="permission.has_delete_permission"
-	  		  			@click="deleteCookie(scope.row.id)"
-	  		  			size="small"
-	  		  			type="danger"
-	  		  		  :icon="Delete"
-	  		  			>删除</el-button
-	  		  		  >
+					  <el-tooltip content="查看Cookie">
+					  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewCookie(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="编辑Cookie">
+					  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editCookie(scope.row)"></el-button>
+					  </el-tooltip>
+					  <el-tooltip content="删除Cookie">
+					  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteCookie(scope.row.id)"></el-button>
+					  </el-tooltip>
 	  		  		</template>
 	  		  	</el-table-column>
 	  		    </el-table>
@@ -201,12 +197,21 @@ import Header from '../../components/Header.vue'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	components: {
 		Header
 	},
 	data() {
 		return {
+			headerView: false,
+			cookieView: false,
 			show_close: false,
 			permission: {},
 			headerSearch:{
@@ -295,22 +300,40 @@ export default{
 		editHeader(row_data){
 			this.isAdd = false
 			this.title = '编辑请求头'
+			this.headerView = false
+			this.getHeader(row_data.id)
+			this.editDialogVisible = true
+		},
+		viewHeader(row_data){
+			this.isAdd = false
+			this.title = '查看请求头'
+			this.headerView = true
 			this.getHeader(row_data.id)
 			this.editDialogVisible = true
 		},
 		editCookie(row_data){
 			this.isAdd = false
 			this.title = '编辑Cookie'
+			this.cookieView = false
+			this.getCookie(row_data.id)
+			this.editDialogVisibleCookie = true
+		},
+		viewCookie(row_data){
+			this.isAdd = false
+			this.title = '查看Cookie'
+			this.cookieView = true
 			this.getCookie(row_data.id)
 			this.editDialogVisibleCookie = true
 		},
 		addHeader(){
 			this.title = '新增请求头'
+			this.headerView = false
 			this.editDialogVisible = true
 			this.isAdd = true
 		},
 		addCookie(){
 			this.title = '新增Cookie'
+			this.cookieView = false
 			this.editDialogVisibleCookie = true
 			this.isAdd = true
 		},
@@ -467,7 +490,7 @@ export default{
 		flex-direction: column;
 		overflow: hidden;
 	}
-	.header .searchForm{
+	.header .searchForm, .cookie .searchForm{
 		width: 100%;
 		flex: 1;
 		background-color: white;
@@ -482,10 +505,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
