@@ -1,10 +1,10 @@
 <template>
 	<el-dialog v-model="editDialogVisible" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
-	    <el-form :model="EnumSave" label-width="100px">
+	    <el-form :model="EnumSave" :disabled='enumView' class='serachForm'>
 			<el-row :gutter="20">
 				<el-col :span="12">
 					<el-form-item label="枚举值名称">
-						<el-input v-model="EnumSave.name" autocomplete="off" placeholder="请输入" style="width: 960px;"/>
+						<el-input v-model="EnumSave.name" autocomplete="off" placeholder="请输入枚举值名称" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
 				<el-col :span="12">
@@ -21,23 +21,24 @@
 			<Header :tableData='EnumSave.value'></Header>
 	    </el-form>
 	    <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!enumView'>
 				<el-button @click="editDialogVisible = false">取消</el-button>
-				<el-button type="primary" @click="save">确认</el-button>
+				<el-button type="primary" @click="save" v-if='permission.has_add_permission || permission.has_edit_permission'>保存</el-button>
 			</span>
 	    </template>
 	</el-dialog>
 	<div class="enum">
 	  <el-form :inline="true" :model="enumSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="枚举值名称">
-			<el-input v-model="enumSearch.name" placeholder="请输入" clearable/>
-		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
+			<el-input v-model="enumSearch.name" placeholder="请输入枚举值名称" clearable/>
 		</el-form-item>
 	  </el-form>
-	  <el-table :data="enum_list.results" class='table'>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addEnum"  type='primary'>新增</el-button>
+	  </div>
+	  <el-table :data="enum_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="枚举值名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="枚举值描述" prop="desc" min-width="100" align="center"/>
@@ -47,19 +48,16 @@
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 		<el-table-column align="center" width="180">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addEnum">新增</el-button>
-			</template>
 			<template #default="scope">
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editEnum(scope.row)">编辑</el-button
-			  >
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteHeader(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-tooltip content="查看枚举值">
+			  	 <el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="viewEnum(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑枚举值">
+			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen" size="small" @click="editEnum(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除枚举值">
+			  	<el-button v-if="permission.has_delete_permission" @click="deleteEnum(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -93,6 +91,7 @@ export default{
 	},
 	data() {
 		return {
+			enumView: false,
 			show_close: false,
 			permission: {},
 			enumSearch:{
@@ -150,6 +149,13 @@ export default{
 		handleCurrentChange(){
 			this.getEnums()
 		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
+		},
 		handleSizeChange(){
 			this.getHeaders()
 		},
@@ -164,12 +170,21 @@ export default{
 		editEnum(row_data){
 			this.isAdd = false
 			this.title = '编辑枚举值'
+			this.enumView = false
+			this.getEnum(row_data.id)
+			this.editDialogVisible = true
+		},
+		viewEnum(row_data){
+			this.isAdd = false
+			this.title = '查看枚举值'
+			this.enumView = true
 			this.getEnum(row_data.id)
 			this.editDialogVisible = true
 		},
 		addEnum(){
 			this.EnumSave = {...this.EnumSaveTmp}
 			this.EnumSave.value = []
+			this.enumView = false
 			this.title = '新增枚举值'
 			this.editDialogVisible = true
 			this.isAdd = true
@@ -217,7 +232,7 @@ export default{
 				ElMessage({message: "保存成功", type: 'success'})
 			}
 		},
-		async deleteHeader(id){
+		async deleteEnum(id){
 			ElMessageBox.confirm(
 			    '确定删除?',
 			    '提示',
@@ -287,10 +302,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -309,6 +324,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

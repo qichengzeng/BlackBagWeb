@@ -1,37 +1,35 @@
 <template>
+	<el-dialog v-model="viewAppiumVisiable" title='查看函数体'>
+		<BodyEdit v-model='script' lang='python' height="600px"></BodyEdit>
+	</el-dialog>
 	<div class="element">
 	  <el-form :inline="true" :model="elementSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="关键字名称">
 			<el-input v-model="appiumSearch.name" placeholder="请输入关键字名称" style="width: 300px"/>
 		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
-		</el-form-item>
 	  </el-form>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  </div>
 	  <el-table :data="appium_results.results" class='table' size='small' :header-row-style="headerRowStyle">
-		<el-table-column label="序号" width="70" type="index" align='left'/>
-		<el-table-column label="关键字名称" prop="name" width="200" align='left'/>
-		<el-table-column label="关键字描述" prop="desc" width="400" align='left'>
+		<el-table-column label="序号" width="70" type="index" align='center'/>
+		<el-table-column label="关键字名称" prop="name" width="200" align='center'/>
+		<el-table-column label="关键字描述" prop="desc" width="400" align='center'>
 			<template #default='scope'>
 				<el-text>{{ scope.row.desc[0] }}</el-text>
 			</template>
 		</el-table-column>
-		<el-table-column label="关键字入参" prop="desc" min-width="400" align='left'>
-			<template #default='scope'>
-				<el-row v-for="obj in scope.row.desc.slice(1, -1)">
-					<el-text >{{ obj }}</el-text>
-				</el-row>
-			</template>
+		<el-table-column label="关键字参数" prop="desc" min-width="400" align='center'>
 		</el-table-column>
-		<el-table-column label="关键字返回值" prop="desc" min-width="300" align='left'>
-			<template #default='scope'>
-				<el-text>{{ scope.row.desc[scope.row.desc.length - 1] }}</el-text>
-			</template>
-		</el-table-column>
-		<el-table-column align="center" width="100">
+		<el-table-column align="center" width="60" label="操作">
 			<template #default="scope">
-			  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="chooseSelenium(scope.row)">选择</el-button>
+			  <el-tooltip content="查看">
+				<el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="viewAppium(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="选择">
+				  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="chooseSelenium(scope.row)">选择</el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -54,6 +52,7 @@
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+import BodyEdit from './BodyEdit.vue'
 
 export default{
 	computed:{
@@ -67,6 +66,9 @@ export default{
 			}
 		},
 	},
+	components:{
+		BodyEdit
+	},
 	emits: ['update:chooseAppiumVisible', 'setAppiumData'],
 	props: {
 		'isCanChoose': {
@@ -76,6 +78,8 @@ export default{
 	},
 	data() {
 		return {
+			script: '',
+			viewAppiumVisiable: false,
 			appium_results: [],
 			permission: {},
 			appiumSearch:{
@@ -103,6 +107,10 @@ export default{
 		chooseSelenium(seleniumData){
 			this.$emit('update:chooseAppiumVisible', false)
 			this.$emit('setAppiumData', seleniumData)
+		},
+		viewAppium(row){
+			this.viewAppiumVisiable = true
+			this.script = row.script
 		},
 		headerRowStyle() {
 		    return {
@@ -184,6 +192,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

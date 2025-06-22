@@ -161,16 +161,16 @@
 		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
 			  <el-tooltip content="查看接口文档">
-				<el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="ViewApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
+				<el-button v-if="permission.has_read_permission && !isCanChoose" :icon="View" size="small" @click="ViewApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="编辑接口文档">
-				 <el-button v-if="permission.has_edit_permission" :icon="EditPen" size="small" @click="editApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
+				 <el-button v-if="permission.has_edit_permission && !isCanChoose" :icon="EditPen" size="small" @click="editApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="删除接口文档">
-				  <el-button v-if="permission.has_delete_permission" @click="deleteApi(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+				  <el-button v-if="permission.has_delete_permission && !isCanChoose" @click="deleteApi(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
-			  <el-tooltip content="选择接口">
-				  <el-button v-if="isCanChoose === true" size="small" @click="chooseApiId(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  <el-tooltip content="选择接口" append-to=".table">
+				  <el-button v-if="isCanChoose === true" size="small" @click="chooseApiId(scope.row)" style="width: 36px; height: 24px;" :icon='Pointer'></el-button>
 			  </el-tooltip>
 			</template>
 		</el-table-column>
@@ -202,7 +202,7 @@ import 'ace-builds/src-noconflict/ext-language_tools';
 import ace from 'ace-builds';
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, UploadFilled} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, UploadFilled, Pointer} from '@element-plus/icons-vue'
 import Params from './Params.vue'
 import Header from './Header.vue'
 import Json from './Json.vue'
@@ -236,9 +236,10 @@ export default{
 		},
 		calcMinWidth() {
 		  let visibleButtons = 0;
-		  if (this.permission.has_read_permission) visibleButtons += 1;
-		  if (this.permission.has_edit_permission) visibleButtons += 1;
-		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  if (this.permission.has_read_permission && !this.isCanChoose) visibleButtons += 1;
+		  if (this.permission.has_edit_permission && !this.isCanChoose) visibleButtons += 1;
+		  if (this.permission.has_delete_permission && !this.isCanChoose) visibleButtons += 1;
+		  if (this.isCanChoose) visibleButtons += 1;
 		  return Math.max(10, visibleButtons * 55);
 		}
 	},
@@ -346,6 +347,7 @@ export default{
 			View,
 			EditPen,
 			UploadFilled,
+			Pointer
 		}
 	},
 	components: {
@@ -527,9 +529,11 @@ export default{
 		},
 	},
 	created() {
-		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
-			this.permission = {...res.result}
-		})
+		if (!this.isCanChoose){
+			this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+				this.permission = {...res.result}
+			})
+		}
 		this.getPlantModule()
 		this.getServices()
 		this.getApis()

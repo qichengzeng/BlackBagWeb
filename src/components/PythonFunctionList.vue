@@ -1,19 +1,15 @@
 <template>
 	<div class="python">
-	  <el-form :inline="true" :model="pythonSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+	  <el-form :inline="true" :model="pythonSearch"  style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="函数名称">
 			<el-input v-model="pythonSearch.name" placeholder="请输入函数名称" clearable/>
 		</el-form-item>
 		<el-form-item label="所属平台" style="margin-right: 0px;">
 		</el-form-item>
 		<el-cascader collapse-tags v-model='pythonSearch.plant_module' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
-		</el-form-item>
 	  </el-form>
 	  <el-drawer v-model="editDrawerVisible"  direction="rtl" :title="title" size="calc(100vw - 200px)" :show-close='false' destroy-on-close>
-		  <el-form :model="PythonSave" label-position='top' label-width="70px">
+		  <el-form :model="PythonSave" label-position='top' :disabled='funcView'>
 			  <el-form-item label="函数名称">
 			  	<el-input v-model="PythonSave.name" autocomplete="off" placeholder="请输入函数名称(函数名称请和函数体函数名保持一致)"/>
 			  </el-form-item>
@@ -47,15 +43,18 @@
 			  <BodyEdit v-model='PythonSave.script' lang='python' height="250px"></BodyEdit>
 		  </el-form>
 		  <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!funcView'>
 			  <el-button @click="editDrawerVisible = false">取消</el-button>
-			  <el-button type="primary" @click="save">
-				确认
-			  </el-button>
+			  <el-button type="primary" @click="save" v-if='permission.has_add_permission || permission.has_eidt_permission'>保存</el-button>
 			</span>
 		  </template>
 	  </el-drawer>
-	  <el-table :data="page_list.results" class='table'>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addPython"  type='primary'>新增</el-button>
+	  </div>
+	  <el-table :data="page_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="函数名称" prop="name" width="150" align="center"/>
 		<el-table-column label="函数描述" prop="desc" min-width="100" align="center"/>
@@ -65,21 +64,20 @@
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="180">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addPython">新增</el-button>
-			</template>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
-			  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="choosePythonFunc(scope.row)">选择</el-button>
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editPython(scope.row)">编辑</el-button
-			  >
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deletePython(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-tooltip content="查看函数">
+			  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewPython(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑函数">
+			  	<el-button v-if="permission.has_read_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editPython(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除函数">
+			  	<el-button v-if="permission.has_read_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deletePython(scope.row.id)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="选择函数">
+				  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="choosePythonFunc(scope.row)">选择</el-button>
+			  </el-tooltip> 
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -126,11 +124,20 @@ export default{
 				set(value){
 					this.$emit('update:choosePythonFuncVisible', value)
 				}
+		},
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
 		}
 	},
 	emits: ['update:choosePythonFuncVisible', 'setPythonFuncData'],
 	data() {
 		return {
+			title: '',
+			funView: false,
 			props: {
 				multiple: true,
 				emitPath: false,
@@ -186,6 +193,13 @@ export default{
 		change(value){
 			console.log(value, 'value')
 		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
+		},
 		choosePythonFunc(data){
 			this.$emit('update:choosePythonFuncVisible', false)
 			this.$emit('setPythonFuncData', data)
@@ -204,10 +218,21 @@ export default{
 		},
 		editPython(row_data){
 			this.isAdd = false
+			this.title= '编辑函数'
+			this.funcView = false
+			this.getPython(row_data.id)
+			this.editDrawerVisible = true
+		},
+		viewPython(row_data){
+			this.isAdd = false
+			this.title= '查看函数'
+			this.funcView = true
 			this.getPython(row_data.id)
 			this.editDrawerVisible = true
 		},
 		addPython(){
+			this.title= '新增函数' 
+			this.funcView = false
 			this.PythonSave = {...this.PythonSaveTmp}
 			this.editDrawerVisible = true
 			this.isAdd = true
@@ -314,10 +339,13 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
+	}
+	.searchForm .el-cascader{
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -333,6 +361,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

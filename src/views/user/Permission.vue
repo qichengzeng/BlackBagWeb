@@ -1,41 +1,28 @@
 <template>
 	<div class="common-layout">
-	  <el-form :inline="true" :model="menuSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+	  <el-form :inline="true" :model="menuSearch" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="菜单名称">
-		<el-input v-model="menuSearch.name" placeholder="请输入" clearable/>
+		<el-input v-model="menuSearch.name" placeholder="请输入菜单名称" clearable/>
 		</el-form-item>
 		<el-form-item label="菜单等级">
-		<el-select
-				v-model="menuSearch.level"
-				placeholder="请选择"
-				clearable
-			  >
+			<el-select v-model="menuSearch.level" placeholder="请选择菜单等级" clearable>
 				<el-option v-for="menu_obj in menu_level" :label='menu_obj.name' :value="menu_obj.id" />
-		</el-select>
+		    </el-select>
 		</el-form-item>
 		<el-form-item label="父菜单" >
-			<el-select
-				v-model="menuSearch.parent"
-				placeholder="请选择"
-				filterable
-				clearable
-				  >
-					<el-option v-for="main_menu in mainMenu" :label='main_menu.name' :value="main_menu.id" />
+			<el-select v-model="menuSearch.parent" placeholder="请选择父菜单名" filterable clearable>
+				<el-option v-for="main_menu in mainMenu" :label='main_menu.name' :value="main_menu.id" />
 			</el-select>
 		</el-form-item>
 		<el-form-item label="菜单图标">
-		  <el-input v-model="menuSearch.icon" placeholder="请输入" clearable/>
+		  <el-input v-model="menuSearch.icon" placeholder="请输入菜单图标" clearable/>
 		</el-form-item>
 		<el-form-item label="菜单路径">
-			  <el-input v-model="menuSearch.path" placeholder="请输入" clearable/>
-		</el-form-item>
-		<el-form-item>
-		<el-button type="primary" @click="reset">重置</el-button>
-		<el-button type="primary" @click="search">搜索</el-button>
+			  <el-input v-model="menuSearch.path" placeholder="请输入菜单路径" clearable/>
 		</el-form-item>
 	  </el-form>
-	  <el-dialog v-model="editDialogVisible" :title="title" width="600" size='small' :header-row-style="headerRowStyle">
-		  <el-form :model="menuSave" label-position='top'>
+	  <el-dialog v-model="editDialogVisible" :title="title" width="600" size='small'>
+		  <el-form :model="menuSave" label-position='top' :disabled='permissionView'>
 			<el-form-item label="菜单名称">
 			  <el-input v-model="menuSave.name" autocomplete="off" placeholder="请输入菜单名称"/>
 			</el-form-item>
@@ -54,36 +41,26 @@
 		  <el-form-item label="菜单路径">
 			<el-input v-model="menuSave.path" autocomplete="off" placeholder="请输入菜单路径"/>
 		  </el-form-item>
-		  <el-form-item label="父菜单名" >
-				<el-select v-if='menuSave.level === 1'
-					v-model="menuSave.parent"
-					placeholder="请选择父菜单名"
-					filterable
-					disabled
-					clearable
-					  >
-						<el-option v-for="main_menu in mainMenu" :label='main_menu.name' :value="main_menu.id" />
-				</el-select>
-				<el-select v-else
-					v-model="menuSave.parent"
-					placeholder="请选择父菜单名"
-					filterable
-					clearable
-					  >
-						<el-option v-for="main_menu in mainMenu" :label='main_menu.name' :value="main_menu.id" />
+		  <el-form-item label="父菜单名"  v-if='menuSave.level!=1'>
+				<el-select v-model="menuSave.parent" placeholder="请选择父菜单名" filterable clearable>
+					<el-option v-for="main_menu in mainMenu" :label='main_menu.name' :value="main_menu.id" />
 				</el-select>
 		  </el-form-item>
 		  </el-form>
 		  <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!permissionView'>
 			  <el-button @click="editDialogVisible = false">取消</el-button>
-			  <el-button type="primary" @click="save">
-				确认
+			  <el-button type="primary" @click="save" v-if='permission.has_add_permission || permission.has_edit_permission'>保存
 			  </el-button>
 			</span>
 		  </template>
 	  </el-dialog>
-	  <el-table :data="menu_list" class='table'>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addMenu"  type='primary'>新增</el-button>
+	  </div>
+	  <el-table :data="menu_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="菜单名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="菜单路径" prop="path" min-width="100" align="center"/>
@@ -93,23 +70,32 @@
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="180">
-			<template #header>
-			<el-button v-if='permission.has_add_permission' type='primary' @click="addMenu">新增</el-button>
-			</template>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
-			  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editMenu(scope.row)">编辑</el-button
-			  >
-			  <el-button v-if='permission.has_delete_permission'
-				@click="deletePermission(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-tooltip content="查看权限">
+			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewMenu(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑权限">
+			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editMenu(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除权限">
+			  	<el-button v-if="permission.has_delete_permission" @click="deletePermission(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
+	  <div style="margin: 10px;">
+	  	<el-pagination
+	  	  v-model:current-page="page_size_params.page"
+	  	  v-model:page-size="page_size_params.size"
+	  	  :page-sizes="[10, 20, 30, 50]"
+	  	  :hide-on-single-page="false"
+	  	  layout="total, sizes, prev, pager, next, jumper"
+	  	  :total="menu_list.count"
+	  	  @size-change="handleSizeChange"
+	  	  @current-change="handleCurrentChange"
+	  	/>
+	  </div>
 	</div>
 </template>
 
@@ -121,15 +107,19 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 export default{
 	computed: {
 		...mapState(['pathPermission']),
-		mainMenu: function() {
-			return this.menu_list.filter((item)=>{
-				return item.level === 1
-			})
-		}
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		},
 	},
 	data() {
 		return {
+			permissionView: false,
 			permission: '',
+			mainMenu: [],
 			title: '编辑菜单权限',
 			editDialogVisible: false,
 			menu_level: [
@@ -137,6 +127,10 @@ export default{
 				{name: '子菜单', id: 2}
 				
 			],
+			page_size_params: {
+				page: 1,
+				size: 10,
+			},
 			menu_list: [],
 			ViewVisible: false,
 			menuSearch: {
@@ -151,7 +145,7 @@ export default{
 				name: '',
 				path: '',
 				icon: '',
-				parent: 0,
+				parent: '',
 				level:''
 			},
 		}
@@ -174,6 +168,12 @@ export default{
 				return '子菜单'
 			}
 		},
+		handleCurrentChange(){
+			this.getPermssions()
+		},
+		handleSizeChange(){
+			this.getPermssions()
+		},
 		search(){
 			this.getPermssions()
 		},
@@ -191,11 +191,21 @@ export default{
 		},
 		editMenu(row_data){
 			this.editDialogVisible = true
+			this.permissionView = false
+			this.title = '编辑菜单权限'
+			this.menuSave = {...row_data}
+			
+		},
+		viewMenu(row_data){
+			this.title = '查看菜单权限'
+			this.permissionView = true
+			this.editDialogVisible = true
 			this.menuSave = {...row_data}
 			
 		},
 		addMenu(){
 			this.title = '新增菜单权限'
+			this.permissionView = false
 			this.editDialogVisible = true
 		},
 		save(){
@@ -249,17 +259,25 @@ export default{
 			    }
 		},
 		async getPermssions(){
-				  const response = await this.$api.getPermissions(Object.assign(this.menuSearch, {back_list: true}))
-				  if (response.status === 200){
-					  this.menu_list = response.data.results
-				  }
+			  const params = Object.assign({back_list: true}, this.page_size_params)
+			  const response = await this.$api.getPermissions(Object.assign(this.menuSearch, params))
+			  if (response.status === 200){
+				  this.menu_list = {...response.data}
+			  }
+		},
+		async getMainPermssions(){
+			  const response = await this.$api.getPermissions({back_list: true, level: 1})
+			  if (response.status === 200){
+				  this.mainMenu = [...response.data.results]
+			  }
 		}
 	},
 	created() {
-		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+	    this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
 		this.getPermssions()
+		this.getMainPermssions()
 	}
 }
 </script>
@@ -286,10 +304,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 250px;
 	}
 	.dialog .form{
 		width: 400px;
@@ -307,6 +325,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

@@ -1,6 +1,6 @@
 <template>
 	<div class="element">
-	  <el-form :inline="true" :model="elementSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+	  <el-form :inline="true" :model="elementSearch"  style="min-width: 1200px;" class='searchForm'>
 	  <el-form-item label="元素ID"  v-if="isCanChoose === true">
 	  	<el-input v-model="elementSearch.id" placeholder="请输入元素ID" clearable />
 	  </el-form-item>
@@ -8,26 +8,22 @@
 			<el-input v-model="elementSearch.name" placeholder="请输入元素名称" clearable/>
 		</el-form-item>
 		<el-form-item label="元素类型">
-			<el-select v-model="elementSearch.type" style="width: 150px;" clearable placeholder="请选择元素类型">
+			<el-select v-model="elementSearch.type"  clearable placeholder="请选择元素类型">
 				<el-option label="web" value="web" ></el-option>
 				<el-option label="app" value="app" ></el-option>
 			</el-select>
 		</el-form-item>
 		<el-form-item label="定位方式">
-			<el-select v-model="elementSearch.by" style="width: 150px;" clearable>
+			<el-select v-model="elementSearch.by"  clearable>
 				<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
 			</el-select>
 		</el-form-item>
 		<el-form-item label="所属页面" style="margin-right: 0px;">
 		</el-form-item>
 		<el-cascader collapse-tags v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
-		</el-form-item>
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-		  <el-form :model="elementSave" label-position='top' label-width="70px">
+		  <el-form :model="elementSave" label-position='top' label-width="70px" :disabled='elementView'>
 			<el-form-item label="元素名称">
 				<el-input v-model="elementSave.name" autocomplete="off" placeholder="请输入元素名称"/>
 			</el-form-item>
@@ -66,14 +62,17 @@
 			</el-form-item>
 		  </el-form>
 		  <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='!elementView'>
 			  <el-button @click="editDialogVisible = false">取消</el-button>
-			  <el-button type="primary" @click="save">
-				确认
-			  </el-button>
+			  <el-button type="primary" @click="save" v-if='permission.has_add_permission || permission.has_edit_permission'>保存</el-button>
 			</span>
 		  </template>
 	  </el-dialog>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  		<el-button type="primary" @click="reset">重置</el-button>
+	  		<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addElement"  type='primary'>新增</el-button>
+	  </div>
 	  <el-table :data="page_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="ID" width="70" prop="id"/>
 		<el-table-column label="元素名称" prop="name" min-width="100" align="center"/>
@@ -86,21 +85,20 @@
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="180">
-			<template #header>
-				<el-button v-if='permission.has_add_permission' type='primary' @click="addElement">新增</el-button>
-			</template>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
-			  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="chooseElementId(scope.row)">选择</el-button>
-			  <el-button v-if="permission.has_edit_permission" :icon="Edit" size="small" type='primary' @click="editElement(scope.row)">编辑</el-button
-			  >
-			  <el-button v-if="permission.has_delete_permission"
-				@click="deleteElement(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-tooltip content="查看元素">
+			  	 <el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="viewElement(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑元素">
+			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen" size="small" @click="editElement(scope.row)" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除元素">
+			  	<el-button v-if="permission.has_delete_permission" @click="deleteElement(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="选择元素">
+				  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="chooseElementId(scope.row)">选择</el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -136,10 +134,18 @@ export default{
 				this.$emit('update:chooseElementVisible', value)
 			}
 		},
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	emits: ['update:chooseElementVisible', 'setElementData'],
 	data() {
 		return {
+			elementView: false,
 			props: {
 				multiple: true,
 				emitPath: false,
@@ -264,6 +270,14 @@ export default{
 		editElement(row_data){
 			this.isAdd = false
 			this.title = '编辑元素'
+			this.elementView = false
+			this.getElement(row_data.id)
+			this.editDialogVisible = true
+		},
+		viewElement(row_data){
+			this.isAdd = false
+			this.title = '查看元素'
+			this.elementView = true
 			this.getElement(row_data.id)
 			this.editDialogVisible = true
 		},
@@ -271,6 +285,7 @@ export default{
 			this.elementSave = {}
 			this.elementSave.type = 'web'
 			this.title = '新增元素'
+			this.elementView = false
 			this.editDialogVisible = true
 			this.isAdd = true
 		},
@@ -377,10 +392,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
@@ -399,6 +414,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label, ::v-deep .body .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

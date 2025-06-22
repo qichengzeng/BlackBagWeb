@@ -1,14 +1,44 @@
 <template>
 	<div class="role">
-	  <el-form :inline="true" :model="roleSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+	  <el-form :inline="true" :model="roleSearch" style="min-width: 1200px;" class='searchForm'>
 		<el-form-item label="角色名称">
-			<el-input v-model="roleSearch.name" placeholder="请输入" clearable/>
-		</el-form-item>
-		<el-form-item>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">搜索</el-button>
+			<el-input v-model="roleSearch.name" placeholder="请输入角色名称" clearable/>
 		</el-form-item>
 	  </el-form>
+	  <el-drawer v-model="CreateRoleVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='true' destroy-on-close :title="roleTitle" >
+		  <div class='create_role'>
+		  	<el-form class='role_form' :disabled='roleView'>
+		  		<el-form-item label="角色名">
+		  			<el-input v-model='name' placeholder="请输入角色名"></el-input>
+		  		</el-form-item>
+		  		<el-divider border-style='solid'/>
+		  		<template v-for="permission_obj, _index in permissions">
+		  			<el-checkbox @change='handleParentChange(permission_obj)' v-model="permissions[_index].has_permission" :label="permission_obj.name" size="large" />
+		  			<div class='top_border'>
+		  				<div v-for="children_permission_obj, index in permission_obj.children" class='top_border'>
+		  					<el-checkbox @change="handleChange(permission_obj, children_permission_obj)" v-model="permissions[_index].children[index].has_permission" :label="children_permission_obj.name" size="large" />
+		  					<el-divider border-style='solid'/> 
+		  					<el-checkbox @change="handleReadChange(children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_read_permission" label="查看权限" size="large" />
+		  					<el-checkbox @change="handleEditChange(permissions[_index].children[index].has_edit_permission, children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_edit_permission" label="编辑权限" size="large" />
+		  					<el-checkbox @change="handleEditChange(permissions[_index].children[index].has_add_permission, children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_add_permission" label="新增权限" size="large" />
+		  					<el-checkbox @change="handleEditChange(permissions[_index].children[index].has_delete_permission, children_permission_obj, permission_obj)" v-model="permissions[_index].children[index].has_delete_permission" label="删除权限" size="large" />
+		  				</div>
+		  			</div>
+		  		</template>
+		  	</el-form>
+		  </div>
+		  <template #footer>
+		      <div v-if='!roleView'>
+		      	<el-button class='action_btn' type="primary" @click="()=>{CreateRoleVisible = fasle}">返回</el-button>
+				<el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click='save'>保存</el-button>
+		      </div>
+		  </template>
+	  </el-drawer>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  	<el-button v-if='permission.has_add_permission' @click="addRole"  type='primary'>新增</el-button>
+	  </div>
 	  <el-table :data="roles_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="角色名称" prop="name" min-width="100" align="center"/>
@@ -18,20 +48,17 @@
 		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" width="180">
-			<template #header>
-			<el-button v-if='permission.has_add_permission' type='primary' @click="addRole">新增</el-button>
-			</template>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			<template #default="scope">
-			  <el-button v-if='permission.has_edit_permission' :icon="Edit" size="small" type='primary' @click="editRole(scope.row)">编辑</el-button
-			  >
-			  <el-button v-if='permission.has_delete_permission'
-				@click="deleteRole(scope.row.id)"
-				size="small"
-				type="danger"
-			  :icon="Delete"
-				>删除</el-button
-			  >
+			  <el-tooltip content="查看角色">
+			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewRole(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="编辑角色">
+			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editRole(scope.row)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除角色">
+			  	<el-button v-if="permission.has_delete_permission" @click="deleteRole(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -66,6 +93,13 @@ export default{
 	},
 	data() {
 		return {
+			name: '',
+			role_id: '',
+			roleView: false,
+			permissions: [],
+			is_add: false,
+			CreateRoleVisible: false,
+			roleTitle: '新增角色',
 			permission: '',
 			roleSearch:{
 				name: '',
@@ -115,15 +149,64 @@ export default{
 		handleCurrentChange(){
 			this.getRoles()
 		},
+		handleSizeChange(){
+			this.getRoles()
+		},
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		},
+		setValue(obj, value){
+			obj.has_permission = value
+			obj.has_read_permission = value
+			obj.has_edit_permission = value
+			obj.has_delete_permission = value
+			obj.has_add_permission = value
+		},
+		handleReadChange(obj, parent_obj){
+			if(obj.has_read_permission == true){
+				obj.has_permission = true
+				parent_obj.has_permission = true
+			}else{
+				this.setValue(obj, false)
+			}
+		},
+		handleEditChange(value, obj, parent_obj){
+			if (value){
+				parent_obj.has_permission = true
+				obj.has_permission = true
+				obj.has_read_permission = true
+			}
+		},
+		handleChange(parent_obj, obj){
+			if(obj.has_permission === true){
+				parent_obj.has_permission = true
+				this.setValue(obj, true)
+			}else{
+				this.setValue(obj, false)
+			}
+			
+		},
+		handleParentChange(permission_obj){
+			if(permission_obj.has_permission===true){
+				for(const children_obj of permission_obj.children){
+					this.setValue(children_obj, true)
+				}
+			}else{
+				for(const children_obj of permission_obj.children){
+					this.setValue(children_obj, false)
+				}
+			}
+		},
 		headerRowStyle() {
 		    return {
 		      'font-weight': 'bold',
 		      'color': '#606266',
 		      'background-color': '#f5f7fa' // 可选背景色
 		    }
-		},
-		handleSizeChange(){
-			this.getRoles()
 		},
 		formatterLevel(row, column, cellValue, index){
 			if (row.level === 1)
@@ -141,17 +224,32 @@ export default{
 			}
 		},
 		editRole(row_data){
-			this.$router.push({path: '/user/roleEdit', query: {id: row_data.id}})
+			this.CreateRoleVisible = true
+			this.is_add = false
+			this.roleTitle = '编辑角色'
+			this.roleView = false
+			this.getRole(row_data.id)
+		},
+		viewRole(row_data){
+			this.CreateRoleVisible = true
+			this.is_add = false
+			this.getRole(row_data.id)
+			this.role_id = row_data.id
+			this.roleView = true
+			this.roleTitle = '查看角色'
 		},
 		addRole(){
-			this.$router.push({name: 'roleCreate'})
+			this.roleTitle = '新增角色'
+			this.is_add = true
+			this.roleView = false
+			this.CreateRoleVisible = true
+			this.getPermissions()
 		},
 		save(){
-			this.editDialogVisible = false
-			if (this.menuSave.id){
-				this.updatePermission()
+			if(this.is_add){
+				this.createRolePermission()
 			}else{
-				this.createPermission()
+				this.updateRolePermission(this.role_id)
 			}
 		},
 		async createPermission(params){
@@ -196,9 +294,31 @@ export default{
 				this.roles_list = {...response.data}
 			}
 		},
+		async getRole(id){
+			const response = await this.$api.getRole(id)
+			if (response.status === 200){
+				this.permissions = response.data.result.role_permissions
+				this.name = response.data.result.name
+			}
+		},
+		async getPermissions(){
+				const response = await this.$api.getPermissions()
+			    if (response.status === 200){
+					this.permissions = response.data.result
+			    }
+		},
+		async createRolePermission(){
+			const response = await this.$api.createRolePermission({role_name: this.name, items: this.permissions})
+			this.CreateRoleVisible = false
+			this.getRoles()
+		},
+		async updateRolePermission(id){
+			const response = await this.$api.updateRolePermission(id ,{role_name: this.name, items: this.permissions})
+			this.CreateRoleVisible = false
+			this.getRoles()
+		}
 	},
 	created(){
-		console.log(this.pathPermission, 'path', this.$route.path)
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
@@ -228,11 +348,32 @@ export default{
 		background-color: white;
 		flex: 1;
 	}
+	.create_role{
+		clear: both;
+	}
+	.role_form {
+		clear: both;
+		margin: 18px;
+	}
+	.top_border{
+		border: 1px solid #dcdfe6;
+		padding: 10px;
+	}
+	.action .action_btn{
+		float: right;
+		margin: 10px;
+	}
+	.create_role .el-input{
+		width: 300px;
+	}
+	.role_form .el-divider{
+		margin: 0px;
+	}
 	.searchForm .el-input{
-		width: 150px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 150px;
+		width: 300px;
 	}
 	.form .el-select{
 		width: 300px;
@@ -242,6 +383,22 @@ export default{
 	}
 	.el-icon{
 		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		width: 100px;
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
 	}
 	
 </style>

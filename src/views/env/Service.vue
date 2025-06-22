@@ -28,7 +28,7 @@
 					</span>
 				  </template>
 			  </el-dialog>
-			  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+			  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 			  	<el-button type="primary" @click="reset">重置</el-button>
 			  	<el-button type="primary" @click="search">查询</el-button>
 			  	<el-button v-if='permission.has_add_permission' @click="addService"  type='primary'>新增</el-button>
@@ -106,12 +106,12 @@
 						</span>
 					  </template>
 			</el-dialog>
-			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 				<el-button type="primary" @click="resetEnv">重置</el-button>
 				<el-button type="primary" @click="searchEnv">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addEnvService"  type='primary'>新增</el-button>
 			</div>
-			<el-table :data="envServiceList.results" class='table'>
+			<el-table :data="envServiceList.results" class='table' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="域名" prop="host" min-width="100" align="center"/>
 					<el-table-column label="所属服务" prop="service_name" min-width="70" align="center"/>

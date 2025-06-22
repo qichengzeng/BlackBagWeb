@@ -72,7 +72,6 @@
 			  <el-tooltip content="删除用户">
 				  <el-button v-if="permission.has_delete_permission" @click="deleteUser(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
 			  </el-tooltip>
-			  
 			</template>
 		</el-table-column>
 	  </el-table>

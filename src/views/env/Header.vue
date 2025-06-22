@@ -92,12 +92,12 @@
 		  		<el-input v-model="headerSearch.name" placeholder="请输入请求头名称" clearable/>
 		  	</el-form-item>
 		    </el-form>
-			<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 				<el-button type="primary" @click="reset">重置</el-button>
 				<el-button type="primary" @click="search">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addHeader"  type='primary'>新增</el-button>
 			</div>
-		    <el-table :data="header_list.results" class='table'>
+		    <el-table :data="header_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  	<el-table-column label="请求头名称" prop="name" min-width="100" align="center"/>
 			<el-table-column label="是否批跑" prop="is_all_run_tag" min-width="100" align="center"/>
@@ -141,12 +141,12 @@
 						<el-input v-model="cookieSearch.name" placeholder="请输入Cookie名称" clearable/>
 					</el-form-item>
 	  		    </el-form>
-				<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+				<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 					<el-button type="primary" @click="resetCookie">重置</el-button>
 					<el-button type="primary" @click="searchCookie">查询</el-button>
 					<el-button v-if='permission.has_add_permission' @click="addCookie"  type='primary'>新增</el-button>
 				</div>
-	  		    <el-table :data="cookie_list.results" class='table'>
+	  		    <el-table :data="cookie_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 	  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 	  		  	<el-table-column label="Cookie名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="Cookie类型" prop="type_name" min-width="100" align="center"/>
