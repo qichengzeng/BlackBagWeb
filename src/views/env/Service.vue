@@ -10,10 +10,6 @@
 			  		<el-form-item label="服务名称">
 			  			<el-input v-model="serviceSearch.host" placeholder="请输入服务名称" clearable/>
 			  		</el-form-item>
-			  		<el-form-item>
-			  			<el-button type="primary" @click="reset">重置</el-button>
-			  			<el-button type="primary" @click="search">搜索</el-button>
-			  		</el-form-item>
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" width="600">
 				  <el-form :model="serviceSave" label-position='top' :disabled='serviceView'>

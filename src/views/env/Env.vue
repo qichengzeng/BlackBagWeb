@@ -276,30 +276,30 @@
 				</el-form-item>
 			</el-form>
 			<el-dialog v-model="editAppExecutorVisible" :title="appExecutorTitle" width="600" >
-			  <el-form :model="appExecutorSave" label-position='top' :disabled='appExecuteView'>
-				<el-form-item label="设备类型">
+			  <el-form :model="appExecutorSave" label-position='top' :disabled='appExecuteView' :rules="appRules" ref='appRef'>
+				<el-form-item label="设备类型" prop="platform_name" >
 					<el-select v-model="appExecutorSave.platform_name" placeholder="请选择设备类型">
 						<el-option label='Android' :value="1" />
 						<el-option label='iOS' :value="2" />
 					</el-select>
 				</el-form-item>
-				<el-form-item label="设备名称">
-					<el-input v-model="appExecutorSave.device_name" autocomplete="off" placeholder="请输入设备名称"/>
-				</el-form-item>
-				<el-form-item label="设备版本号">
-					<el-input v-model="appExecutorSave.platform_version" autocomplete="off" placeholder="请输入设备版本号"/>
-				</el-form-item>
-				<el-form-item label="所属Hub地址">
-					<el-input v-model="appExecutorSave.hub_url" autocomplete="off" placeholder="请输入所属Hub地址"/>
-				</el-form-item>
-				<el-form-item label="所属Node">
-					<el-input v-model="appExecutorSave.node_url" autocomplete="off" placeholder="请输入所属Node地址"/>
-				</el-form-item>
-				<el-form-item label="状态">
+				<el-form-item label="状态" prop="status">
 					<el-select v-model="appExecutorSave.status" placeholder="请选择">
 						<el-option label='启用' :value="1" />
 						<el-option label='禁用' :value="2" />
 					</el-select>
+				</el-form-item>
+				<el-form-item label="设备名称" prop="device_name">
+					<el-input v-model="appExecutorSave.device_name" autocomplete="off" placeholder="请输入设备名称"/>
+				</el-form-item>
+				<el-form-item label="设备版本号" prop="platform_version">
+					<el-input v-model="appExecutorSave.platform_version" autocomplete="off" placeholder="请输入设备版本号"/>
+				</el-form-item>
+				<el-form-item label="所属Hub地址" prop="hub_url">
+					<el-input v-model="appExecutorSave.hub_url" autocomplete="off" placeholder="请输入所属Hub地址"/>
+				</el-form-item>
+				<el-form-item label="所属Node" prop="node_url">
+					<el-input v-model="appExecutorSave.node_url" autocomplete="off" placeholder="请输入所属Node地址"/>
 				</el-form-item>
 			  </el-form>
 			  <template #footer>
@@ -442,6 +442,11 @@ export default{
 					message: '执行机地址不能为空',
 					trigger: 'blur',
 				}],
+				vnc_url: [{
+					required: true,
+					message: '执行机VNC地址不能为空',
+					trigger: 'blur',
+				}],
 			},
 			envView: false,
 			envUrlView: false,
@@ -515,6 +520,38 @@ export default{
 				node_url: '',
 				vnc_url: '',
 				status: 1
+			},
+			appRules: {
+				device_name: [{
+					required: true,
+					message: '设备名称不能为空',
+					trigger: 'blur',
+				}],
+				hub_url: [{
+					required: true,
+					message: 'Hub地址不能为空',
+					trigger: 'blur',
+				}],
+				platform_name: [{
+					required: true,
+					message: '请选择设备类型',
+					trigger: 'blur',
+				}],
+				platform_version: [{
+					required: true,
+					message: '设备版本号不能为空',
+					trigger: 'blur',
+				}],
+				node_url: [{
+					required: true,
+					message: 'Node地址不能为空',
+					trigger: 'blur',
+				}],
+				status: [{
+					required: true,
+					message: '请选择设备状态',
+					trigger: 'blur',
+				}],
 			},
 			executorTitle: '',
 			appExecutorTitle: '',
@@ -648,6 +685,7 @@ export default{
 			this.executorTitle = '编辑执行机'
 			this.executorSave = {...row_data}
 			this.editExecutorVisible = true
+			this.$refs.webRef.clearValidate();
 		},
 		editAppExecutor(row_data){
 			this.isAdd = false
@@ -655,6 +693,7 @@ export default{
 			this.appExecutorTitle = '编辑设备'
 			this.appExecutorSave = {...row_data}
 			this.editAppExecutorVisible = true
+			this.$refs.appRef.clearValidate();
 		},
 		viewAppExecutor(row_data){
 			this.isAdd = false
@@ -669,6 +708,7 @@ export default{
 			this.executorSave = {}
 			this.isAdd = true
 			this.executorTitle = '新增执行机'
+			this.$refs.webRef.clearValidate();
 		},
 		addAppExecutor(){
 			this.editAppExecutorVisible = true
@@ -676,6 +716,7 @@ export default{
 			this.appExecuteView = false
 			this.isAdd = true
 			this.appExecutorTitle = '新增设备'
+			this.$refs.appRef.clearValidate();
 		},
 		save(){
 			if (this.isAdd){
@@ -745,13 +786,17 @@ export default{
 			})
 		},
 		async createAppExecutor(){
-			this.appExecutorSave.project = this.projectInfo.id
-			const response = await this.$api.createAppExecutor(this.appExecutorSave)
-			if(response.status === 201){
-				this.editAppExecutorVisible = false
-				this.getAppExecutors()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['appRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.appExecutorSave.project = this.projectInfo.id
+					const response = await this.$api.createAppExecutor(this.appExecutorSave)
+					if(response.status === 201){
+						this.editAppExecutorVisible = false
+						this.getAppExecutors()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateEnv(){
 			this.$refs['envRef'].validate(async (valid, fields)=>{
@@ -795,13 +840,18 @@ export default{
 			})
 		},
 		async updateAppExecutor(){
-			this.appExecutorSave.project = this.projectInfo.id
-			const response = await this.$api.updateAppExecutor(this.appExecutorSave.id, this.appExecutorSave)
-			if(response.status === 200){
-				this.editAppExecutorVisible = false
-				this.getAppExecutors()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['appRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.appExecutorSave.project = this.projectInfo.id
+					const response = await this.$api.updateAppExecutor(this.appExecutorSave.id, this.appExecutorSave)
+					if(response.status === 200){
+						this.editAppExecutorVisible = false
+						this.getAppExecutors()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+			
 		},
 		async deleteEnv(id){
 			ElMessageBox.confirm(
