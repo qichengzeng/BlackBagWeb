@@ -493,6 +493,7 @@ export default{
 	created() {
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
+			localStorage.setItem('caseListPermission', JSON.stringify(this.permission))
 		})
 		this.getCases()
 		this.getPlantModuleCase()

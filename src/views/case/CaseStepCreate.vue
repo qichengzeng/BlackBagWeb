@@ -163,12 +163,12 @@
 	   <template #header>
 		  <el-text type='primary'>测试用例步骤ID_{{ one_step_obj.id }}->{{ one_step_obj.desc }}</el-text>
 		</template>
-		<el-tabs v-model='single_step_tab'> 
-			<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
-				<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
-			</el-tab-pane>
-			<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true'>
-				<el-form :inline="false">
+		<el-form :disabled='caseView'>
+			<el-tabs v-model='single_step_tab'>
+				<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
+					<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
+				</el-tab-pane>
+				<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true'>
 					<el-row :gutter="20">
 						<el-col :span="9">
 							<el-form-item label="步骤名称:">
@@ -229,25 +229,24 @@
 							<el-button type="primary" @click='setApiVisible' >从接口同步</el-button>
 						</el-col>
 					</el-row>
-				</el-form>
-				<el-tabs v-model='one_step_obj.step_active_tab'>
-					<el-tab-pane  lazy='true'  label="setup" name='setup' >
-						<BodyEdit v-model='one_step_obj.setup' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
-					</el-tab-pane>
-					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeFunction || one_step_obj.com_step_type === StepType.UserCustomizeFunction' label="Python函数" name='python_func' >
-						<PythonFunc :func_params='one_step_obj.func_params' :pythonFuncData='pythonFuncData'></PythonFunc>
-					</el-tab-pane>
-					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium' label="Selenium关键字" name='selenium_func' >
-						<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData'></SeleniumFunc>
-					</el-tab-pane>
-					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium' label="Appium关键字" name='appium_func' >
-						<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData'></SeleniumFunc>
-					</el-tab-pane>
-					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeScript || one_step_obj.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
-						<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
-					</el-tab-pane>
-					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL' label="SQL" name='sql' >
-						<el-form inline='true'>
+					
+					<el-tabs v-model='one_step_obj.step_active_tab'>
+						<el-tab-pane  lazy='true'  label="setup" name='setup' >
+							<BodyEdit v-model='one_step_obj.setup' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
+						</el-tab-pane>
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeFunction || one_step_obj.com_step_type === StepType.UserCustomizeFunction' label="Python函数" name='python_func' >
+							<PythonFunc :func_params='one_step_obj.func_params' :pythonFuncData='pythonFuncData'></PythonFunc>
+						</el-tab-pane>
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium' label="Selenium关键字" name='selenium_func' >
+							<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData'></SeleniumFunc>
+						</el-tab-pane>
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium' label="Appium关键字" name='appium_func' >
+							<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData'></SeleniumFunc>
+						</el-tab-pane>
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeScript || one_step_obj.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
+							<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
+						</el-tab-pane>
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL' label="SQL" name='sql' >
 							<el-form-item label="数据库名称:">
 								<el-select v-model="one_step_obj.database_name" placeholder="请选择" clearable  style='width: 200px;'>
 									<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
@@ -262,17 +261,15 @@
 								   <el-option label="Insert" value="Insert" ></el-option>
 								</el-select>
 							</el-form-item>
-						</el-form>
-						<BodyEdit v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" v-if='one_step_obj.keyword != "Insert"'></BodyEdit>
-					</el-tab-pane>
-					<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
-						<Header :tableData='one_step_obj.api_headers' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Header>
-					</el-tab-pane>
-					<el-tab-pane lazy='true'  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Params" name='params' >
-						<Params :tableData='one_step_obj.api_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Params>
-					</el-tab-pane>
-					<el-tab-pane  label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-						<el-form inline='true'>
+							<BodyEdit v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" v-if='one_step_obj.keyword != "Insert"'></BodyEdit>
+						</el-tab-pane>
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
+							<Header :tableData='one_step_obj.api_headers' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Header>
+						</el-tab-pane>
+						<el-tab-pane lazy='true'  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Params" name='params' >
+							<Params :tableData='one_step_obj.api_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Params>
+						</el-tab-pane>
+						<el-tab-pane  label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 							<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 								<el-select v-model="one_step_obj.api_json_type" style='width: 200px;'>
 								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
@@ -281,11 +278,9 @@
 							<el-form-item label="JSON请求体:" style="margin-left: 15px; width: 50%;">
 								<FuncAndParams :value='one_step_obj.json_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateJson(one_step_obj, $event)"></FuncAndParams>
 							</el-form-item>
-						</el-form>
-						<Json :tableData='one_step_obj.api_json' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
-					</el-tab-pane>
-					<el-tab-pane  label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-						<el-form inline='true'>
+							<Json :tableData='one_step_obj.api_json' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
+						</el-tab-pane>
+						<el-tab-pane  label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
 							<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
 								<el-select v-model="one_step_obj.api_data_type" style='width: 200px;'>
 								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
@@ -294,11 +289,9 @@
 							<el-form-item label="Data请求体:" style="margin-left: 15px; width: 50%;">
 								<FuncAndParams :value='one_step_obj.data_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateData(one_step_obj, $event)"></FuncAndParams>
 							</el-form-item>
-						</el-form>
-						<Json :tableData='one_step_obj.api_data' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
-					</el-tab-pane>
-					<el-tab-pane  label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
-						<el-form inline='true'>
+							<Json :tableData='one_step_obj.api_data' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
+						</el-tab-pane>
+						<el-tab-pane  label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
 							<el-form-item label="JSON 根类型:" style="margin-left: 15px; ">
 								<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
 								   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
@@ -307,36 +300,36 @@
 							<el-form-item label="Response请求体:" style="margin-left: 15px; width: 50%;">
 								<FuncAndParams :value='one_step_obj.response_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateResponse(one_step_obj, $event)"></FuncAndParams>
 							</el-form-item>
-						</el-form>
-						<Response :tableData='one_step_obj.api_response'  :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
-					</el-tab-pane>
-					<el-tab-pane  lazy='true'  label="teardown" name='teardown' >
-						<BodyEdit v-model='one_step_obj.teardown' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
-					</el-tab-pane>
-				</el-tabs>
-			</el-tab-pane>
-			<el-tab-pane label="步骤执行条件设置" name='Condition' lazy='true'>
-				<el-tabs :tab-position="position" v-model='condition_tab'>
-					<el-tab-pane name='If' label="执行条件(If)" lazy='true'>
-						<IfRun :tableData='one_step_obj.run_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
-					</el-tab-pane>
-					<el-tab-pane name='For' label="循环执行(For)" lazy='true'>
-						<Loop :tableData='one_step_obj.loop' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
-					</el-tab-pane>
-					<el-tab-pane name='While' label="一直执行(While)" lazy='true'>
-						<Until :tableData='one_step_obj.until' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
-					</el-tab-pane>
-				</el-tabs>
-			</el-tab-pane>
-			<el-tab-pane name='check' label="步骤断言设置" lazy='true'> 
-				<Check :tableData='one_step_obj.check' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Check>
-			</el-tab-pane>
-		</el-tabs>
+							<Response :tableData='one_step_obj.api_response'  :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
+						</el-tab-pane>
+						<el-tab-pane  lazy='true'  label="teardown" name='teardown' >
+							<BodyEdit v-model='one_step_obj.teardown' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
+						</el-tab-pane>
+					</el-tabs>
+				</el-tab-pane>
+				<el-tab-pane label="步骤执行条件设置" name='Condition' lazy='true'>
+					<el-tabs :tab-position="position" v-model='condition_tab'>
+						<el-tab-pane name='If' label="执行条件(If)" lazy='true'>
+							<IfRun :tableData='one_step_obj.run_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
+						</el-tab-pane>
+						<el-tab-pane name='For' label="循环执行(For)" lazy='true'>
+							<Loop :tableData='one_step_obj.loop' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
+						</el-tab-pane>
+						<el-tab-pane name='While' label="一直执行(While)" lazy='true'>
+							<Until :tableData='one_step_obj.until' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
+						</el-tab-pane>
+					</el-tabs>
+				</el-tab-pane>
+				<el-tab-pane name='check' label="步骤断言设置" lazy='true'> 
+					<Check :tableData='one_step_obj.check' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Check>
+				</el-tab-pane>
+			</el-tabs>
+		</el-form>
 		<template #footer>
-		    <div style="flex: auto">
+		    <div style="flex: auto" >
 			  <el-button type="primary" @click="()=>{this.editStepDetailVisible=false; this.getCase()}">取消</el-button>
 		      <!-- <el-button @click="saveStep" type="primary">保存</el-button> -->
-		      <el-button v-if='permission.has_add_permission && one_step_obj.id =="0" || permission.has_edit_permission && one_step_obj != "0"' type="primary" @click="saveStepClose" :loading='loading'>保存</el-button>
+		      <el-button v-if='!caseView' type="primary" @click="saveStepClose" :loading='loading'>保存</el-button>
 		    </div>
 		</template>
 	</el-drawer>
@@ -345,7 +338,7 @@
 			<el-link type="primary" style="margin-left: 10px; margin-top: 15px;">{{ case_info.name}}</el-link>
 			<el-button class='action_btn' type="primary" @click="()=>{this.$router.go(-1)}">返回</el-button>
 			<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
-			<el-button class='action_btn' type="primary" @click="run">执行用例</el-button>
+			<el-button class='action_btn' type="primary" @click="run" v-if='!caseView'>执行用例</el-button>
 			<el-button class='action_btn' type="primary" @click='addStep' v-if='permission.has_add_permission'>添加测试步骤</el-button>
 			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
 			<el-select v-if='isWebUI' v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" >
@@ -460,6 +453,7 @@ export default{
 			// header_list:[],
 			// cookie_list: [],
 			name: '',
+			caseView: false,
 			//用例信息
 			case_info: {},
 			db_list: [],
@@ -610,7 +604,7 @@ export default{
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
 		  
 		  // 每个按钮约85px，加上一些边距
-		  return Math.max(10, visibleButtons * 60);
+		  return Math.max(10, visibleButtons * 55);
 		}
 	},
 	methods: {
@@ -1119,6 +1113,12 @@ export default{
 	},
 	created(){
 		this.permission =  JSON.parse(localStorage.getItem('caseListPermission'))
+		if (this.permission.has_edit_permission || this.permission.has_add_permission){
+			this.caseView = false
+		}else{
+			this.caseView = true
+		}
+		console.log(this.caseView, 111, this.permission)
 		this.one_step_obj_tmp = {...this.one_step_obj}
 		this.getDbs()
 		this.getServices()
