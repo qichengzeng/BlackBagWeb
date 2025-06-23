@@ -12,8 +12,8 @@
 	  	  		</el-form-item>
 	  	  </el-form>
 	  	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-	  	  		  <el-form :model="envSave" label-position='top' :disabled='envView'>
-	  	  			<el-form-item label="环境名称">
+	  	  		  <el-form :model="envSave" label-position='top' :disabled='envView' :rules="envRules" ref='envRef'>
+	  	  			<el-form-item label="环境名称" prop="name">
 	  	  				<el-input v-model="envSave.name" autocomplete="off" placeholder="请输入环境名称"/>
 	  	  			</el-form-item>
 	  	  		  </el-form>
@@ -78,19 +78,19 @@
 				</el-form-item>
 			</el-form>
 			<el-dialog v-model="editDialogVisible" :title="params_title" width="600" >
-			  <el-form :model="paramsSave" label-position='top' :disabled='envUrlView'>
-				<el-form-item label="环境名称">
-					<el-select v-model="paramsSave.env" placeholder="请选择环境">
+			  <el-form :model="paramsSave" label-position='top' :disabled='envUrlView' :rules="envVarRules" ref='envVarRef'>
+				<el-form-item label="环境名称" prop='env'>
+					<el-select v-model="paramsSave.env" placeholder="请选择环境" >
 						<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 					</el-select>
 				</el-form-item>
-				<el-form-item label="变量名称">
+				<el-form-item label="变量名称" prop='name'>
 					<el-input v-model="paramsSave.name" autocomplete="off" placeholder="请输入变量名称"/>
 				</el-form-item>
-				<el-form-item label="变量值">
+				<el-form-item label="变量值" prop='value'>
 					<el-input v-model="paramsSave.value" autocomplete="off" placeholder="请输入变量值"/>
 				</el-form-item>
-				<el-form-item label="备注">
+				<el-form-item label="备注" prop='remark'>
 					<el-input v-model="paramsSave.remark" autocomplete="off"  :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入备注说明"/>
 				</el-form-item>
 			  </el-form>
@@ -392,6 +392,35 @@ export default{
 	},
 	data() {
 		return {
+			envRules: {
+				name: [{
+					required: true,
+					message: '环境名称不能为空',
+					trigger: 'blur',
+				}],
+			},
+			envVarRules: {
+				name: [{
+					required: true,
+					message: '变量名称不能为空',
+					trigger: 'blur',
+				}],
+				env: [{
+					required: true,
+					message: '请选择所属环境',
+					trigger: 'blur',
+				}],
+				value: [{
+					required: true,
+					message: '变量值不能为空',
+					trigger: 'blur',
+				}],
+				remark: [{
+					required: true,
+					message: '备注不能为空',
+					trigger: 'blur',
+				}],
+			},
 			envView: false,
 			envUrlView: false,
 			webExecuteView: false,
@@ -543,6 +572,7 @@ export default{
 			this.envView = false
 			this.envSave = row_data
 			this.editDialogVisible = true
+			this.$refs.envRef.clearValidate();
 		},
 		addEnv(){
 			this.title = '新增环境'
@@ -550,6 +580,7 @@ export default{
 			this.envSave = {}
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.envRef.clearValidate();
 		},
 		viewEnv(row_data){
 			this.isAdd = false
@@ -565,6 +596,7 @@ export default{
 			this.editDialogVisible = true
 			this.paramsSave = {}
 			this.isAdd = true
+			this.$refs.envVarRef.clearValidate();
 		},
 		editParams(row_data){
 			this.isAdd = false
@@ -572,6 +604,7 @@ export default{
 			this.envUrlView = false
 			this.paramsSave = {...row_data}
 			this.editDialogVisible = true
+			this.$refs.envVarRef.clearValidate();
 		},
 		viewParams(row_data){
 			this.isAdd = false
@@ -651,22 +684,30 @@ export default{
 			}
 		},
 		async createEnv(){
-			this.envSave.project = this.projectInfo.id
-			const response = await this.$api.createEnv(this.envSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getEnvs()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['envRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.envSave.project = this.projectInfo.id
+					const response = await this.$api.createEnv(this.envSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getEnvs()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async createPar(){
-			this.paramsSave.project = this.projectInfo.id
-			const response = await this.$api.createPar(this.paramsSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getPars()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['envVarRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.paramsSave.project = this.projectInfo.id
+					const response = await this.$api.createPar(this.paramsSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getPars()
+						ElMessage({message: "保存成功", type: 'success'})
+					}	
+				}
+			})
 		},
 		async createWebExecutor(){
 			this.executorSave.project = this.projectInfo.id
@@ -687,22 +728,32 @@ export default{
 			}
 		},
 		async updateEnv(){
-			this.envSave.project = this.projectInfo.id
-			const response = await this.$api.updateEnv(this.envSave.id, this.envSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getEnvs()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['envRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.envSave.project = this.projectInfo.id
+					const response = await this.$api.updateEnv(this.envSave.id, this.envSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getEnvs()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}else{
+					return false
+				}
+			})
 		},
 		async updatePar(){
-			this.paramsSave.project = this.projectInfo.id
-			const response = await this.$api.updatePar(this.paramsSave.id, this.paramsSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getPars()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['envVarRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.paramsSave.project = this.projectInfo.id
+					const response = await this.$api.updatePar(this.paramsSave.id, this.paramsSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getPars()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateWebExecutor(){
 			this.executorSave.project = this.projectInfo.id

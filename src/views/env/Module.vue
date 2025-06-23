@@ -22,7 +22,7 @@
 			  <div class="module">
 			    <el-form :inline="true" :model="moduleSearch" style="min-width: 1200px;" class='searchForm'>
 			  	<el-form-item label="模块名称">
-			  		<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable/>
+			  		<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
 			  	</el-form-item>
 			  	<el-form-item label="平台名称">
 			  		<el-select v-model="moduleSearch.plant" placeholder="请选择所属平台" clearable>
@@ -31,8 +31,8 @@
 			  	</el-form-item>
 			    </el-form>
 			    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
-			  	  <el-form :model="moduleSave" label-position='top' label-width="70px" :disabled='moduleView'>
-			  		<el-form-item label="模块名称">
+			  	  <el-form :model="moduleSave" label-position='top' label-width="70px" :disabled='moduleView' :rules="moduleRules" ref='moduleRef'>
+			  		<el-form-item label="模块名称" prop='name'>
 			  			<el-input v-model="moduleSave.name" autocomplete="off" placeholder="请输入模块名称"/>
 			  		</el-form-item>
 			  	  </el-form>
@@ -106,6 +106,13 @@ export default{
 	},
 	data() {
 		return {
+			moduleRules: {
+				name: [{
+					required: true,
+					message: '模块名称不能为空',
+					trigger: 'blur',
+				}],
+			},
 			moduleView: false,
 			moduleTree: [],
 			permission: {},
@@ -205,32 +212,40 @@ export default{
 			}
 		},
 		async createModule(){
-			//=-1代表是平台非模块
-			if (this.currentNode.parent_id === 0){
-				this.moduleSave.plant = -this.currentNode.id
-				this.moduleSave.parent = null
-			}else{
-				this.moduleSave.plant = this.currentNode.plant_id
-				this.moduleSave.parent = this.currentNode.id
-			}
-			this.moduleSave.project = this.projectInfo.id
-			const response = await this.$api.createModule(this.moduleSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getModules()
-				this.getPlantModuleTwo()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['moduleRef'].validate(async (valid, fields)=>{
+				if (valid){
+					//=-1代表是平台非模块
+					if (this.currentNode.parent_id === 0){
+						this.moduleSave.plant = -this.currentNode.id
+						this.moduleSave.parent = null
+					}else{
+						this.moduleSave.plant = this.currentNode.plant_id
+						this.moduleSave.parent = this.currentNode.id
+					}
+					this.moduleSave.project = this.projectInfo.id
+					const response = await this.$api.createModule(this.moduleSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getModules()
+						this.getPlantModuleTwo()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateModule(){
-			this.moduleSave.project = this.projectInfo.id
-			const response = await this.$api.updateModule(this.moduleSave.id, this.moduleSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getModules()
-				this.getPlantModuleTwo()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['moduleRef'].validate(async (valid, fields)=>{
+				if (valid){
+					this.moduleSave.project = this.projectInfo.id
+					const response = await this.$api.updateModule(this.moduleSave.id, this.moduleSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getModules()
+						this.getPlantModuleTwo()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async deleteModule(id){
 			ElMessageBox.confirm(
