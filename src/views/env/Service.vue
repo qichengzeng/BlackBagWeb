@@ -12,8 +12,8 @@
 			  		</el-form-item>
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-				  <el-form :model="serviceSave" label-position='top' :disabled='serviceView'>
-					<el-form-item label="服务名称">
+				  <el-form :model="serviceSave" label-position='top' :disabled='serviceView' :rules="serviceRules" ref='serviceRef'>
+					<el-form-item label="服务名称" prop='name'>
 						<el-input v-model="serviceSave.name" autocomplete="off" placeholder="请输入服务名称"/>
 					</el-form-item>
 				  </el-form>
@@ -80,16 +80,16 @@
 					</el-form-item>
 			</el-form>
 			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
-					  <el-form :model="envServiceSave" label-position='top' :disabled='envServiceView'>
-						<el-form-item label="服务域名">
+					  <el-form :model="envServiceSave" label-position='top' :disabled='envServiceView' :rules="envServiceRules" ref='envServiceRef'>
+						<el-form-item label="服务域名" prop="host">
 							<el-input v-model="envServiceSave.host" autocomplete="off" placeholder="请输入服务域名"/>
 						</el-form-item>
-						<el-form-item label="服务名称">
+						<el-form-item label="服务名称" prop="service">
 							<el-select v-model="envServiceSave.service" placeholder="请选择所属服务" clearable>
 								<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 							</el-select>
 						</el-form-item>
-						<el-form-item label="环境名称">
+						<el-form-item label="环境名称" prop="env">
 							<el-select v-model="envServiceSave.env" placeholder="请选择所属环境" clearable>
 								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 							</el-select>
@@ -203,11 +203,35 @@ export default{
 				project: '',
 				name: ''
 			},
+			serviceRules: {
+				name: [{
+					required: true,
+					message: '服务名称不能为空',
+					trigger: 'blur',
+				}],
+			},
 			envServiceSave:{
 				id: '',
 				host: '',
 				env: '',
 				service: '',
+			},
+			envServiceRules: {
+				host: [{
+					required: true,
+					message: '服务域名不能为空',
+					trigger: 'blur',
+				}],
+				env: [{
+					required: true,
+					message: '请选择所属环境',
+					trigger: 'blur',
+				}],
+				service: [{
+					required: true,
+					message: '请选择所属服务',
+					trigger: 'blur',
+				}],
 			},
 			role_names: [],
 		}
@@ -258,6 +282,7 @@ export default{
 			this.serviceView = false
 			this.getService(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.serviceRef.clearValidate();
 		},
 		viewService(row_data){
 			this.isAdd = false
@@ -272,6 +297,7 @@ export default{
 			this.title = '新增服务'
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.serviceRef.clearValidate();
 		},
 		editEnvService(row_data){
 			this.isAdd = false
@@ -279,6 +305,7 @@ export default{
 			this.envServiceView = false
 			this.envServiceSave = {...row_data}
 			this.envEditDialogVisible = true
+			this.$refs.envServiceRef.clearValidate();
 		},
 		viewEnvService(row_data){
 			this.isAdd = false
@@ -293,6 +320,7 @@ export default{
 			this.envServiceView = false
 			this.envEditDialogVisible = true
 			this.isAdd = true
+			this.$refs.envServiceRef.clearValidate();
 		},
 		save(){
 			if (this.isAdd){
@@ -309,37 +337,56 @@ export default{
 			}
 		},
 		async createService(){
-			this.serviceSave.project = this.projectInfo.id
-			const response = await this.$api.createService(this.serviceSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getServices()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['serviceRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.serviceSave.project = this.projectInfo.id
+					const response = await this.$api.createService(this.serviceSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getServices()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+			
 		},
 		async createEnvService(){
-			const response = await this.$api.createEnvService(this.envServiceSave)
-			if(response.status === 201){
-				this.envEditDialogVisible = false
-				this.getEnvServices()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['envServiceRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.createEnvService(this.envServiceSave)
+					if(response.status === 201){
+						this.envEditDialogVisible = false
+						this.getEnvServices()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateService(){
-			const response = await this.$api.updateService(this.serviceSave.id, this.serviceSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getServices()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['serviceRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateService(this.serviceSave.id, this.serviceSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getServices()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+			
 		},
 		async updateEnvService(){
-			const response = await this.$api.updateEnvService(this.envServiceSave.id, this.envServiceSave)
-			if(response.status === 200){
-				this.envEditDialogVisible = false
-				this.getEnvServices()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['envServiceRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateEnvService(this.envServiceSave.id, this.envServiceSave)
+					if(response.status === 200){
+						this.envEditDialogVisible = false
+						this.getEnvServices()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+			
 		},
 		async deleteService(id){
 			ElMessageBox.confirm(
