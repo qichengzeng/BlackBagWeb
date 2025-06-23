@@ -166,28 +166,28 @@
 				</el-form-item>
 			</el-form>
 			<el-dialog v-model="editExecutorVisible" :title="executorTitle" width="600" >
-			  <el-form :model="executorSave" label-position='top' :disabled='webExecuteView'>
-				<el-form-item label="执行机类型">
+			  <el-form :model="executorSave" label-position='top' :disabled='webExecuteView' :rules="webRules" ref='webRef'>
+				<el-form-item label="执行机类型" prop='type'>
 					<el-select v-model="executorSave.type" placeholder="请选择">
 						<el-option label='StandAlone' :value="1" />
 						<el-option label='Hub' :value="2" />
 						<el-option label='Node' :value="3" />
 					</el-select>
 				</el-form-item>
-				<el-form-item label="执行机名称">
-					<el-input v-model="executorSave.name" autocomplete="off" placeholder="请输入执行机名称"/>
-				</el-form-item>
-				<el-form-item label="执行机地址">
-					<el-input v-model="executorSave.url" autocomplete="off" placeholder="请输入执行机地址"/>
-				</el-form-item>
-				<el-form-item label="执行机VNC地址">
-					<el-input v-model="executorSave.vnc_url" autocomplete="off" placeholder="请输入执行机VNC地址"/>
-				</el-form-item>
-				<el-form-item label="状态">
+				<el-form-item label="状态" prop='status'>
 					<el-select v-model="executorSave.status" placeholder="请选择">
 						<el-option label='启用' :value="1" />
 						<el-option label='禁用' :value="2" />
 					</el-select>
+				</el-form-item>
+				<el-form-item label="执行机名称" prop='name'>
+					<el-input v-model="executorSave.name" autocomplete="off" placeholder="请输入执行机名称"/>
+				</el-form-item>
+				<el-form-item label="执行机地址" prop='url'>
+					<el-input v-model="executorSave.url" autocomplete="off" placeholder="请输入执行机地址"/>
+				</el-form-item>
+				<el-form-item label="执行机VNC地址" prop='vnc_url'>
+					<el-input v-model="executorSave.vnc_url" autocomplete="off" placeholder="请输入执行机VNC地址"/>
 				</el-form-item>
 			  </el-form>
 			  <template #footer>
@@ -418,6 +418,28 @@ export default{
 				remark: [{
 					required: true,
 					message: '备注不能为空',
+					trigger: 'blur',
+				}],
+			},
+			webRules: {
+				name: [{
+					required: true,
+					message: '执行机名称不能为空',
+					trigger: 'blur',
+				}],
+				status: [{
+					required: true,
+					message: '请选择执行机状态',
+					trigger: 'blur',
+				}],
+				type: [{
+					required: true,
+					message: '请选择执行机类型',
+					trigger: 'blur',
+				}],
+				url: [{
+					required: true,
+					message: '执行机地址不能为空',
 					trigger: 'blur',
 				}],
 			},
@@ -710,13 +732,17 @@ export default{
 			})
 		},
 		async createWebExecutor(){
-			this.executorSave.project = this.projectInfo.id
-			const response = await this.$api.createWebExecutor(this.executorSave)
-			if(response.status === 201){
-				this.editExecutorVisible = false
-				this.getWebExecutors()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['webRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.executorSave.project = this.projectInfo.id
+					const response = await this.$api.createWebExecutor(this.executorSave)
+					if(response.status === 201){
+						this.editExecutorVisible = false
+						this.getWebExecutors()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async createAppExecutor(){
 			this.appExecutorSave.project = this.projectInfo.id
@@ -756,13 +782,17 @@ export default{
 			})
 		},
 		async updateWebExecutor(){
-			this.executorSave.project = this.projectInfo.id
-			const response = await this.$api.updateWebExecutor(this.executorSave.id, this.executorSave)
-			if(response.status === 200){
-				this.editExecutorVisible = false
-				this.getWebExecutors()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['webRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.executorSave.project = this.projectInfo.id
+					const response = await this.$api.updateWebExecutor(this.executorSave.id, this.executorSave)
+					if(response.status === 200){
+						this.editExecutorVisible = false
+						this.getWebExecutors()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateAppExecutor(){
 			this.appExecutorSave.project = this.projectInfo.id
