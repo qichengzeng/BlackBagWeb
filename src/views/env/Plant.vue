@@ -11,9 +11,9 @@
 			  			<el-input v-model="plantSearch.name" placeholder="请输入平台名称" clearable/>
 			  		</el-form-item>
 			  </el-form>
-			  <el-dialog v-model="editDialogVisible" :title="title" width='600' :rules="plantRules" ref='plantRef'>
-				  <el-form :model="plantSave" label-position='top' label-width="70px" :disabled='plantView'>
-					<el-form-item label="平台名称">
+			  <el-dialog v-model="editDialogVisible" :title="title" width='600' >
+				  <el-form :model="plantSave" label-position='top' label-width="70px" :disabled='plantView' :rules="plantRules" ref='plantRef'>
+					<el-form-item label="平台名称" prop='name'>
 						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入平台名称"/>
 					</el-form-item>
 				  </el-form>
@@ -29,7 +29,7 @@
 			  	<el-button type="primary" @click="search">查询</el-button>
 			  	<el-button v-if='permission.has_add_permission' @click="addPlant"  type='primary'>新增</el-button>
 			  </div>
-			  <el-table :data="plant_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+			  <el-table :data="plant_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="平台名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -65,9 +65,6 @@
 		  </el-tab-pane>
 	      <el-tab-pane label="平台环境列表" name="second">
 			<el-form :inline="true" :model="envPlantSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-					<el-form-item label="域名或包名">
-						<el-input v-model="envPlantSearch.host" placeholder="请输入域名或包名" clearable/>
-					</el-form-item>
 					<el-form-item label="平台名称">
 						<el-select v-model="envPlantSearch.plant" placeholder="请选择" clearable>
 							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
@@ -81,21 +78,30 @@
 			</el-form>
 			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
 				  <el-form :model="envPlantSave" label-position='top' :disabled='envPlantView' :rules="plantEnvRules" ref='plantEnvRef'>
-					<el-form-item label="域名或包名">
-						<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="请输入域名或包名"/>
+					<el-form-item label="平台类型"  prop="type">
+						<el-select v-model="envPlantSave.type" placeholder="请选择平台类型" clearable>
+							<el-option label='WEB' :value="0" />
+							<el-option label='APP' :value="1" />
+						</el-select>
 					</el-form-item>
-					<el-form-item label="APP主入口Activity">
-						<el-input v-model="envPlantSave.activity" autocomplete="off" placeholder="请输入入口activity名"/>
+					<el-form-item label="所属环境" prop="env">
+						<el-select v-model="envPlantSave.env" placeholder="请选择所属环境" clearable>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
 					</el-form-item>
-					<el-form-item label="平台名称">
+					<el-form-item label="所属平台" prop="plant">
 						<el-select v-model="envPlantSave.plant" placeholder="请选择所属平台" clearable>
 							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 						</el-select>
 					</el-form-item>
-					<el-form-item label="环境名称">
-						<el-select v-model="envPlantSave.env" placeholder="请选择所属环境" clearable>
-							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-						</el-select>
+					<el-form-item label="WEB平台域名" v-if='envPlantSave.type === 0' prop="host">
+						<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="WEB平台域名"/>
+					</el-form-item>
+					<el-form-item label="APP平台包名" v-if='envPlantSave.type === 1' prop="package">
+						<el-input v-model="envPlantSave.package" autocomplete="off" placeholder="WEB平台域名"/>
+					</el-form-item>
+					<el-form-item label="APP主入口Activity" v-if='envPlantSave.type === 1' prop="activity">
+						<el-input v-model="envPlantSave.activity" autocomplete="off" placeholder="请输入主入口activity名"/>
 					</el-form-item>
 				  </el-form>
 				  <template #footer>
@@ -110,9 +116,11 @@
 				<el-button type="primary" @click="searchEnv">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addEnvPlant"  type='primary'>新增</el-button>
 			</div>
-			<el-table :data="envPlantList.results" class='table' size='small' :header-row-style="headerRowStyle">
+			<el-table :data="envPlantList.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="域名或包名" prop="host" min-width="100" align="center"/>
+					<el-table-column label="平台类型" prop="type_name" min-width="100" align="center"/>
+					<el-table-column label="WEB平台域名" prop="host" min-width="100" align="center" :formatter="(row) => row.host || '-'"/>
+					<el-table-column label="APP平台包名" prop="package" min-width="100" align="center" :formatter="(row) => row.package || '-'"/>
 					<el-table-column label="所属平台" prop="plant_name" min-width="70" align="center"/>
 					<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
 					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -181,7 +189,6 @@ export default{
 			},
 			envPlantSearch:{
 				project: '',
-				host: '',
 				env: '',
 				plant: '',
 			},
@@ -215,29 +222,41 @@ export default{
 			envPlantSave:{
 				id: '',
 				host: '',
+				type: null,
+				package: '',
 				env: '',
 				plant: '',
 				activity: '',
 			},
 			plantEnvRules: {
+				type: [{
+					required: true,
+					message: '请选择平台类型',
+					trigger: 'change',
+				}],
 				host: [{
 					required: true,
-					message: '域名或包名不能为空',
+					message: 'WEB平台域名不能为空',
+					trigger: 'blur',
+				}],
+				package: [{
+					required: true,
+					message: 'APP平台包名不能为空',
 					trigger: 'blur',
 				}],
 				env: [{
 					required: true,
-					message: '平台名称不能为空',
-					trigger: 'blur',
+					message: '请选择所属环境',
+					trigger: 'change',
 				}],
 				plant: [{
 					required: true,
-					message: '平台名称不能为空',
-					trigger: 'blur',
+					message: '请选择所属平台',
+					trigger: 'change',
 				}],
 				activity: [{
 					required: true,
-					message: '平台名称不能为空',
+					message: 'APP平台主入口activity不能为空',
 					trigger: 'blur',
 				}],
 			},
@@ -290,6 +309,7 @@ export default{
 			this.isAdd = false
 			this.title = '编辑平台'
 			this.getPlant(row_data.id)
+			this.$refs.plantRef.clearValidate();
 		},
 		viewPlant(row_data){
 			this.editDialogVisible = true
@@ -304,6 +324,7 @@ export default{
 			this.plantView = false
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.plantRef.resetFields();
 		},
 		editEnvPlant(row_data){
 			this.isAdd = false
@@ -311,6 +332,7 @@ export default{
 			this.envPlantView = false
 			this.envEditDialogVisible = true
 			this.getEnvPlant(row_data.id)
+			this.$refs.plantEnvRef.clearValidate();
 		},
 		viewEnvPlant(row_data){
 			this.isAdd = false
@@ -320,11 +342,12 @@ export default{
 			this.getEnvPlant(row_data.id)
 		},
 		addEnvPlant(){
+			this.envEditDialogVisible = true
 			this.envPlantSave = {}
 			this.title = '新增平台环境'
 			this.envPlantView = false
-			this.envEditDialogVisible = true
 			this.isAdd = true
+			this.$refs.plantEnvRef.resetFields();
 		},
 		save(){
 			if (this.isAdd){
@@ -341,37 +364,55 @@ export default{
 			}
 		},
 		async createPlant(){
-			this.plantSave.project = this.projectInfo.id
-			const response = await this.$api.createPlant(this.plantSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getPlants()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['plantRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.plantSave.project = this.projectInfo.id
+					const response = await this.$api.createPlant(this.plantSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getPlants()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+			
 		},
 		async createEnvPlant(){
-			const response = await this.$api.createEnvPlant(this.envPlantSave)
-			if(response.status === 201){
-				this.envEditDialogVisible = false
-				this.getEnvPlants()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['plantEnvRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.createEnvPlant(this.envPlantSave)
+					if(response.status === 201){
+						this.envEditDialogVisible = false
+						this.getEnvPlants()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updatePlant(){
-			const response = await this.$api.updatePlant(this.plantSave.id, this.plantSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getPlants()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['plantRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updatePlant(this.plantSave.id, this.plantSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getPlants()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateEnvPlant(){
-			const response = await this.$api.updateEnvPlant(this.envPlantSave.id, this.envPlantSave)
-			if(response.status === 200){
-				this.envEditDialogVisible = false
-				this.getEnvPlants()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['plantEnvRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateEnvPlant(this.envPlantSave.id, this.envPlantSave)
+					if(response.status === 200){
+						this.envEditDialogVisible = false
+						this.getEnvPlants()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+			
 		},
 		async deletePlant(id){
 			ElMessageBox.confirm(

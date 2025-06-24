@@ -408,7 +408,7 @@ export default{
 				env: [{
 					required: true,
 					message: '请选择所属环境',
-					trigger: 'blur',
+					trigger: 'change',
 				}],
 				value: [{
 					required: true,
@@ -430,12 +430,12 @@ export default{
 				status: [{
 					required: true,
 					message: '请选择执行机状态',
-					trigger: 'blur',
+					trigger: 'change',
 				}],
 				type: [{
 					required: true,
 					message: '请选择执行机类型',
-					trigger: 'blur',
+					trigger: 'change',
 				}],
 				url: [{
 					required: true,
@@ -535,7 +535,7 @@ export default{
 				platform_name: [{
 					required: true,
 					message: '请选择设备类型',
-					trigger: 'blur',
+					trigger: 'change',
 				}],
 				platform_version: [{
 					required: true,
@@ -550,7 +550,7 @@ export default{
 				status: [{
 					required: true,
 					message: '请选择设备状态',
-					trigger: 'blur',
+					trigger: 'change',
 				}],
 			},
 			executorTitle: '',
@@ -639,7 +639,7 @@ export default{
 			this.envSave = {}
 			this.editDialogVisible = true
 			this.isAdd = true
-			this.$refs.envRef.clearValidate();
+			this.$refs.envRef.resetFields();
 		},
 		viewEnv(row_data){
 			this.isAdd = false
@@ -655,7 +655,7 @@ export default{
 			this.editDialogVisible = true
 			this.paramsSave = {}
 			this.isAdd = true
-			this.$refs.envVarRef.clearValidate();
+			this.$refs.envVarRef.resetFields();
 		},
 		editParams(row_data){
 			this.isAdd = false
@@ -708,7 +708,7 @@ export default{
 			this.executorSave = {}
 			this.isAdd = true
 			this.executorTitle = '新增执行机'
-			this.$refs.webRef.clearValidate();
+			this.$refs.webRef.resetFields();
 		},
 		addAppExecutor(){
 			this.editAppExecutorVisible = true
@@ -716,7 +716,7 @@ export default{
 			this.appExecuteView = false
 			this.isAdd = true
 			this.appExecutorTitle = '新增设备'
-			this.$refs.appRef.clearValidate();
+			this.$refs.appRef.resetFields();
 		},
 		save(){
 			if (this.isAdd){

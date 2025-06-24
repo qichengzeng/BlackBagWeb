@@ -225,12 +225,12 @@ export default{
 				env: [{
 					required: true,
 					message: '请选择所属环境',
-					trigger: 'blur',
+					trigger: 'change',
 				}],
 				service: [{
 					required: true,
 					message: '请选择所属服务',
-					trigger: 'blur',
+					trigger: 'change',
 				}],
 			},
 			role_names: [],
@@ -297,7 +297,7 @@ export default{
 			this.title = '新增服务'
 			this.editDialogVisible = true
 			this.isAdd = true
-			this.$refs.serviceRef.clearValidate();
+			this.$refs.serviceRef.resetFields();
 		},
 		editEnvService(row_data){
 			this.isAdd = false
@@ -320,7 +320,7 @@ export default{
 			this.envServiceView = false
 			this.envEditDialogVisible = true
 			this.isAdd = true
-			this.$refs.envServiceRef.clearValidate();
+			this.$refs.envServiceRef.resetFields();
 		},
 		save(){
 			if (this.isAdd){
