@@ -11,7 +11,7 @@
 			  			<el-input v-model="plantSearch.name" placeholder="请输入平台名称" clearable/>
 			  		</el-form-item>
 			  </el-form>
-			  <el-dialog v-model="editDialogVisible" :title="title" width='600'>
+			  <el-dialog v-model="editDialogVisible" :title="title" width='600' :rules="plantRules" ref='plantRef'>
 				  <el-form :model="plantSave" label-position='top' label-width="70px" :disabled='plantView'>
 					<el-form-item label="平台名称">
 						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入平台名称"/>
@@ -80,7 +80,7 @@
 					</el-form-item>
 			</el-form>
 			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
-				  <el-form :model="envPlantSave" label-position='top' :disabled='envPlantView'>
+				  <el-form :model="envPlantSave" label-position='top' :disabled='envPlantView' :rules="plantEnvRules" ref='plantEnvRef'>
 					<el-form-item label="域名或包名">
 						<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="请输入域名或包名"/>
 					</el-form-item>
@@ -205,12 +205,41 @@ export default{
 				project: '',
 				name: '',
 			},
+			plantRules: {
+				name: [{
+					required: true,
+					message: '平台名称不能为空',
+					trigger: 'blur',
+				}],
+			},
 			envPlantSave:{
 				id: '',
 				host: '',
 				env: '',
 				plant: '',
 				activity: '',
+			},
+			plantEnvRules: {
+				host: [{
+					required: true,
+					message: '域名或包名不能为空',
+					trigger: 'blur',
+				}],
+				env: [{
+					required: true,
+					message: '平台名称不能为空',
+					trigger: 'blur',
+				}],
+				plant: [{
+					required: true,
+					message: '平台名称不能为空',
+					trigger: 'blur',
+				}],
+				activity: [{
+					required: true,
+					message: '平台名称不能为空',
+					trigger: 'blur',
+				}],
 			},
 			role_names: [],
 		}
