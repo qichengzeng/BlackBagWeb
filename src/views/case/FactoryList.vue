@@ -44,7 +44,7 @@
 				  <el-aside style=" margin-left: 10px; height: 780px; background-color: white;" :style="{ width: `${asideWidth}px` }">
 					   <vxe-tree
 					         ref="treeRef"
-							 :show-line="true"
+							 :show-line="false"
 							 @current-change='moduleSelect'
 							 trigger="node"
 							 :node-config="{isHover: true, isCurrent: true}"
@@ -56,7 +56,7 @@
 							 <template #title="{ node }">
 								 <vxe-icon v-if='node.hasOwnProperty("params")' status="primary" name="dot"></vxe-icon>
 								 <vxe-icon v-else status="primary" name="folder"></vxe-icon>
-								 <span>{{ node.name }}</span>
+								 <span>{{ "  " + node.name }}</span>
 							 </template>
 					    </vxe-tree>
 				  </el-aside>
