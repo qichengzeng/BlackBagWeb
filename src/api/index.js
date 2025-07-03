@@ -6,7 +6,7 @@ import router from '../router/index.js'
 
 const http_request = axios.create({
 //    baseURL: 'http://39.101.141.162:8000',
-	baseURL: 'http://127.0.0.1:8000',
+	baseURL: 'http://192.168.2.204:8000',
 	validateStatus: function(status){
 		return true
 	}
@@ -14,7 +14,7 @@ const http_request = axios.create({
 
 
 http_request.interceptors.request.use(function(config){
-	if (config.url != '/user/login/' && config.url != '/user/navigation/'){
+	if (config.url != '/user/login/' && config.url != '/user/navigation'){
 		config.headers['Authorization'] = 'Bearer ' + JSON.parse(window.localStorage.getItem('token'))
 	}
 	return config
@@ -263,13 +263,35 @@ export default {
 	deleteModule(id){
 		return http_request.delete(`/env/module/${id}/`)
 	},
+	// 服务模块接口
+	getServiceModules(params){
+		return http_request.get('/env/service_module/', {params: params})
+	},
+	getServiceModule(id){
+		return http_request.get(`/env/service_module/${id}`)
+	},
+	updateServiceModule(id, params){
+		return http_request.put(`/env/service_module/${id}/`, params)
+	},
+	createServiceModule(params){
+		return http_request.post('/env/service_module/', params)
+	},
+	deleteServiceModule(id){
+		return http_request.delete(`/env/service_module/${id}/`)
+	},
 	// 页面接口
 	getAllPlantModule(params){
 		return http_request.get('/env/allPlantModule/', {params: params})
 	},
+	getAllServiceModule(params){
+		return http_request.get('/env/allServiceModule/', {params: params})
+	},
 	// 页面接口
 	getAllPlantModuleTwo(params){
 		return http_request.get('/env/allPlantModuleTwo/', {params: params})
+	},
+	getAllServiceModuleTwo(params){
+		return http_request.get('/env/allServiceModuleTwo/', {params: params})
 	},
 	getAllPlantModuleCase(params){
 		return http_request.get('/env/allPlantModuleCase/', {params: params})

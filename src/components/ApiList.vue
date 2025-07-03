@@ -11,9 +11,9 @@
 					<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 				</el-select>
 			</el-form-item>
-			<el-form-item label="所属模块">
-				<el-cascader collapse-tags v-model='apiExportSet.module' :options="plant_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
-			</el-form-item>
+			<!-- <el-form-item label="所属模块">
+				<el-cascader collapse-tags v-model='apiExportSet.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
+			</el-form-item> -->
 			<el-form-item label="uri前缀" label-width="70">
 				<el-input v-model="apiExportSet.uri" placeholder="请输入uri前缀"></el-input>
 			</el-form-item>
@@ -61,7 +61,7 @@
 					</el-col>
 					<el-col :span="16">
 						<el-form-item label="所属模块">
-							<el-cascader collapse-tags v-model='apiForm.module' :options="plant_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
+							<el-cascader collapse-tags v-model='apiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
 						</el-form-item>
 					</el-col>
 				</el-row>
@@ -131,9 +131,9 @@
 				<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 			</el-select>
 		</el-form-item>
-		<el-form-item label="所属平台" style="margin-right: 0px;" placeholder="请选择所属平台">
+		<el-form-item label="所属模块" style="margin-right: 0px;" placeholder="请选择所属模块">
 		</el-form-item>
-		<el-cascader :teleported='false' collapse-tags v-model='apiSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
+		<el-cascader :teleported='false' collapse-tags v-model='apiSearch.module_list' :options="service_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 		<el-form-item label="请求方法" aria-disabled="true">
 			<el-select v-model="apiSearch.method" clearable :teleported='false' placeholder="请选择请求方法">
 				<el-option v-for="http_method in methods" :label='method' :value="http_method" />
@@ -150,10 +150,10 @@
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="接口名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="请求方法" prop="method" width="80" align="center"/>
-		<el-table-column label="接口地址" prop="url" min-width="100" align="center"/>
+		<el-table-column label="接口地址" prop="url" min-width="200" align="center"/>
 		<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
 		<el-table-column label="模块名称" prop="module_name" min-width="100" align="center"/>
-		<el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/>
+		<!-- <el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/> -->
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -330,6 +330,7 @@ export default{
 			service_list: [],
 			ViewVisible: false,
 			plant_module_list: [],
+			service_module_list: [],
 			moduleSave:{
 				project: '',
 				name: '',
@@ -413,7 +414,7 @@ export default{
 					delete this.apiForm.response[key].response_data[index]._X_ROW_KEY
 				}
 			}
-			if(this.$route.query.id){
+			if(this.apiForm.id){
 				this.updateApi()
 			}else{
 				this.createApi()
@@ -518,6 +519,12 @@ export default{
 				this.plant_module_list = response.data.results
 			}
 		},
+		async getServiceModule(){
+			const response = await this.$api.getAllServiceModule({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.service_module_list = response.data.results
+			}
+		},
 		async getApis(){
 			this.apiSearch.project = this.projectInfo.id
 			const data = Object.assign(this.apiSearch, this.page_size_params)
@@ -534,7 +541,7 @@ export default{
 				this.permission = {...res.result}
 			})
 		}
-		this.getPlantModule()
+		this.getServiceModule()
 		this.getServices()
 		this.getApis()
 	}
