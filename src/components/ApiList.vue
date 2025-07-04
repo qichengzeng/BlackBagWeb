@@ -55,21 +55,16 @@
 			<el-form :model="apiForm" style='margin:0' :disabled='readView' class='body' :rules="runRules" ref='runRef'>
 				<el-row :gutter="20">
 					<el-col :span="8">
-						<el-form-item label="接口名称">
+						<el-form-item label="接口名称" prop="name">
 							<el-input v-model="apiForm.name"></el-input>
 						</el-form-item>
 					</el-col>
-					<el-col :span="8" v-if='isRunApi'>
-						<el-form-item label="所属模块">
+					<el-col :span="8" >
+						<el-form-item label="所属模块" prop="module">
 							<el-cascader collapse-tags v-model='apiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
 						</el-form-item>
 					</el-col>
-					<el-col :span="16" v-if='!isRunApi'>
-						<el-form-item label="所属模块">
-							<el-cascader collapse-tags v-model='apiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
-						</el-form-item>
-					</el-col>
-					<el-col :span='8' v-if='isRunApi'>
+					<el-col :span='8'>
 						<el-form-item label="执行环境" label-width="100" prop="env_id">
 							<el-select v-model="apiForm.env_id" class="env" placeholder="请选择环境">
 								<el-option
@@ -138,12 +133,8 @@
 							    </el-tab-pane>
 							</el-tabs>
 						</el-tab-pane>
-						<el-tab-pane label="Result" name="Result" v-if='isRunApi'>
-							<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
-							    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
-							       <Response :tableData='item.response_data' :func_list='func_list'></Response>
-							    </el-tab-pane>
-							</el-tabs>
+						<el-tab-pane label="Result" name="Result" v-if='api_test_result'>
+							<BodyEdit v-model='this.api_test_result'></BodyEdit>
 						</el-tab-pane>
 					</el-tabs>
 				</div>
@@ -152,7 +143,7 @@
 		<template #footer>
 		    <div style="flex: auto" v-if='!readView'>
 			  <el-button type="primary" @click="()=>{this.CreateApiVisible=false; this.isRunApi=false; this.getApis()}">取消</el-button>
-			  <el-button type="primary" @click='testApi' v-if='isRunApi'>执行</el-button>
+			  <el-button type="primary" @click='testApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>测试</el-button>
 		      <el-button v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi' type="primary" @click='saveApi' style='margin-right:15px' >保存</el-button>
 		    </div>
 		</template>
@@ -205,9 +196,6 @@
 			  <el-tooltip content="编辑接口文档">
 				 <el-button v-if="permission.has_edit_permission && !isCanChoose" :icon="EditPen" size="small" @click="editApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
-			  <el-tooltip content="测试">
-			  	 <el-button v-if="permission.has_read_permission && !isCanChoose" :icon="VideoPlay" size="small" @click="runApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
-			  </el-tooltip>
 			  <el-tooltip content="删除接口文档">
 				  <el-button v-if="permission.has_delete_permission && !isCanChoose" @click="deleteApi(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
@@ -249,6 +237,8 @@ import Params from './Params.vue'
 import Header from './Header.vue'
 import Json from './Json.vue'
 import Response from './Response.vue'
+import BodyEdit from './BodyEdit.vue'
+
 
 export default{
 	computed:{
@@ -278,7 +268,7 @@ export default{
 		},
 		calcMinWidth() {
 		  let visibleButtons = 0;
-		  if (this.permission.has_read_permission && !this.isCanChoose) visibleButtons += 2;
+		  if (this.permission.has_read_permission && !this.isCanChoose) visibleButtons += 1;
 		  if (this.permission.has_edit_permission && !this.isCanChoose) visibleButtons += 1;
 		  if (this.permission.has_delete_permission && !this.isCanChoose) visibleButtons += 1;
 		  if (this.isCanChoose) visibleButtons += 1;
@@ -299,6 +289,7 @@ export default{
 		return {
 			env_id: '',
 			env_list: '',
+			api_test_result: '',
 			json_root_type: ['object', 'array'],
 			active_request_tab: 'json',
 			readView: false,
@@ -329,11 +320,6 @@ export default{
 					message: '请求地址不能为空',
 					trigger: 'blur',
 				}],
-				env_id: [{
-					required: true,
-					message: '请选择执行环境',
-					trigger: 'change',
-				}],
 			},
 			moduleProps:{
 				emitPath: false,
@@ -357,6 +343,7 @@ export default{
 				'PATCH'
 			],
 			response_status: '',
+			tmpApiForm: {},
 			apiForm:{
 				id: '',
 				module: '',
@@ -430,7 +417,8 @@ export default{
 		Json,
 		Header,
 		Response,
-		Params
+		Params,
+		BodyEdit
 	},
 	methods:{
 		...mapActions(['getRolePermission']),
@@ -472,32 +460,44 @@ export default{
 			this.responseStatusVisible = false
 		},
 		async createApi(){
-			const response = await this.$api.createApi(this.apiForm)
-			if (response.status === 201){
-				this.CreateApiVisible = false
-				this.getApis()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['runRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.createApi(this.apiForm)
+					if (response.status === 201){
+						this.CreateApiVisible = false
+						this.getApis()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateApi(){
-			const response = await this.$api.updateApi(this.apiForm.id, this.apiForm)
-			if (response.status === 200){
-				this.CreateApiVisible = false
-				this.getApis()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['runRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateApi(this.apiForm.id, this.apiForm)
+					if (response.status === 200){
+						this.CreateApiVisible = false
+						this.getApis()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		testApi(){
 			this.$refs['runRef'].validate(async (valid, fields)=>{
 				if(valid){
-					this.remove_vxe_table_info()
-					const response = await this.$api.api_run(this.apiForm)
-					if(response.status === 200){
-						ElMessage({message: "执行完成", type: 'success'})
-					}	
+					if (!this.apiForm.env_id){
+						ElMessage({message: "请选择执行环境", type: 'warning'})
+					}else{
+						this.remove_vxe_table_info()
+						const response = await this.$api.api_run(this.apiForm)
+						if(response.status === 200){
+							this.api_test_result = response.data.result
+							ElMessage({message: "执行完成", type: 'success'})
+						}	
+					}
 				}
 			})
-			
 		},
 		saveApi(){
 			for (const index in this.apiForm.json){
@@ -593,8 +593,11 @@ export default{
 		},
 		addApi(){
 			// this.$router.push({name: 'apiCreate'})
+			this.apiTitle = '新增接口文档'
 			this.readView = false
 			this.CreateApiVisible = true
+			this.apiForm = {...this.tmpApiForm}
+			this.$refs.runRef.resetFields();
 		},
 		async import_api(){
 			this.apiExportSet.project = this.projectInfo.id
@@ -663,6 +666,7 @@ export default{
 		},
 	},
 	created() {
+		this.tmpApiForm = {...this.apiForm}
 		if (!this.isCanChoose){
 			this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 				this.permission = {...res.result}
@@ -671,6 +675,7 @@ export default{
 		this.getServiceModule()
 		this.getServices()
 		this.getApis()
+		this.getEnvs()
 	}
 }
 </script>

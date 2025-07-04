@@ -448,8 +448,8 @@ export default{
 		async updateServiceModule(){
 			this.$refs['serviceModuleRef'].validate(async (valid, fields)=>{
 				if (valid){
-					this.moduleSave.project = this.projectInfo.id
-					const response = await this.$api.updateModule(this.moduleSave.id, this.moduleSave)
+					this.serviceModuleSave.project = this.projectInfo.id
+					const response = await this.$api.updateServiceModule(this.serviceModuleSave.id, this.serviceModuleSave)
 					if(response.status === 200){
 						this.editDialogVisible = false
 						this.getServiceModules()
