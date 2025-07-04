@@ -590,6 +590,9 @@ export default {
 	import_api(params){
 		return http_request.post('/import_api/', params)
 	},
+	api_run(params){
+		return http_request.post('/api_run/', params)
+	},
 	createInterface(params){
 		return http_request.post('/interfaces/', params)
 	},
