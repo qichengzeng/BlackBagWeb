@@ -1085,7 +1085,7 @@ export default{
 			}
 		},
 		async getPars(){
-			const response = await this.$api.getPars({env: this.env_id, project: this.projectInfo.id})
+			const response = await this.$api.getPars({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.bind_env_params = [...response.data.results]
 			}

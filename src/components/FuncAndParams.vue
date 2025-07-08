@@ -33,7 +33,7 @@
 	<el-drawer v-model="bindParamsVisible" title="环境变量引用" draggable :append-to-body='true' size="calc(100vw)">
 		<el-tabs v-model='bind_active_name' type='card'>
 			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
-				<vxe-table header-align="center" :data="bind_env_params" height="calc(100vh - 200px)">
+				<vxe-table header-align="center" :data="bind_env_params" height="800">
 					<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 					<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
@@ -45,7 +45,7 @@
 				</vxe-table>
 			</el-tab-pane>
 			<el-tab-pane  lazy='true' label="引用用例变量" name='case_bind' >
-				<vxe-table header-align="center" :data="bind_case_params" height="calc(100vh - 200px)">
+				<vxe-table header-align="center" :data="bind_case_params" height="800">
 					<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 					<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>

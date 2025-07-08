@@ -1,11 +1,11 @@
 <template>
-	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur" v-if='depth>1'>
+	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur" v-if='depth>=1'>
 	   <template #suffix>
 			 <el-dropdown @command="handleCommand">
 				<el-icon><Menu /></el-icon>
 				<template #dropdown>
 				  <el-dropdown-menu>
-					<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
+					<el-dropdown-item :command="{type: 'func_generate'}" v-if='depth===0'>参数构造器</el-dropdown-item>
 					<el-dropdown-item :command="{type: 'bind_enum'}">枚举值引用</el-dropdown-item>
 					<el-dropdown-item :command="{type: 'bind_env_params'}">环境变量引用</el-dropdown-item>
 					<el-dropdown-item :command="{type: 'bind_step_params'}" v-if='!is_case_params'>步骤变量引用</el-dropdown-item>
@@ -14,7 +14,7 @@
 			  </el-dropdown>
 	   </template>
 	</el-input>
-	<el-dropdown @command="handleCommand" style="margin-top: 2.2px;">
+	<el-dropdown @command="handleCommand" style="margin-top: 2.2px;" v-if='depth<1'>
 		<el-icon><Menu /></el-icon>
 		<template #dropdown>
 		  <el-dropdown-menu>
@@ -25,10 +25,10 @@
 		  </el-dropdown-menu>
 		</template>
 	</el-dropdown>
-	<el-drawer v-model="bindParamsVisible" title="环境变量引用" size="calc(100vw)" draggable>
+	<el-drawer v-model="bindParamsVisible" title="环境变量引用" size="calc(100vw)" draggable :append-to-body='true'>
 		<el-tabs v-model='bind_active_name' type='card'>
 			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
-				<vxe-table header-align="center" :data="bind_env_params">
+				<vxe-table header-align="center" :data="bind_env_params" height="800">
 					<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 					<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
@@ -40,7 +40,7 @@
 				</vxe-table>
 			</el-tab-pane>
 			<el-tab-pane  lazy='true' label="引用用例变量" name='case_bind' >
-				<vxe-table header-align="center" :data="bind_case_params">
+				<vxe-table header-align="center" :data="bind_case_params" height="800">
 					<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 					<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
@@ -53,7 +53,7 @@
 			</el-tab-pane>
 		</el-tabs>
 	</el-drawer>
-	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" draggable>
+	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" draggable :append-to-body='true'>
 		<el-select style="width: 100%; margin-bottom: 20px;" placeholder="请选择枚举值" @change='enumChange' v-model="enum_name" filterable>
 			<template  v-for="enum_obj in enum_list.results">
 				<el-option :label="enum_obj.name" :value='enum_obj.value' :vale-key='enum_obj.value'></el-option>
@@ -70,7 +70,7 @@
 			</vxe-column>
 		</vxe-table>
 	</el-dialog>
-	<el-drawer v-model="StepParamsVisible" title="步骤变量引用" size="calc(100vw)"   destroy-on-close draggable>
+	<el-drawer v-model="StepParamsVisible" title="步骤变量引用" size="calc(100vw)"   destroy-on-close draggable :append-to-body='true'>
 		<el-tabs tab-position="left" v-model="step_active_tab"  @tab-change='toStepParams' style="height: 100%">
 			<el-tab-pane v-for="step, index in slice_steps" :key="index" :name="index" lazy='true'>
 				<template #label>
@@ -211,7 +211,7 @@
 			   	</el-table-column>
 			   	<el-table-column label="参数值" prop="exp" align="center" min-width="200px">
 			   		<template #default="scope">
-						<FuncAndParams  v-if="depth < maxDepth" :depth="depth + 1" :zIndex='zIndex + 1' :value='scope.row.value' :row='row' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"/>
+						<ScriptAndParams  v-if="depth < maxDepth"  :depth="depth + 1" :zIndex='zIndex + 1' :value='scope.row.value' :row='row' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"/>
 			   		</template>
 			   	</el-table-column>
 			   </el-table>
@@ -265,7 +265,6 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {Menu, InfoFilled} from '@element-plus/icons-vue'
 import {mapState, mapActions, mapGetters} from 'vuex'
-import BodyEdit from './BodyEdit.vue'
 import FuncAndParams from './FuncAndParams.vue'
 import ScriptAndParams from './ScriptAndParams.vue'
 import {VAceEditor} from 'vue3-ace-editor';
@@ -299,7 +298,6 @@ export default{
 		},
 	},
 	components:{
-		BodyEdit,
 		FuncAndParams,
 		VAceEditor
 	},
@@ -625,7 +623,7 @@ export default{
 				}
 				if(params_key === ''){
 					this.localValue = `f{${function_name}}`
-					this.$emit('update:value', `${function_name}`);
+					this.$emit('update:value', `${function_name}` + '()');
 				}else{
 					this.localValue = `${function_name}(${params_key})`
 					this.$emit('update:value', `${function_name}(${params_key})`);
