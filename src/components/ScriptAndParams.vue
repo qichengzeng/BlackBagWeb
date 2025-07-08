@@ -31,6 +31,7 @@
 				<vxe-table header-align="center" :data="bind_env_params" height="800">
 					<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 					<vxe-column field="value" title="变量值" min-width="250" align="center"/>
+					<vxe-column field="env_name" title="所属环境" min-width="250" align="center" :filters="envFilterOptions" :filter-multiple="false"/>
 					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
 					<vxe-column title="操作" width="100" header-align="center" align="center">
 					   <template #default="{ row, rowIndex }">
@@ -296,6 +297,30 @@ export default{
 				wrap:true,
 			}
 		},
+		envFilterOptions() {
+		  // 使用 Set 进行去重处理
+		  const seen = new Set();
+		  const uniqueItems = this.bind_env_params.filter(item => {
+		    // 如果已经见过这个 env_name，则跳过
+		    if (seen.has(item.env_name)) {
+		      return false;
+		    }
+		    // 否则添加到 Set 并保留该条目
+		    seen.add(item.env_name);
+		    return true;
+		  });
+		
+		  // 将去重后的数据转换为 VXETable 需要的格式
+		  const options = uniqueItems.map(item => ({
+		    label: item.env_name,
+		    value: item.env_name
+		  }));
+		
+		  // 添加"全部"选项
+		  // options.unshift({ label: '全部', value: null });
+		  
+		  return options;
+		}
 	},
 	components:{
 		FuncAndParams,
