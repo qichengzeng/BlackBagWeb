@@ -5,7 +5,7 @@ import router from '../router/index.js'
 
 
 const http_request = axios.create({
-	baseURL: 'http://192.168.2.204:8000',
+	baseURL: 'http://192.168.2.15:18000',
 	validateStatus: function(status){
 		return true
 	}
