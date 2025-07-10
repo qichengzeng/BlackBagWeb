@@ -306,7 +306,7 @@
 									<FuncAndParams :value='one_step_obj.response_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateResponse(one_step_obj, $event)"></FuncAndParams>
 								</el-form-item>
 							</el-row>
-							<Response :tableData='one_step_obj.api_response'  :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
+							<Response :check_method='method' :tableData='one_step_obj.api_response'  :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true'  label="teardown" name='teardown' >
 							<BodyEdit v-model='one_step_obj.teardown' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>

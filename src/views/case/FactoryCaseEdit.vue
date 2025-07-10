@@ -262,7 +262,7 @@
 													   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 													</el-select>
 												</el-form-item>
-												<Response :tableData='step.api_response' :isApi="false" :func_list='func_list'></Response>
+												<Response :check_method='method' :tableData='step.api_response' :isApi="false" :func_list='func_list'></Response>
 											</el-tab-pane>
 										</el-tabs>
 								  	</el-tab-pane>

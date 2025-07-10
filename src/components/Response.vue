@@ -170,6 +170,9 @@ export default {
 		type: Array,
 		default: [],
 	},
+	'check_method':{
+		type: Array,
+	},
 	'steps':{
 		type: Array,
 	},
@@ -222,7 +225,6 @@ export default {
 	  show_close: false,
 	  boolean_list: [true, false],
 	  type_list: ['string', 'boolean', 'array', 'object', 'number', 'null'],
-	  check_method: ['no_check', 'check_equal'],
 	  treeConfig: {
 		transform: true,
 		accordion: true,
