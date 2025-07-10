@@ -163,7 +163,7 @@
 	   <template #header>
 		  <el-text type='primary'>测试用例步骤ID_{{ one_step_obj.id }}->{{ one_step_obj.desc }}</el-text>
 		</template>
-		<el-form :disabled='caseView'>
+		<el-form :disabled='caseView' :rules="stepRules" ref='stepRef' :model="one_step_obj">
 			<el-tabs v-model='single_step_tab'>
 				<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
 					<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
@@ -171,13 +171,13 @@
 				<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true'>
 					<el-row :gutter="20">
 						<el-col :span="9">
-							<el-form-item label="步骤名称:">
+							<el-form-item label="步骤名称:" prop='desc'>
 								<FuncAndParams :value='one_step_obj.desc' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>								
 								<!-- <el-input v-model="one_step_obj.desc"></el-input> -->
 							</el-form-item>
 						</el-col>
 						<el-col :span="6">
-							<el-form-item label="步骤关键字:">
+							<el-form-item label="步骤关键字:" prop='type'>
 								<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange' clearable>
 									<el-option v-for="(value, type, index) in StepType" :label='type' :value="value" />
 								</el-select>
@@ -553,6 +553,18 @@ export default{
 				teardown: '',
 				setup: '',
 				func_params: [],//函数入参
+			},
+			stepRules:{
+				desc: [{
+					required: true,
+					message: '请输入用例步骤名称',
+					trigger: 'blur',
+				}],
+				type: [{
+					required: true,
+					message: '请选择步骤类型',
+					trigger: 'change',
+				}],
 			},
 			page_size_params: {
 				page: 1,
@@ -940,27 +952,23 @@ export default{
 				    }
 				  )
 				    .then(() => {
-						this.loading = true
 						this.remove_vxe_table_info()
 						if (this.one_step_obj.id === 0){
 							this.CreateStep()
 						}else{
 							this.UpdateStep(this.one_step_obj.id, this.one_step_obj)
 						}
-						this.editStepDetailVisible = false
 				    })
 				    .catch(() => {
 				      
 				})
 			}else{
-				this.loading = true
 				this.remove_vxe_table_info()
 				if (this.one_step_obj.id === 0){
 					this.CreateStep()
 				}else{
 					this.UpdateStep(this.one_step_obj.id, this.one_step_obj)
 				}
-				this.editStepDetailVisible = false
 			}
 			
 		},
@@ -968,20 +976,32 @@ export default{
 			this.saveStep()
 		},
 		async CreateStep(){
-			this.one_step_obj.project = this.projectInfo.id
-			this.one_step_obj.case_id = this.$route.query.id
-			const response = await this.$api.createStep(this.one_step_obj)
-			if (response.status === 201){
-				this.getCase()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['stepRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.one_step_obj.project = this.projectInfo.id
+					this.one_step_obj.case_id = this.$route.query.id
+					const response = await this.$api.createStep(this.one_step_obj)
+					if (response.status === 201){
+						this.getCase()
+						ElMessage({message: "保存成功", type: 'success'})
+						this.editStepDetailVisible = false
+						this.loading = true
+					}
+				}
+			})
 		},
 		async UpdateStep(id, params){
-			const response = await this.$api.updateStep(`${this.$route.query.id}_${id}`, params)
-			if (response.status === 200){
-				this.getCase()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['stepRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateStep(`${this.$route.query.id}_${id}`, params)
+					if (response.status === 200){
+						this.getCase()
+						ElMessage({message: "保存成功", type: 'success'})
+						this.editStepDetailVisible = false
+						this.loading = true
+					}
+				}
+			})
 		},
 		async UpdateIsRun(params){
 			const response = await this.$api.update_is_run(params)

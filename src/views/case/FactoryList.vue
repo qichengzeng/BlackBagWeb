@@ -1,13 +1,13 @@
 <template>
 	<el-dialog v-model="editCaseVisible" :title="title" width="600">
-	    <el-form :model="caseForm" label-position='top' :disabled='caseView'>
-			<el-form-item label="造数用例名称">
+	    <el-form :model="caseForm" label-position='top' :disabled='caseView' :rules="caseRules" ref='caseRef'>
+			<el-form-item label="造数用例名称" prop='name'>
 				<el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入造数用例名称" style="width: 960px;"/>
 			</el-form-item>
-			<el-form-item label="所属模块" tyle="margin-right: 0px;">
+			<el-form-item label="所属模块" tyle="margin-right: 0px;" prop="module">
 				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
 			</el-form-item>
-			<el-form-item label="用例类型">
+			<el-form-item label="用例类型" prop="type">
 				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable multiple @change='selectTypeChange' @visible-change='visible_change'>
 					<el-option :disabled='ApiSelectVisible' v-for="case_type in caseType.slice(0, 1)" :label='case_type' :value="case_type" />
 					<el-option :disabled='UiSelectVisible' v-for="case_type in caseType.slice(1)" :label='case_type' :value="case_type" />
@@ -23,7 +23,7 @@
 				</el-tooltip>
 				<span>开启后会在造数列表显示</span>
 			</el-form-item> -->
-			<el-form-item label="用例标签:">
+			<el-form-item label="用例标签:" prop="tag">
 				<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
 					<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
 				</el-select>
@@ -253,6 +253,28 @@ export default{
 				params: [],//用例局部变量
 				is_data_factory: true
 			},
+			caseRules: {
+				name: [{
+					required: true,
+					message: '用例名称不能为空',
+					trigger: 'blur',
+				}],
+				module: [{
+					required: true,
+					message: '请选择所属模块',
+					trigger: 'change',
+				}],
+				type: [{
+					required: true,
+					message: '请选择用例类型',
+					trigger: 'change',
+				}],
+				tag: [{
+					required: true,
+					message: '请选择用例标签',
+					trigger: 'change',
+				}],
+			},
 			caseType:['API', 'WEB_UI', 'APP_UI'],
 			ApiSelectVisible: false,
 			UiSelectVisible: false,
@@ -362,13 +384,17 @@ export default{
 			}
 		},
 		async createCase(){
-			this.caseForm.project = this.projectInfo.id
-			const response = await this.$api.createCase(this.caseForm)
-			if (response.status === 201){
-				this.editCaseVisible = false
-				this.getCases()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['caseRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.caseForm.project = this.projectInfo.id
+					const response = await this.$api.createCase(this.caseForm)
+					if (response.status === 201){
+						this.editCaseVisible = false
+						this.getCases()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		copy(row_data){
 			this.caseForm = {...row_data}
@@ -376,12 +402,16 @@ export default{
 			this.createCase()
 		},
 		async updateCase(){
-			const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
-			if (response.status === 200){
-				this.editCaseVisible = false
-				this.getCases()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['caseRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
+					if (response.status === 200){
+						this.editCaseVisible = false
+						this.getCases()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async getTags(){
 			const response = await this.$api.getTags({project: this.projectInfo.id})
@@ -420,6 +450,7 @@ export default{
 			this.editCaseVisible = true
 			this.title = '编辑造数用例'
 			this.caseForm = {...row_data}
+			this.$refs.caseRef.resetFields();
 		},
 		async deleteCase(id){
 			ElMessageBox.confirm(
@@ -447,6 +478,7 @@ export default{
 			this.caseView = false
 			this.caseForm = {...this.caseFormTmp}
 			this.editCaseVisible = true
+			this.$refs.caseRef.resetFields();
 		},
 		handleCurrentChange(){
 			this.getCases()
