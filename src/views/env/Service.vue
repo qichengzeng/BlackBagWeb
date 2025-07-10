@@ -70,7 +70,7 @@
 					</el-form-item>
 					<el-form-item label="服务名称">
 						<el-select v-model="envServiceSearch.service" placeholder="请选择所属服务" clearable>
-							<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
+							<el-option v-for="service_obj in service_list_no_limit.results" :label='service_obj.name' :value="service_obj.id" />
 						</el-select>
 					</el-form-item>
 					<el-form-item label="环境名称">
@@ -86,7 +86,7 @@
 						</el-form-item>
 						<el-form-item label="服务名称" prop="service">
 							<el-select v-model="envServiceSave.service" placeholder="请选择所属服务" clearable>
-								<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
+								<el-option v-for="service_obj in service_list_no_limit.results" :label='service_obj.name' :value="service_obj.id" />
 							</el-select>
 						</el-form-item>
 						<el-form-item label="环境名称" prop="env">
@@ -195,6 +195,7 @@ export default{
 			envEditDialogVisible: false,
 			headerDialogVisible: false,
 			service_list: [],
+			service_list_no_limit: [],
 			env_list: [],
 			envServiceList: [],
 			ViewVisible: false,
@@ -443,6 +444,13 @@ export default{
 				this.service_list = {...response.data}
 			}
 		},
+		async getServicesNoLimit(){
+			this.serviceSearch.project = this.projectInfo.id
+			const response = await this.$api.getServices(this.serviceSearch)
+			if (response.status === 200){
+				this.service_list_no_limit = {...response.data}
+			}
+		},
 		async getEnvServices(){
 			this.envServiceSearch.project = this.projectInfo.id
 			const response = await this.$api.getEnvServices(Object.assign(this.envServiceSearch, this.env_page_size_params))
@@ -464,6 +472,7 @@ export default{
 		},
 	},
 	created() {
+		this.getServicesNoLimit()
 		this.getServices()
 		this.getEnvServices()
 		this.getEnvs()
