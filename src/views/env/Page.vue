@@ -9,14 +9,14 @@
 		<el-cascader collapse-tags v-model='pageSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-		  <el-form :model="PageSave" label-position='top' :disabled='pageView'>
-			<el-form-item label="页面名称">
+		  <el-form :model="PageSave" label-position='top' :disabled='pageView' :rules="pageRules" ref='pageRef'>
+			<el-form-item label="页面名称" prop='name'>
 				<el-input v-model="PageSave.name" autocomplete="off" placeholder="请输入"/>
 			</el-form-item>
-			<el-form-item label="页面地址或Activity">
+			<el-form-item label="页面地址或Activity" prop='url'>
 				<el-input v-model="PageSave.url" autocomplete="off" placeholder="请输入"/>
 			</el-form-item>
-			<el-form-item label="所属模块">
+			<el-form-item label="所属模块" prop='module'>
 				<el-cascader collapse-tags v-model='PageSave.module' :options="plant_module_list" :props="editProps" clearable style="width:100%"/>
 			</el-form-item>
 		  </el-form>
@@ -126,6 +126,23 @@ export default{
 				name: '',
 				module: '',
 			},
+			pageRules: {
+				name: [{
+					required: true,
+					message: '页面名称不能为空',
+					trigger: 'blur',
+				}],
+				module: [{
+					required: true,
+					message: '请选择所属模块',
+					trigger: 'change',
+				}],
+				url: [{
+					required: true,
+					message: '页面地址不能为空',
+					trigger: 'blur',
+				}],
+			},
 			role_names: [],
 		}
 	},
@@ -179,6 +196,7 @@ export default{
 			this.title = '编辑页面'
 			this.getPage(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.pageRef.resetFields();
 		},
 		addPage(){
 			this.PageSave = {}
@@ -186,6 +204,7 @@ export default{
 			this.title = '新增页面'
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.pageRef.resetFields();
 		},
 		save(){
 			if (this.isAdd){
@@ -195,22 +214,30 @@ export default{
 			}
 		},
 		async createPage(){
-			this.PageSave.project = this.projectInfo.id
-			const response = await this.$api.createPage(this.PageSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getPages()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['pageRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.PageSave.project = this.projectInfo.id
+					const response = await this.$api.createPage(this.PageSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getPages()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updatePage(){
-			this.PageSave.project = this.projectInfo.id
-			const response = await this.$api.updatePage(this.PageSave.id, this.PageSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getPages()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['pageRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.PageSave.project = this.projectInfo.id
+					const response = await this.$api.updatePage(this.PageSave.id, this.PageSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getPages()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async deletePage(id){
 			ElMessageBox.confirm(

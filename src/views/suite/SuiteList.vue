@@ -40,11 +40,11 @@
 		</el-form-item> -->
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :show-close="false" :title="title" width="800" style="max-height: 820px;">
-		  <el-form :model="SuiteSave" label-position='top' :disabled=tagView>
-				<el-form-item label="套件名称">
+		  <el-form :model="SuiteSave" label-position='top' :disabled=tagView :rules="suiteRules" ref='suiteRef'>
+				<el-form-item label="套件名称" prop='name'>
 					<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入套件名称"/>
 				</el-form-item>
-				<el-form-item label="套件类型">
+				<el-form-item label="套件类型" prop='type'>
 					<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable @change='change' multiple>
 						<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
 					</el-select>
@@ -59,7 +59,7 @@
 						<el-option v-for="obj in android_executor_list" :label='obj.device_name' :value="obj.id" />
 					</el-select>
 				</el-form-item>
-				<el-form-item label="用例失败重试次数">
+				<el-form-item label="用例失败重试次数" prop='rerun_times'>
 					<el-input-number v-model="SuiteSave.rerun_times" :precision="0" :step="1" :min='0' :max="3" style='width: 100%;'/>
 				</el-form-item>
 				<!-- <el-form-item label="是否多任务并发执行">
@@ -195,6 +195,23 @@ export default{
 				conditions: [],
 				rerun_times: 0,
 			},
+			suiteRules: {
+				name: [{
+					required: true,
+					message: '套件名称不能为空',
+					trigger: 'blur',
+				}],
+				type: [{
+					required: true,
+					message: '请选择套件类型',
+					trigger: 'change',
+				}],
+				rerun_times: [{
+					required: true,
+					message: '失败重试次数不能为空',
+					trigger: 'blur',
+				}],
+			},
 			role_names: [],
 		}
 	},
@@ -253,6 +270,7 @@ export default{
 			this.title = '编辑套件'
 			this.getSuite(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.suiteRef.resetFields();
 		},
 		viewSuite(row_data){
 			this.isAdd = false
@@ -266,6 +284,7 @@ export default{
 			this.tagView = false
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.suiteRef.resetFields();
 		},
 		change(){
 			if (this.SuiteSave.type ===2){
@@ -284,22 +303,30 @@ export default{
 			}
 		},
 		async createSuite(){
-			this.SuiteSave.project = this.projectInfo.id
-			const response = await this.$api.createSuite(this.SuiteSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getSuites()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['suiteRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.SuiteSave.project = this.projectInfo.id
+					const response = await this.$api.createSuite(this.SuiteSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getSuites()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateSuite(){
-			this.SuiteSave.project = this.projectInfo.id
-			const response = await this.$api.updateSuite(this.SuiteSave.id, this.SuiteSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getSuites()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['suiteRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.SuiteSave.project = this.projectInfo.id
+					const response = await this.$api.updateSuite(this.SuiteSave.id, this.SuiteSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getSuites()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async deleteSuite(id){
 			ElMessageBox.confirm(

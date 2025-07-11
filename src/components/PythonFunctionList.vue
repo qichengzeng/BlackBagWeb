@@ -9,14 +9,14 @@
 		<el-cascader collapse-tags v-model='pythonSearch.plant_module' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 	  </el-form>
 	  <el-drawer v-model="editDrawerVisible"  direction="rtl" :title="title" size="calc(100vw - 200px)" :show-close='false' destroy-on-close>
-		  <el-form :model="PythonSave" label-position='top' :disabled='funcView'>
-			  <el-form-item label="函数名称">
+		  <el-form :model="PythonSave" label-position='top' :disabled='funcView' :rules="pythonRules" ref='pythonRef'>
+			  <el-form-item label="函数名称" prop="name">
 			  	<el-input v-model="PythonSave.name" autocomplete="off" placeholder="请输入函数名称(函数名称请和函数体函数名保持一致)"/>
 			  </el-form-item>
-			  <el-form-item label="函数说明">
+			  <el-form-item label="函数说明" prop='desc'>
 			  	<el-input v-model="PythonSave.desc" autocomplete="off"  :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入函数说明"/>
 			  </el-form-item>
-			  <el-form-item label="所属模块">
+			  <el-form-item label="所属模块" prop='module'>
 			  	<el-cascader collapse-tags v-model='PythonSave.module' :options="plant_module_list" :props="editProps" clearable style="width: 100%;"/>
 			  </el-form-item>
 			  <el-form-item label="模块导入">
@@ -176,6 +176,23 @@ export default{
 				module: '',
 				script: 'def functionName(max_value: int):\n    pass'
 			},
+			pythonRules: {
+				name: [{
+					required: true,
+					message: '请输入函数名称',
+					trigger: 'blur',
+				}],
+				desc: [{
+					required: true,
+					message: '请输入函数描述',
+					trigger: 'blur',
+				}],
+				module: [{
+					required: true,
+					message: '请选择所属模块',
+					trigger: 'change',
+				}],
+			},
 			role_names: [],
 		}
 	},
@@ -245,22 +262,30 @@ export default{
 			}
 		},
 		async createPython(){
-			this.PythonSave.project = this.projectInfo.id
-			const response = await this.$api.createPython(this.PythonSave)
-			if(response.status === 201){
-				this.editDrawerVisible = false
-				this.getPythons()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['pythonRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.PythonSave.project = this.projectInfo.id
+					const response = await this.$api.createPython(this.PythonSave)
+					if(response.status === 201){
+						this.editDrawerVisible = false
+						this.getPythons()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updatePython(){
-			this.PythonSave.project = this.projectInfo.id
-			const response = await this.$api.updatePython(this.PythonSave.id, this.PythonSave)
-			if(response.status === 200){
-				this.editDrawerVisible = false
-				this.getPythons()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['pythonRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.PythonSave.project = this.projectInfo.id
+					const response = await this.$api.updatePython(this.PythonSave.id, this.PythonSave)
+					if(response.status === 200){
+						this.editDrawerVisible = false
+						this.getPythons()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async deletePython(id){
 			ElMessageBox.confirm(

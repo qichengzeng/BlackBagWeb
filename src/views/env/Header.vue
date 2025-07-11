@@ -1,21 +1,21 @@
 <template>
 	<el-dialog v-model="editDialogVisible" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
-	    <el-form :model="HeaderSave" label-width="100px" :disabled='headerView'>
+	    <el-form :model="HeaderSave" label-width="100px" :disabled='headerView' :rules="headerRules" ref='headerRef'>
 			<el-row :gutter="20">
 				<el-col :span="10">
-					<el-form-item label="请求头名称:">
+					<el-form-item label="请求头名称:" prop='name'>
 						<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入请求头名称" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
 				<el-col :span="9">
-					<el-form-item label="所属服务:">
+					<el-form-item label="所属服务:" prop='service'>
 						<el-select v-model="HeaderSave.service" clearable>
 							<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<el-col :span="5">
-					<el-form-item label="是否批跑:">
+					<el-form-item label="是否批跑:" prop='is_all_run'>
 						<el-select v-model="HeaderSave.is_all_run" clearable v-if='isAdd'>
 							<el-option label='是' :value="true" />
 							<el-option label='否' :value="false" />
@@ -36,16 +36,16 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="editDialogVisibleCookie" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
-	    <el-form :model="CookieSave" label-width="100px" :disabled='cookieView'>
+	<el-dialog v-model="editDialogVisibleCookie" :title="title" width="1200" append-to-body='append_to_body' :show-close='show_close'>
+	    <el-form :model="CookieSave" label-width="110px" :disabled='cookieView' :rules="cookieRules" ref='cookieRef'>
 			<el-row :gutter="20">
 				<el-col :span="7">
-					<el-form-item label="Cookie名称:">
+					<el-form-item label="Cookie名称:" prop='name'>
 						<el-input v-model="CookieSave.name" autocomplete="off" placeholder="请输入Cookie名称" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
 				<el-col :span="6">
-					<el-form-item label="Cookie类型:">
+					<el-form-item label="Cookie类型:" prop='type'>
 						<el-select v-model="CookieSave.type" clearable>
 							<el-option label='Cookie' :value="1" />
 							<el-option label='Session' :value="2" />
@@ -54,14 +54,14 @@
 					</el-form-item>
 				</el-col>
 				<el-col :span="6">
-					<el-form-item label="所属平台:">
+					<el-form-item label="所属平台:" prop='plant'>
 						<el-select v-model="CookieSave.plant" clearable>
 							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<el-col :span="5">
-					<el-form-item label="是否批跑:">
+					<el-form-item label="是否批跑:" prop='is_all_run'>
 						<el-select v-model="CookieSave.is_all_run" clearable v-if='isAdd'>
 							<el-option label='是' :value="true" />
 							<el-option label='否' :value="false" />
@@ -246,6 +246,23 @@ export default{
 				service: '',
 				value: [],
 			},
+			headerRules: {
+				name: [{
+					required: true,
+					message: '请求头名称不能为空',
+					trigger: 'blur',
+				}],
+				service: [{
+					required: true,
+					message: '请选择所属服务',
+					trigger: 'change',
+				}],
+				is_all_run: [{
+					required: true,
+					message: '请选择批跑类型',
+					trigger: 'change',
+				}],
+			},
 			CookieSave:{
 				project: '',
 				name: '',
@@ -253,6 +270,28 @@ export default{
 				is_all_run: false,
 				value: [],
 				type: 1
+			},
+			cookieRules: {
+				name: [{
+					required: true,
+					message: 'cookie名称不能为空',
+					trigger: 'blur',
+				}],
+				plant: [{
+					required: true,
+					message: '请选择所属平台',
+					trigger: 'change',
+				}],
+				type: [{
+					required: true,
+					message: '请选择cookie类型',
+					trigger: 'change',
+				}],
+				is_all_run: [{
+					required: true,
+					message: '请选择批跑类型',
+					trigger: 'change',
+				}],
 			},
 			role_names: [],
 		}
@@ -303,6 +342,7 @@ export default{
 			this.headerView = false
 			this.getHeader(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.headerRef.resetFields();
 		},
 		viewHeader(row_data){
 			this.isAdd = false
@@ -317,6 +357,7 @@ export default{
 			this.cookieView = false
 			this.getCookie(row_data.id)
 			this.editDialogVisibleCookie = true
+			this.$refs.cookieRef.resetFields();
 		},
 		viewCookie(row_data){
 			this.isAdd = false
@@ -330,12 +371,14 @@ export default{
 			this.headerView = false
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.headerRef.resetFields();
 		},
 		addCookie(){
 			this.title = '新增Cookie'
 			this.cookieView = false
 			this.editDialogVisibleCookie = true
 			this.isAdd = true
+			this.$refs.cookieRef.resetFields();
 		},
 		async getServices(){
 			const response = await this.$api.getServices({project: this.projectInfo.id})
@@ -364,40 +407,56 @@ export default{
 			}
 		},
 		async createHeader(){
-			this.HeaderSave.project = this.projectInfo.id
-			const response = await this.$api.createHeader(this.HeaderSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getHeaders()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['headerRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.HeaderSave.project = this.projectInfo.id
+					const response = await this.$api.createHeader(this.HeaderSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getHeaders()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async createCookie(){
-			this.CookieSave.project = this.projectInfo.id
-			const response = await this.$api.createCookie(this.CookieSave)
-			if(response.status === 201){
-				this.editDialogVisibleCookie = false
-				this.getCookies()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['cookieRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.CookieSave.project = this.projectInfo.id
+					const response = await this.$api.createCookie(this.CookieSave)
+					if(response.status === 201){
+						this.editDialogVisibleCookie = false
+						this.getCookies()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateHeader(){
-			this.HeaderSave.project = this.projectInfo.id
-			const response = await this.$api.updateHeader(this.HeaderSave.id, this.HeaderSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getHeaders()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['headerRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.HeaderSave.project = this.projectInfo.id
+					const response = await this.$api.updateHeader(this.HeaderSave.id, this.HeaderSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getHeaders()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateCookie(){
-			this.CookieSave.project = this.projectInfo.id
-			const response = await this.$api.updateCookie(this.CookieSave.id, this.CookieSave)
-			if(response.status === 200){
-				this.editDialogVisibleCookie = false
-				this.getCookies()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['cookieRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.CookieSave.project = this.projectInfo.id
+					const response = await this.$api.updateCookie(this.CookieSave.id, this.CookieSave)
+					if(response.status === 200){
+						this.editDialogVisibleCookie = false
+						this.getCookies()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async deleteHeader(id){
 			ElMessageBox.confirm(
