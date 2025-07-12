@@ -13,53 +13,42 @@
 				<el-option label="app" value="app" ></el-option>
 			</el-select>
 		</el-form-item>
-		<el-form-item label="定位方式">
+		<!-- <el-form-item label="定位方式">
 			<el-select v-model="elementSearch.by"  clearable>
 				<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
 			</el-select>
-		</el-form-item>
+		</el-form-item> -->
 		<el-form-item label="所属页面" style="margin-right: 0px;">
+			<el-cascader collapse-tags v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable />
 		</el-form-item>
-		<el-cascader collapse-tags v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 	  </el-form>
-	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-		  <el-form :model="elementSave" label-position='top' label-width="70px" :disabled='elementView'>
-			<el-form-item label="元素名称">
+	  <el-dialog v-model="editDialogVisible" :title="title" width="960">
+		  <el-form :model="elementSave" label-position='top' label-width="70px" :disabled='elementView' :rules="locRules" ref='locRef'>
+			<el-form-item label="元素名称" prop='name'>
 				<el-input v-model="elementSave.name" autocomplete="off" placeholder="请输入元素名称"/>
 			</el-form-item>
-			<el-form-item label="元素类型">
+			<el-form-item label="所属页面" prop='page'> 
+				<el-cascader placeholder="请选择所属页面" collapse-tags v-model='elementSave.page' :options="module_page_list" :props="editProps" clearable style="width: 100%;"/>
+			</el-form-item>
+			<el-form-item label="元素类型" prop='type'>
 				<el-select v-model="elementSave.type" placeholder="请选择元素类型">
 					<el-option label="web" value="web" ></el-option>
 					<el-option label="app" value="app" ></el-option>
 				</el-select>
 			</el-form-item>
-			<el-form-item label="定位方式" v-if='elementSave.type === "web"'>
-				<el-select v-model="elementSave.by" style="width: 100%;" placeholder="请选择定位方式">
-					<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
-				</el-select>
-			</el-form-item>
-			<el-form-item label="元素值"  v-if='elementSave.type === "web"'>
-				<el-input v-model="elementSave.value" autocomplete="off" placeholder="请输入元素值"/>
-			</el-form-item>
-			<el-form-item label="android定位方式" v-if='elementSave.type === "app"'>
-				<el-select v-model="elementSave.by" style="width: 100%;" placeholder="请选择定位方式">
-					<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
-				</el-select>
-			</el-form-item>
-			<el-form-item label="元素值"  v-if='elementSave.type === "app"'>
-				<el-input v-model="elementSave.value" autocomplete="off" placeholder="请输入元素值"/>
-			</el-form-item>
-			<el-form-item label="ios定位方式" v-if='elementSave.type === "app"'>
-				<el-select v-model="elementSave.ios_by" style="width: 100%;" placeholder="请选择定位方式">
-					<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
-				</el-select>
-			</el-form-item>
-			<el-form-item label="元素值"  v-if='elementSave.type === "app"'>
-				<el-input v-model="elementSave.ios_value" autocomplete="off" placeholder="请输入元素值"/>
-			</el-form-item>
-			<el-form-item label="所属页面">
-				<el-cascader placeholder="请选择所属页面" collapse-tags v-model='elementSave.page' :options="module_page_list" :props="editProps" clearable style="margin-bottom: 15px; width: 100%;"/>
-			</el-form-item>
+			<template v-if="elementSave.type === 'web'">
+			  <el-form-item label="Web元素" prop='web'>
+			    <Loc :tableData="elementSave.web" />
+			  </el-form-item>
+			</template>
+			<template v-else-if="elementSave.type === 'app'">
+			  <el-form-item label="Android元素" prop='android'>
+			    <Loc :tableData="elementSave.android" />
+			  </el-form-item>
+			  <el-form-item label="Ios元素" prop='ios'>
+			    <Loc :tableData="elementSave.ios" />
+			  </el-form-item>
+			</template>
 		  </el-form>
 		  <template #footer>
 			<span class="dialog-footer" v-if='!elementView'>
@@ -77,7 +66,6 @@
 		<el-table-column label="ID" width="70" prop="id"/>
 		<el-table-column label="元素名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="元素类型" prop="type" width="100" align="center"/>
-		<el-table-column label="定位方式" prop="by" width="100" align="center"/>
 		<el-table-column label="页面名称" prop="page_name" width="100" align="center"/>
 		<el-table-column label="模块名称" prop="module_name" width="100" align="center"/>
 		<el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/>
@@ -122,6 +110,7 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 import { number } from 'echarts'
+import Loc from './Loc.vue'
 
 export default{
 	computed:{
@@ -142,6 +131,9 @@ export default{
 		  return Math.max(10, visibleButtons * 55);
 		}
 	},
+	components: {
+		Loc
+	},
 	emits: ['update:chooseElementVisible', 'setElementData'],
 	data() {
 		return {
@@ -152,30 +144,6 @@ export default{
 				value: 'id',
 				label: 'name',
 			},
-			by_list:[
-				'id',
-				'xpath',
-				'link text',
-				'partial link text',
-				'name',
-				'tag name',
-				'class name',
-				'css selector',
-				'-ios predicate string',
-				'-ios class chain',
-				'-android uiautomator',
-				'-android viewtag',
-				'-android datamatcher',
-				'-android viewmatcher',
-				'accessibility id',
-				'-image',
-				'-custom',
-				'-flutter semantics label',
-				'-flutter type',
-				'-flutter key',
-				'-flutter text',
-				'-flutter text containing'
-			],
 			editProps:{
 				emitPath: false,
 				value: 'id',
@@ -186,7 +154,6 @@ export default{
 				id: '',
 				name: '',
 				project: '',
-				by: '',
 				page_id: '',
 				page_list: [],
 				type: '',
@@ -202,17 +169,48 @@ export default{
 			page_list: [],
 			module_page_list: [],
 			ViewVisible: false,
+			tmpElementSave: {},
 			elementSave:{
 				project: '',
 				name: '',
 				page: '',
-				by: '',
-				value: '',
 				type: 'web',
-				ios_value: '',
-				ios_by: ''
+				web: [],
+				android: [],
+				ios: [],
 			},
-			role_names: [],
+			locRules: {
+				name: [{
+					required: true,
+					message: '元素名称不能为空',
+					trigger: 'blur',
+				}],
+				page: [{
+					required: true,
+					message: '请选择所属页面',
+					trigger: 'change',
+				}],
+				type: [{
+					required: true,
+					message: '请选择元素类型',
+					trigger: 'change',
+				}],
+				web: [{
+					required: true,
+					message: 'web元素值不能为空',
+					trigger: 'blur',
+				}],
+				ios: [{
+					required: true,
+					message: 'ios元素值不能为空',
+					trigger: 'blur',
+				}],
+				android: [{
+					required: true,
+					message: 'android元素值不能为空',
+					trigger: 'blur',
+				}],
+			},
 		}
 	},
 	setup() {
@@ -273,6 +271,7 @@ export default{
 			this.elementView = false
 			this.getElement(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.locRef.resetFields();
 		},
 		viewElement(row_data){
 			this.isAdd = false
@@ -282,12 +281,13 @@ export default{
 			this.editDialogVisible = true
 		},
 		addElement(){
-			this.elementSave = {}
+			this.elementSave = {...this.tmpElementSave}
 			this.elementSave.type = 'web'
 			this.title = '新增元素'
 			this.elementView = false
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.locRef.resetFields();
 		},
 		save(){
 			if (this.isAdd){
@@ -297,22 +297,30 @@ export default{
 			}
 		},
 		async createElement(){
-			this.elementSave.project = this.projectInfo.id
-			const response = await this.$api.createElement(this.elementSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getElements()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['locRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.elementSave.project = this.projectInfo.id
+					const response = await this.$api.createElement(this.elementSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getElements()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateElement(){
-			this.elementSave.project = this.projectInfo.id
-			const response = await this.$api.updateElement(this.elementSave.id, this.elementSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getElements()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['locRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.elementSave.project = this.projectInfo.id
+					const response = await this.$api.updateElement(this.elementSave.id, this.elementSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getElements()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async deleteElement(id){
 			ElMessageBox.confirm(
@@ -366,6 +374,7 @@ export default{
 		})
 		this.getModulePage()
 		this.getElements()
+		this.tmpElementSave = {...this.elementSave}
 	},
 }
 </script>

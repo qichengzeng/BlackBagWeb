@@ -1,8 +1,8 @@
 <template>
 	<div class="case">
 		<el-dialog v-model="editDialogVisible" :title="title" width="600" >
-		  <el-form :model="tagSave" label-position='top' :disabled='tagView'>
-			<el-form-item label="标签名称">
+		  <el-form :model="tagSave" label-position='top' :disabled='tagView' :rules="tagRules" ref='tagRef'>
+			<el-form-item label="标签名称" prop='name'>
 			  <el-input v-model="tagSave.name" autocomplete="off" placeholder="请输入标签名称"/>
 			</el-form-item>
 		  </el-form>
@@ -101,6 +101,13 @@ export default{
 				project: '',
 				name: ''
 			},
+			tagRules: {
+				name: [{
+					required: true,
+					message: '标签名称不能为空',
+					trigger: 'blur',
+				}],
+			},
 			role_names: [],
 		}
 	},
@@ -146,6 +153,7 @@ export default{
 			this.tagView = false
 			this.getTag(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.tagRef.resetFields();
 		},
 		viewTag(row_data){
 			this.isAdd = false
@@ -159,9 +167,9 @@ export default{
 			this.tagView = false
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.tagRef.resetFields();
 		},
 		save(){
-			this.editDialogVisible = false
 			if (this.isAdd){
 				this.createTag()
 			}else{
@@ -175,20 +183,30 @@ export default{
 			}
 		},
 		async createTag(params){
-			this.tagSave.project = this.projectInfo.id
-			const response = await this.$api.createTag(this.tagSave)
-			if(response.status === 201){
-				this.getTags()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['tagRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.tagSave.project = this.projectInfo.id
+					const response = await this.$api.createTag(this.tagSave)
+					if(response.status === 201){
+						this.getTags()
+						ElMessage({message: "保存成功", type: 'success'})
+						this.editDialogVisible = false
+					}
+				}
+			})
 		},
 		async updateTag(){
-			const response = await this.$api.updateTag(this.tagSave.id, this.tagSave)
-			if(response.status === 200){
-				this.menuSave = {}
-				this.getTags()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['tagRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateTag(this.tagSave.id, this.tagSave)
+					if(response.status === 200){
+						this.menuSave = {}
+						this.getTags()
+						ElMessage({message: "保存成功", type: 'success'})
+						this.editDialogVisible = false
+					}
+				}
+			})
 		},
 		async deleteTag(id){
 			ElMessageBox.confirm(

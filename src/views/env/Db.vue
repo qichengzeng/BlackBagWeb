@@ -12,8 +12,8 @@
 			  		</el-form-item>
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-				  <el-form :model="dbSave" label-position='top' :disabled='dbView'>
-					<el-form-item label="数据库名称">
+				  <el-form :model="dbSave" label-position='top' :disabled='dbView' :rules="dbRules" ref='dbRef'>
+					<el-form-item label="数据库名称" prop='name'>
 						<el-input v-model="dbSave.name" autocomplete="off" placeholder="请输入数据库名称"/>
 					</el-form-item>
 				  </el-form>
@@ -83,36 +83,36 @@
 					</el-form-item>
 			</el-form>
 			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
-					  <el-form :model="envDbSave" label-position='top' :disabled='dbEnvView'>
-						<el-form-item label="所属环境">
+					  <el-form :model="envDbSave" label-position='top' :disabled='dbEnvView' :rules="envDbRules" ref='envDbRef'>
+						<el-form-item label="所属环境" prop='env'>
 							<el-select v-model="envDbSave.env" placeholder="请选择" clearable>
 								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 							</el-select>
 						</el-form-item>
-						<el-form-item label="所属数据库">
+						<el-form-item label="所属数据库" prop='db'>
 							<el-select v-model="envDbSave.db" placeholder="请选择" clearable>
 								<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
 							</el-select>
 						</el-form-item>
-						<el-form-item label="数据库类型">
+						<el-form-item label="数据库类型" prop='type'>
 							<el-select v-model="envDbSave.type" placeholder="请选择数据库类型" clearable>
 								<el-option label='MySQL' :value="1" />
 								<el-option label='PostgreSQL' :value="2" />
 							</el-select>
 						</el-form-item>
-						<el-form-item label="数据库连接名称">
+						<el-form-item label="数据库连接名称" prop='name'>
 							<el-input v-model="envDbSave.name" autocomplete="off" placeholder="请输入数据库连接名称"/>
 						</el-form-item>
-						<el-form-item label="数据库地址">
+						<el-form-item label="数据库地址" prop='host'>
 							<el-input v-model="envDbSave.host" autocomplete="off" placeholder="请输入数据库地址"/>
 						</el-form-item>
-						<el-form-item label="数据库端口号">
+						<el-form-item label="数据库端口号" prop='port'>
 							<el-input-number v-model="envDbSave.port" :step="2" style="width: 100%;"/>
 						</el-form-item>
-						<el-form-item label="数据库用户名">
+						<el-form-item label="数据库用户名" prop='username'>
 							<el-input v-model="envDbSave.username" autocomplete="off" placeholder="请输入数据库用户名"/>
 						</el-form-item>
-						<el-form-item label="数据库密码">
+						<el-form-item label="数据库密码" prop='password'>
 							<el-input v-model="envDbSave.password" autocomplete="off" placeholder="请输入数据库密码"/>
 						</el-form-item>
 					  </el-form>
@@ -224,6 +224,55 @@ export default{
 				project: '',
 				name: ''
 			},
+			dbRules: {
+				name: [{
+					required: true,
+					message: '数据库名称不能为空',
+					trigger: 'blur',
+				}],
+			},
+			envDbRules: {
+				username: [{
+					required: true,
+					message: '用户名不能为空',
+					trigger: 'blur',
+				}],
+				password: [{
+					required: true,
+					message: '密码不能为空',
+					trigger: 'blur',
+				}],
+				port: [{
+					required: true,
+					message: '端口号不能为空',
+					trigger: 'blur',
+				}],
+				name: [{
+					required: true,
+					message: '数据库连接名称不能为空',
+					trigger: 'blur',
+				}],
+				host: [{
+					required: true,
+					message: '数据库地址不能为空',
+					trigger: 'blur',
+				}],
+				env: [{
+					required: true,
+					message: '请选择所属环境',
+					trigger: 'change',
+				}],
+				type: [{
+					required: true,
+					message: '请选择数据库类型',
+					trigger: 'change',
+				}],
+				db: [{
+					required: true,
+					message: '请选择所属数据库',
+					trigger: 'change',
+				}],
+			},
 			envDbSave:{
 				id: '',
 				username: '',
@@ -284,6 +333,7 @@ export default{
 			this.dbView = false
 			this.getDb(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.dbRef.resetFields();
 		},
 		viewDb(row_data){
 			this.isAdd = false
@@ -298,6 +348,7 @@ export default{
 			this.title = '新增数据库'
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.dbRef.resetFields();
 		},
 		viewEnvDb(row_data){
 			this.isAdd = false
@@ -312,6 +363,7 @@ export default{
 			this.title = '编辑数据库环境'
 			this.envDbSave = {...row_data}
 			this.envEditDialogVisible = true
+			this.$refs.envDbRef.resetFields()
 		},
 		addEnvDb(){
 			this.envDbSave = {}
@@ -319,6 +371,7 @@ export default{
 			this.title = '新增数据库环境'
 			this.envEditDialogVisible = true
 			this.isAdd = true
+			this.$refs.envDbRef.resetFields()
 		},
 		save(){
 			if (this.isAdd){
@@ -335,37 +388,53 @@ export default{
 			}
 		},
 		async createDb(){
-			this.dbSave.project = this.projectInfo.id
-			const response = await this.$api.createDb(this.dbSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getDbs()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['dbRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.dbSave.project = this.projectInfo.id
+					const response = await this.$api.createDb(this.dbSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getDbs()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async createEnvDb(){
-			const response = await this.$api.createEnvDb(this.envDbSave)
-			if(response.status === 201){
-				this.envEditDialogVisible = false
-				this.getEnvDbs()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['envDbRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.createEnvDb(this.envDbSave)
+					if(response.status === 201){
+						this.envEditDialogVisible = false
+						this.getEnvDbs()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateDb(){
-			const response = await this.$api.updateDb(this.dbSave.id, this.dbSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getDbs()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['dbRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateDb(this.dbSave.id, this.dbSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getDbs()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateEnvDb(){
-			const response = await this.$api.updateEnvDb(this.envDbSave.id, this.envDbSave)
-			if(response.status === 200){
-				this.envEditDialogVisible = false
-				this.getEnvDbs()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['envDbRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateEnvDb(this.envDbSave.id, this.envDbSave)
+					if(response.status === 200){
+						this.envEditDialogVisible = false
+						this.getEnvDbs()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async deleteDb(id){
 			ElMessageBox.confirm(
