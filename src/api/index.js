@@ -1,16 +1,14 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
-
 import router from '../router/index.js'
 
-
+const base_url = 'http://192.168.2.15:18000'
 const http_request = axios.create({
-	baseURL: 'http://192.168.2.15:18000',
+	baseURL: base_url,
 	validateStatus: function(status){
 		return true
 	}
 })
-
 
 http_request.interceptors.request.use(function(config){
 	if (config.url != '/user/login/' && config.url != '/user/navigation'){
@@ -396,6 +394,22 @@ export default {
 	deleteApi(id){
 		return http_request.delete(`/interface/api/${id}/`)
 	},
+	// Mock接口
+	getMocks(params){
+		return http_request.get('/interface/mock/', {params: params})
+	},
+	getMock(id){
+		return http_request.get(`/interface/mock/${id}`)
+	},
+	updateMock(id, params){
+		return http_request.put(`/interface/mock/${id}/`, params)
+	},
+	createMock(params){
+		return http_request.post('/interface/mock/', params)
+	},
+	deleteMock(id){
+		return http_request.delete(`/interface/mock/${id}/`)
+	},
 	// 步骤接口
 	getActions(params){
 		return http_request.get('/test/actions/', {params: params})
@@ -661,5 +675,6 @@ export default {
 	deleteReport(id){
 		return http_request.delete(`/report/${id}/`)
 	},
+	base_url,
 	
 }
