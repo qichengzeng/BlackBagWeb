@@ -593,7 +593,7 @@ export default{
 	},
 	methods:{
 		copy() {
-		      if (VxeUI.clipboard.copy(this.$api.base_url + '/api_mock' + this.apiForm.url)) {
+		      if (VxeUI.clipboard.copy(this.$api.base_url + '/api_mock/' + this.apiForm.id + this.apiForm.url)) {
 		        ElMessage({type: 'success', message: '复制成功'})
 		      }
 		},
@@ -764,7 +764,7 @@ export default{
 				delete this.apiMockForm.params[index]._X_ROW_KEY
 			}
 			for (const key in this.apiMockForm.response) {
-				for (const index in this.apiForm.response[key].response_data){
+				for (const index in this.apiMockForm.response[key].response_data){
 					delete this.apiMockForm.response[key].response_data[index].children
 					delete this.apiMockForm.response[key].response_data[index]._X_ROW_CHILD
 					delete this.apiMockForm.response[key].response_data[index]._X_ROW_KEY
