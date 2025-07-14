@@ -1,19 +1,16 @@
 <template>
-	<el-dialog v-model="apiExportVisible" title="导入接口文档" width="800">
-	    <el-form :model="apiExportSet" label-position='top'>
-			<el-form-item label="导入类型" label-width="70">
+	<el-dialog v-model="apiExportVisible" title="导入接口文档" width="800" draggable>
+	    <el-form :model="apiExportSet" label-position='top' :rules="exportRules" ref='exportRef'>
+			<el-form-item label="导入类型" label-width="70" prop='exportType'>
 				<el-select v-model="apiExportSet.exportType" class="env" placeholder="请选择类型">
 					<el-option label="open-api-json" value="open-api-json"/>
 				</el-select>
 			</el-form-item>
-			<el-form-item label="所属服务">
+			<el-form-item label="所属服务" prop='service'>
 				<el-select v-model="apiExportSet.service" placeholder="请选择" clearable :teleported='false'>
 					<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 				</el-select>
 			</el-form-item>
-			<!-- <el-form-item label="所属模块">
-				<el-cascader collapse-tags v-model='apiExportSet.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
-			</el-form-item> -->
 			<el-form-item label="uri前缀" label-width="70">
 				<el-input v-model="apiExportSet.uri" placeholder="请输入uri前缀"></el-input>
 			</el-form-item>
@@ -26,7 +23,65 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<el-drawer v-model="CreateApiVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='true' destroy-on-close :title="apiTitle"  @close='()=>{this.isRunApi=false}'>
+	<el-dialog v-model="mockVisible" :title="mockTitle" width="1200" style="max-height: 820px;" draggable>
+	    <el-form :model="apiMockForm" label-position='top' :rules="mockRules" ref='mockRef' :disabled='readMockView'>
+			<el-form-item label="MockApi名称" label-width="70" prop='name'>
+				<el-input v-model="apiMockForm.name" placeholder="请输入MockApi名称"></el-input>
+			</el-form-item>
+			<el-form-item label="MockApi描述" label-width="70" prop='desc'>
+				<el-input v-model="apiMockForm.desc" placeholder="请输入MockApi描述" type='textarea'></el-input>
+			</el-form-item>
+			<el-collapse v-model="active_request_collapse" @change="handleChange" accordion>
+			      <el-collapse-item title="触发条件" name="request">
+					  <el-tabs v-model="mock_active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+					  	<el-tab-pane label="Headers" name="headers" lazy='true'>
+					  		<MockHeader :tableData='apiMockForm.headers' :func_list='func_list' :height="250" :check_methods="check_methods"></MockHeader>
+					  	</el-tab-pane>
+						<el-tab-pane label="Params" name="params" lazy='true'>
+							<MockParams :tableData='apiMockForm.params' :func_list='func_list' :height='250' :check_methods='check_methods'></MockParams>
+						</el-tab-pane>
+						<el-tab-pane label="Body" name="Body">
+							<el-radio-group v-model="apiMockForm.body_type">
+							      <el-radio :value="1" size="large">Json</el-radio>
+							      <el-radio :value="2" size="large">Form-data</el-radio>
+							</el-radio-group>
+							<el-row>
+								<el-tooltip content='JSON根类型' v-if='apiMockForm.body_type === 1'>
+									<el-select v-model="apiMockForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
+									   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+									</el-select>
+								</el-tooltip>
+							</el-row>
+							<MockJson :tableData='apiMockForm.json' :func_list='func_list' :height='250' :check_methods='check_methods' v-if='apiMockForm.body_type === 1'></MockJson>
+							<MockData :tableData='apiMockForm.data' :func_list='func_list' :height='250' :check_methods='check_methods' v-if='apiMockForm.body_type === 2'></MockData>
+						</el-tab-pane>
+					  </el-tabs>
+			      </el-collapse-item>
+				  <el-collapse-item title="响应内容" name="response">
+					  <el-radio-group v-model="apiMockForm.response_type">
+						  <el-radio :value="2" size="large">跟随 API 文档</el-radio>
+					        <el-radio :value="1" size="large">Json</el-radio>
+					  </el-radio-group>
+					  <el-row>
+					  	<el-tooltip content='JSON根类型' v-if='apiMockForm.response_type === 1'>
+					  		<el-select v-model="apiMockForm.api_response_type" style='width: 150px; margin-bottom: 10px;'>
+					  		   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+					  		</el-select>
+					  	</el-tooltip>
+					  </el-row>
+					  <MockResponse :tableData='apiMockForm.response' :func_list='func_list' :height='250' :check_method='check_methods' v-if='apiMockForm.response_type === 1'></MockResponse>
+					  <el-link v-if='apiMockForm.response_type === 2'  type="success" style="margin-right: 20px;" :underline="false">系统会根据 API 文档返回参数自动生成返回内容，当 API 文档变更时，返回结果也会实时变更，每次返回必定是不同的随机数据。</el-link>
+				  </el-collapse-item>
+			</el-collapse>
+	    </el-form>
+		<template #footer>
+			<span class="dialog-footer" v-if='!readMockView'>
+				<el-button type="primary" @click="()=>{mockVisible = false}" style='margin-right:10px' >取消</el-button>
+				<el-button type="primary" @click="saveMock">确定</el-button>
+			</span>
+	    </template>
+	</el-dialog>
+	<el-drawer v-model="CreateApiVisible"  direction="rtl" size="calc(100vw)" :show-close='true' destroy-on-close :title="apiTitle"  @close='()=>{this.isRunApi=false}'>
 		<el-dialog v-model="responseStatusVisible" title="新增响应返回体" width="300" append-to-body='append_to_body' :show-close='show_close'>
 		    <el-select
 		        :disabled='disabled'
@@ -51,97 +106,139 @@
 		      </div>
 		    </template>
 		</el-dialog>
-		<div style="clear: both;" >
-			<el-form :model="apiForm" style='margin:0' :disabled='readView' class='body' :rules="runRules" ref='runRef'>
-				<el-row :gutter="20">
-					<el-col :span="8">
-						<el-form-item label="接口名称" prop="name">
-							<el-input v-model="apiForm.name"></el-input>
-						</el-form-item>
-					</el-col>
-					<el-col :span="8" >
-						<el-form-item label="所属模块" prop="module">
-							<el-cascader collapse-tags v-model='apiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
-						</el-form-item>
-					</el-col>
-					<el-col :span='8'>
-						<el-form-item label="执行环境" label-width="100" prop="env_id">
-							<el-select v-model="apiForm.env_id" class="env" placeholder="请选择环境">
-								<el-option
-								  v-for="item in env_list.results"
-								  :key="item.id"
-								  :label="item.name"
-								  :value="item.id"
-								/>
-							</el-select>
-						</el-form-item>
-					</el-col>
-				</el-row>
-				<el-row :gutter="20">
-					<el-col :span="4">
-						<el-form-item label="所属服务" prop="service">
-							<el-select v-model="apiForm.service" clearable>
-								<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
-							</el-select>
-						</el-form-item>
-					</el-col>
-					<el-col :span="4">
-						<el-form-item label="请求方法" prop="method">
-							<el-select v-model="apiForm.method" clearable>
-								<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
-							</el-select>
-						</el-form-item>
-					</el-col>
-					<el-col :span="16">
-						<el-form-item label="接口地址" prop="url">
-							<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
-						</el-form-item>
-					</el-col>
-				</el-row>
-				<div class='api_request_info'>
-					<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-						<el-tab-pane label="Headers" name="headers">
-							<Header :tableData='apiForm.headers' :func_list='func_list'></Header>
-						</el-tab-pane>
-						<el-tab-pane label="Params" name="params">
-							<Params :tableData='apiForm.params' :func_list='func_list'></Params>
-						</el-tab-pane>
-						<el-tab-pane label="Json" name="json">
-							<el-row>
-								<el-form-item label="JSON 根类型" >
-									<el-select v-model="apiForm.api_json_type" style='width: 200px;'>
-									   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+		<el-tabs v-model="active_api_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+			<el-tab-pane label="接口文档" name="doc" lazy='true'>
+				<div style="clear: both;" >
+					<el-form :model="apiForm" style='margin:0' :disabled='readView' class='body' :rules="runRules" ref='runRef'>
+						<el-row :gutter="20">
+							<el-col :span="8">
+								<el-form-item label="接口名称" prop="name">
+									<el-input v-model="apiForm.name"></el-input>
+								</el-form-item>
+							</el-col>
+							<el-col :span="8" >
+								<el-form-item label="所属模块" prop="module">
+									<el-cascader collapse-tags v-model='apiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
+								</el-form-item>
+							</el-col>
+							<el-col :span='8'>
+								<el-form-item label="执行环境" label-width="100" prop="env_id">
+									<el-select v-model="apiForm.env_id" class="env" placeholder="请选择环境">
+										<el-option
+										  v-for="item in env_list.results"
+										  :key="item.id"
+										  :label="item.name"
+										  :value="item.id"
+										/>
 									</el-select>
 								</el-form-item>
-							</el-row>
-							<Json :tableData='apiForm.json' :func_list='func_list'></Json>
-						</el-tab-pane>
-						<el-tab-pane label="Data" name="data">
-							<el-row>
-								<el-form-item label="JSON 根类型" >
-									<el-select v-model="apiForm.api_data_type" style='width: 200px;'>
-									   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+							</el-col>
+						</el-row>
+						<el-row :gutter="20">
+							<el-col :span="4">
+								<el-form-item label="所属服务" prop="service">
+									<el-select v-model="apiForm.service" clearable>
+										<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
 									</el-select>
 								</el-form-item>
-							</el-row>
-							<Json :tableData='apiForm.data' :func_list='func_list'></Json>
-						</el-tab-pane>
-						<el-tab-pane label="Response" name="response" v-if='!isRunApi'>
-							<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
-							    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
-							       <Response :tableData='item.response_data' :func_list='func_list'></Response>
-							    </el-tab-pane>
+							</el-col>
+							<el-col :span="4">
+								<el-form-item label="请求方法" prop="method">
+									<el-select v-model="apiForm.method" clearable>
+										<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<el-col :span="16">
+								<el-form-item label="接口地址" prop="url">
+									<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
+								</el-form-item>
+							</el-col>
+						</el-row>
+						<div class='api_request_info'>
+							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+								<el-tab-pane label="Headers" name="headers" lazy='true'>
+									<Header :tableData='apiForm.headers' :func_list='func_list'></Header>
+								</el-tab-pane>
+								<el-tab-pane label="Params" name="params" lazy='true'>
+									<Params :tableData='apiForm.params' :func_list='func_list'></Params>
+								</el-tab-pane>
+								<el-tab-pane label="Json" name="json">
+									<el-row>
+										<el-form-item label="JSON 根类型" >
+											<el-select v-model="apiForm.api_json_type" style='width: 200px;'>
+											   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+											</el-select>
+										</el-form-item>
+									</el-row>
+									<Json :tableData='apiForm.json' :func_list='func_list'></Json>
+								</el-tab-pane>
+								<el-tab-pane label="Data" name="data">
+									<el-row>
+										<el-form-item label="JSON 根类型" >
+											<el-select v-model="apiForm.api_data_type" style='width: 200px;'>
+											   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+											</el-select>
+										</el-form-item>
+									</el-row>
+									<Json :tableData='apiForm.data' :func_list='func_list'></Json>
+								</el-tab-pane>
+								<el-tab-pane label="Response" name="response" v-if='!isRunApi'>
+									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
+									    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
+									       <Response :tableData='item.response_data' :func_list='func_list'></Response>
+									    </el-tab-pane>
+									</el-tabs>
+								</el-tab-pane>
+								<el-tab-pane label="Result" name="Result" v-if='api_test_result' lazy='true'>
+									<BodyEdit v-model='this.api_test_result'></BodyEdit>
+								</el-tab-pane>
 							</el-tabs>
-						</el-tab-pane>
-						<el-tab-pane label="Result" name="Result" v-if='api_test_result'>
-							<BodyEdit v-model='this.api_test_result'></BodyEdit>
-						</el-tab-pane>
-					</el-tabs>
+						</div>
+					</el-form>
+				</div> 
+			</el-tab-pane>
+			<el-tab-pane label="高级Mock" name="mock" v-if='!isAdd' lazy='true'>
+				<div style="padding-top: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+					<el-button v-if='permission.has_add_permission && !readView' @click="addMockApi"  type='primary'>新增</el-button>
+					<el-tooltip content="复制">
+						<el-icon :size="size" :color="color" style="float: right;margin-bottom: 10px; margin-right: 15px;" @click="copy">
+							<CopyDocument />
+						</el-icon>
+					</el-tooltip>
+				    <el-link type="primary" style="float: right; margin-right: 20px;" :underline="false">示例调用地址 : {{ $api.base_url }}/api_mock/{{ apiForm.id }}{{ apiForm.url }}</el-link>
 				</div>
-			</el-form>
-		</div> 
+				<el-table :data="api_mock_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+						<el-table-column label="序号" width="70" type="index"/>
+						<el-table-column label="Mock名称" prop="name" min-width="200" align="center"/>
+						<el-table-column label="Mock描述" prop="desc" min-width="400" align="center"/>
+						<el-table-column label="启用" prop="is_enable" width="80" align="center">
+							<template #default="scope">
+							  <el-switch v-model="scope.row.is_enable" @change='isEnableChange(scope.row)' :disabled="!permission.has_edit_permission || readView"/>
+							</template>
+						</el-table-column>
+						<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+						<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+						<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+						<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+						<el-table-column align="center" :width='calcMockWidth' label="操作">
+							<template #default="scope">
+							  <el-tooltip content="查看MockApi">
+								<el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="ViewMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
+							  </el-tooltip>
+							  <el-tooltip content="编辑MockApi">
+								 <el-button v-if="permission.has_edit_permission && !readView " :icon="EditPen" size="small" @click="editMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
+							  </el-tooltip>
+							  <el-tooltip content="删除MockApi">
+								  <el-button v-if="permission.has_delete_permission && !readView" @click="deleteMock(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+							  </el-tooltip>
+							</template>
+						</el-table-column>
+				</el-table>
+			</el-tab-pane>
+		</el-tabs>
 		<template #footer>
-		    <div style="flex: auto" v-if='!readView'>
+		    <div style="flex: auto" v-if='!readView  && active_api_tab !="mock"'>
 			  <el-button type="primary" @click="()=>{this.CreateApiVisible=false; this.isRunApi=false; this.getApis()}">取消</el-button>
 			  <el-button type="primary" @click='testApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>测试</el-button>
 		      <el-button v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi' type="primary" @click='saveApi' style='margin-right:15px' >保存</el-button>
@@ -221,7 +318,9 @@
 </template>
 
 <script>
+import api from '../api/index.js'
 import {VAceEditor} from 'vue3-ace-editor';
+import { VxeUI } from 'vxe-pc-ui';
 import 'ace-builds/src-noconflict/snippets/json';
 import 'ace-builds/src-noconflict/mode-json';
 import 'ace-builds/src-noconflict/snippets/python';
@@ -234,9 +333,14 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, UploadFilled, Pointer, VideoPlay} from '@element-plus/icons-vue'
 import Params from './Params.vue'
+import MockParams from './MockParams.vue'
 import Header from './Header.vue'
+import MockHeader from './MockHeader.vue'
 import Json from './Json.vue'
+import MockJson from './MockJson.vue'
 import Response from './Response.vue'
+import MockResponse from './MockResponse.vue'
+import MockData from './MockData.vue'
 import BodyEdit from './BodyEdit.vue'
 
 
@@ -273,6 +377,13 @@ export default{
 		  if (this.permission.has_delete_permission && !this.isCanChoose) visibleButtons += 1;
 		  if (this.isCanChoose) visibleButtons += 1;
 		  return Math.max(10, visibleButtons * 55);
+		},
+		calcMockWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission && !this.isCanChoose) visibleButtons += 1;
+		  if (this.permission.has_edit_permission && !this.readView) visibleButtons += 1;
+		  if (this.permission.has_delete_permission && !this.readView) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
 		}
 	},
 	emits: ['update:chooseApiVisible', 'setApiData'],
@@ -290,13 +401,34 @@ export default{
 			env_id: '',
 			env_list: '',
 			api_test_result: '',
+			active_request_collapse: 'request',
+			mock_active_request_tab: 'Body',
 			json_root_type: ['object', 'array'],
 			active_request_tab: 'json',
+			active_api_tab: 'doc',
 			readView: false,
+			readMockView: false,
 			isRunApi: false,
 			responseStatusVisible: false,
 			CreateApiVisible: false,
 			apiTitle: '新增接口文档',
+			exportRules: {
+				exportType: [{
+					required: true,
+					message: '请选择导入类型',
+					trigger: 'change',
+				}],
+				service: [{
+					required: true,
+					message: '请选择所属服务',
+					trigger: 'change',
+				}],
+				value: [{
+					required: true,
+					message: '导入json数据不能为空',
+					trigger: 'blur',
+				}],
+			},
 			apiExportSet:{
 				service: '',
 				exportType: 'open-api-json',
@@ -327,6 +459,7 @@ export default{
 				label: 'name',
 			},
 			apiExportVisible: false,
+			mockVisible: false,
 			props: {
 				multiple: true,
 				emitPath: false,
@@ -368,6 +501,36 @@ export default{
 					'response_data': [],
 				},]
 			},
+			tmpApiMockForm: {},
+			apiMockForm:{
+				id: '',
+				name: '',
+				headers: [],
+				api_json_type: 'object',
+				body_type: 1,
+				response_type: 2,
+				body_type_name: '',
+				response_type_name: '',
+				json: [],
+				json_tree: [],
+				data: [],
+				body: '',
+				params: [],
+				response:[],
+				api_response_type: 'object',
+			},
+			mockRules: {
+				name: [{
+					required: true,
+					message: 'Mock API 名称不能为空',
+					trigger: 'blur',
+				}],
+				desc: [{
+					required: true,
+					message: 'Mock API 描述不能为空',
+					trigger: 'blur',
+				}],
+			},
 			http_status: [200, 403, 404, 410, 422, 500, 502, 503, 504],
 			permission: {},
 			apiSearch:{
@@ -384,9 +547,12 @@ export default{
 			},
 			count: 1,
 			title: '新增模块',
+			mockTitle: '',
 			isAdd: true,
+			isMockAdd: true,
 			editDialogVisible: false,
 			api_list: [],
+			api_mock_list: [],
 			service_list: [],
 			ViewVisible: false,
 			plant_module_list: [],
@@ -415,15 +581,33 @@ export default{
 	components: {
 		VAceEditor,
 		Json,
+		MockJson,
 		Header,
+		MockHeader,
 		Response,
+		MockResponse,
 		Params,
-		BodyEdit
+		MockParams,
+		BodyEdit,
+		MockData
 	},
 	methods:{
+		copy() {
+		      if (VxeUI.clipboard.copy(this.$api.base_url + '/api_mock' + this.apiForm.url)) {
+		        ElMessage({type: 'success', message: '复制成功'})
+		      }
+		},
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getApis()
+		},
+		async isEnableChange(data){
+			const response = await this.$api.updateMock(data.id, data)
+			if (response.status === 200){
+				this.mockVisible = false
+				this.getMocks()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
 		},
 		remove_vxe_table_info(){
 			this.apiForm.json_tree = JSON.parse(JSON.stringify(this.apiForm.json))
@@ -471,6 +655,19 @@ export default{
 				}
 			})
 		},
+		async createMock(){
+			this.$refs['mockRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.apiMockForm.api =  this.apiForm.id
+					const response = await this.$api.createMock(this.apiMockForm)
+					if (response.status === 201){
+						this.mockVisible = false
+						this.getMocks()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+		},
 		async updateApi(){
 			this.$refs['runRef'].validate(async (valid, fields)=>{
 				if(valid){
@@ -478,6 +675,18 @@ export default{
 					if (response.status === 200){
 						this.CreateApiVisible = false
 						this.getApis()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+		},
+		async updateMock(){
+			this.$refs['mockRef'].validate(async (valid, fields)=>{
+				if(valid){
+					const response = await this.$api.updateMock(this.apiMockForm.id, this.apiMockForm)
+					if (response.status === 200){
+						this.mockVisible = false
+						this.getMocks()
 						ElMessage({message: "保存成功", type: 'success'})
 					}
 				}
@@ -533,6 +742,40 @@ export default{
 				this.createApi()
 			}
 		},
+		saveMock(){
+			for (const index in this.apiMockForm.json){
+				delete this.apiMockForm.json[index].children
+				delete this.apiMockForm.json[index]._X_ROW_CHILD
+				delete this.apiMockForm.json[index]._X_ROW_KEY
+			}
+			for (const index in this.apiMockForm.data){
+				delete this.apiMockForm.data[index].children
+				delete this.apiMockForm.data[index]._X_ROW_CHILD
+				delete this.apiMockForm.data[index]._X_ROW_KEY
+			}
+			for (const index in this.apiMockForm.headers){
+				delete this.apiMockForm.headers[index].children
+				delete this.apiMockForm.headers[index]._X_ROW_CHILD
+				delete this.apiMockForm.headers[index]._X_ROW_KEY
+			}
+			for (const index in this.apiMockForm.params){
+				delete this.apiMockForm.params[index].children
+				delete this.apiMockForm.params[index]._X_ROW_CHILD
+				delete this.apiMockForm.params[index]._X_ROW_KEY
+			}
+			for (const key in this.apiMockForm.response) {
+				for (const index in this.apiForm.response[key].response_data){
+					delete this.apiMockForm.response[key].response_data[index].children
+					delete this.apiMockForm.response[key].response_data[index]._X_ROW_CHILD
+					delete this.apiMockForm.response[key].response_data[index]._X_ROW_KEY
+				}
+			}
+			if(this.apiMockForm.id){
+				this.updateMock()
+			}else{
+				this.createMock()
+			}
+		},
 		headerRowStyle() {
 		    return {
 		      'font-weight': 'bold',
@@ -544,7 +787,6 @@ export default{
 			this.getApis()
 		},
 		exportApi(){
-			this.apiExportVisible = false
 			this.import_api()
 		},
 		search(){
@@ -573,9 +815,18 @@ export default{
 		},
 		editApi(row_data){
 			this.apiTitle = '编辑接口文档'
+			this.isAdd = false
 			this.readView = false
 			this.apiForm = {...row_data}
 			this.CreateApiVisible = true
+			this.getMocks()
+		},
+		editMock(row_data){
+			this.mockTitle = '编辑MockApi'
+			this.isMockAdd = false
+			this.readMockView = false
+			this.apiMockForm = {...row_data}
+			this.mockVisible = true
 		},
 		runApi(row_data){
 			this.apiTitle = '接口测试'
@@ -587,28 +838,53 @@ export default{
 		},
 		ViewApi(row_data){
 			this.apiTitle = '查看接口文档'
+			this.isAdd = false
 			this.readView = true
 			this.apiForm = {...row_data}
 			this.CreateApiVisible = true
+			this.getMocks()
+		},
+		ViewMock(row_data){
+			this.mockTitle = '查看MockApi'
+			this.isMockAdd = false
+			this.readMockView = true
+			this.apiMockForm = {...row_data}
+			this.mockVisible = true
 		},
 		addApi(){
 			// this.$router.push({name: 'apiCreate'})
 			this.apiTitle = '新增接口文档'
+			this.active_api_tab = 'doc'
+			this.isAdd = true
 			this.readView = false
 			this.CreateApiVisible = true
 			this.apiForm = {...this.tmpApiForm}
 			this.$refs.runRef.resetFields();
 		},
+		addMockApi(){
+			// this.$router.push({name: 'apiCreate'})
+			this.mockTitle = '新增MockApi'
+			this.isMockAdd = true
+			this.readView = false
+			this.mockVisible = true
+			this.apiMockForm = {...this.tmpApiMockForm}
+			this.$refs.runRef.resetFields();
+		},
 		async import_api(){
-			this.apiExportSet.project = this.projectInfo.id
-			const response = await this.$api.import_api(this.apiExportSet)
-			if(response.status === 200){
-				this.getApis()
-				ElMessage({
-				  type: 'success',
-				  message: '导入成功',
-				})
-			}
+			this.$refs['exportRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.apiExportSet.project = this.projectInfo.id
+					const response = await this.$api.import_api(this.apiExportSet)
+					if(response.status === 200){
+						this.getApis()
+						this.apiExportVisible = false
+						ElMessage({
+						  type: 'success',
+						  message: '导入成功',
+						})
+					}
+				}
+			})
 		},
 		async deleteApi(id){
 			ElMessageBox.confirm(
@@ -623,6 +899,27 @@ export default{
 				  const response = await this.$api.deleteApi(id)
 				  if (response.status === 204){
 					  this.getApis()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
+		},
+		async deleteMock(id){
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteMock(id)
+				  if (response.status === 204){
+					  this.getMocks()
 					  ElMessage({
 					    type: 'success',
 					    message: '删除成功',
@@ -658,15 +955,29 @@ export default{
 				this.api_list = {...response.data}
 			}
 		},
+		async getMocks(){
+			const response = await this.$api.getMocks({api: this.apiForm.id})
+			if (response.status === 200){
+				this.api_mock_list = {...response.data}
+			}
+		},
 		async getEnvs(){
 			const response = await this.$api.getEnvs({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.env_list = {...response.data}
 			}
 		},
+		async getCheck(){
+			const response = await this.$api.getCheck()
+			if (response.status === 200){
+				this.check_methods = response.data.results
+			}
+		},
 	},
 	created() {
 		this.tmpApiForm = {...this.apiForm}
+		this.tmpApiMockForm = {...this.apiMockForm}
+		this.getCheck()
 		if (!this.isCanChoose){
 			this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 				this.permission = {...res.result}
