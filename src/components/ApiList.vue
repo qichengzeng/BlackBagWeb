@@ -401,6 +401,7 @@ export default{
 			env_id: '',
 			env_list: '',
 			api_test_result: '',
+			func_list: [],
 			active_request_collapse: 'request',
 			mock_active_request_tab: 'Body',
 			json_root_type: ['object', 'array'],
@@ -973,11 +974,18 @@ export default{
 				this.check_methods = response.data.results
 			}
 		},
+		async getfuncs(){
+			const response = await this.$api.getFuncs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.func_list = [...response.data.results]
+			}
+		}
 	},
 	created() {
 		this.tmpApiForm = {...this.apiForm}
 		this.tmpApiMockForm = {...this.apiMockForm}
 		this.getCheck()
+		this.getfuncs()
 		if (!this.isCanChoose){
 			this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 				this.permission = {...res.result}

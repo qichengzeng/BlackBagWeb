@@ -218,7 +218,7 @@ export default {
 	  	id: 0,
 	  	name: '' ,//参数名称
 	  	type: 'string',//参数类型
-		check_method: 'check_equal',
+		check_method: 'no_check',
 	  	value: '',//参数值
 		parentId: null,
 	  },
