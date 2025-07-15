@@ -35,26 +35,27 @@
           show-overflow
 		  :tree-config="treeConfig"
           :data="tableData">
-          <vxe-column field="name" title="参数名称" width="300" tree-node align="left" :edit-render="{autofocus: true, placeholder: '参数名称'}">
+          <vxe-column field="name" title="参数名称" min-width="300" tree-node align="left" :edit-render="{autofocus: true, placeholder: '参数名称'}">
             <template #edit="{ row, rowIndex }">
                <FuncAndParams :value='row.name' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
-          <vxe-column field="type" title="参数类型" width="150" :edit-render="{autofocus: true, placeholder: '参数类型'}">
+          <vxe-column field="type" title="参数类型" width="100" :edit-render="{autofocus: true, placeholder: '参数类型'}">
             <template #edit="{ row }">
               <el-select v-model="row.type" @change='typeChange(row)'>
                 <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
           </vxe-column>
-		  <vxe-column field="check_method" title="校验方式" width="250" :edit-render="{autofocus: true, placeholder: '参数类型'}">
+		  <vxe-column title="必含" width="80" type='checkbox'/>
+		  <vxe-column field="check_method" title="校验方式" width="200" :edit-render="{autofocus: true, placeholder: '参数类型'}">
 		    <template #edit="{ row }">
 		      <el-select v-model="row.check_method" @change='typeChange(row)'>
 		        <el-option v-for="value in check_methods" :label="value" :value="value" ></el-option>
 		      </el-select>
 		    </template>
 		  </vxe-column>
-          <vxe-column field="value" title="参数值" width="300" :edit-render="{autofocus: true, placeholder: '参数值'}">
+          <vxe-column field="value" title="参数值" min-width="300" :edit-render="{autofocus: true, placeholder: '参数值'}">
             <template #edit="{ row, rowIndex }">
                <FuncAndParams :value='row.value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
@@ -218,6 +219,7 @@ export default {
 	  	id: 0,
 	  	name: '' ,//参数名称
 	  	type: 'string',//参数类型
+		is_required: false,
 		check_method: 'no_check',
 	  	value: '',//参数值
 		parentId: null,

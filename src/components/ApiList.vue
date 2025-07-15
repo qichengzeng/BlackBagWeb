@@ -58,16 +58,40 @@
 					  </el-tabs>
 			      </el-collapse-item>
 				  <el-collapse-item title="响应内容" name="response">
-					  <el-radio-group v-model="apiMockForm.response_type">
-						  <el-radio :value="2" size="large">跟随 API 文档</el-radio>
-					        <el-radio :value="1" size="large">Json</el-radio>
-					  </el-radio-group>
+					  <el-row>
+						  <el-col :span="8">
+							  <el-radio-group v-model="apiMockForm.response_type">
+								  <el-radio :value="2" size="large">跟随 API 文档</el-radio>
+								  <el-radio :value="1" size="large">Json</el-radio>	  
+							  </el-radio-group>
+						  </el-col>
+					  </el-row>
 					  <el-row>
 					  	<el-tooltip content='JSON根类型' v-if='apiMockForm.response_type === 1'>
 					  		<el-select v-model="apiMockForm.api_response_type" style='width: 150px; margin-bottom: 10px;'>
 					  		   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
 					  		</el-select>
 					  	</el-tooltip>
+						<el-col :span="2">
+							<el-tooltip content="响应状态码">
+								<el-select style="float: right;"
+								 v-if='apiMockForm.response_type === 1'
+								  v-model="apiMockForm.status_code"
+								  filterable
+								  allow-create
+								  default-first-option
+								  :reserve-keyword="false"
+								  placeholder="请选择或输入响应状态码"
+								>
+								  <el-option
+									v-for="item in http_status"
+									:key="item"
+									:label="item"
+									:value="item"
+								  />
+								</el-select>
+							</el-tooltip>
+						</el-col>
 					  </el-row>
 					  <MockResponse :tableData='apiMockForm.response' :func_list='func_list' :height='250' :check_method='check_methods' v-if='apiMockForm.response_type === 1'></MockResponse>
 					  <el-link v-if='apiMockForm.response_type === 2'  type="success" style="margin-right: 20px;" :underline="false">系统会根据 API 文档返回参数自动生成返回内容，当 API 文档变更时，返回结果也会实时变更，每次返回必定是不同的随机数据。</el-link>
@@ -508,6 +532,7 @@ export default{
 				name: '',
 				headers: [],
 				api_json_type: 'object',
+				status_code: 200,
 				body_type: 1,
 				response_type: 2,
 				body_type_name: '',
@@ -625,6 +650,22 @@ export default{
 			  }
 			}
 			this.delExtraInfo(this.apiForm.data_tree)
+		},
+		remove_vxe_table_mock_info(){
+			this.apiMockForm.json_tree = JSON.parse(JSON.stringify(this.apiMockForm.json))
+			this.apiMockForm.response_tree = JSON.parse(JSON.stringify(this.apiMockForm.response))
+			for (let index = this.apiMockForm.json.length - 1; index >= 0; index--) {
+			  if(this.apiMockForm.json_tree[index].parentId !== null){
+				  this.apiMockForm.json_tree.splice(index, 1)
+			  }
+			}
+			this.delExtraInfo(this.apiMockForm.json_tree)
+			for (let index = this.apiMockForm.response.length - 1; index >= 0; index--) {
+			  if(this.apiMockForm.response_tree[index].parentId !== null){
+				  this.apiMockForm.response_tree.splice(index, 1)
+			  }
+			}
+			this.delExtraInfo(this.apiMockForm.response_tree)
 		},
 		delExtraInfo(data){
 		  for (let index = 0; index < data.length; index++) {
@@ -744,6 +785,7 @@ export default{
 			}
 		},
 		saveMock(){
+			this.remove_vxe_table_mock_info()
 			for (const index in this.apiMockForm.json){
 				delete this.apiMockForm.json[index].children
 				delete this.apiMockForm.json[index]._X_ROW_CHILD
