@@ -58,7 +58,7 @@
 	<el-dialog v-model="chooseApiVisible" title="请选择接口"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
 	</el-dialog>
-	<el-dialog v-model="choosePythonFuncVisible" title="请选择接函数"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	<el-dialog v-model="choosePythonFuncVisible" title="请选择函数"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <PythonFunctionList :isCanChoose='true' v-model:choosePythonFuncVisible='choosePythonFuncVisible' @setPythonFuncData='setPythonFuncData'></PythonFunctionList>
 	</el-dialog>
 	<el-dialog v-model="chooseStepVisible" title="请选择步骤"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
@@ -190,7 +190,7 @@
 						</el-col>
 						<el-col :span="3">
 							<el-form-item label="步骤执行失败:">
-								<el-select v-model="one_step_obj.fail_is_continue" placeholder="请选择步骤类型">
+								<el-select v-model="one_step_obj.fail_is_continue" placeholder="请选择步骤类型" >
 									<el-option label='停止测试' :value="false" />
 									<el-option label='继续执行并忽略失败' :value="true" />
 								</el-select>
@@ -231,11 +231,8 @@
 					</el-row>
 					
 					<el-tabs v-model='one_step_obj.step_active_tab'>
-						<el-tab-pane  lazy='true'  label="setup" name='setup' >
+						<el-tab-pane  lazy='true'  label="Setup" name='setup' >
 							<BodyEdit v-model='one_step_obj.setup' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
-						</el-tab-pane>
-						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeFunction || one_step_obj.com_step_type === StepType.UserCustomizeFunction' label="Python函数" name='python_func' >
-							<PythonFunc :func_params='one_step_obj.func_params' :pythonFuncData='pythonFuncData'></PythonFunc>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium' label="Selenium关键字" name='selenium_func' >
 							<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData'></SeleniumFunc>
@@ -269,31 +266,25 @@
 						<el-tab-pane lazy='true'  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Params" name='params' >
 							<Params :tableData='one_step_obj.api_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Params>
 						</el-tab-pane>
-						<el-tab-pane  label="Json" name='json' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+						<el-tab-pane label="Body" name="body"  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
+							<el-radio-group v-model="one_step_obj.body_type">
+							      <el-radio :value="1" size="large">Json</el-radio>
+							      <el-radio :value="2" size="large">Form-data</el-radio>
+							</el-radio-group>
 							<el-row>
-								<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
-									<el-select v-model="one_step_obj.api_json_type" style='width: 200px;'>
-									   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
+								<el-tooltip content='JSON根类型' v-if='one_step_obj.body_type === 1'>
+									<el-select v-model="one_step_obj.api_json_type" style='width: 150px; margin-bottom: 10px;'>
+									   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
 									</el-select>
-								</el-form-item>
-								<el-form-item label="JSON请求体:" style="margin-left: 15px; width: 30%;">
-									<FuncAndParams :value='one_step_obj.json_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateJson(one_step_obj, $event)"></FuncAndParams>
-								</el-form-item>
+								</el-tooltip>
+								<el-col :span='4'>
+									<el-tooltip content='JSON请求体' v-if='one_step_obj.body_type === 1'>
+										<FuncAndParams :value='one_step_obj.json_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateJson(one_step_obj, $event)"></FuncAndParams>
+									</el-tooltip>
+								</el-col>
 							</el-row>
-							<Json :tableData='one_step_obj.api_json' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
-						</el-tab-pane>
-						<el-tab-pane  label="Data" name='data' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-							<el-row>
-								<el-form-item label="JSON 根类型:" style="margin-left: 15px;">
-									<el-select v-model="one_step_obj.api_data_type" style='width: 200px;'>
-									   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
-									</el-select>
-								</el-form-item>
-								<el-form-item label="Data请求体:" style="margin-left: 15px; width: 30%;">
-									<FuncAndParams :value='one_step_obj.data_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateData(one_step_obj, $event)"></FuncAndParams>
-								</el-form-item>
-							</el-row>
-							<Json :tableData='one_step_obj.api_data' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Json>
+							<Data :tableData='one_step_obj.api_data' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" v-if='one_step_obj.body_type === 2'></Data>
+							<Json :tableData='one_step_obj.api_json' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" v-if='one_step_obj.body_type === 1'></Json>
 						</el-tab-pane>
 						<el-tab-pane  label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
 							<el-row>
@@ -308,7 +299,7 @@
 							</el-row>
 							<Response :check_method='method' :tableData='one_step_obj.api_response'  :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
 						</el-tab-pane>
-						<el-tab-pane  lazy='true'  label="teardown" name='teardown' >
+						<el-tab-pane  lazy='true'  label="Teardown" name='teardown' >
 							<BodyEdit v-model='one_step_obj.teardown' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 						</el-tab-pane>
 					</el-tabs>
@@ -383,7 +374,6 @@
 					<el-tag v-if='row.type ===5' effect="dark" type="success" round>Request</el-tag>
 					<el-tag v-if='row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
 					<el-tag v-if='row.type ===7' effect="dark" type="success" round>Appium</el-tag>
-					<el-tag v-if='row.type ===1' effect="dark" type="success" round>UserCustomizeFunction</el-tag>
 					<el-tag v-if='row.type ===4' effect="dark" type="success" round>UserCustomizeScript</el-tag>
 					<el-tag v-if='row.type ===3' effect="dark" type="success" round>ComStep</el-tag>
 					<el-tag v-if='row.type ===8' effect="dark" type="success" round>SQL</el-tag>
@@ -437,6 +427,7 @@ import SeleniumFunc from '../../components/SeleniumFunc.vue'
 import Header from '../../components/Header.vue'
 import Params from '../../components/Params.vue'
 import Json from '../../components/Json.vue'
+import Data from '../../components/Data.vue'
 import CaseParams from '../../components/CaseParams.vue'
 import StepParams from '../../components/StepParams.vue'
 import Check from '../../components/Check.vue'
@@ -498,8 +489,8 @@ export default{
 			chooseStepVisible: false,
 			chooseComStepVisible: false,
 			loadApiVisible: false,
-			loadResponseIndex: '',
-			loadTypeList: [],
+			loadResponseIndex: 0,
+			loadTypeList: ['Headers', "Params", 'Json'],
 			permissions: [],
 			permission: {},
 			editParamsVisible: false,
@@ -519,6 +510,7 @@ export default{
 				database_name: '', //所属数据库
 				desc: '', //步骤名称
 				type: '', //步骤类型
+				tmp_type: '',
 				com_step_type: '',//步骤类型
 				keyword: '',//步骤关键字
 				is_run: true, //步骤是否执行
@@ -536,8 +528,7 @@ export default{
 				api_json_tree: [],
 				api_json_type: 'object',
 				api_data: [],//api 请求体 form-data
-				api_data_tree: [],
-				api_data_type: 'object',
+				body_type: 1,
 				api_response: [], //api返回体
 				api_response_tree: [],
 				api_response_type: 'object',
@@ -590,6 +581,7 @@ export default{
 		Header,
 		Params,
 		Json,
+		Data,
 		CaseParams,
 		FuncAndParams,
 		PythonFunctionList,
@@ -673,6 +665,7 @@ export default{
 			this.loading = false
 			this.editStepDetailVisible = true
 			this.one_step_obj = {...this.one_step_obj_tmp}
+			this.one_step_obj.step_active_tab = 'setup'
 		},
 		loadApi(){
 			if (this.loadTypeList.includes('Headers')){
@@ -731,16 +724,17 @@ export default{
 			this.chooseComStepVisible = false
 			// this.single_step_tab = 'step_params_info'
 		},
-		actionChange(){
+		actionChange(value){
+			if (value === undefined){
+				this.one_step_obj.type = this.one_step_obj.tmp_type
+			}else{
+				this.one_step_obj.tmp_type = value
+			}
 			if (this.one_step_obj.type === this.StepType.Request){
 				this.chooseApiVisible = true
-				this.one_step_obj.step_active_tab = 'json'
+				this.one_step_obj.step_active_tab = 'body'
 				this.one_step_obj.com_step_type = this.StepType.Request
 				// this.getApi(step_key, index)
-			}else if(this.one_step_obj.type === this.StepType.UserCustomizeFunction){
-				this.choosePythonFuncVisible = true
-				this.one_step_obj.step_active_tab = 'python_func'
-				this.one_step_obj.com_step_type = this.StepType.UserCustomizeFunction
 			}else if(this.one_step_obj.type === this.StepType.UserCustomizeScript){
 				this.one_step_obj.step_active_tab = 'python_script'
 				this.one_step_obj.com_step_type = this.StepType.UserCustomizeScript
@@ -890,7 +884,6 @@ export default{
 		},
 		remove_vxe_table_info(){
 			this.one_step_obj.api_json_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_json))
-			this.one_step_obj.api_data_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_data))
 			this.one_step_obj.api_response_tree = JSON.parse(JSON.stringify(this.one_step_obj.api_response))
 			for (let index = this.one_step_obj.api_json.length - 1; index >= 0; index--) {
 			  delete this.one_step_obj.api_json[index].children
@@ -905,11 +898,7 @@ export default{
 			  delete this.one_step_obj.api_data[index].children
 			  delete this.one_step_obj.api_data[index]._X_ROW_CHILD
 			  delete this.one_step_obj.api_data[index]._X_ROW_KEY
-			  if(this.one_step_obj.api_data_tree[index].parentId !== null){
-				  this.one_step_obj.api_data_tree.splice(index, 1)
-			  }
 			}
-			this.delExtraInfo(this.one_step_obj.api_data_tree)
 			for (const index in this.one_step_obj.api_headers){
 				delete this.one_step_obj.api_headers[index].children
 				delete this.one_step_obj.api_headers[index]._X_ROW_CHILD
@@ -1032,10 +1021,7 @@ export default{
 			const response = await this.$api.getStep(`${case_id}_${step_id}`)
 			if (response.status === 200){
 				this.one_step_obj = {...response.data.result}
-				if(this.one_step_obj.type === this.StepType.UserCustomizeFunction){
-					this.getPython(this.one_step_obj.keyword)
-				}
-				else if(this.one_step_obj.type === this.StepType.Selenium){
+				if(this.one_step_obj.type === this.StepType.Selenium){
 					this.getSeleniumKey(this.one_step_obj.keyword)
 				}else if(this.one_step_obj.type === this.StepType.Appium){
 					this.getAppiumKey(this.one_step_obj.keyword)
@@ -1144,7 +1130,6 @@ export default{
 		}else{
 			this.caseView = true
 		}
-		console.log(this.caseView, 111, this.permission)
 		this.one_step_obj_tmp = {...this.one_step_obj}
 		this.getDbs()
 		this.getServices()

@@ -606,6 +606,9 @@ export default {
 	api_run(params){
 		return http_request.post('/api_run/', params)
 	},
+	mock_api_run(params){
+		return http_request.post('/mock_api_run/', params)
+	},
 	createInterface(params){
 		return http_request.post('/interfaces/', params)
 	},
