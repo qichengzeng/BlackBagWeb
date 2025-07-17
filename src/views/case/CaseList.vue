@@ -62,7 +62,7 @@
 				  </el-aside>
 				  <el-main style="padding-top: 0px;">
 					  <div class="case_tree case">
-					    <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+					    <el-form :inline="true" :model="caseSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
 					  	<el-form-item label="用例名称">
 					  		<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
 					  	</el-form-item>
@@ -76,6 +76,11 @@
 					  			<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
 					  		</el-select>
 					  	</el-form-item>
+						<el-form-item label="最近测试结果">
+							<el-select v-model="caseSearch.recent_test_result" placeholder="请选择最近测试结果" clearable>
+								<el-option v-for="result in result_list" :label='result.label' :value="result.value" />
+							</el-select>
+						</el-form-item>
 					    </el-form>
 						<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 							<el-button type="primary" @click="reset">重置</el-button>
@@ -89,12 +94,12 @@
 					  			<el-link type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
 					  		</template>
 					  	</el-table-column>
-						<el-table-column label="最近测试结果" prop="recent_test_result" width="150" align="center" >
+						<el-table-column label="最近测试结果" prop="recent_test_result_name" width="150" align="center" >
 							<template #default="scope">
-							      <el-tag v-if='scope.row.recent_test_result ==="成功"' effect="dark" type="success" round>{{ scope.row.recent_test_result }}</el-tag>
-								  <el-tag v-if='scope.row.recent_test_result ==="失败"' effect="dark" type="danger" round>{{ scope.row.recent_test_result }}</el-tag>
-								  <el-tag v-if='scope.row.recent_test_result ==="错误"' effect="dark" type="danger" round>{{ scope.row.recent_test_result }}</el-tag>
-								  <el-tag v-if='scope.row.recent_test_result ==="未执行"' effect="dark"  round>{{ scope.row.recent_test_result }}</el-tag>
+							      <el-tag v-if='scope.row.recent_test_result_name ==="成功"' effect="dark" type="success" round>{{ scope.row.recent_test_result_name }}</el-tag>
+								  <el-tag v-if='scope.row.recent_test_result_name ==="失败"' effect="dark" type="danger" round>{{ scope.row.recent_test_result_name }}</el-tag>
+								  <el-tag v-if='scope.row.recent_test_result_name ==="错误"' effect="dark" type="danger" round>{{ scope.row.recent_test_result_name }}</el-tag>
+								  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  round>{{ scope.row.recent_test_result_name }}</el-tag>
 							</template>
 						</el-table-column>
 					  	<el-table-column label="用例类型" prop="type" width="150" align="center" />
@@ -139,7 +144,7 @@
 		</el-tab-pane>
 		<el-tab-pane label="列表模式" name='list' lazy='true'>
 			<div class="case">
-			  <el-form :inline="true" :model="caseSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+			  <el-form :inline="true" :model="caseSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
 				<el-form-item label="用例名称">
 					<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
 				</el-form-item>
@@ -148,14 +153,20 @@
 						<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
 					</el-select>
 				</el-form-item>
+				<el-form-item label="所属模块" >
+					<el-cascader collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 280px;" />
+				</el-form-item>
 				<el-form-item label="用例标签">
 					<el-select v-model="caseSearch.tag" placeholder="请选择用例标签" clearable>
 						<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
 					</el-select>
 				</el-form-item>
-				<el-form-item label="所属模块" style="margin-right: 0px;">
+			
+				<el-form-item label="最近测试结果">
+					<el-select v-model="caseSearch.recent_test_result" placeholder="请选择最近测试结果" clearable>
+						<el-option v-for="result in result_list" :label='result.label' :value="result.value" />
+					</el-select>
 				</el-form-item>
-				<el-cascader collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 			  </el-form>
 			  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 			  	<el-button type="primary" @click="reset">重置</el-button>
@@ -167,6 +178,14 @@
 				<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 					<template #default='scope'>
 						<el-link type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
+					</template>
+				</el-table-column>
+				<el-table-column label="最近测试结果" prop="recent_test_result_name" width="150" align="center" >
+					<template #default="scope">
+					      <el-tag v-if='scope.row.recent_test_result_name ==="成功"' effect="dark" type="success" round>{{ scope.row.recent_test_result_name }}</el-tag>
+						  <el-tag v-if='scope.row.recent_test_result_name ==="失败"' effect="dark" type="danger" round>{{ scope.row.recent_test_result_name }}</el-tag>
+						  <el-tag v-if='scope.row.recent_test_result_name ==="错误"' effect="dark" type="danger" round>{{ scope.row.recent_test_result_name }}</el-tag>
+						  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  round>{{ scope.row.recent_test_result_name }}</el-tag>
 					</template>
 				</el-table-column>
 				<el-table-column label="用例类型" prop="type" width="150" align="center" />
@@ -234,6 +253,12 @@ export default{
 		return {
 			caseView: false,
 			caseType:['API', 'WEB_UI', 'APP_UI'],
+			result_list: [
+				{label: '成功', value: 1},
+				{label: '失败', value: 2},
+				{label: '错误', value: 3},
+				{label: '未执行', value: 4},
+			],
 			asideWidth: 300,
 			tag_list: '',
 			caseForm:{
@@ -301,7 +326,8 @@ export default{
 				type: '',
 				tag: '',
 				module_list: [],
-				is_data_factory: false
+				is_data_factory: false,
+				result: ''
 			},
 			moduleTree: [],
 			page_size_params: {
@@ -537,13 +563,19 @@ export default{
 			}
 		},
 		editStep(row, column, event){
+			localStorage.setItem('case_model', this.case_model)
 			this.$router.push({name: 'caseStepEdit', query: {id: row.id}})
 		},
 		editStepTwo(row){
+			localStorage.setItem('case_model', this.case_model)
 			this.$router.push({name: 'caseStepEdit', query: {id: row.id}})
 		},
 	},
 	created() {
+		const model =  localStorage.getItem('case_model')
+		if (model){
+			this.case_model = model
+		}
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 			localStorage.setItem('caseListPermission', JSON.stringify(this.permission))
@@ -578,6 +610,9 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
+		width: 300px;
+	}
+	.searchForm .el-cascader{
 		width: 300px;
 	}
 	.searchForm .el-select{

@@ -163,7 +163,7 @@
 	   <template #header>
 		  <el-text type='primary'>测试用例步骤ID_{{ one_step_obj.id }}->{{ one_step_obj.desc }}</el-text>
 		</template>
-		<el-form :disabled='caseView' :rules="stepRules" ref='stepRef' :model="one_step_obj">
+		<el-form :disabled='stepView' :rules="stepRules" ref='stepRef' :model="one_step_obj">
 			<el-tabs v-model='single_step_tab'>
 				<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
 					<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
@@ -328,10 +328,10 @@
 			</el-tabs>
 		</el-form>
 		<template #footer>
-		    <div style="flex: auto" >
+		    <div style="flex: auto">
 			  <el-button type="primary" @click="()=>{this.editStepDetailVisible=false; this.getCase()}">取消</el-button>
 		      <!-- <el-button @click="saveStep" type="primary">保存</el-button> -->
-		      <el-button v-if='!caseView' type="primary" @click="saveStepClose" :loading='loading'>保存</el-button>
+		      <el-button v-if='!caseView && !stepView ' type="primary" @click="saveStepClose" :loading='loading'>保存</el-button>
 		    </div>
 		</template>
 	</el-drawer>
@@ -401,6 +401,9 @@
 			 <vxe-column field="update_time" title="更新时间" width="160" align="center"/>
 			 <vxe-column title="操作" :width='calcMinWidth'  header-align="center">
 				  <template #default="{ row, rowIndex }">
+					<el-tooltip content="查看步骤" >
+						 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewStep(row)" style="width: 36px; height: 24px;"></el-button>
+					</el-tooltip>
 					<el-tooltip content="编辑步骤变量" v-if="permission.has_edit_permission">
 						 <el-button :icon="EditPen"  size="small" @click="editStepParams(row)" />
 					</el-tooltip>
@@ -419,7 +422,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import {Delete, Edit, CopyDocument, EditPen} from '@element-plus/icons-vue'
+import {Delete, Edit, CopyDocument, EditPen, View} from '@element-plus/icons-vue'
 import ApiList from '../../components/ApiList.vue'
 import PythonFunctionList from '../../components/PythonFunctionList.vue'
 import FuncAndParams from '../../components/FuncAndParams.vue'
@@ -448,6 +451,7 @@ export default{
 			Delete,
 			EditPen,
 			CopyDocument,
+			View
 		}
 	},
 	data() {
@@ -456,6 +460,7 @@ export default{
 			// cookie_list: [],
 			name: '',
 			caseView: false,
+			stepView: false,
 			//用例信息
 			case_info: {},
 			db_list: [],
@@ -614,6 +619,7 @@ export default{
 		},
 		calcMinWidth() {
 		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1; 
 		  if (this.permission.has_add_permission) visibleButtons += 1;  // header中的新增按钮
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
@@ -846,12 +852,21 @@ export default{
 			}
 		},
 		editStepTwo(row){
+			this.stepView = false
+			this.loading = false
+			this.editStepDetailVisible = true
+			this.one_step_obj.step_index = row.step_index
+			this.getStep(this.$route.query.id, row.id)
+		},
+		viewStep(row){
+			this.stepView = true
 			this.loading = false
 			this.editStepDetailVisible = true
 			this.one_step_obj.step_index = row.step_index
 			this.getStep(this.$route.query.id, row.id)
 		},
 		editStep({row, column}){
+			this.stepView = false
 			this.loading = false
 			this.editStepDetailVisible = true
 			this.getStep(this.$route.query.id, row.id)

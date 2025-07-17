@@ -420,6 +420,7 @@ export default{
 			}
 		},
 		editStepTwo(row){
+			localStorage.setItem('case_model', this.case_model)
 			this.$router.push({name: 'caseStepEdit', query: {id: row.id}})
 		},
 		run(){
@@ -523,6 +524,10 @@ export default{
 		},
 	},
 	created() {
+		const model =  localStorage.getItem('case_model')
+		if (model){
+			this.case_model = model
+		}
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 			localStorage.setItem('caseListPermission', JSON.stringify(this.permission))
