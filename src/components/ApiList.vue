@@ -92,6 +92,11 @@
 								</el-select>
 							</el-tooltip>
 						</el-col>
+						<el-col :span="2">
+							<el-tooltip content="响应延迟时间">
+								 <el-input-number v-model="apiMockForm.timeout" :min="0" :max="5000"  v-if='apiMockForm.response_type === 1' />
+							</el-tooltip>
+						</el-col>
 					  </el-row>
 					  <MockResponse :tableData='apiMockForm.response' :func_list='func_list' :height='250' :check_method='check_methods' v-if='apiMockForm.response_type === 1'></MockResponse>
 					  <el-link v-if='apiMockForm.response_type === 2'  type="success" style="margin-right: 20px;" :underline="false">系统会根据 API 文档返回参数自动生成返回内容，当 API 文档变更时，返回结果也会实时变更，每次返回必定是不同的随机数据。</el-link>
@@ -597,6 +602,7 @@ export default{
 				headers: [],
 				api_json_type: 'object',
 				status_code: 200,
+				timeout: 0,
 				body_type: 1,
 				response_type: 2,
 				body_type_name: '',
