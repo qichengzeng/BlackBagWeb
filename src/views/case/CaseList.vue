@@ -89,6 +89,14 @@
 					  			<el-link type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
 					  		</template>
 					  	</el-table-column>
+						<el-table-column label="最近测试结果" prop="recent_test_result" width="150" align="center" >
+							<template #default="scope">
+							      <el-tag v-if='scope.row.recent_test_result ==="成功"' effect="dark" type="success" round>{{ scope.row.recent_test_result }}</el-tag>
+								  <el-tag v-if='scope.row.recent_test_result ==="失败"' effect="dark" type="danger" round>{{ scope.row.recent_test_result }}</el-tag>
+								  <el-tag v-if='scope.row.recent_test_result ==="错误"' effect="dark" type="danger" round>{{ scope.row.recent_test_result }}</el-tag>
+								  <el-tag v-if='scope.row.recent_test_result ==="未执行"' effect="dark"  round>{{ scope.row.recent_test_result }}</el-tag>
+							</template>
+						</el-table-column>
 					  	<el-table-column label="用例类型" prop="type" width="150" align="center" />
 					  	<el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
 					  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
