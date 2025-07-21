@@ -46,7 +46,6 @@
 					         ref="treeRef"
 							 :show-line="false"
 							 @current-change='moduleSelect'
-							 trigger="node"
 							 :node-config="{isHover: true, isCurrent: true}"
 					         transform
 					         title-field="name"
@@ -339,6 +338,7 @@ export default{
 		    }
 		},
 		moduleSelect({ node, checked, $event }){
+			localStorage.setItem('factory_node_id', node.id)
 			this.caseSearch.module_list = this.getAllIds(node)
 			this.getCases(false)
 		},
@@ -522,6 +522,39 @@ export default{
 				this.case_list = {...response.data}
 			}
 		},
+		async setTree() {
+		  try {
+		    await Promise.race([
+		      new Promise(resolve => {
+		        const checkRef = () => {
+		          if (this.$refs.treeRef) {
+		            resolve();
+		          } else if (Date.now() - startTime < 5000) {
+		            setTimeout(checkRef, 100);
+		          } else {
+		            throw new Error('treeRef未在3秒内加载完成');
+		          }
+		        };
+		        const startTime = Date.now();
+		        checkRef();
+		      }),
+		      new Promise((_, reject) => 
+		        setTimeout(() => reject('操作超时'), 3000)
+		      )
+		    ]);
+		
+		    // 执行树操作
+		    await this.$refs.treeRef.setAllExpandNode(true);
+		    const nodeId = localStorage.getItem('factory_node_id');
+		    if (nodeId) {
+		      this.$refs.treeRef.setCurrentNodeId(nodeId);
+			  this.caseSearch.module_list = [nodeId]
+			  this.getCases(false)
+		    }
+		  } catch (error) {
+		    console.error('树操作失败:', error);
+		  }
+		}
 	},
 	created() {
 		const model =  localStorage.getItem('case_model')
@@ -536,6 +569,7 @@ export default{
 		this.getPlantModuleCase()
 		this.getPlantModule()
 		this.getTags()
+		this.setTree()
 	}
 }
 </script>

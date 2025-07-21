@@ -78,7 +78,7 @@
 	</el-drawer>
 	<el-drawer v-model="StepParamsVisible" title="步骤变量引用" size="calc(100vw)" destroy-on-close draggable :append-to-body='true'>
 		<el-tabs tab-position="left" style="height: 100%" v-model="step_active_tab"  @tab-change='toStepParams'>
-			<el-tab-pane v-for="step, index in slice_steps" :key="index" :name="index" lazy='true'>
+			<el-tab-pane v-for="step, index in sliceSteps" :key="index" :name="index" lazy='true'>
 				<template #label>
 					<div style="float: left;">
 						<span v-if='step.desc.length <= 10' >{{ index + 1}}. {{ step.desc }}</span>
@@ -308,6 +308,9 @@ export default{
 				fadeFoldwidgets: true,
 				wrap:true,
 			}
+		},
+		sliceSteps() {
+		  return [...this.steps.slice(0, this.step_index + 1)];
 		},
 		envFilterOptions() {
 		  // 使用 Set 进行去重处理
