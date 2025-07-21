@@ -679,6 +679,7 @@ export default{
 			this.one_step_obj.step_active_tab = 'setup'
 		},
 		loadApi(){
+			this.one_step_obj.desc = this.one_step_obj.api_all.name
 			if (this.loadTypeList.includes('Headers')){
 				this.one_step_obj.api_headers = this.one_step_obj.api_all.headers
 			}
