@@ -640,6 +640,9 @@ export default{
 				    case "Float":
 				      formattedParam = `float(${param.value})`;
 				      break;
+					case "Tuple":
+					  formattedParam = `tuple(${param.value})`;
+					  break;
 				    case "Dict":
 				      formattedParam = `dict(${param.value})`;
 				      break;
@@ -734,7 +737,6 @@ export default{
 					const response = await this.$api.singleRunFunction({name: keyword, params: this.func_params})
 					if (response.status === 200){
 						this.func_run_result = response.data.result.result.toString()
-						console.log('1111')
 					}
 				}else{
 					const python_func_data = {name: this.func_name, script: this.func_script, package: this.func_package, params: this.func_params}

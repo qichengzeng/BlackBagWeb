@@ -627,6 +627,9 @@ export default{
 				    case "Float":
 				      formattedParam = `${param.value}`;
 				      break;
+					case "Tuple":
+					  formattedParam = `${param.value}`;
+					  break;
 				    case "Dict":
 				      formattedParam = `${param.value}`;
 				      break;
