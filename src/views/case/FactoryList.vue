@@ -549,11 +549,11 @@ export default{
 		    if (nodeId) {
 		      this.$refs.treeRef.setCurrentNodeId(nodeId);
 			  this.caseSearch.module_list = [nodeId]
-			  this.getCases(false)
 		    }
 		  } catch (error) {
 		    console.error('树操作失败:', error);
 		  }
+		  this.getCases(false)
 		}
 	},
 	created() {
@@ -565,7 +565,6 @@ export default{
 			this.permission = {...res.result}
 			localStorage.setItem('caseListPermission', JSON.stringify(this.permission))
 		})
-		this.getCases()
 		this.getPlantModuleCase()
 		this.getPlantModule()
 		this.getTags()
