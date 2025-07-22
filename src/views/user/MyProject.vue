@@ -308,6 +308,7 @@ export default{
 			const response = await this.$api.getUsers()
 			if (response.status === 200){
 				this.user_list = response.data.results
+				localStorage.setItem('user_list', JSON.stringify(this.user_list))
 			}
 		},
 	},

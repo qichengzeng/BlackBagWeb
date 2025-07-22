@@ -10,6 +10,16 @@
 	  	  		<el-form-item label="环境名称">
 	  	  			<el-input v-model="envSearch.name" placeholder="请输入环境名称" clearable/>
 	  	  		</el-form-item>
+				<el-form-item label="创建人">
+					<el-select v-model="envSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="更新人">
+					<el-select v-model="envSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
 	  	  </el-form>
 	  	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
 	  	  		  <el-form :model="envSave" label-position='top' :disabled='envView' :rules="envRules" ref='envRef'>
@@ -75,6 +85,16 @@
 				</el-form-item>
 				<el-form-item label="变量备注">
 					<el-input v-model="paramsSearch.remark" placeholder="请输入变量备注" clearable/>
+				</el-form-item>
+				<el-form-item label="创建人">
+					<el-select v-model="paramsSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="更新人">
+					<el-select v-model="paramsSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
 				</el-form-item>
 			</el-form>
 			<el-dialog v-model="editDialogVisible" :title="params_title" width="600" >
@@ -162,6 +182,16 @@
 					<el-select v-model="webExecutorSearch.status" placeholder="请选择状态" clearable>
 						<el-option label='启用' :value="1" />
 						<el-option label='禁用' :value="2" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="创建人">
+					<el-select v-model="webExecutorSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="更新人">
+					<el-select v-model="webExecutorSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
 			</el-form>
@@ -272,6 +302,16 @@
 					<el-select v-model="appExecutorSearch.status" placeholder="请选择" clearable>
 						<el-option label='启用' :value="1" />
 						<el-option label='禁用' :value="2" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="创建人">
+					<el-select v-model="appExecutorSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="更新人">
+					<el-select v-model="appExecutorSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
 			</el-form>
@@ -454,15 +494,20 @@ export default{
 			appExecuteView: false,
 			activeName: 'first',
 			permission: {},
+			user_list: [],
 			envSearch:{
 				name: '',
 				project: '',
+				create_by: '',
+				update_by: '',
 			},
 			paramsSearch:{
 				env: '',
 				name: '',
 				remark: '',
 				project: '',
+				create_by: '',
+				update_by: '',
 			},
 			page_size_params: {
 				page: 1,
@@ -495,13 +540,17 @@ export default{
 				name: '',
 				type: '',
 				project: '',
-				status: 1
+				status: 1,
+				create_by: '',
+				update_by: '',
 			},
 			appExecutorSearch:{
 				device_name: '',
 				type: '',
 				project: '',
-				status: 1
+				status: 1,
+				create_by: '',
+				update_by: '',
 			},
 			executorSave:{
 				project: '',
@@ -975,6 +1024,7 @@ export default{
 		},
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
@@ -1008,10 +1058,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;

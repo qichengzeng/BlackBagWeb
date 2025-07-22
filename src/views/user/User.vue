@@ -113,7 +113,7 @@ export default{
 			userSearch:{
 				username: '',
 				role: '',
-				email: ''
+				email: '',
 			},
 			page_size_params: {
 				page: 1,
@@ -286,10 +286,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;

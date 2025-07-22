@@ -10,6 +10,16 @@
 			  		<el-form-item label="数据库名称">
 			  			<el-input v-model="dbSearch.name" placeholder="请输入数据库名称" clearable/>
 			  		</el-form-item>
+					<el-form-item label="创建人">
+						<el-select v-model="dbSearch.create_by" placeholder="请选择创建人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="更新人">
+						<el-select v-model="dbSearch.update_by" placeholder="请选择更新人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" width="600">
 				  <el-form :model="dbSave" label-position='top' :disabled='dbView' :rules="dbRules" ref='dbRef'>
@@ -79,6 +89,16 @@
 					<el-form-item label="环境名称">
 						<el-select v-model="envdbSearch.env" placeholder="请选择环境名称" clearable>
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="创建人">
+						<el-select v-model="envdbSearch.create_by" placeholder="请选择创建人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="更新人">
+						<el-select v-model="envdbSearch.update_by" placeholder="请选择更新人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
 			</el-form>
@@ -193,15 +213,20 @@ export default{
 			dbEnvView: false,
 			permission: {},
 			activeName: 'first',
+			user_list: [],
 			dbSearch:{
 				name: '',
 				project: '',
+				create_by: '',
+				update_by: ''
 			},
 			envdbSearch:{
 				project: '',
 				type: '',
 				env: '',
 				db: '',
+				create_by: '',
+				update_by: ''
 			},
 			page_size_params: {
 				page: 1,
@@ -512,6 +537,7 @@ export default{
 		},
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getDbs()
 		this.getEnvDbs()
 		this.getEnvs()
@@ -548,10 +574,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;

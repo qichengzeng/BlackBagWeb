@@ -70,6 +70,16 @@
 					  				<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
 					  			</el-select>
 					  		</el-form-item>
+							<el-form-item label="创建人">
+								<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
+									<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+								</el-select>
+							</el-form-item>
+							<el-form-item label="更新人">
+								<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
+									<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+								</el-select>
+							</el-form-item>
 					    </el-form>
 						<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 							<el-button type="primary" @click="reset">重置</el-button>
@@ -135,9 +145,19 @@
 							<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
 						</el-select>
 					</el-form-item>
-					<el-form-item label="所属模块" style="margin-right: 0px;">
+					<el-form-item label="所属模块">
+						<el-cascader :show-all-levels="false" collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable />
 					</el-form-item>
-					<el-cascader collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 10px; margin-right: 32px;"/>
+					<el-form-item label="创建人">
+						<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="更新人">
+						<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
 			  </el-form>
 			  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 			  	<el-button type="primary" @click="reset">重置</el-button>
@@ -222,6 +242,8 @@ export default{
 				project: '',
 				type: '',
 				module: '',
+				create_by: '',
+				update_by: '',
 				module_list: [],
 				is_data_factory: true,
 			},
@@ -559,6 +581,7 @@ export default{
 	},
 	created() {
 		const model =  localStorage.getItem('case_model')
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		if (model){
 			this.case_model = model
 		}
@@ -595,10 +618,13 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
+	}
+	.searchForm .el-cascader{
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;

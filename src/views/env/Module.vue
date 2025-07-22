@@ -25,14 +25,24 @@
 		        <el-main>
 		  		  <div class="module">
 		  		    <el-form :inline="true" :model="serviceModuleSearch" style="min-width: 1200px;" class='searchForm'>
-		  		  	<el-form-item label="模块名称">
-		  		  		<el-input v-model="serviceModuleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
-		  		  	</el-form-item>
-		  		  	<el-form-item label="服务名称">
-		  		  		<el-select v-model="serviceModuleSearch.service" placeholder="请选择所属服务" clearable>
-		  		  			<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
-		  		  		</el-select>
-		  		  	</el-form-item>
+						<el-form-item label="模块名称">
+							<el-input v-model="serviceModuleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
+						</el-form-item>
+						<el-form-item label="服务名称">
+							<el-select v-model="serviceModuleSearch.service" placeholder="请选择所属服务" clearable>
+								<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
+							</el-select>
+						</el-form-item>
+						<el-form-item label="创建人">
+							<el-select v-model="serviceModuleSearch.create_by" placeholder="请选择创建人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+						<el-form-item label="更新人">
+							<el-select v-model="serviceModuleSearch.update_by" placeholder="请选择更新人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
 		  		    </el-form>
 		  		    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
 		  		  	  <el-form :model="serviceModuleSave" label-position='top' label-width="70px" :disabled='serviceModuleView' :rules="serviceModuleRules" ref='serviceModuleRef'>
@@ -114,14 +124,24 @@
 		        <el-main>
 		  		  <div class="module">
 		  		    <el-form :inline="true" :model="moduleSearch" style="min-width: 1200px;" class='searchForm'>
-		  		  	<el-form-item label="模块名称">
-		  		  		<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
-		  		  	</el-form-item>
-		  		  	<el-form-item label="平台名称">
-		  		  		<el-select v-model="moduleSearch.plant" placeholder="请选择所属平台" clearable>
-		  		  			<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
-		  		  		</el-select>
-		  		  	</el-form-item>
+						<el-form-item label="模块名称">
+							<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
+						</el-form-item>
+						<el-form-item label="平台名称">
+							<el-select v-model="moduleSearch.plant" placeholder="请选择所属平台" clearable>
+								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+							</el-select>
+						</el-form-item>
+						<el-form-item label="创建人">
+							<el-select v-model="moduleSearch.create_by" placeholder="请选择创建人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+						<el-form-item label="更新人">
+							<el-select v-model="moduleSearch.update_by" placeholder="请选择更新人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
 		  		    </el-form>
 		  		    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
 		  		  	  <el-form :model="moduleSave" label-position='top' label-width="70px" :disabled='moduleView' :rules="moduleRules" ref='moduleRef'>
@@ -224,10 +244,15 @@ export default{
 			moduleSearch:{
 				name: '',
 				project: '',
+				create_by: '',
+				update_by: '',
 			},
+			user_list: [],
 			serviceModuleSearch:{
 				name: '',
 				project: '',
+				create_by: '',
+				update_by: '',
 			},
 			page_size_params: {
 				page: 1,
@@ -557,6 +582,7 @@ export default{
 		},
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})

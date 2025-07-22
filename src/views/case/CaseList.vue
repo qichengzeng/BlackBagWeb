@@ -80,6 +80,16 @@
 								<el-option v-for="result in result_list" :label='result.label' :value="result.value" />
 							</el-select>
 						</el-form-item>
+						<el-form-item label="创建人">
+							<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+						<el-form-item label="更新人">
+							<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
 					    </el-form>
 						<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 							<el-button type="primary" @click="reset">重置</el-button>
@@ -153,7 +163,7 @@
 					</el-select>
 				</el-form-item>
 				<el-form-item label="所属模块" >
-					<el-cascader collapse-tags v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 280px;" />
+					<el-cascader collapse-tags :show-all-levels="false" v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 300px;" />
 				</el-form-item>
 				<el-form-item label="用例标签">
 					<el-select v-model="caseSearch.tag" placeholder="请选择用例标签" clearable>
@@ -164,6 +174,16 @@
 				<el-form-item label="最近测试结果">
 					<el-select v-model="caseSearch.recent_test_result" placeholder="请选择最近测试结果" clearable>
 						<el-option v-for="result in result_list" :label='result.label' :value="result.value" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="创建人">
+					<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="更新人">
+					<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
 			  </el-form>
@@ -327,7 +347,9 @@ export default{
 				tag: '',
 				module_list: [],
 				is_data_factory: false,
-				result: ''
+				result: '',
+				create_by: '',
+				update_by: '',
 			},
 			moduleTree: [],
 			page_size_params: {
@@ -337,6 +359,7 @@ export default{
 			count: 1,
 			title: '新增用例',
 			case_list: [],
+			user_list: [],
 			service_list: [],
 			ViewVisible: false,
 			ApiSelectVisible: false,
@@ -607,6 +630,7 @@ export default{
 	},
 	created() {
 		const model =  localStorage.getItem('case_model')
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		if (model){
 			this.case_model = model
 		}
@@ -644,13 +668,13 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-cascader{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
 	}
 	.form .el-select{
 		width: 300px;

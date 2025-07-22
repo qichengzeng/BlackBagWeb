@@ -334,9 +334,9 @@
 				<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
 			</el-select>
 		</el-form-item>
-		<el-form-item label="所属模块" style="margin-right: 0px;" placeholder="请选择所属模块">
+		<el-form-item label="所属模块"  placeholder="请选择所属模块">
+			<el-cascader :teleported='false' collapse-tags v-model='apiSearch.module_list' :options="service_module_list" :props="props" clearable style="width: 250px;"/>
 		</el-form-item>
-		<el-cascader :teleported='false' collapse-tags v-model='apiSearch.module_list' :options="service_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 		<el-form-item label='接口名称'>
 			<el-input v-model="apiSearch.name" placeholder="请输入接口名称" clearable ></el-input>
 		</el-form-item>
@@ -346,6 +346,16 @@
 		<el-form-item label="请求方法" aria-disabled="true">
 			<el-select v-model="apiSearch.method" clearable :teleported='false' placeholder="请选择请求方法">
 				<el-option v-for="http_method in methods" :label='method' :value="http_method" />
+			</el-select>
+		</el-form-item>
+		<el-form-item label="创建人">
+			<el-select v-model="apiSearch.create_by" placeholder="请选择创建人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
+		<el-form-item label="更新人">
+			<el-select v-model="apiSearch.update_by" placeholder="请选择更新人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 			</el-select>
 		</el-form-item>
 	  </el-form>
@@ -636,8 +646,11 @@ export default{
 				method: '',
 				url: '',
 				project: '',
-				module_list: []
+				module_list: [],
+				create_by: [],
+				update_by: [],
 			},
+			user_list: [],
 			page_size_params: {
 				page: 1,
 				size: 10,
@@ -1116,6 +1129,7 @@ export default{
 		}
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.tmpApiForm = {...this.apiForm}
 		this.tmpApiMockForm = {...this.apiMockForm}
 		this.getCheck()
@@ -1172,10 +1186,13 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
+	}
+	.searchForm .el-cascader{
+		width: 250px;
 	}
 	.form .el-select{
 		width: 300px;

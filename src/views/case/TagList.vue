@@ -17,6 +17,16 @@
 		<el-form-item label="标签名称">
 			<el-input v-model="tagSearch.name" placeholder="请输入标签名称" clearable/>
 		</el-form-item>
+		<el-form-item label="创建人">
+			<el-select v-model="tagSearch.create_by" placeholder="请选择创建人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
+		<el-form-item label="更新人">
+			<el-select v-model="tagSearch.update_by" placeholder="请选择更新人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
 	  </el-form>
 	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 	  	<el-button type="primary" @click="reset">重置</el-button>
@@ -85,6 +95,8 @@ export default{
 			tagSearch:{
 				name: '',
 				project: '',
+				create_by: '',
+				update_by: '',
 			},
 			page_size_params: {
 				page: 1,
@@ -101,6 +113,7 @@ export default{
 				project: '',
 				name: ''
 			},
+			user_list: [],
 			tagRules: {
 				name: [{
 					required: true,
@@ -239,6 +252,7 @@ export default{
 		},
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})

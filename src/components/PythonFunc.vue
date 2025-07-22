@@ -99,7 +99,6 @@ export default{
 			 	emitPath: true,
 			 	value: 'id',
 			 	label: 'name',
-				http://192.168.2.204:8080/#/env/page
 			},
 			show_close: false,
 			append_to_body: true,

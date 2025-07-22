@@ -4,9 +4,19 @@
 		<el-form-item label="页面名称">
 			<el-input v-model="pageSearch.name" placeholder="请输入页面名称" clearable/>
 		</el-form-item>
-		<el-form-item label="所属平台" style="margin-right: 0px;">
+		<el-form-item label="所属平台" >
+			<el-cascader :show-all-levels="false" collapse-tags v-model='pageSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 250px;"/>
 		</el-form-item>
-		<el-cascader collapse-tags v-model='pageSearch.module_list' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
+		<el-form-item label="创建人">
+			<el-select v-model="pageSearch.create_by" placeholder="请选择创建人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
+		<el-form-item label="更新人">
+			<el-select v-model="pageSearch.update_by" placeholder="请选择更新人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
 		  <el-form :model="PageSave" label-position='top' :disabled='pageView' :rules="pageRules" ref='pageRef'>
@@ -108,6 +118,8 @@ export default{
 				project: '',
 				module: '',
 				module_list: [],
+				update_by: '',
+				create_by: ''
 			},
 			page_size_params: {
 				page: 1,
@@ -284,6 +296,7 @@ export default{
 		},
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
@@ -316,10 +329,13 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
+	}
+	.searchForm .el-cascader{
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;

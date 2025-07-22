@@ -7,6 +7,16 @@
 		<el-form-item label="环境名称">
 			<el-input v-model="taskSearch.env_name" placeholder="请输入环境名称" clearable/>
 		</el-form-item>
+		<el-form-item label="创建人">
+			<el-select v-model="taskSearch.create_by" placeholder="请选择创建人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
+		<el-form-item label="更新人">
+			<el-select v-model="taskSearch.update_by" placeholder="请选择更新人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
 	  </el-form>
 	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 	  	<el-button type="primary" @click="reset">重置</el-button>
@@ -120,6 +130,8 @@ export default{
 				suite_name: '',
 				env_name: '',
 				project: '',
+				create_by: '',
+				update_by: ''
 			},
 			page_size_params: {
 				page: 1,
@@ -277,6 +289,7 @@ export default{
 		},
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
@@ -310,10 +323,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;

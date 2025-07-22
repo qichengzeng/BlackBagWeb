@@ -10,6 +10,16 @@
 			  		<el-form-item label="平台名称">
 			  			<el-input v-model="plantSearch.name" placeholder="请输入平台名称" clearable/>
 			  		</el-form-item>
+					<el-form-item label="创建人">
+						<el-select v-model="plantSearch.create_by" placeholder="请选择创建人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="更新人">
+						<el-select v-model="plantSearch.update_by" placeholder="请选择更新人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" width='600' >
 				  <el-form :model="plantSave" label-position='top' label-width="70px" :disabled='plantView' :rules="plantRules" ref='plantRef'>
@@ -73,6 +83,16 @@
 					<el-form-item label="环境名称">
 						<el-select v-model="envPlantSearch.env" placeholder="请选择" clearable>
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="创建人">
+						<el-select v-model="envPlantSearch.create_by" placeholder="请选择创建人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="更新人">
+						<el-select v-model="envPlantSearch.update_by" placeholder="请选择更新人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
 			</el-form>
@@ -186,12 +206,17 @@ export default{
 			plantSearch:{
 				name: '',
 				project: '',
+				create_by: '',
+				update_by: ''
 			},
 			envPlantSearch:{
 				project: '',
 				env: '',
 				plant: '',
+				create_by: '',
+				update_by: ''
 			},
+			user_list: [],
 			page_size_params: {
 				page: 1,
 				size: 10,
@@ -490,6 +515,7 @@ export default{
 		},
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getPlants()
 		this.getEnvPlants()
 		this.getEnvs()
@@ -526,10 +552,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;

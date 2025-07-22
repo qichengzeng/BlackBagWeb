@@ -88,9 +88,19 @@
 	  <el-tab-pane label="Header列表" name="first" lazy>
 		  <div class="header">
 		    <el-form :inline="true" :model="headerSearch" style="min-width: 1200px;" class='searchForm'>
-		  	<el-form-item label="请求头名称">
-		  		<el-input v-model="headerSearch.name" placeholder="请输入请求头名称" clearable/>
-		  	</el-form-item>
+				<el-form-item label="请求头名称">
+					<el-input v-model="headerSearch.name" placeholder="请输入请求头名称" clearable/>
+				</el-form-item>
+				<el-form-item label="创建人">
+					<el-select v-model="headerSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="更新人">
+					<el-select v-model="headerSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
 		    </el-form>
 			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 				<el-button type="primary" @click="reset">重置</el-button>
@@ -139,6 +149,16 @@
 	  		    <el-form :inline="true" :model="cookieSearch"  style="min-width: 1200px;" class='searchForm'>
 					<el-form-item label="Cookie名称">
 						<el-input v-model="cookieSearch.name" placeholder="请输入Cookie名称" clearable/>
+					</el-form-item>
+					<el-form-item label="创建人">
+						<el-select v-model="cookieSearch.create_by" placeholder="请选择创建人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="更新人">
+						<el-select v-model="cookieSearch.update_by" placeholder="请选择更新人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
 					</el-form-item>
 	  		    </el-form>
 				<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
@@ -217,10 +237,14 @@ export default{
 			headerSearch:{
 				name: '',
 				project: '',
+				create_by: '',
+				update_by: ''
 			},
 			cookieSearch:{
 				name: '',
 				project: '',
+				create_by: '',
+				update_by: ''
 			},
 			page_size_params: {
 				page: 1,
@@ -530,6 +554,7 @@ export default{
 		},
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})

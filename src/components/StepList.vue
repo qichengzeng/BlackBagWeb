@@ -9,6 +9,16 @@
 		<el-form-item label="步骤名称">
 			<el-input v-model="stepSearch.desc" placeholder="请输入步骤名称" clearable />
 		</el-form-item>
+		<el-form-item label="创建人">
+			<el-select v-model="stepSearch.create_by" placeholder="请选择创建人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
+		<el-form-item label="更新人">
+			<el-select v-model="stepSearch.update_by" placeholder="请选择更新人" clearable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
 	  </el-form>
 	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 	  	<el-button type="primary" @click="reset">重置</el-button>
@@ -123,7 +133,10 @@ export default{
 			stepSearch:{
 				desc: '',
 				type: '',
+				created_by: '',
+				update_by: '',
 			},
+			user_list: [],
 			StepType:{
 				UserCustomizeFunction: 1,     
 				Request: 5,                  
@@ -197,6 +210,7 @@ export default{
 		},
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
