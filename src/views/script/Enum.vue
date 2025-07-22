@@ -102,6 +102,7 @@ export default{
 				emitPath: false,
 				value: 'id',
 				label: 'name',
+				checkStrictly: true,
 			},
 			page_size_params: {
 				page: 1,

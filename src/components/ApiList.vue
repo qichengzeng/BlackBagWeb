@@ -543,6 +543,7 @@ export default{
 				emitPath: false,
 				value: 'id',
 				label: 'name',
+				checkStrictly: true,
 			},
 			apiExportVisible: false,
 			mockVisible: false,

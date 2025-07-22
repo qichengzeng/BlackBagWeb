@@ -295,6 +295,7 @@ export default{
 				emitPath: false,
 				value: 'id',
 				label: 'name',
+				checkStrictly: true,
 			},
 			props: {
 				multiple: true,
