@@ -380,7 +380,7 @@ export default{
 			}
 		},
 		moduleSelect({ node, checked, $event }){
-			localStorage.setItem('case_node_id', node.id)
+			localStorage.setItem('case_node', JSON.stringify(node))
 			this.caseSearch.module_list = this.getAllIds(node)
 			this.getCases(false)
 		},
@@ -579,7 +579,7 @@ export default{
 		          if (this.$refs.treeRef) {
 		            resolve();
 		          } else if (Date.now() - startTime < 5000) {
-		            setTimeout(checkRef, 100);
+		            setTimeout(checkRef, 500);
 		          } else {
 		            throw new Error('treeRef未在3秒内加载完成');
 		          }
@@ -594,10 +594,10 @@ export default{
 		
 		    // 执行树操作
 		    await this.$refs.treeRef.setAllExpandNode(true);
-		    const nodeId = localStorage.getItem('case_node_id');
-		    if (nodeId) {
-		      this.$refs.treeRef.setCurrentNodeId(nodeId);
-			  this.caseSearch.module_list = [nodeId]
+		    const node =  JSON.parse(localStorage.getItem('case_node'));
+		    if (node) {
+		      this.$refs.treeRef.setCurrentNodeId(node.id);
+			  this.caseSearch.module_list = this.getAllIds(node)
 		    }
 		  } catch (error) {
 		    console.error('树操作失败:', error);
