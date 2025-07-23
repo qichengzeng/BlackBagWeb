@@ -91,6 +91,12 @@
 				<el-form-item label="请求头名称">
 					<el-input v-model="headerSearch.name" placeholder="请输入请求头名称" clearable/>
 				</el-form-item>
+				<el-form-item label='是否批跑'>
+					<el-select v-model="headerSearch.is_all_run" clearable>
+						<el-option label='是' :value="true" />
+						<el-option label='否' :value="false" />
+					</el-select>
+				</el-form-item>
 				<el-form-item label="创建人">
 					<el-select v-model="headerSearch.create_by" placeholder="请选择创建人" clearable>
 						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
@@ -149,6 +155,12 @@
 	  		    <el-form :inline="true" :model="cookieSearch"  style="min-width: 1200px;" class='searchForm'>
 					<el-form-item label="Cookie名称">
 						<el-input v-model="cookieSearch.name" placeholder="请输入Cookie名称" clearable/>
+					</el-form-item>
+					<el-form-item label='是否批跑'>
+						<el-select v-model="cookieSearch.is_all_run" clearable>
+							<el-option label='是' :value="true" />
+							<el-option label='否' :value="false" />
+						</el-select>
 					</el-form-item>
 					<el-form-item label="创建人">
 						<el-select v-model="cookieSearch.create_by" placeholder="请选择创建人" clearable>
@@ -238,11 +250,13 @@ export default{
 				name: '',
 				project: '',
 				create_by: '',
+				is_all_run: '',
 				update_by: ''
 			},
 			cookieSearch:{
 				name: '',
 				project: '',
+				is_all_run: '',
 				create_by: '',
 				update_by: ''
 			},
@@ -589,10 +603,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;
