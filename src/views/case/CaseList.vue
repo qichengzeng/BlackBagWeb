@@ -498,6 +498,7 @@ export default{
 					this.caseSearch[key] = ''
 				}
 			}
+			this.caseSearch['is_data_factory'] = false
 		},
 		editCase(row_data){
 			this.editCaseVisible = true

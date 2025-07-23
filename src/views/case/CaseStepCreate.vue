@@ -361,7 +361,7 @@
 		   :cell-config="{height: 35}"
 		   :data="case_info.step">
 		     <vxe-column width="70" align="center" drag-sort/>
-		     <vxe-column field="step_index" title="序号" width="70" align="center">
+		     <vxe-column field="step_index" title="序号" width="50" align="center">
 				 <template #default='{ row }'>
 				 	<span>{{ row.step_index + 1}}</span>
 				 </template>
@@ -383,6 +383,8 @@
 					<el-tag v-if='row.type ===3' effect="dark" type="success" round>ComStep</el-tag>
 					<el-tag v-if='row.type ===8' effect="dark" type="success" round>SQL</el-tag>
 			   </template>
+			 </vxe-column>
+			 <vxe-column field="id" title="步骤ID" width="65" align="center">
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="100" align="center">
 		       <template #default="{ row }">
@@ -411,7 +413,7 @@
 						<el-button :icon="CopyDocument" size="small" @click="copyStep(row)" />
 					</el-tooltip>
 					<el-tooltip content="删除" v-if="permission.has_delete_permission">
-						<el-button :icon="Delete" size="small" @click="confimDeleteStep(row.id)" />
+						<el-button :icon="Delete" size="small" @click="confimDeleteStep(row)" />
 					</el-tooltip>
 				  </template>
 			 </vxe-column>
@@ -670,9 +672,10 @@ export default{
 			}
 		},
 		rowdrageEnd({ newRow, oldRow, dragPos, dragToChild, offsetIndex, $event }){
-			this.change_step_index({old_step_id: oldRow.id, new_step_id: newRow.id, case_id: this.$route.query.id})
+			this.change_step_index({old_step_id: oldRow.id, old_step_index: oldRow.step_index, new_step_id: newRow.id, new_step_index: newRow.step_index, case_id: this.$route.query.id})
 		},
 		addStep(){
+			this.stepView = false
 			this.loading = false
 			this.editStepDetailVisible = true
 			this.one_step_obj = {...this.one_step_obj_tmp}
@@ -874,10 +877,12 @@ export default{
 			this.getStep(this.$route.query.id, row.id)
 		},
 		copyStep(row){
+			this.stepView = false
+			this.loading = false
 			this.editStepDetailVisible = true
 			this.copyStepApi(row.id)
 		},
-		confimDeleteStep(step_id){
+		confimDeleteStep(row){
 			ElMessageBox.confirm(
 			    '删除该步骤后数据无法恢复,确定删除该步骤?',
 			    '删除步骤',
@@ -887,15 +892,15 @@ export default{
 			    }
 			  )
 			    .then(() => {
-					this.deleteStep(step_id)
+					this.deleteStep(row)
 			    })
 			    .catch(() => {
 			      
 			})
 		},
-		async deleteStep(step_id){
+		async deleteStep(row){
 			const case_id = this.$route.query.id
-			const response = await this.$api.deleteStep(`${case_id}_${step_id}`)
+			const response = await this.$api.deleteStep(`${case_id}_${row.id}_${row.step_index}`)
 			if (response.status === 200){
 				ElMessage({
 				  type: 'success',
@@ -1004,7 +1009,7 @@ export default{
 		async UpdateStep(id, params){
 			this.$refs['stepRef'].validate(async (valid, fields)=>{
 				if(valid){
-					const response = await this.$api.updateStep(`${this.$route.query.id}_${id}`, params)
+					const response = await this.$api.updateStep(`${this.$route.query.id}_${id}_${this.case_info.step.length - 1}`, params)
 					if (response.status === 200){
 						this.getCase()
 						ElMessage({message: "保存成功", type: 'success'})
