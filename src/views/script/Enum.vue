@@ -1,24 +1,24 @@
 <template>
 	<el-dialog v-model="editDialogVisible" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
-	    <el-form :model="EnumSave" :disabled='enumView' class='serachForm'>
+	    <el-form :model="EnumSave" :disabled='enumView' class='serachForm' :rules="enumRules" ref='enumRef'>
 			<el-row :gutter="20">
 				<el-col :span="12">
-					<el-form-item label="枚举值名称">
-						<el-input v-model="EnumSave.name" autocomplete="off" placeholder="请输入枚举值名称" style="width: 960px;"/>
+					<el-form-item label="枚举值类名" prop='name'>
+						<el-input @input="filterEnglishAndUnderscore" v-model="EnumSave.name" autocomplete="off" placeholder="请输入枚举值名称" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
 				<el-col :span="12">
-					<el-form-item label="所属模块">
+					<el-form-item label="所属模块" prop='module'>
 						<el-cascader collapse-tags v-model='EnumSave.module' :options="plant_module_list" :props="editProps" clearable style="width: 100%;"/>
 					</el-form-item>
 				</el-col>
 			</el-row>
 			<el-row>
-				<el-form-item label="枚举值描述">
+				<el-form-item label="枚举值描述" prop='desc'>
 					<el-input v-model="EnumSave.desc" autocomplete="off" placeholder="请输入描述" style="width: 960px;" :rows="2" type="textarea"/>
 				</el-form-item>
 			</el-row>
-			<Header :tableData='EnumSave.value'></Header>
+			<Enum :tableData='EnumSave.value'></Enum>
 	    </el-form>
 	    <template #footer>
 			<span class="dialog-footer" v-if='!enumView'>
@@ -29,8 +29,8 @@
 	</el-dialog>
 	<div class="enum">
 	  <el-form :inline="true" :model="enumSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="枚举值名称">
-			<el-input v-model="enumSearch.name" placeholder="请输入枚举值名称" clearable/>
+		<el-form-item label="枚举值类名">
+			<el-input v-model="enumSearch.name" placeholder="请输入枚举值类名" clearable/>
 		</el-form-item>
 	  </el-form>
 	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
@@ -40,7 +40,7 @@
 	  </div>
 	  <el-table :data="enum_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
-		<el-table-column label="枚举值名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="枚举值类名" prop="name" min-width="100" align="center"/>
 		<el-table-column label="枚举值描述" prop="desc" min-width="100" align="center"/>
 		<el-table-column label="所属模块" prop="module_name" min-width="100" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -80,14 +80,14 @@
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
-import Header from '../../components/Header.vue'
+import Enum from '../../components/Enum.vue'
 
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
 	},
 	components: {
-		Header
+		Enum
 	},
 	data() {
 		return {
@@ -133,6 +133,28 @@ export default{
 				module: '',
 				value: [],
 			},
+			enumRules: {
+				name: [{
+					required: true,
+					message: '枚举值类名不能为空',
+					trigger: 'blur',
+				}],
+				module: [{
+					required: true,
+					message: '请选择所属模块',
+					trigger: 'change',
+				}],
+				desc: [{
+					required: true,
+					message: '枚举值描述不能为空',
+					trigger: 'blur',
+				}],
+				value: [{
+					required: true,
+					message: '枚举项不能为空',
+					trigger: 'blur',
+				}],
+			},
 			role_names: [],
 		}
 	},
@@ -149,6 +171,9 @@ export default{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getEnums()
+		},
+		filterEnglishAndUnderscore(value) {
+		      this.EnumSave.name = value.replace(/[^a-zA-Z_]/g, '');
 		},
 		headerRowStyle() {
 		    return {
@@ -174,6 +199,7 @@ export default{
 			this.enumView = false
 			this.getEnum(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.enumRef.resetFields();
 		},
 		viewEnum(row_data){
 			this.isAdd = false
@@ -181,6 +207,7 @@ export default{
 			this.enumView = true
 			this.getEnum(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.enumRef.resetFields();
 		},
 		addEnum(){
 			this.EnumSave = {...this.EnumSaveTmp}
@@ -189,6 +216,7 @@ export default{
 			this.title = '新增枚举值'
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.enumRef.resetFields();
 		},
 		async getServices(){
 			const response = await this.$api.getServices({project: this.projectInfo.id})
@@ -216,22 +244,30 @@ export default{
 			}
 		},
 		async createEnum(){
-			this.EnumSave.project = this.projectInfo.id
-			const response = await this.$api.createEnum(this.EnumSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getEnums()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['enumRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.EnumSave.project = this.projectInfo.id
+					const response = await this.$api.createEnum(this.EnumSave)
+					if(response.status === 201){
+						this.editDialogVisible = false
+						this.getEnums()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async updateEnum(){
-			this.EnumSave.project = this.projectInfo.id
-			const response = await this.$api.updateEnum(this.EnumSave.id, this.EnumSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getEnums()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['enumRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.EnumSave.project = this.projectInfo.id
+					const response = await this.$api.updateEnum(this.EnumSave.id, this.EnumSave)
+					if(response.status === 200){
+						this.editDialogVisible = false
+						this.getEnums()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
 		},
 		async deleteEnum(id){
 			ElMessageBox.confirm(

@@ -57,13 +57,13 @@
 	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" draggable :append-to-body='true'>
 		<el-select style="width: 100%; margin-bottom: 20px;" placeholder="请选择枚举值" @change='enumChange' v-model="enum_name" filterable>
 			<template  v-for="enum_obj in enum_list.results">
-				<el-option :label="enum_obj.name" :value='enum_obj.value' :vale-key='enum_obj.value'></el-option>
+				<el-option :label="`${enum_obj.name}${enum_obj.desc ? ' (' + enum_obj.desc + ')' : ''}`" :value='enum_obj.value' :vale-key='enum_obj.value'></el-option>
 			</template>
 		</el-select>
 		<vxe-table header-align="center" :data="enum_value_list" height="450">
 			<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 			<vxe-column field="value" title="变量值" min-width="250" align="center"/>
-			<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
+			<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
 			<vxe-column title="操作" width="100" header-align="center" align="center">
 			   <template #default="{ row, rowIndex }">
 					<el-button type='success' @click="bind_enum(row.value)">绑定</el-button>
