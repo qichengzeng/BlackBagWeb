@@ -348,6 +348,12 @@
 				<el-option v-for="http_method in methods" :label='method' :value="http_method" />
 			</el-select>
 		</el-form-item>
+		<el-form-item label="是否关联用例">
+			<el-select v-model="apiSearch.is_autoed" placeholder="请选择" clearable>
+				<el-option label='是' :value="true" />
+				<el-option label='否' :value="false" />
+			</el-select>
+		</el-form-item>
 		<el-form-item label="创建人">
 			<el-select v-model="apiSearch.create_by" placeholder="请选择创建人" clearable>
 				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
@@ -367,9 +373,21 @@
 	  </div>
 	  <el-table :data="api_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index"/>
-		<el-table-column label="接口名称" prop="name" min-width="100" align="center"/>
+		<el-table-column label="接口名称" prop="name" min-width="200" align="center"/>
 		<el-table-column label="请求方法" prop="method" width="80" align="center"/>
 		<el-table-column label="接口地址" prop="url" min-width="200" align="center"/>
+		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center" >
+			<template #default="scope">
+				 <el-tooltip  placement="bottom" effect='light'>
+					 <template #content>
+						 <el-row v-for='(case_obj, index) in scope.row.case_info'>
+							<el-link type="primary" @click='jumpCase(case_obj.id)'>{{ index + 1 }}. &nbsp;  {{ case_obj.name }}</el-link>
+						 </el-row>
+					 </template>
+				    <span style="color: #409eff;">{{ scope.row.case_info.length }}</span>
+				  </el-tooltip>
+			</template>
+		</el-table-column>
 		<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
 		<el-table-column label="模块名称" prop="module_name" min-width="100" align="center"/>
 		<!-- <el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/> -->
@@ -649,6 +667,7 @@ export default{
 				module_list: [],
 				create_by: [],
 				update_by: [],
+				is_autoed: '',
 			},
 			user_list: [],
 			page_size_params: {
@@ -707,6 +726,9 @@ export default{
 		      if (VxeUI.clipboard.copy(this.$api.base_url + '/api_mock/' + this.apiForm.id + this.apiForm.url)) {
 		        ElMessage({type: 'success', message: '复制成功'})
 		      }
+		},
+		jumpCase(case_id){
+			this.$router.push({path: '/test/caseEdit', query: {id: case_id}})
 		},
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){

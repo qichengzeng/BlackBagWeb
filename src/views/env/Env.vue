@@ -282,8 +282,8 @@
 				  :hide-on-single-page="false"
 				  layout="total, sizes, prev, pager, next, jumper"
 				  :total="web_executor_list.count"
-				  @size-change="handleSizeChange"
-				  @current-change="handleCurrentChange"
+				  @size-change="handleSizeWebChange"
+				  @current-change="handleCurrentWebChange"
 				/>
 			</div>
 		</el-tab-pane>
@@ -405,8 +405,8 @@
 				  :hide-on-single-page="false"
 				  layout="total, sizes, prev, pager, next, jumper"
 				  :total="app_executor_list.count"
-				  @size-change="handleSizeChange"
-				  @current-change="handleCurrentChange"
+				  @size-change="handleSizeAppChange"
+				  @current-change="handleCurrentAppChange"
 				/>
 			</div>
 		</el-tab-pane>
