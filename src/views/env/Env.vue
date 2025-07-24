@@ -161,8 +161,8 @@
 				  :hide-on-single-page="false"
 				  layout="total, sizes, prev, pager, next, jumper"
 				  :total="params_list.count"
-				  @size-change="handleSizeChange"
-				  @current-change="handleCurrentChange"
+				  @size-change="handleSizeParamsChange"
+				  @current-change="handleCurrentParamsChange"
 				/>
 			</div>
 	    </el-tab-pane>
@@ -623,6 +623,15 @@ export default{
 		handleCurrentChange(){
 			this.getEnvs()
 		},
+		handleCurrentParamsChange(){
+			this.getPars()
+		},
+		handleCurrentWebChange(){
+			this.getWebExecutors()
+		},
+		handleCurrentAppChange(){
+			this.getAppExecutors()
+		},
 		headerRowStyle() {
 		    return {
 		      'font-weight': 'bold',
@@ -632,6 +641,15 @@ export default{
 		},
 		handleSizeChange(){
 			this.getEnvs()
+		},
+		handleSizeParamsChange(){
+			this.getPars()
+		},
+		handleSizeWebChange(){
+			this.getWebExecutors()
+		},
+		handleSizeAppChange(){
+			this.getAppExecutors()
 		},
 		changeEnv(value){
 			this.paramsSearch.env = value
