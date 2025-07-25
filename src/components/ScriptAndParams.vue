@@ -120,7 +120,7 @@
 							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
 							<vxe-column title="操作" width="100" header-align="center" align="center">
 							   <template #default="{ row, rowIndex }">
-									<el-button type='success' @click="bind_step_params(row.name)">绑定</el-button>
+									<el-button type='success' @click="bind_api_params(row.name)">绑定</el-button>
 							   </template>
 							</vxe-column>
 						</vxe-table>
@@ -484,6 +484,12 @@ export default{
 			this.$emit('update:value', value)
 			this.StepParamsVisible = false
 		},
+		bind_api_params(name){
+			const value =  'case_params.' + `stepResponse['${this.step_id}']['apiRequestParams']['${name}']`
+			this.localValue = value
+			this.$emit('update:value', value)
+			this.StepParamsVisible = false
+		},
 		bind_step_headers(name){
 			const value =  'case_params.' + `stepResponse['${this.step_id}']['apiRequestHeaders']['${name}']`
 			this.localValue = value
@@ -549,6 +555,25 @@ export default{
 		handlerStepParams(){
 			if (this.step_response_tab === 'apiStatusCode'){
 				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiStatusCode']`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiRequestBody' && this.one_step_obj.api_json.length ===0){
+				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiRequestBody']`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiResponseBody' && this.one_step_obj.api_response.length ===0){
+				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiResponseBody']`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiRequestParams' && this.one_step_obj.api_params.length ===0){
+				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiRequestParams']`
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'apiRequestHeaders' && this.one_step_obj.api_headers.length ===0){
+				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiRequestHeaders']`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
