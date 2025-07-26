@@ -161,7 +161,7 @@
 	</el-dialog>
 	<el-drawer class='step' v-model="editStepDetailVisible" :title="`测试用例步骤->${one_step_obj.desc}`" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 	   <template #header>
-		  <el-text type='primary'>测试用例步骤ID_{{ one_step_obj.id }}->{{ one_step_obj.desc }}</el-text>
+		  <el-link type="primary" style="margin-left: 10px; margin-top: 15px; position: absolute;">步骤名称 -> {{ one_step_obj.desc}} [ ID -> {{ one_step_obj.id }} ]</el-link>
 		</template>
 		<el-form :disabled='stepView' :rules="stepRules" ref='stepRef' :model="one_step_obj" >
 			<el-tabs v-model='single_step_tab'>
@@ -416,14 +416,13 @@
 		   header-align="center"
 		   @cell-dblclick='editStep'
 		   @row-dragend='rowdrageEnd'
-		   :row-drag-config="{trigger: 'cell', isCrossDrag: true}"
+		   :row-drag-config="{trigger: 'row', isCrossDrag: true}"
 		   :row-config="{drag: true}"
 		   :cell-config="{height: 35}"
 		   :data="case_info.step">
-		     <vxe-column width="70" align="center" drag-sort/>
-		     <vxe-column field="step_index" title="序号" width="50" align="center">
+			<vxe-column field="step_index" title="序号" width="50" align="center">
 				 <template #default='{ row }'>
-				 	<span>{{ row.step_index + 1}}</span>
+					<span>{{ row.step_index + 1}}</span>
 				 </template>
 			 </vxe-column>
 		     <vxe-column field="desc" title="步骤名称" min-width="300" align="center">
@@ -434,17 +433,17 @@
 				 	</el-tooltip>
 				 </template>
 			 </vxe-column>
-			 <vxe-column field="type" title="步骤类型" width="160" align="center">
+			 <vxe-column field="type_name" title="步骤类型-ID" width="160" align="center">
 			   <template #default="{ row }">
-					<el-tag v-if='row.type ===5' effect="dark" type="success" round>Request</el-tag>
-					<el-tag v-if='row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
-					<el-tag v-if='row.type ===7' effect="dark" type="success" round>Appium</el-tag>
-					<el-tag v-if='row.type ===4' effect="dark" type="success" round>UserCustomizeScript</el-tag>
-					<el-tag v-if='row.type ===3' effect="dark" type="success" round>ComStep</el-tag>
-					<el-tag v-if='row.type ===8' effect="dark" type="success" round>SQL</el-tag>
+					<span v-if='row.type ===5' effect="dark"  round>Request-{{ row.id }}</span>
+					<span v-if='row.type ===2' effect="dark"  round>Selenium-{{ row.id }}</span>
+					<span v-if='row.type ===7' effect="dark" round>Appium-{{ row.id }}</span>
+					<span v-if='row.type ===4' effect="dark"  round>UserCustomizeScript-{{ row.id }}</span>
+					<span v-if='row.type ===3' effect="dark"  round>ComStep-{{ row.id }}</span>
+					<span v-if='row.type ===8' effect="dark"  round>SQL-{{ row.id }}</span>
 			   </template>
 			 </vxe-column>
-			 <vxe-column field="id" title="步骤ID" width="65" align="center">
+			 <vxe-column field="plant_name" title="所属平台" width="100" align="center">
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="100" align="center">
 		       <template #default="{ row }">
@@ -477,6 +476,7 @@
 					</el-tooltip>
 				  </template>
 			 </vxe-column>
+			 <!-- <vxe-column width="40" align="center" drag-sort/> -->
 		   </vxe-table>
 	</div>
 </template>
