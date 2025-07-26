@@ -8,15 +8,21 @@
 					</el-form-item>
 				</el-col>
 				<el-col :span="8">
-					<el-form-item label="所属平台:" prop='plant'>
-						<el-select v-model="HeaderSave.plant" clearable>
+					<el-form-item label="所属平台:" prop='plant' >
+						<el-select v-model="HeaderSave.plant" clearable v-if='isAdd'>
+							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
+						</el-select>
+						<el-select v-model="HeaderSave.plant" clearable v-if='!isAdd' disabled>
 							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<el-col :span="8">
-					<el-form-item label="环境名称" prop="env">
-						<el-select v-model="HeaderSave.env" placeholder="请选择所属环境" clearable>
+					<el-form-item label="所属环境" prop="env">
+						<el-select v-model="HeaderSave.env" placeholder="请选择所属环境" clearable v-if='isAdd'>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
+						<el-select v-model="HeaderSave.env" placeholder="请选择所属环境" clearable v-if='!isAdd' disabled>
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 						</el-select>
 					</el-form-item>
@@ -62,14 +68,20 @@
 				</el-col>
 				<el-col :span="8">
 					<el-form-item label="环境名称" prop="env">
-						<el-select v-model="CookieSave.env" placeholder="请选择所属环境" clearable>
+						<el-select v-model="CookieSave.env" placeholder="请选择所属环境" clearable v-if='isAdd'>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
+						<el-select v-model="CookieSave.env" placeholder="请选择所属环境" clearable v-if='!isAdd' disabled>
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<el-col :span="8">
 					<el-form-item label="所属平台:" prop='plant'>
-						<el-select v-model="CookieSave.plant" clearable>
+						<el-select v-model="CookieSave.plant" clearable v-if='isAdd'>
+							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
+						</el-select>
+						<el-select v-model="CookieSave.plant" clearable v-if='!isAdd' disabled>
 							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
 						</el-select>
 					</el-form-item>
