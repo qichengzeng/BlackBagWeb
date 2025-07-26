@@ -425,6 +425,16 @@
 					<span>{{ row.step_index + 1}}</span>
 				 </template>
 			 </vxe-column>
+			 <vxe-column field="type_name" title="步骤类型-ID" width="160" align="center">
+			   <template #default="{ row }">
+					<el-tag v-if='row.type ===5' effect="dark" round>Request-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===2' effect="dark"  round>Selenium-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===7' effect="dark" round>Appium-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===4' effect="dark"  round>UserCustomizeScript-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===3' effect="dark"  round>ComStep-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===8' effect="dark" round>SQL-{{ row.id }}</el-tag>
+			   </template>
+			 </vxe-column>
 		     <vxe-column field="desc" title="步骤名称" min-width="300" align="center">
 				 <template #default='{ row }'>
 				 	<el-tooltip effect="dark" :content="row.desc" placement="top-start">
@@ -433,23 +443,13 @@
 				 	</el-tooltip>
 				 </template>
 			 </vxe-column>
-			 <vxe-column field="type_name" title="步骤类型-ID" width="160" align="center">
-			   <template #default="{ row }">
-					<span v-if='row.type ===5' effect="dark"  round>Request-{{ row.id }}</span>
-					<span v-if='row.type ===2' effect="dark"  round>Selenium-{{ row.id }}</span>
-					<span v-if='row.type ===7' effect="dark" round>Appium-{{ row.id }}</span>
-					<span v-if='row.type ===4' effect="dark"  round>UserCustomizeScript-{{ row.id }}</span>
-					<span v-if='row.type ===3' effect="dark"  round>ComStep-{{ row.id }}</span>
-					<span v-if='row.type ===8' effect="dark"  round>SQL-{{ row.id }}</span>
-			   </template>
-			 </vxe-column>
-			 <vxe-column field="plant_name" title="所属平台" width="100" align="center">
-			 </vxe-column>
-		     <vxe-column field="is_run" title="是否执行" width="100" align="center">
+		     <vxe-column field="is_run" title="是否执行" width="80" align="center">
 		       <template #default="{ row }">
 		         <el-switch v-model="row.is_run" @change='isRunChange(row, row.id)' :disabled="!permission.has_edit_permission"/>
 		       </template>
 		     </vxe-column>
+			 <vxe-column field="plant_name" title="所属平台" width="100" align="center">
+			 </vxe-column>
 			 <vxe-column field="fail_is_continue" title="步骤失败" width="100" align="center">
 				 <template #default="{ row, rowIndex }">
 					 <span v-if='row.fail_is_continue === true'>继续执行</span>
