@@ -2,19 +2,26 @@
 	<el-dialog v-model="editDialogVisible" :title="title" width="1100" append-to-body='append_to_body' :show-close='show_close'>
 	    <el-form :model="HeaderSave" label-width="100px" :disabled='headerView' :rules="headerRules" ref='headerRef'>
 			<el-row :gutter="20">
-				<el-col :span="10">
+				<el-col :span="8">
 					<el-form-item label="请求头名称:" prop='name'>
 						<el-input v-model="HeaderSave.name" autocomplete="off" placeholder="请输入请求头名称" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
-				<el-col :span="9">
-					<el-form-item label="所属服务:" prop='service'>
-						<el-select v-model="HeaderSave.service" clearable>
-							<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
+				<el-col :span="8">
+					<el-form-item label="所属平台:" prop='plant'>
+						<el-select v-model="HeaderSave.plant" clearable>
+							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
-				<el-col :span="5">
+				<el-col :span="8">
+					<el-form-item label="环境名称" prop="env">
+						<el-select v-model="HeaderSave.env" placeholder="请选择所属环境" clearable>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span="8">
 					<el-form-item label="是否批跑:" prop='is_all_run'>
 						<el-select v-model="HeaderSave.is_all_run" clearable v-if='isAdd'>
 							<el-option label='是' :value="true" />
@@ -39,12 +46,12 @@
 	<el-dialog v-model="editDialogVisibleCookie" :title="title" width="1200" append-to-body='append_to_body' :show-close='show_close'>
 	    <el-form :model="CookieSave" label-width="110px" :disabled='cookieView' :rules="cookieRules" ref='cookieRef'>
 			<el-row :gutter="20">
-				<el-col :span="7">
+				<el-col :span="8">
 					<el-form-item label="Cookie名称:" prop='name'>
 						<el-input v-model="CookieSave.name" autocomplete="off" placeholder="请输入Cookie名称" style="width: 960px;"/>
 					</el-form-item>
 				</el-col>
-				<el-col :span="6">
+				<el-col :span="8">
 					<el-form-item label="Cookie类型:" prop='type'>
 						<el-select v-model="CookieSave.type" clearable>
 							<el-option label='Cookie' :value="1" />
@@ -53,14 +60,21 @@
 						</el-select>
 					</el-form-item>
 				</el-col>
-				<el-col :span="6">
+				<el-col :span="8">
+					<el-form-item label="环境名称" prop="env">
+						<el-select v-model="CookieSave.env" placeholder="请选择所属环境" clearable>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span="8">
 					<el-form-item label="所属平台:" prop='plant'>
 						<el-select v-model="CookieSave.plant" clearable>
 							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
-				<el-col :span="5">
+				<el-col :span="8">
 					<el-form-item label="是否批跑:" prop='is_all_run'>
 						<el-select v-model="CookieSave.is_all_run" clearable v-if='isAdd'>
 							<el-option label='是' :value="true" />
@@ -88,8 +102,15 @@
 	  <el-tab-pane label="Header列表" name="first" lazy>
 		  <div class="header">
 		    <el-form :inline="true" :model="headerSearch" style="min-width: 1200px;" class='searchForm'>
-				<el-form-item label="请求头名称">
-					<el-input v-model="headerSearch.name" placeholder="请输入请求头名称" clearable/>
+				<el-form-item label="所属平台">
+					<el-select v-model="headerSearch.plant" clearable>
+						<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="环境名称" prop="env">
+					<el-select v-model="headerSearch.env" placeholder="请选择所属环境" clearable>
+						<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+					</el-select>
 				</el-form-item>
 				<el-form-item label='是否批跑'>
 					<el-select v-model="headerSearch.is_all_run" clearable>
@@ -117,7 +138,8 @@
 		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  	<el-table-column label="请求头名称" prop="name" min-width="100" align="center"/>
 			<el-table-column label="是否批跑" prop="is_all_run_tag" min-width="100" align="center"/>
-		  	<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
+		  	<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
+			<el-table-column label="所属环境" prop="env_name" min-width="100" align="center"/>
 		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -153,8 +175,15 @@
 	  <el-tab-pane label="Cookie列表" name="second" lazy>
 	  		  <div class="cookie">
 	  		    <el-form :inline="true" :model="cookieSearch"  style="min-width: 1200px;" class='searchForm'>
-					<el-form-item label="Cookie名称">
-						<el-input v-model="cookieSearch.name" placeholder="请输入Cookie名称" clearable/>
+					<el-form-item label="所属平台">
+						<el-select v-model="cookieSearch.plant" clearable>
+							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
+						</el-select>
+					</el-form-item>
+					<el-form-item label="环境名称" prop="env">
+						<el-select v-model="cookieSearch.env" placeholder="请选择所属环境" clearable>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
 					</el-form-item>
 					<el-form-item label='是否批跑'>
 						<el-select v-model="cookieSearch.is_all_run" clearable>
@@ -184,6 +213,7 @@
 				<el-table-column label="Cookie类型" prop="type_name" min-width="100" align="center"/>
 				<el-table-column label="是否批跑" prop="is_all_run_tag" min-width="100" align="center"/>
 				<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
+				<el-table-column label="所属环境" prop="env_name" min-width="100" align="center"/>
 	  		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 	  		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 	  		  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -247,15 +277,17 @@ export default{
 			show_close: false,
 			permission: {},
 			headerSearch:{
-				name: '',
+				plant: '',
+				env: '',
 				project: '',
 				create_by: '',
 				is_all_run: '',
 				update_by: ''
 			},
 			cookieSearch:{
-				name: '',
+				plant: '',
 				project: '',
+				env: '',
 				is_all_run: '',
 				create_by: '',
 				update_by: ''
@@ -267,8 +299,8 @@ export default{
 			activeName: 'first',
 			count: 1,
 			title: '新增请求头',
-			service_list: [],
 			plant_list: [],
+			env_list: [],
 			isAdd: true,
 			editDialogVisible: false,
 			editDialogVisibleCookie: false,
@@ -279,6 +311,7 @@ export default{
 			ViewVisible: false,
 			HeaderSave:{
 				project: '',
+				env: '',
 				name: '',
 				is_all_run: false,
 				service: '',
@@ -290,9 +323,14 @@ export default{
 					message: '请求头名称不能为空',
 					trigger: 'blur',
 				}],
-				service: [{
+				plant: [{
 					required: true,
-					message: '请选择所属服务',
+					message: '请选择所属平台',
+					trigger: 'change',
+				}],
+				env: [{
+					required: true,
+					message: '请选择所属环境',
 					trigger: 'change',
 				}],
 				is_all_run: [{
@@ -305,6 +343,7 @@ export default{
 				project: '',
 				name: '',
 				plant: '',
+				env: '',
 				is_all_run: false,
 				value: [],
 				type: 1
@@ -318,6 +357,11 @@ export default{
 				plant: [{
 					required: true,
 					message: '请选择所属平台',
+					trigger: 'change',
+				}],
+				env: [{
+					required: true,
+					message: '请选择所属环境',
 					trigger: 'change',
 				}],
 				type: [{
@@ -417,12 +461,6 @@ export default{
 			this.editDialogVisibleCookie = true
 			this.isAdd = true
 			this.$refs.cookieRef.resetFields();
-		},
-		async getServices(){
-			const response = await this.$api.getServices({project: this.projectInfo.id})
-			if (response.status === 200){
-				this.service_list = response.data.results
-			}
 		},
 		async getPlants(){
 			const response = await this.$api.getPlants({project: this.projectInfo.id})
@@ -566,6 +604,12 @@ export default{
 				this.cookie_list = {...response.data}
 			}
 		},
+		async getEnvs(params){
+			const response = await this.$api.getEnvs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.env_list = {...response.data}
+			}
+		},
 	},
 	created() {
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
@@ -574,9 +618,8 @@ export default{
 		})
 		this.getHeaders()
 		this.getCookies()
-		this.getServices()
 		this.getPlants()
-		
+		this.getEnvs()
 	}
 }
 </script>

@@ -5,7 +5,7 @@
 				<el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入用例名称" style="width: 960px;"/>
 			</el-form-item>
 			<el-form-item label="所属模块" prop='module'>
-				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model='caseForm.module' :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
+				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model="caseForm.module" :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
 			</el-form-item>
 			<el-form-item label="用例类型" prop='type'>
 				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable multiple @change='selectTypeChange' @visible-change='visible_change'>
@@ -163,7 +163,7 @@
 					</el-select>
 				</el-form-item>
 				<el-form-item label="所属模块" >
-					<el-cascader collapse-tags :show-all-levels="false" v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 300px;" />
+					<el-cascader collapse-tags :show-all-levels="false" v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 250px;" />
 				</el-form-item>
 				<el-form-item label="用例标签">
 					<el-select v-model="caseSearch.tag" placeholder="请选择用例标签" clearable>
@@ -325,7 +325,7 @@ export default{
 			editCaseVisible: false,
 			props: {
 				multiple: true,
-				emitPath: false,
+				emitPath: true,
 				value: 'id',
 				label: 'name',
 			},
@@ -518,9 +518,16 @@ export default{
 			this.caseView = false
 			this.caseForm = {...this.caseFormTmp}
 			this.editCaseVisible = true
+			if ( this.$refs.treeRef.getCurrentNodeId() > 0){
+				this.caseForm.module = Number(this.$refs.treeRef.getCurrentNodeId())
+			}
 			this.$refs.caseRef.resetFields();
 		},
 		async createCase(){
+			if(this.caseForm.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['caseRef'].validate(async (valid, fields)=>{
 				if(valid){
 					this.caseForm.project = this.projectInfo.id
@@ -534,6 +541,10 @@ export default{
 			})
 		},
 		async updateCase(){
+			if(this.caseForm.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['caseRef'].validate(async (valid, fields)=>{
 				if(valid){
 					const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
@@ -640,6 +651,7 @@ export default{
 			localStorage.setItem('caseListPermission', JSON.stringify(this.permission))
 		})
 		this.getPlantModuleCase()
+		this.getPlantModule()
 		this.getPlantModule()
 		this.getTags()
 		this.setTree()

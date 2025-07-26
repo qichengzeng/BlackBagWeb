@@ -19,7 +19,7 @@
 			</el-select>
 		</el-form-item> -->
 		<el-form-item label="所属页面" style="margin-right: 0px;">
-			<el-cascader collapse-tags v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable />
+			<el-cascader collapse-tags :show-all-levels="false" v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable style="width: 250px;"/>
 		</el-form-item>
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :title="title" width="960">
@@ -401,10 +401,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;

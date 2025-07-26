@@ -163,7 +163,7 @@
 	   <template #header>
 		  <el-text type='primary'>测试用例步骤ID_{{ one_step_obj.id }}->{{ one_step_obj.desc }}</el-text>
 		</template>
-		<el-form :disabled='stepView' :rules="stepRules" ref='stepRef' :model="one_step_obj">
+		<el-form :disabled='stepView' :rules="stepRules" ref='stepRef' :model="one_step_obj" >
 			<el-tabs v-model='single_step_tab'>
 				<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
 					<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
@@ -171,25 +171,50 @@
 				<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true'>
 					<el-row :gutter="20">
 						<el-col :span="9">
-							<el-form-item label="步骤名称:" prop='desc'>
+							<el-form-item label="步骤名称" prop='desc'>
 								<FuncAndParams :value='one_step_obj.desc' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>
 								<!-- <el-input v-model="one_step_obj.desc"></el-input> -->
 							</el-form-item>
 						</el-col>
-						<el-col :span="6">
-							<el-form-item label="步骤关键字:" prop='type'>
+						<el-col :span="4">
+							<el-form-item label="步骤关键字" prop='type'>
 								<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange' clearable>
 									<el-option v-for="(value, type, index) in StepType" :label='type' :value="value" />
 								</el-select>
 							</el-form-item>
 						</el-col>
-						<el-col :span="3">
-							<el-form-item label="超时时间:">
-								<el-input-number v-model="one_step_obj.timeout" :step="1"  :precision="0" :min='1' style="width: 100%;"/>
+						<el-col :span="4">
+							<el-form-item prop='plant'>
+								<template #label>
+									<span>步骤所属平台</span>
+									<el-tooltip placement="left" effect="light">
+									  <template #content>
+											<ul>
+												<li>默认赋值为当前用例所属模块对应的平台</li>
+												<li>步骤类型为Request时，调试时会在【环境管理-请求头列表-Header列表下取当前用户创建的对应平台的Header添加到该步骤】</li>
+											</ul>
+										</template>
+									     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
+									</el-tooltip>
+								</template>
+								<el-select v-model="one_step_obj.plant" placeholder="请选择步骤类型" >
+									<el-option v-for="plant in plant_list.results" :label='plant.name' :value="plant.id" />
+								</el-select>
 							</el-form-item>
 						</el-col>
-						<el-col :span="3">
-							<el-form-item label="步骤执行失败:">
+						<el-col :span="4">
+							<el-form-item>
+								<template #label>
+									<span>步骤执行失败</span>
+									<el-tooltip placement="left" effect="light">
+									  <template #content>
+											<ul>
+												<li>当设置为步骤执行失败(包含断言错误和脚本错误)继续执行并忽略失败时, 会把当前的测试结果设置为成功并继续执行下一步</li>
+											</ul>
+										</template>
+									     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
+									</el-tooltip>
+								</template>
 								<el-select v-model="one_step_obj.fail_is_continue" placeholder="请选择步骤类型" >
 									<el-option label='停止测试' :value="false" />
 									<el-option label='继续执行并忽略失败' :value="true" />
@@ -197,26 +222,40 @@
 							</el-form-item>
 						</el-col>
 						<el-col :span="3">
-							<el-form-item label="步骤是否执行:">
+							<el-form-item label="步骤是否执行">
 								<el-switch v-model="one_step_obj.is_run"/>
 							</el-form-item>
 						</el-col>
 					</el-row>
 					<el-row :gutter="20" v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
-						<el-col :span="6">
-							<el-form-item label="所属服务:">
-								<el-select v-model="one_step_obj.api_service" disabled>
-									<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
-								</el-select>
+						<el-col :span="4">
+							<el-form-item >
+								<template #label>
+									<span>请求域名</span>
+									<el-tooltip placement="left" effect="light">
+									  <template #content>
+											<ul>
+												<li>请求域名默认选中该接口对应的服务，实际请求时会被替换成【环境管理-服务列表-服务环境列表下所选环境以及所选服务下对应的域名】</li>
+											</ul>
+										</template>
+									     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
+									</el-tooltip>
+								</template>
+								<el-tooltip placement="left" effect="light">
+								  <template #content>
+										<ul>
+											<li v-for='obj in envServiceList.results' v-if='envServiceList.results.length > 0'>{{ obj.env_name }} -> {{ obj.host }}</li>
+											<li v-else style="color: red;">该微服务还没添加测试地址，请在【环境管理-服务列表-服务环境列表下添加对应环境的请求地址】</li>
+										</ul>
+									</template>
+								    <el-select v-model="one_step_obj.api_service" @change='getEnvServices'>
+								    	<el-option v-for="service in service_list" :label='service.name' :value="service.id" />
+								    </el-select>
+								</el-tooltip>
 								<!-- <el-input v-model="step.api_service" disabled></el-input> -->
 							</el-form-item>
 						</el-col>
-						<el-col :span="3">
-							<el-form-item label="是否设置为公共请求头:">
-								<el-switch v-model="one_step_obj.common_headers" />
-							</el-form-item>
-						</el-col>
-						<el-col :span="13">
+						<el-col :span="12">
 							<el-input v-model="one_step_obj.api_uri" disabled>
 								  <template #prepend>
 									<el-select v-model="one_step_obj.api_method" disabled style="width: 100px;">
@@ -224,6 +263,27 @@
 									</el-select>
 								  </template>
 							</el-input>
+						</el-col>
+						<el-col :span="3">
+							<el-form-item>
+								<template #label>
+									<span>设置为公共请求头</span>
+									<el-tooltip placement="left" effect="light">
+									  <template #content>
+											<ul>
+												<li>开关开启后，在当前用例下该步骤之后的所有步骤的请求头都会带上该步骤请求头参数</li>
+											</ul>
+										</template>
+									     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
+									</el-tooltip>
+								</template>
+								<el-switch v-model="one_step_obj.common_headers" />
+							</el-form-item>
+						</el-col>
+						<el-col :span="3">
+							<el-form-item label="超时时间">
+								<el-input-number v-model="one_step_obj.timeout" :step="1"  :precision="0" :min='1' style="width: 100%;"/>
+							</el-form-item>
 						</el-col>
 						<el-col :span="2" >
 							<el-button type="primary" @click='setApiVisible' >从接口同步</el-button>
@@ -530,6 +590,7 @@ export default{
 				fail_is_continue: false, //步骤失败是否重复执行
 				api_all: '',//返回的api总数据
 				api_service: '', //api所属服务
+				plant: '',
 				api_method: '', //api请求方法
 				api_uri: '',//api请求网址
 				api_headers: [], //api 请求头
@@ -568,15 +629,22 @@ export default{
 					message: '请选择步骤类型',
 					trigger: 'change',
 				}],
+				plant: [{
+					required: true,
+					message: '请选择所属平台',
+					trigger: 'change',
+				}],
 			},
 			page_size_params: {
 				page: 1,
 				size: 1,
 			},
 			env_list: [],
+			envServiceList: [],
 			method: [],
 			case_logs: {},
 			service_list: [],
+			plant_list: [],
 			StepType:{
 				Request: 5,                  
 				Selenium: 2, 
@@ -681,6 +749,7 @@ export default{
 			this.one_step_obj = {...this.one_step_obj_tmp}
 			this.one_step_obj.step_index = this.case_info.step.length - 1
 			this.one_step_obj.step_active_tab = 'setup'
+			this.one_step_obj.plant = this.case_info.plant
 		},
 		loadApi(){
 			this.one_step_obj.desc = this.one_step_obj.api_all.name
@@ -710,6 +779,7 @@ export default{
 			this.one_step_obj.api_uri = apiData.url
 			this.one_step_obj.api_service = apiData.service
 			this.loadApiVisible = true
+			this.getEnvServices()
 		},
 		setPythonFuncData(data){
 			this.pythonFuncData = {...data}
@@ -1061,6 +1131,9 @@ export default{
 					this.one_step_obj.type = this.StepType.ComStep
 					this.one_step_obj.com_step_type = step_type
 				}
+				if (this.one_step_obj.api_service){
+					this.getEnvServices()
+				}
 			}
 		},
 		async copyStepApi(id){
@@ -1097,6 +1170,15 @@ export default{
 			const response = await this.$api.getServices({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.service_list = response.data.results
+			}
+		},
+		async getEnvServices(){
+			const response = await this.$api.getEnvServices({service: this.one_step_obj.api_service})
+			if (response.status === 200){
+				this.envServiceList = {...response.data}
+				if (this.envServiceList.results.length === 0){
+					ElMessage({message: "该微服务还没添加请求地址，请在【环境管理-服务列表-服务环境列表下添加对应环境的请求地址】", type: 'warning'})
+				}
 			}
 		},
 		async getSeleniumKey(name){
@@ -1149,6 +1231,12 @@ export default{
 				this.cookie_list = {...response.data}
 			}
 		},
+		async getPlants(){
+			const response = await this.$api.getPlants({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.plant_list = {...response.data}
+			}
+		},
 	},
 	created(){
 		this.permission =  JSON.parse(localStorage.getItem('caseListPermission'))
@@ -1166,6 +1254,7 @@ export default{
 		this.getPars()
 		this.getWebExecutors()
 		this.getAppExecutors()
+		this.getPlants()
 		this.getEnvs()
 		// this.getHeaders()
 		// this.getCookies()

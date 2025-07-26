@@ -407,6 +407,10 @@ export default{
 			}
 		},
 		async createCase(){
+			if(this.caseForm.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['caseRef'].validate(async (valid, fields)=>{
 				if(valid){
 					this.caseForm.project = this.projectInfo.id
@@ -425,6 +429,10 @@ export default{
 			this.createCase()
 		},
 		async updateCase(){
+			if(this.caseForm.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['caseRef'].validate(async (valid, fields)=>{
 				if(valid){
 					const response = await this.$api.updateCase(this.caseForm.id, this.caseForm)
@@ -502,6 +510,9 @@ export default{
 			this.caseView = false
 			this.caseForm = {...this.caseFormTmp}
 			this.editCaseVisible = true
+			if ( this.$refs.treeRef.getCurrentNodeId() > 0){
+				this.caseForm.module = Number(this.$refs.treeRef.getCurrentNodeId())
+			}
 			this.$refs.caseRef.resetFields();
 		},
 		handleCurrentChange(){

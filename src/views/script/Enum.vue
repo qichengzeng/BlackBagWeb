@@ -244,6 +244,10 @@ export default{
 			}
 		},
 		async createEnum(){
+			if(this.EnumSave.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['enumRef'].validate(async (valid, fields)=>{
 				if(valid){
 					this.EnumSave.project = this.projectInfo.id
@@ -257,6 +261,10 @@ export default{
 			})
 		},
 		async updateEnum(){
+			if(this.EnumSave.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['enumRef'].validate(async (valid, fields)=>{
 				if(valid){
 					this.EnumSave.project = this.projectInfo.id

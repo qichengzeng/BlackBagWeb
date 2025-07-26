@@ -4,7 +4,7 @@
 		<el-form-item label="页面名称">
 			<el-input v-model="pageSearch.name" placeholder="请输入页面名称" clearable/>
 		</el-form-item>
-		<el-form-item label="所属平台" >
+		<el-form-item label="所属模块" >
 			<el-cascader :show-all-levels="false" collapse-tags v-model='pageSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 250px;"/>
 		</el-form-item>
 		<el-form-item label="创建人">
@@ -27,7 +27,7 @@
 				<el-input v-model="PageSave.url" autocomplete="off" placeholder="请输入"/>
 			</el-form-item>
 			<el-form-item label="所属模块" prop='module'>
-				<el-cascader collapse-tags v-model='PageSave.module' :options="plant_module_list" :props="editProps" clearable style="width:100%"/>
+				<el-cascader collapse-tags  v-model='PageSave.module' :options="plant_module_list" :props="editProps" clearable style="width:100%"/>
 			</el-form-item>
 		  </el-form>
 		  <template #footer>
@@ -102,7 +102,7 @@ export default{
 			pageView: false,
 			props: {
 				multiple: true,
-				emitPath: false,
+				emitPath: true,
 				value: 'id',
 				label: 'name',
 			},
@@ -227,6 +227,10 @@ export default{
 			}
 		},
 		async createPage(){
+			if(this.PageSave.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['pageRef'].validate(async (valid, fields)=>{
 				if(valid){
 					this.PageSave.project = this.projectInfo.id
@@ -240,6 +244,10 @@ export default{
 			})
 		},
 		async updatePage(){
+			if(this.PageSave.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['pageRef'].validate(async (valid, fields)=>{
 				if(valid){
 					this.PageSave.project = this.projectInfo.id

@@ -4,9 +4,9 @@
 		<el-form-item label="函数名称">
 			<el-input v-model="pythonSearch.name" placeholder="请输入函数名称" clearable/>
 		</el-form-item>
-		<el-form-item label="所属平台" style="margin-right: 0px;">
+		<el-form-item label="所属模块" style="margin-right: 0px;">
+			<el-cascader collapse-tags v-model='pythonSearch.plant_module' :options="plant_module_list" :props="props" clearable style="width: 250px;"/>
 		</el-form-item>
-		<el-cascader collapse-tags v-model='pythonSearch.plant_module' :options="plant_module_list" :props="props" clearable style="margin-bottom: 15px; margin-right: 32px;"/>
 	  </el-form>
 	  <el-drawer v-model="editDrawerVisible"  direction="rtl" :title="title" size="calc(100vw - 200px)" :show-close='false' destroy-on-close>
 		  <el-form :model="PythonSave" label-position='top' :disabled='funcView' :rules="pythonRules" ref='pythonRef'>
@@ -263,6 +263,10 @@ export default{
 			}
 		},
 		async createPython(){
+			if(this.PythonSave.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['pythonRef'].validate(async (valid, fields)=>{
 				if(valid){
 					this.PythonSave.project = this.projectInfo.id
@@ -276,6 +280,10 @@ export default{
 			})
 		},
 		async updatePython(){
+			if(this.PythonSave.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['pythonRef'].validate(async (valid, fields)=>{
 				if(valid){
 					this.PythonSave.project = this.projectInfo.id
@@ -365,13 +373,13 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-cascader{
-		width: 300px;
+		width: 250px;
 	}
 	.searchForm .el-select{
-		width: 300px;
+		width: 250px;
 	}
 	.dialog .el-input{
 		width: 300px;

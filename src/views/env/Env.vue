@@ -21,11 +21,43 @@
 					</el-select>
 				</el-form-item>
 	  	  </el-form>
-	  	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
+	  	  <el-dialog v-model="editDialogVisible" :title="title" width="1000">
 	  	  		  <el-form :model="envSave" label-position='top' :disabled='envView' :rules="envRules" ref='envRef'>
 	  	  			<el-form-item label="环境名称" prop="name">
 	  	  				<el-input v-model="envSave.name" autocomplete="off" placeholder="请输入环境名称"/>
 	  	  			</el-form-item>
+					<el-tabs v-model='active'>
+						<el-tab-pane  lazy='true' name='setup' >
+							<template #label>
+								<span>前置脚本</span>
+								<el-tooltip placement="left" effect="light">
+								  <template #content>
+										<ul>
+											<li>单个运行测试用例时不会执行</li>
+											<li>批量运行测试用例时会在所有用例执行前执行一次</li>
+										</ul>
+									</template>
+									 <el-icon color='green' style="margin-top:0px; margin-left: 5px;"><InfoFilled /></el-icon>
+								</el-tooltip>
+							</template>
+							<BodyEdit v-model='envSave.setup' lang='python' :is_function='false' height="300px" ></BodyEdit>
+						</el-tab-pane>
+						<el-tab-pane  lazy='true'  name='teardown' >
+							<template #label>
+								<span>后置脚本</span>
+								<el-tooltip placement="left" effect="light">
+								  <template #content>
+										<ul>
+											<li>单个运行测试用例时不会执行</li>
+											<li>批量运行测试用例时会在所有用例执行后执行一次</li>
+										</ul>
+									</template>
+								     <el-icon color='green' style="margin-top:0px; margin-left: 5px;"><InfoFilled /></el-icon>
+								</el-tooltip>
+							</template>
+							<BodyEdit v-model='envSave.teardown' lang='python' :is_function='false' height="300px" ></BodyEdit>
+						</el-tab-pane>
+					</el-tabs>
 	  	  		  </el-form>
 	  	  		  <template #footer>
 	  	  			<span class="dialog-footer" v-if='!envView'>
@@ -417,6 +449,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import BodyEdit from '../../components/BodyEdit.vue'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
 export default{
@@ -492,6 +525,7 @@ export default{
 			envUrlView: false,
 			webExecuteView: false,
 			appExecuteView: false,
+			active: 'setup',
 			activeName: 'first',
 			permission: {},
 			user_list: [],
@@ -527,7 +561,9 @@ export default{
 			editAppExecutorVisible: false,
 			envSave:{
 				project: '',
-				name: ''
+				name: '',
+				setup: '',
+				teardown: '',
 			},
 			paramsSave:{
 				project: '',
@@ -608,6 +644,9 @@ export default{
 			app_executor_list: [],
 			role_names: [],
 		}
+	},
+	components: {
+		BodyEdit,
 	},
 	setup() {
 		return {
