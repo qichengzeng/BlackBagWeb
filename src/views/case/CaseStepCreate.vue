@@ -419,6 +419,7 @@
 		   :row-drag-config="{trigger: 'row', isCrossDrag: true}"
 		   :row-config="{drag: true}"
 		   :cell-config="{height: 35}"
+		   show-overflow
 		   :data="case_info.step">
 			<vxe-column field="step_index" title="序号" width="50" align="center">
 				 <template #default='{ row }'>
@@ -438,8 +439,8 @@
 		     <vxe-column field="desc" title="步骤名称" min-width="300" align="center">
 				 <template #default='{ row }'>
 				 	<el-tooltip effect="dark" :content="row.desc" placement="top-start">
-				 		<el-link v-if='row.desc.length <= 25' type="primary" @click='editStepTwo(row)'>{{ row.desc }}</el-link>
-				 		<el-link else type="primary" @click='editStepTwo(row)'>{{ row.desc.slice(0, 25) }}...</el-link>
+				 		<el-link v-if='row.desc.length <= 30' type="primary" @click='editStepTwo(row)'>{{ row.desc }}</el-link>
+				 		<el-link else type="primary" @click='editStepTwo(row)'>{{ row.desc.slice(0, 30) }}...</el-link>
 				 	</el-tooltip>
 				 </template>
 			 </vxe-column>
