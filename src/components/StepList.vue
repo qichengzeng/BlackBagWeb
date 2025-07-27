@@ -1,24 +1,34 @@
 <template>
 	<div class="step">
 	  <el-form :inline="true" :model="stepSearch"  style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="步骤类型">
-			<el-select v-model="stepSearch.type"  :teleported='false'  clearable placeholder="请选择步骤类型">
-				<el-option v-for="(value, key) in StepType" :label="key" :value="value" ></el-option>
-			</el-select>
-		</el-form-item>
-		<el-form-item label="步骤名称">
-			<el-input v-model="stepSearch.desc" placeholder="请输入步骤名称" clearable />
-		</el-form-item>
-		<el-form-item label="创建人">
-			<el-select v-model="stepSearch.create_by" placeholder="请选择创建人" clearable>
-				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="更新人">
-			<el-select v-model="stepSearch.update_by" placeholder="请选择更新人" clearable>
-				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			</el-select>
-		</el-form-item>
+		<el-row>
+			<el-col :span='6'>
+				<el-form-item label="步骤类型">
+					<el-select v-model="stepSearch.type"  :teleported='false'  clearable placeholder="请选择步骤类型">
+						<el-option v-for="(value, key) in StepType" :label="key" :value="value" ></el-option>
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="步骤名称">
+					<el-input v-model="stepSearch.desc" placeholder="请输入步骤名称" clearable />
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="创建人">
+					<el-select v-model="stepSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="更新人">
+					<el-select v-model="stepSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+		</el-row>
 	  </el-form>
 	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 	  	<el-button type="primary" @click="reset">重置</el-button>

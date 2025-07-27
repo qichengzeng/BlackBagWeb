@@ -329,41 +329,59 @@
 	</el-drawer>
 	<div class="api">
 	  <el-form :inline="true" :model="apiSearch" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="所属服务">
-			<el-select v-model="apiSearch.service" placeholder="请选择所属服务" clearable :teleported='false'>
-				<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="所属模块"  placeholder="请选择所属模块">
-			<el-cascader :teleported='false' collapse-tags v-model='apiSearch.module_list' :options="service_module_list" :props="props" clearable style="width: 250px;"/>
-		</el-form-item>
-		<el-form-item label='接口名称'>
-			<el-input v-model="apiSearch.name" placeholder="请输入接口名称" clearable ></el-input>
-		</el-form-item>
-		<el-form-item label="接口地址">
-			<el-input v-model="apiSearch.url" placeholder="请输入接口地址" clearable ></el-input>
-		</el-form-item>
-		<el-form-item label="请求方法" aria-disabled="true">
-			<el-select v-model="apiSearch.method" clearable :teleported='false' placeholder="请选择请求方法">
-				<el-option v-for="http_method in methods" :label='method' :value="http_method" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="是否关联用例">
-			<el-select v-model="apiSearch.is_autoed" placeholder="请选择" clearable>
-				<el-option label='是' :value="true" />
-				<el-option label='否' :value="false" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="创建人">
-			<el-select v-model="apiSearch.create_by" placeholder="请选择创建人" clearable>
-				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="更新人">
-			<el-select v-model="apiSearch.update_by" placeholder="请选择更新人" clearable>
-				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			</el-select>
-		</el-form-item>
+		<el-row :gutter="20">
+		  	<el-col :span="6">
+				<el-form-item label="所属服务">
+					<el-select v-model="apiSearch.service" placeholder="请选择所属服务" clearable :teleported='false'>
+						<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="所属模块"  placeholder="请选择所属模块">
+					<el-cascader :teleported='false' collapse-tags v-model='apiSearch.module_list' :options="service_module_list" :props="props" clearable style="width: 270px;"/>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label='接口名称'>
+					<el-input v-model="apiSearch.name" placeholder="请输入接口名称" clearable ></el-input>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="接口地址">
+					<el-input v-model="apiSearch.url" placeholder="请输入接口地址" clearable ></el-input>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="请求方法" aria-disabled="true">
+					<el-select v-model="apiSearch.method" clearable :teleported='false' placeholder="请选择请求方法">
+						<el-option v-for="http_method in methods" :label='method' :value="http_method" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="是否关联用例">
+					<el-select v-model="apiSearch.is_autoed" placeholder="请选择" clearable>
+						<el-option label='是' :value="true" />
+						<el-option label='否' :value="false" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="创建人">
+					<el-select v-model="apiSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="更新人">
+					<el-select v-model="apiSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+		</el-row>
 	  </el-form>
 	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 		<el-button type="primary" @click="reset">重置</el-button>
@@ -805,6 +823,10 @@ export default{
 			this.responseStatusVisible = false
 		},
 		async createApi(){
+			if(this.apiForm.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['runRef'].validate(async (valid, fields)=>{
 				if(valid){
 					const response = await this.$api.createApi(this.apiForm)
@@ -830,6 +852,10 @@ export default{
 			})
 		},
 		async updateApi(){
+			if(this.apiForm.module < 0){
+				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+				return 
+			}
 			this.$refs['runRef'].validate(async (valid, fields)=>{
 				if(valid){
 					const response = await this.$api.updateApi(this.apiForm.id, this.apiForm)
@@ -1208,13 +1234,13 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 250px;
+		width: 270px;
 	}
 	.searchForm .el-select{
-		width: 250px;
+		width: 270px;
 	}
 	.searchForm .el-cascader{
-		width: 250px;
+		width: 270px;
 	}
 	.form .el-select{
 		width: 300px;

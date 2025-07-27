@@ -26,6 +26,15 @@
 					<el-form-item label="平台名称" prop='name'>
 						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入平台名称"/>
 					</el-form-item>
+					<el-form-item label="平台类型" prop='type'>
+						<el-select v-model="plantSave.type" placeholder="请选择平台类型" clearable>
+							<el-option label='WEB' :value="1" />
+							<el-option label='PHONE_APP' :value="2" />
+							<el-option label='H5' :value="3" />
+							<el-option label='MINI' :value="4" />
+							<el-option label='DESKTOP_APP' :value="5" />
+						</el-select>
+					</el-form-item>
 				  </el-form>
 				  <template #footer>
 					<span class="dialog-footer" v-if='!plantView'>
@@ -42,6 +51,7 @@
 			  <el-table :data="plant_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="平台名称" prop="name" min-width="100" align="center"/>
+				<el-table-column label="平台类型" prop="type_name" width="160" align="center"/>
 				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -236,12 +246,18 @@ export default{
 				id: '',
 				project: '',
 				name: '',
+				type: '',
 			},
 			plantRules: {
 				name: [{
 					required: true,
 					message: '平台名称不能为空',
 					trigger: 'blur',
+				}],
+				type: [{
+					required: true,
+					message: '请选择平台类型',
+					trigger: 'change',
 				}],
 			},
 			envPlantSave:{
