@@ -7,19 +7,27 @@
 	      @tab-click="handleClick">
 	      <el-tab-pane label="服务列表" name="first">
 			  <el-form :inline="true" :model="serviceSearch" style="min-width: 1200px;" class='searchForm'>
-			  		<el-form-item label="服务名称">
-			  			<el-input v-model="serviceSearch.host" placeholder="请输入服务名称" clearable/>
-			  		</el-form-item>
-					<el-form-item label="创建人">
-						<el-select v-model="serviceSearch.create_by" placeholder="请选择创建人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-					<el-form-item label="更新人">
-						<el-select v-model="serviceSearch.update_by" placeholder="请选择更新人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
+				  <el-row>
+				  	<el-col :span='6'>
+						<el-form-item label="服务名称">
+							<el-input v-model="serviceSearch.host" placeholder="请输入服务名称" clearable/>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="serviceSearch.create_by" placeholder="请选择创建人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="serviceSearch.update_by" placeholder="请选择更新人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+				  </el-row>
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" width="600">
 				  <el-form :model="serviceSave" label-position='top' :disabled='serviceView' :rules="serviceRules" ref='serviceRef'>
@@ -73,54 +81,95 @@
 			  	/>
 			  </div>
 		  </el-tab-pane>
-	      <el-tab-pane label="服务环境列表" name="second">
+	      <el-tab-pane label="接口域名配置" name="second">
 			<el-form :inline="true" :model="envServiceSearch"  style="min-width: 1200px;" class='searchForm'>
-					<el-form-item label="服务域名">
-						<el-input v-model="envServiceSearch.host" placeholder="请输入服务域名" clearable/>
-					</el-form-item>
-					<el-form-item label="服务名称">
-						<el-select v-model="envServiceSearch.service" placeholder="请选择所属服务" clearable>
-							<el-option v-for="service_obj in service_list_no_limit.results" :label='service_obj.name' :value="service_obj.id" />
-						</el-select>
-					</el-form-item>
-					<el-form-item label="环境名称">
-						<el-select v-model="envServiceSearch.env" placeholder="请选择所属环境" clearable>
-							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-						</el-select>
-					</el-form-item>
-					<el-form-item label="创建人">
-						<el-select v-model="envServiceSearch.create_by" placeholder="请选择创建人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-					<el-form-item label="更新人">
-						<el-select v-model="envServiceSearch.update_by" placeholder="请选择更新人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-			</el-form>
-			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
-					  <el-form :model="envServiceSave" label-position='top' :disabled='envServiceView' :rules="envServiceRules" ref='envServiceRef'>
-						<el-form-item label="服务域名" prop="host">
-							<el-input v-model="envServiceSave.host" autocomplete="off" placeholder="请输入服务域名"/>
+				<el-row>
+					<el-col :span='6'>
+						<el-form-item label="所属环境">
+							<el-select v-model="envServiceSearch.env" placeholder="请选择所属环境" clearable>
+								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+							</el-select>
 						</el-form-item>
-						<el-form-item label="服务名称" prop="service">
-							<el-select v-model="envServiceSave.service" placeholder="请选择所属服务" clearable>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="所属服务">
+							<el-select v-model="envServiceSearch.service" placeholder="请选择所属服务" clearable>
 								<el-option v-for="service_obj in service_list_no_limit.results" :label='service_obj.name' :value="service_obj.id" />
 							</el-select>
 						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="所属平台">
+							<el-select v-model="envServiceSearch.plant" placeholder="请选择所属平台" clearable>
+								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="envServiceSearch.create_by" placeholder="请选择创建人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="envServiceSearch.update_by" placeholder="请选择更新人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+				</el-row>
+			</el-form>
+			<el-dialog v-model="envEditDialogVisible" :title="title" width="1000">
+			  <el-form :model="envServiceSave" label-position='top' :disabled='envServiceView' :rules="envServiceRules" ref='envServiceRef'>
+				<el-row :gutter="20">
+					<el-col :span="8">
 						<el-form-item label="环境名称" prop="env">
 							<el-select v-model="envServiceSave.env" placeholder="请选择所属环境" clearable>
 								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 							</el-select>
 						</el-form-item>
-					  </el-form>
-					  <template #footer>
-						<span class="dialog-footer" v-if='!envServiceView'>
-						  <el-button @click="envEditDialogVisible = false">取消</el-button>
-						  <el-button type="primary" v-if='permission.has_add_permission || permission.has_edit_permission' @click="saveEnvService">保存</el-button>
-						</span>
-					  </template>
+					</el-col>
+					<el-col :span="8">
+						<el-form-item label="服务名称" prop="service">
+							<el-select v-model="envServiceSave.service" placeholder="请选择所属服务" clearable>
+								<el-option v-for="service_obj in service_list_no_limit.results" :label='service_obj.name' :value="service_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span="8">
+						<el-form-item label="所属平台" prop="plant">
+							<el-select v-model="envServiceSave.plant" placeholder="请选择所属平台" clearable>
+								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+				</el-row>
+				<el-form-item label="服务域名匹配规则" prop="host_rules">
+					<template #label>
+						<span>服务域名匹配规则</span>
+						<el-tooltip placement="left" effect="light">
+						  <template #content>
+								<ul>
+									<li>匹配规则：步骤匹配到的域名是通过用例执行时选择的环境，以及步骤本身所属的平台，和接口所属服务去唯一匹配到一条接口域名配置，在通过接口的路径去匹配对应域名地址</li>
+									<li>可通过配置【通配符】匹配接口文档中填写的 URL 路径，赋予不同的域名地址。默认第一行匹配规则的优先级最低，最后一行的优先级最高。** 默认匹配全局规则</li>
+									<li>如果你想为/api/user开头的匹配域名，匹配规则可以填写为 /api/user/, 匹配方法选择前缀匹配 </li>
+									<li>如果你想/api/user/login的匹配域名，匹配规则可以填写为 /api/user/login, 匹配方法选择精准匹配 </li>
+								</ul>
+							</template>
+						     <el-icon color='green' style="position: absolute; margin-top: 4px;"><InfoFilled /></el-icon>
+						</el-tooltip>
+					</template>
+					<HostRules :tableData='envServiceSave.host_rules'></HostRules>
+				</el-form-item>
+			  </el-form>
+			  <template #footer>
+				<span class="dialog-footer" v-if='!envServiceView'>
+				  <el-button @click="envEditDialogVisible = false">取消</el-button>
+				  <el-button type="primary" v-if='permission.has_add_permission || permission.has_edit_permission' @click="saveEnvService">保存</el-button>
+				</span>
+			  </template>
 			</el-dialog>
 			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 				<el-button type="primary" @click="resetEnv">重置</el-button>
@@ -129,9 +178,9 @@
 			</div>
 			<el-table :data="envServiceList.results" class='table' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="域名" prop="host" min-width="100" align="center"/>
-					<el-table-column label="所属服务" prop="service_name" min-width="70" align="center"/>
-					<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
+					<el-table-column label="所属环境" prop="env_name" min-width="100" align="center"/>
+					<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
+					<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
 					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -161,8 +210,8 @@
 				  :hide-on-single-page="false"
 				  layout="total, sizes, prev, pager, next, jumper"
 				  :total="envServiceList.count"
-				  @size-change="handleSizeChange"
-				  @current-change="handleCurrentChange"
+				  @size-change="handleSizeEnvChange"
+				  @current-change="handleCurrentEnvChange"
 				/>
 			</div>
 		  </el-tab-pane>
@@ -174,6 +223,7 @@
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+import HostRules from '../../components/HostRules.vue'
 
 export default{
 	computed:{
@@ -185,6 +235,9 @@ export default{
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
 		  return Math.max(10, visibleButtons * 55);
 		}
+	},
+	components: {
+		HostRules
 	},
 	data() {
 		return {
@@ -200,7 +253,7 @@ export default{
 			},
 			envServiceSearch:{
 				project: '',
-				host: '',
+				plant: '',
 				env: '',
 				service: '',
 				create_by: '',
@@ -221,6 +274,7 @@ export default{
 			service_list: [],
 			service_list_no_limit: [],
 			env_list: [],
+			plant_list: [],
 			envServiceList: [],
 			ViewVisible: false,
 			serviceSave:{
@@ -237,14 +291,15 @@ export default{
 			},
 			envServiceSave:{
 				id: '',
-				host: '',
+				host_rules: [],
 				env: '',
 				service: '',
+				plant: '',
 			},
 			envServiceRules: {
-				host: [{
+				host_rules: [{
 					required: true,
-					message: '服务域名不能为空',
+					message: '服务域名匹配规则不能为空',
 					trigger: 'blur',
 				}],
 				env: [{
@@ -255,6 +310,11 @@ export default{
 				service: [{
 					required: true,
 					message: '请选择所属服务',
+					trigger: 'change',
+				}],
+				plant: [{
+					required: true,
+					message: '请选择所属平台',
 					trigger: 'change',
 				}],
 			},
@@ -277,6 +337,12 @@ export default{
 		},
 		handleSizeChange(){
 			this.getServices()
+		},
+		handleCurrentEnvChange(){
+			this.getEnvServices()
+		},
+		handleSizeEnvChange(){
+			this.getEnvServices()
 		},
 		headerRowStyle() {
 		    return {
@@ -341,6 +407,7 @@ export default{
 		},
 		addEnvService(){
 			this.envServiceSave = {}
+			this.envServiceSave.host_rules = []
 			this.title = '新增环境服务'
 			this.envServiceView = false
 			this.envEditDialogVisible = true
@@ -477,7 +544,7 @@ export default{
 		},
 		async getEnvServices(){
 			this.envServiceSearch.project = this.projectInfo.id
-			const response = await this.$api.getEnvServices(Object.assign(this.envServiceSearch, this.env_page_size_params))
+			const response = await this.$api.getEnvServices(Object.assign(this.envServiceSearch, this.page_size_params))
 			if (response.status === 200){
 				this.envServiceList = {...response.data}
 			}
@@ -494,11 +561,18 @@ export default{
 				this.env_list = {...response.data}
 			}
 		},
+		async getPlants(){
+			const response = await this.$api.getPlants({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.plant_list = {...response.data}
+			}
+		},
 	},
 	created() {
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getServicesNoLimit()
 		this.getServices()
+		this.getPlants()
 		this.getEnvServices()
 		this.getEnvs()
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
@@ -534,10 +608,10 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 250px;
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 250px;
+		width: 300px;
 	}
 	.dialog .el-input{
 		width: 300px;
