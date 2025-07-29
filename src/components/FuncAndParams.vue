@@ -661,29 +661,9 @@ export default{
 				for (let param of this.func_params) {
 				  let formattedParam;
 				  formattedParam = param.value;
-				 //  switch (param.type) {
-				 //    case "Str":
-				 //      formattedParam = `${param.value}`;
-				 //      break;
-				 //    case "Int":
-				 //      formattedParam = `int(${param.value})`;
-				 //      break;
-				 //    case "Float":
-				 //      formattedParam = `float(${param.value})`;
-				 //      break;
-					// case "Tuple":
-					//   formattedParam = `tuple(${param.value})`;
-					//   break;
-				 //    case "Dict":
-				 //      formattedParam = `dict(${param.value})`;
-				 //      break;
-				 //    case "List":
-				 //      formattedParam = `list(${param.value})`;
-				 //      break;
-				 //    default:
-				 //      formattedParam = `bool(${param.value})`;
-				 //      break;
-				 //  }
+				  if (param.type ==='Str') {
+				      formattedParam = `'${param.value}'`;
+				  }
 				  paramsKeyParts.push(formattedParam);
 				}
 				const params_key = paramsKeyParts.join(',');
