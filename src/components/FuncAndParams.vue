@@ -660,32 +660,33 @@ export default{
 				let paramsKeyParts = [];
 				for (let param of this.func_params) {
 				  let formattedParam;
-				  switch (param.type) {
-				    case "Str":
-				      formattedParam = `${param.value}`;
-				      break;
-				    case "Int":
-				      formattedParam = `int(${param.value})`;
-				      break;
-				    case "Float":
-				      formattedParam = `float(${param.value})`;
-				      break;
-					case "Tuple":
-					  formattedParam = `tuple(${param.value})`;
-					  break;
-				    case "Dict":
-				      formattedParam = `dict(${param.value})`;
-				      break;
-				    case "List":
-				      formattedParam = `list(${param.value})`;
-				      break;
-				    default:
-				      formattedParam = `bool(${param.value})`;
-				      break;
-				  }
+				  formattedParam = param.value;
+				 //  switch (param.type) {
+				 //    case "Str":
+				 //      formattedParam = `${param.value}`;
+				 //      break;
+				 //    case "Int":
+				 //      formattedParam = `int(${param.value})`;
+				 //      break;
+				 //    case "Float":
+				 //      formattedParam = `float(${param.value})`;
+				 //      break;
+					// case "Tuple":
+					//   formattedParam = `tuple(${param.value})`;
+					//   break;
+				 //    case "Dict":
+				 //      formattedParam = `dict(${param.value})`;
+				 //      break;
+				 //    case "List":
+				 //      formattedParam = `list(${param.value})`;
+				 //      break;
+				 //    default:
+				 //      formattedParam = `bool(${param.value})`;
+				 //      break;
+				 //  }
 				  paramsKeyParts.push(formattedParam);
 				}
-				const params_key = paramsKeyParts.join('|&|');
+				const params_key = paramsKeyParts.join(',');
 				let function_name
 				if (this.func_values[0] === this.StepType.PlatformSystemFunction){
 					function_name = this.func_values[this.func_values.length - 1]
@@ -696,8 +697,8 @@ export default{
 					this.localValue = `f{${function_name}}`
 					this.$emit('update:value', `f{${function_name}}`);
 				}else{
-					this.localValue = `f{${function_name}|&|${params_key}}`
-					this.$emit('update:value', `f{${function_name}|&|${params_key}}`);
+					this.localValue = `f{${function_name}(${params_key})}`
+					this.$emit('update:value', `f{${function_name}(${params_key})}`);
 				}
 				this.funcVisible = false
 			}else{
