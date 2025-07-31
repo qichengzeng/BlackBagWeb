@@ -85,7 +85,7 @@
 			  	<el-button v-if="permission.has_delete_permission" @click="deleteElement(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="选择元素">
-				  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="chooseElementId(scope.row)">选择</el-button>
+				  <el-button v-if="isCanChoose === true" size="small"  :icon="Pointer" @click="chooseElementId(scope.row)" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
 			</template>
 		</el-table-column>
@@ -108,7 +108,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, Pointer} from '@element-plus/icons-vue'
 import { number } from 'echarts'
 import Loc from './Loc.vue'
 
@@ -128,6 +128,7 @@ export default{
 		  if (this.permission.has_read_permission) visibleButtons += 1;
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  if (this.isCanChoose) visibleButtons += 1;
 		  return Math.max(10, visibleButtons * 55);
 		}
 	},
@@ -195,11 +196,11 @@ export default{
 					message: '请选择元素类型',
 					trigger: 'change',
 				}],
-				web: [{
-					required: true,
-					message: 'web元素值不能为空',
-					trigger: 'blur',
-				}],
+				// web: [{
+				// 	required: true,
+				// 	message: 'web元素值不能为空',
+				// 	trigger: 'blur',
+				// }],
 				ios: [{
 					required: true,
 					message: 'ios元素值不能为空',
@@ -220,6 +221,7 @@ export default{
 			Plus,
 			View,
 			EditPen,
+			Pointer
 		}
 	},
 	props: {

@@ -14,7 +14,7 @@
 				  </el-input>
 				</el-form-item>
 				<el-form-item prop="password">
-				  <el-input v-model="loginForm.password"  placeholder="请输入密码" show-password>
+				  <el-input v-model="loginForm.password"  placeholder="请输入8-12位密码" show-password>
 					   <template #prefix>
 					        <el-icon :size="20"><Lock /></el-icon>
 					   </template> 
@@ -62,8 +62,7 @@ export default {
 					message: '密码不能为空',
 					trigger: 'change',
 
-				}
-				],
+				}],
 			}
 		}
 	},

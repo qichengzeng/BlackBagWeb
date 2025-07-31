@@ -17,15 +17,17 @@
 			</el-table-column>
 			<el-table-column label="参数值" prop="exp" align="center" min-width="200px">
 				<template #default="scope">
-					<el-input v-if="scope.row.type ==='Str'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
+					<!-- <el-input v-if="scope.row.type ==='Str'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
 					<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
 					<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
-					<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/>
+					<el-checkbox v-if="scope.row.type ==='Bool'" v-model="scope.row.value" label="勾选代表True" size="large"/> -->
 					<el-input v-if="scope.row.type ==='EleObject'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" readonly="true" placeholder="请选择元素对象" @focus="handleFocus(scope.$index)">
 						<template #append>
 						    <el-button type='success' @click="choose(scope.$index)">选择</el-button>
 						</template>
 					</el-input>
+					<FuncAndParams v-else :value='scope.row.value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+					
 				</template>
 			</el-table-column>
 		   </el-table>
@@ -59,6 +61,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {mapState, mapActions, mapGetters} from 'vuex'
 import BodyEdit from './BodyEdit.vue'
 import ElementList from './ElementList.vue'
+import FuncAndParams from './FuncAndParams.vue'
 
 export default{
 	computed:{
@@ -66,7 +69,8 @@ export default{
 	},
 	components:{
 		BodyEdit,
-		ElementList
+		ElementList,
+		FuncAndParams,
 	},
 	props: {
 		'seleniumFuncData': {
@@ -82,6 +86,25 @@ export default{
 			type: Boolean,
 			default: false,
 		},
+		'func_list': {
+			type: Array
+		},
+		'bind_env_params':{
+			type: Array
+		},
+		'case_params_data':{
+			type: Array,
+			default: [],
+		},
+		'check_method':{
+			type: Array,
+		},
+		'steps':{
+			type: Array,
+		},
+		'step_index':{
+			type: Number
+		}
 	},
 	data() {
 		return {
@@ -117,6 +140,9 @@ export default{
 		}
 	},
 	methods: {
+		handleUpdateValue(row, newValue) {
+		      row.value = newValue; // 更新父组件的数据
+		},
 		handleFocus(index) {
 			this.index = index
 			this.isCanChoose = false
