@@ -8,7 +8,7 @@
 					</el-form-item>
 				</el-col>
 				<el-col :span="8">
-					<el-form-item label="所属平台:" prop='plant' >
+					<el-form-item label="所属产品:" prop='plant' >
 						<el-select v-model="HeaderSave.plant" clearable v-if='isAdd'>
 							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
 						</el-select>
@@ -77,7 +77,7 @@
 					</el-form-item>
 				</el-col>
 				<el-col :span="8">
-					<el-form-item label="所属平台:" prop='plant'>
+					<el-form-item label="所属产品:" prop='plant'>
 						<el-select v-model="CookieSave.plant" clearable v-if='isAdd'>
 							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
 						</el-select>
@@ -114,7 +114,7 @@
 	  <el-tab-pane label="Header列表" name="first" lazy>
 		  <div class="header">
 		    <el-form :inline="true" :model="headerSearch" style="min-width: 1200px;" class='searchForm'>
-				<el-form-item label="所属平台">
+				<el-form-item label="所属产品">
 					<el-select v-model="headerSearch.plant" clearable>
 						<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
 					</el-select>
@@ -150,7 +150,7 @@
 		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  	<el-table-column label="请求头名称" prop="name" min-width="100" align="center"/>
 			<el-table-column label="是否批跑" prop="is_all_run_tag" min-width="100" align="center"/>
-		  	<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
+		  	<el-table-column label="所属产品" prop="plant_name" min-width="100" align="center"/>
 			<el-table-column label="所属环境" prop="env_name" min-width="100" align="center"/>
 		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
@@ -187,7 +187,7 @@
 	  <el-tab-pane label="Cookie列表" name="second" lazy>
 	  		  <div class="cookie">
 	  		    <el-form :inline="true" :model="cookieSearch"  style="min-width: 1200px;" class='searchForm'>
-					<el-form-item label="所属平台">
+					<el-form-item label="所属产品">
 						<el-select v-model="cookieSearch.plant" clearable>
 							<el-option v-for="plant in plant_list" :label='plant.name' :value="plant.id" />
 						</el-select>
@@ -224,7 +224,7 @@
 	  		  	<el-table-column label="Cookie名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="Cookie类型" prop="type_name" min-width="100" align="center"/>
 				<el-table-column label="是否批跑" prop="is_all_run_tag" min-width="100" align="center"/>
-				<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
+				<el-table-column label="所属产品" prop="plant_name" min-width="100" align="center"/>
 				<el-table-column label="所属环境" prop="env_name" min-width="100" align="center"/>
 	  		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 	  		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
@@ -337,7 +337,7 @@ export default{
 				}],
 				plant: [{
 					required: true,
-					message: '请选择所属平台',
+					message: '请选择所属产品',
 					trigger: 'change',
 				}],
 				env: [{
@@ -368,7 +368,7 @@ export default{
 				}],
 				plant: [{
 					required: true,
-					message: '请选择所属平台',
+					message: '请选择所属产品',
 					trigger: 'change',
 				}],
 				env: [{

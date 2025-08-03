@@ -47,7 +47,7 @@
 		<el-table-column label="页面名称" prop="name" min-width="70" align="center"/>
 		<el-table-column label="页面地址或Activity" prop="url" min-width="100" align="center"/>
 		<el-table-column label="模块名称" prop="module_name" min-width="70" align="center"/>
-		<el-table-column label="平台名称" prop="plant_name" min-width="70" align="center"/>
+		<el-table-column label="产品名称" prop="plant_name" min-width="70" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>

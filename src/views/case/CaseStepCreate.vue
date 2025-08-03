@@ -186,14 +186,14 @@
 						<el-col :span="4">
 							<el-form-item prop='plant'>
 								<template #label>
-									<span>步骤所属平台</span>
+									<span>步骤所属产品</span>
 									<el-tooltip placement="left" effect="light">
 									  <template #content>
 											<ul>
-												<li>默认赋值为当前用例所属模块对应的平台</li>
-												<li>步骤类型为Request时，调试时会在【环境管理-请求头列表-Header列表下取当前执行环境且当前用户创建的对应平台的唯一Header添加到该步骤】</li>
-												<li>步骤类型为Request时，批跑时会在【环境管理-请求头列表-Header列表下取当前执行环境对应平台为批跑的唯一Header添加到该步骤】</li>
-												<li>步骤类型为Request时，用例执行时会在【环境管理-服务列表-接口全局域名配置下取当前执行环境，当前所属服务，当前所属平台的域名匹配规则根据该步骤接口的URL去匹配到唯一域名地址】</li>
+												<li>默认赋值为当前用例所属模块对应的产品</li>
+												<li>步骤类型为Request时，调试时会在【环境管理-请求头列表-Header列表下取当前执行环境且当前用户创建的对应产品的唯一Header添加到该步骤】</li>
+												<li>步骤类型为Request时，批跑时会在【环境管理-请求头列表-Header列表下取当前执行环境对应产品为批跑的唯一Header添加到该步骤】</li>
+												<li>步骤类型为Request时，用例执行时会在【环境管理-服务列表-接口全局域名配置下取当前执行环境，当前所属服务，当前所属产品的域名匹配规则根据该步骤接口的URL去匹配到唯一域名地址】</li>
 											</ul>
 										</template>
 									     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
@@ -251,7 +251,7 @@
 												  <li v-for='rule_obj in obj.host_rules'>  {{ rule_obj.rule }}  &nbsp;-> &nbsp;  {{ rule_obj.host }} </li>
 												</ul>
 											</li>
-											<li v-else style="color: red;">该步骤所属服务和所属平台还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
+											<li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
 										</ul>
 									</template>
 								    <el-select v-model="one_step_obj.api_service" @change='getEnvServices' disabled>
@@ -268,7 +268,7 @@
 									<el-tooltip placement="left" effect="light">
 									  <template #content>
 											<ul>
-												<li>接口实际请求地址前缀会被拼接上用例执行时所选环境在【环境管理-服务列表-接口域名配置】下该步骤所选服务和所选平台对应的唯一域名配置，在根据接口的路径匹配到对应的请求域名</li>
+												<li>接口实际请求地址前缀会被拼接上用例执行时所选环境在【环境管理-服务列表-接口域名配置】下该步骤所选服务和所选产品对应的唯一域名配置，在根据接口的路径匹配到对应的请求域名</li>
 											</ul>
 										</template>
 									     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
@@ -282,7 +282,7 @@
 												  <li v-for='rule_obj in obj.host_rules'>  {{ rule_obj.rule }}  &nbsp;-> &nbsp;  {{ rule_obj.host }} </li>
 												</ul>
 											</li>
-											<li v-else style="color: red;">该步骤所属服务和所属平台还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
+											<li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
 										</ul>
 									</template>
 								    <el-input v-model="one_step_obj.api_uri" disabled>
@@ -480,7 +480,7 @@
 		         <el-switch v-model="row.is_run" @change='isRunChange(row, row.id)' :disabled="!permission.has_edit_permission"/>
 		       </template>
 		     </vxe-column>
-			 <vxe-column field="plant_name" title="所属平台" width="100" align="center">
+			 <vxe-column field="plant_name" title="所属产品" width="100" align="center">
 			 </vxe-column>
 			 <vxe-column field="fail_is_continue" title="步骤失败" width="100" align="center">
 				 <template #default="{ row, rowIndex }">
@@ -663,7 +663,7 @@ export default{
 				}],
 				plant: [{
 					required: true,
-					message: '请选择所属平台',
+					message: '请选择所属产品',
 					trigger: 'change',
 				}],
 			},
@@ -1209,7 +1209,7 @@ export default{
 			if (response.status === 200){
 				this.envServiceList = {...response.data}
 				if (this.envServiceList.results.length === 0){
-					ElMessage({message: "该步骤所属服务和所属平台还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】", type: 'warning'})
+					ElMessage({message: "该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】", type: 'warning'})
 				}
 			}
 		},

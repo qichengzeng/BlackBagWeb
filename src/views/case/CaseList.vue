@@ -37,7 +37,7 @@
 			</span>
 		</template>
 	</el-dialog>
-	<div class="common-layout" v-if='case_model==="tree"' style="margin-top: 15px;">
+	<div class="case" v-if='case_model==="tree"' style="margin-top: 15px;">
 		<el-container>
 		  <el-aside style=" margin-left: 10px; height: 780px; background-color: white;" :style="{ width: `${asideWidth}px` }">
 			   <vxe-tree
@@ -60,34 +60,48 @@
 		  <el-main style="padding-top: 0px;">
 			  <div class="case_tree case">
 			    <el-form :inline="true" :model="caseSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-			  	<el-form-item label="用例名称">
-			  		<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
-			  	</el-form-item>
-			  	<el-form-item label="用例类型">
-			  		<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
-			  			<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
-			  		</el-select>
-			  	</el-form-item>
-			  	<el-form-item label="用例标签">
-			  		<el-select v-model="caseSearch.tag" placeholder="请选择用例标签" clearable>
-			  			<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
-			  		</el-select>
-			  	</el-form-item>
-				<el-form-item label="最近测试结果">
-					<el-select v-model="caseSearch.recent_test_result" placeholder="请选择最近测试结果" clearable>
-						<el-option v-for="result in result_list" :label='result.label' :value="result.value" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="创建人">
-					<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="更新人">
-					<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
+					<el-row >
+						<el-col :span='8'>
+							<el-form-item label="用例名称">
+								<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
+							</el-form-item>
+						</el-col>
+						<el-col :span='8'>
+							<el-form-item label="用例类型">
+								<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
+									<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
+								</el-select>
+							</el-form-item>
+						</el-col>
+						<el-col :span='8'>
+							<el-form-item label="用例标签">
+								<el-select v-model="caseSearch.tag" placeholder="请选择用例标签" clearable>
+									<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
+								</el-select>
+							</el-form-item>
+						</el-col>
+						<el-col :span='8'>
+							<el-form-item label="最近测试结果">
+								<el-select v-model="caseSearch.recent_test_result" placeholder="请选择最近测试结果" clearable>
+									<el-option v-for="result in result_list" :label='result.label' :value="result.value" />
+								</el-select>
+							</el-form-item>
+						</el-col>
+						<el-col :span='8'>
+							<el-form-item label="创建人">
+								<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
+									<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+								</el-select>
+							</el-form-item>
+						</el-col>
+						<el-col :span='8'>
+							<el-form-item label="更新人">
+								<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
+									<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+								</el-select>
+							</el-form-item>
+						</el-col>
+					</el-row>
 			    </el-form>
 				<div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 					<el-button type="primary" @click="reset">重置</el-button>
@@ -151,38 +165,53 @@
 	</div>
 	<div class="case" v-if='case_model==="list"'>
 	  <el-form :inline="true" :model="caseSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="用例名称">
-			<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
-		</el-form-item>
-		<el-form-item label="用例类型">
-			<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
-				<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="所属模块" >
-			<el-cascader collapse-tags :show-all-levels="false" v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 250px;" />
-		</el-form-item>
-		<el-form-item label="用例标签">
-			<el-select v-model="caseSearch.tag" placeholder="请选择用例标签" clearable>
-				<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
-			</el-select>
-		</el-form-item>
-	
-		<el-form-item label="最近测试结果">
-			<el-select v-model="caseSearch.recent_test_result" placeholder="请选择最近测试结果" clearable>
-				<el-option v-for="result in result_list" :label='result.label' :value="result.value" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="创建人">
-			<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
-				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="更新人">
-			<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
-				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			</el-select>
-		</el-form-item>
+		<el-row>
+			<el-col :span='6'>
+				<el-form-item label="用例名称">
+					<el-input v-model="caseSearch.name" placeholder="请输入用例名称" clearable/>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="用例类型">
+					<el-select v-model="caseSearch.type" placeholder="请选择用例类型" clearable>
+						<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="所属模块" >
+					<el-cascader collapse-tags :show-all-levels="false" v-model='caseSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 280px;" />
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="用例标签">
+					<el-select v-model="caseSearch.tag" placeholder="请选择用例标签" clearable>
+						<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="最近测试结果">
+					<el-select v-model="caseSearch.recent_test_result" placeholder="请选择最近测试结果" clearable>
+						<el-option v-for="result in result_list" :label='result.label' :value="result.value" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="创建人">
+					<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="更新人">
+					<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+		</el-row>
 	  </el-form>
 	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 	  	<el-button type="primary" @click="reset">重置</el-button>
@@ -396,6 +425,7 @@ export default{
 		changeMode(){
 			if (this.case_model === 'tree'){
 				this.case_model = 'list'
+				this.caseSearch.module_list = []
 			}else{
 				this.case_model = 'tree'
 				this.setTree()
@@ -689,13 +719,13 @@ export default{
 		flex: 1;
 	}
 	.searchForm .el-input{
-		width: 250px;
+		width: 280px;
 	}
 	.searchForm .el-cascader{
-		width: 250px;
+		width: 280px;
 	}
 	.searchForm .el-select{
-		width: 250px;
+		width: 280px;
 	}
 	.form .el-select{
 		width: 300px;
@@ -706,7 +736,7 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .case .el-form-item__label{
+	::v-deep .searchForm .el-form-item__label{
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;
 		border-bottom: 1px solid #dcdfe6;

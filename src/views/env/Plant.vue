@@ -5,10 +5,10 @@
 	      type="card"
 	      class="demo-tabs"
 	      @tab-click="handleClick">
-	      <el-tab-pane label="平台列表" name="first">
+	      <el-tab-pane label="产品列表" name="first">
 			  <el-form :inline="true" :model="plantSearch" style="min-width: 1200px;" class='searchForm'>
-			  		<el-form-item label="平台名称">
-			  			<el-input v-model="plantSearch.name" placeholder="请输入平台名称" clearable/>
+			  		<el-form-item label="产品名称">
+			  			<el-input v-model="plantSearch.name" placeholder="请输入产品名称" clearable/>
 			  		</el-form-item>
 					<el-form-item label="创建人">
 						<el-select v-model="plantSearch.create_by" placeholder="请选择创建人" clearable>
@@ -23,11 +23,11 @@
 			  </el-form>
 			  <el-dialog v-model="editDialogVisible" :title="title" width='600' >
 				  <el-form :model="plantSave" label-position='top' label-width="70px" :disabled='plantView' :rules="plantRules" ref='plantRef'>
-					<el-form-item label="平台名称" prop='name'>
-						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入平台名称"/>
+					<el-form-item label="产品名称" prop='name'>
+						<el-input v-model="plantSave.name" autocomplete="off" placeholder="请输入产品名称"/>
 					</el-form-item>
-					<el-form-item label="平台类型" prop='type'>
-						<el-select v-model="plantSave.type" placeholder="请选择平台类型" clearable>
+					<el-form-item label="产品类型" prop='type'>
+						<el-select v-model="plantSave.type" placeholder="请选择产品类型" clearable>
 							<el-option label='WEB' :value="1" />
 							<el-option label='PHONE_APP' :value="2" />
 							<el-option label='H5' :value="3" />
@@ -50,21 +50,21 @@
 			  </div>
 			  <el-table :data="plant_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 				<el-table-column label="序号" width="70" type="index" align="center"/>
-				<el-table-column label="平台名称" prop="name" min-width="100" align="center"/>
-				<el-table-column label="平台类型" prop="type_name" width="160" align="center"/>
+				<el-table-column label="产品名称" prop="name" min-width="100" align="center"/>
+				<el-table-column label="产品类型" prop="type_name" width="160" align="center"/>
 				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 				<el-table-column align="center" :width='calcMinWidth' label="操作">
 					<template #default="scope">
-					  <el-tooltip content="查看平台">
+					  <el-tooltip content="查看产品">
 					  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewPlant(scope.row)"></el-button>
 					  </el-tooltip>
-					  <el-tooltip content="编辑平台">
+					  <el-tooltip content="编辑产品">
 					  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editPlant(scope.row)"></el-button>
 					  </el-tooltip>
-					  <el-tooltip content="删除平台">
+					  <el-tooltip content="删除产品">
 					  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deletePlant(scope.row.id)"></el-button>
 					  </el-tooltip>
 					</template>
@@ -83,9 +83,9 @@
 			  	/>
 			  </div>
 		  </el-tab-pane>
-	      <el-tab-pane label="平台环境列表" name="second">
+	      <el-tab-pane label="产品环境列表" name="second">
 			<el-form :inline="true" :model="envPlantSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-					<el-form-item label="平台名称">
+					<el-form-item label="产品名称">
 						<el-select v-model="envPlantSearch.plant" placeholder="请选择" clearable>
 							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 						</el-select>
@@ -108,8 +108,8 @@
 			</el-form>
 			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
 				  <el-form :model="envPlantSave" label-position='top' :disabled='envPlantView' :rules="plantEnvRules" ref='plantEnvRef'>
-					<el-form-item label="平台类型"  prop="type">
-						<el-select v-model="envPlantSave.type" placeholder="请选择平台类型" clearable>
+					<el-form-item label="产品类型"  prop="type">
+						<el-select v-model="envPlantSave.type" placeholder="请选择产品类型" clearable>
 							<el-option label='WEB' :value="0" />
 							<el-option label='APP' :value="1" />
 						</el-select>
@@ -119,16 +119,16 @@
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 						</el-select>
 					</el-form-item>
-					<el-form-item label="所属平台" prop="plant">
-						<el-select v-model="envPlantSave.plant" placeholder="请选择所属平台" clearable>
+					<el-form-item label="所属产品" prop="plant">
+						<el-select v-model="envPlantSave.plant" placeholder="请选择所属产品" clearable>
 							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 						</el-select>
 					</el-form-item>
-					<el-form-item label="WEB平台域名" v-if='envPlantSave.type === 0' prop="host">
-						<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="WEB平台域名"/>
+					<el-form-item label="WEB产品域名" v-if='envPlantSave.type === 0' prop="host">
+						<el-input v-model="envPlantSave.host" autocomplete="off" placeholder="WEB产品域名"/>
 					</el-form-item>
-					<el-form-item label="APP平台包名" v-if='envPlantSave.type === 1' prop="package">
-						<el-input v-model="envPlantSave.package" autocomplete="off" placeholder="WEB平台域名"/>
+					<el-form-item label="APP产品包名" v-if='envPlantSave.type === 1' prop="package">
+						<el-input v-model="envPlantSave.package" autocomplete="off" placeholder="WEB产品域名"/>
 					</el-form-item>
 					<el-form-item label="APP主入口Activity" v-if='envPlantSave.type === 1' prop="activity">
 						<el-input v-model="envPlantSave.activity" autocomplete="off" placeholder="请输入主入口activity名"/>
@@ -148,10 +148,10 @@
 			</div>
 			<el-table :data="envPlantList.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="平台类型" prop="type_name" min-width="100" align="center"/>
-					<el-table-column label="WEB平台域名" prop="host" min-width="100" align="center" :formatter="(row) => row.host || '-'"/>
-					<el-table-column label="APP平台包名" prop="package" min-width="100" align="center" :formatter="(row) => row.package || '-'"/>
-					<el-table-column label="所属平台" prop="plant_name" min-width="70" align="center"/>
+					<el-table-column label="产品类型" prop="type_name" min-width="100" align="center"/>
+					<el-table-column label="WEB产品域名" prop="host" min-width="100" align="center" :formatter="(row) => row.host || '-'"/>
+					<el-table-column label="APP产品包名" prop="package" min-width="100" align="center" :formatter="(row) => row.package || '-'"/>
+					<el-table-column label="所属产品" prop="plant_name" min-width="70" align="center"/>
 					<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
 					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
@@ -159,13 +159,13 @@
 					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 					<el-table-column align="center" :width='calcMinWidth' label="操作">
 						<template #default="scope">
-						  <el-tooltip content="查看平台环境">
+						  <el-tooltip content="查看产品环境">
 						  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewEnvPlant(scope.row)"></el-button>
 						  </el-tooltip>
-						  <el-tooltip content="编辑平台环境">
+						  <el-tooltip content="编辑产品环境">
 						  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editEnvPlant(scope.row)"></el-button>
 						  </el-tooltip>
-						  <el-tooltip content="删除平台环境">
+						  <el-tooltip content="删除产品环境">
 						  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteEnvPlant(scope.row.id)"></el-button>
 						  </el-tooltip>
 						</template>

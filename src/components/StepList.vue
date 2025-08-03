@@ -35,16 +35,15 @@
 	  	<el-button type="primary" @click="search">查询</el-button>
 	  </div>
 	  <el-table :data="step_list.results" class='table' size='small' :header-row-style="headerRowStyle">
-		<el-table-column label="步骤id" width="70" prop="id" align="center"/>
 		<el-table-column label="步骤类型" width="180" align="center">
 		      <template #default="scope">
-		          <el-tag v-if='scope.row.type ===5' effect="dark" type="success" round>Request</el-tag>
-				  <el-tag v-if='scope.row.type ===2' effect="dark" type="success" round>Selenium</el-tag>
-				  <el-tag v-if='scope.row.type ===1' effect="dark" type="success" round>UserCustomizeFunction</el-tag>
-				  <el-tag v-if='scope.row.type ===4' effect="dark" type="success" round>UserCustomizeScript</el-tag>
-				  <el-tag v-if='scope.row.type ===3' effect="dark" type="success" round>ComStep</el-tag>
-				  <el-tag v-if='scope.row.type ===7' effect="dark" type="success" round>Appium</el-tag>
-				  <el-tag v-if='scope.row.type ===8' effect="dark" type="success" round>SQL</el-tag>
+		          <el-tag v-if='scope.row.type ===5' effect="dark" round>Request-{{ scope.row.id }}</el-tag>
+				  <el-tag v-if='scope.row.type ===2' effect="dark"  round>Selenium-{{ scope.row.id }}</el-tag>
+				  <el-tag v-if='scope.row.type ===1' effect="dark"  round>UserCustomizeFunction-{{ scope.row.id }}</el-tag>
+				  <el-tag v-if='scope.row.type ===4' effect="dark"  round>UserCustomizeScript-{{ scope.row.id }}</el-tag>
+				  <el-tag v-if='scope.row.type ===3' effect="dark" round>ComStep-{{ scope.row.id }}</el-tag>
+				  <el-tag v-if='scope.row.type ===7' effect="dark" round>Appium-{{ scope.row.id }}</el-tag>
+				  <el-tag v-if='scope.row.type ===8' effect="dark" round>SQL-{{ scope.row.id }}</el-tag>
 		      </template>
 		</el-table-column>
 		<el-table-column label="步骤关键字" prop="keyword" width="150" align="center"/>

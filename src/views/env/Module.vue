@@ -101,7 +101,7 @@
 		      </el-container>
 		  </div>
 	  </el-tab-pane>
-	  <el-tab-pane label="平台模块" name="second" lazy>
+	  <el-tab-pane label="产品模块" name="second" lazy>
 		  <div class="common-layout">
 		      <el-container>
 		        <el-aside width="300px" style="margin-top: 20px; margin-left: 10px; height: 700px; background-color: white;">
@@ -127,8 +127,8 @@
 						<el-form-item label="模块名称">
 							<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
 						</el-form-item>
-						<el-form-item label="平台名称">
-							<el-select v-model="moduleSearch.plant" placeholder="请选择所属平台" clearable>
+						<el-form-item label="产品名称">
+							<el-select v-model="moduleSearch.plant" placeholder="请选择所属产品" clearable>
 								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 							</el-select>
 						</el-form-item>
@@ -164,7 +164,7 @@
 		  		    <el-table :data="module_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  		  	<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
-		  		  	<el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/>
+		  		  	<el-table-column label="产品名称" prop="plant_name" min-width="100" align="center"/>
 		  		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		  		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		  		  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -415,7 +415,7 @@ export default{
 		async createModule(){
 			this.$refs['moduleRef'].validate(async (valid, fields)=>{
 				if (valid){
-					//=-1代表是平台非模块
+					//=-1代表是产品非模块
 					if (this.currentNode.parent_id === 0){
 						this.moduleSave.plant = -this.currentNode.id
 						this.moduleSave.parent = null
@@ -437,7 +437,7 @@ export default{
 		async createServiceModule(){
 			this.$refs['serviceModuleRef'].validate(async (valid, fields)=>{
 				if (valid){
-					//=-1代表是平台非模块
+					//=-1代表是产品非模块
 					if (this.serviceCurrentNode.parent_id === 0){
 						this.serviceModuleSave.service = -this.serviceCurrentNode.id
 						this.serviceModuleSave.parent = null

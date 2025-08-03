@@ -58,7 +58,7 @@
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="函数名称" prop="name" width="150" align="center"/>
 		<el-table-column label="函数描述" prop="desc" min-width="100" align="center"/>
-		<el-table-column label="平台名称" prop="plant_name" width="150"align="center"/>
+		<el-table-column label="产品名称" prop="plant_name" width="150"align="center"/>
 		<el-table-column label="模块名称" prop="module_name" width="150"  align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
