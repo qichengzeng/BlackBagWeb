@@ -161,14 +161,14 @@
 	</el-dialog>
 	<el-drawer class='step' v-model="editStepDetailVisible" :title="`测试用例步骤->${one_step_obj.desc}`" direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 	   <template #header>
-		  <el-link type="primary" style="margin-left: 10px; margin-top: 15px; position: absolute;">步骤名称 -> {{ one_step_obj.desc}} [ ID -> {{ one_step_obj.id }} ]</el-link>
+		  <el-link type="primary" style="margin-left: 10px; margin-top: 15px; position: absolute;">{{ title }}</el-link>
 		</template>
 		<el-form :disabled='stepView' :rules="stepRules" ref='stepRef' :model="one_step_obj" >
 			<el-tabs v-model='single_step_tab'>
-				<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true'>
+				<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true' v-if='one_step_obj.type !==StepType.Control'>
 					<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
 				</el-tab-pane>
-				<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true'>
+				<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true' v-if='one_step_obj.type !==StepType.Control'>
 					<el-row :gutter="20">
 						<el-col :span="9">
 							<el-form-item label="步骤名称" prop='desc'>
@@ -179,7 +179,14 @@
 						<el-col :span="4">
 							<el-form-item label="步骤关键字" prop='type'>
 								<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange' clearable>
-									<el-option v-for="(value, type, index) in StepType" :label='type' :value="value" />
+									<template v-for="(value, type, index) in StepType">
+									     <el-option 
+									       v-if="value != 9"
+									       :key="index"
+									       :label="type" 
+									       :value="value"
+									     />
+									   </template>
 								</el-select>
 							</el-form-item>
 						</el-col>
@@ -378,11 +385,14 @@
 							<Json :tableData='one_step_obj.api_json' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" v-if='one_step_obj.body_type === 1'></Json>
 						</el-tab-pane>
 						<el-tab-pane  label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
-							<el-row>
+							<el-row type="flex" justify="space-between" align="middle">
 								<el-tooltip content='JSON根类型' v-if='one_step_obj.body_type === 1'>
 									<el-select v-model="one_step_obj.api_response_type" style='width: 200px; margin-bottom: 10px'>
 									   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 									</el-select>
+								</el-tooltip>
+								<el-tooltip content='是否开启JSON文档结构校验' v-if='one_step_obj.body_type === 1'>
+									<el-switch v-model="one_step_obj.is_check" style="float: right;"/>
 								</el-tooltip>
 								<!-- <el-form-item label="JSON 根类型:" style="margin-left: 15px; ">
 									<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
@@ -400,20 +410,24 @@
 						</el-tab-pane>
 					</el-tabs>
 				</el-tab-pane>
-				<el-tab-pane label="步骤执行条件设置" name='Condition' lazy='true'>
+				<IfRun v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "1"' :tableData='one_step_obj.run_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
+				<Loop v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "2"' :tableData='one_step_obj.loop' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
+				<Until v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "3"' :tableData='one_step_obj.until' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
+				
+				<!-- <el-tab-pane label="逻辑控制器设置" name='control' lazy='true' v-if='one_step_obj.type ===StepType.Control'>
 					<el-tabs :tab-position="position" v-model='condition_tab'>
-						<el-tab-pane name='If' label="执行条件(If)" lazy='true'>
+						<el-tab-pane name='If' label="IF条件控制器" lazy='true' v-if='one_step_obj.keyword === 1'>
 							<IfRun :tableData='one_step_obj.run_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
 						</el-tab-pane>
-						<el-tab-pane name='For' label="循环执行(For)" lazy='true'>
+						<el-tab-pane name='For' label="For循环控制器" lazy='true' v-if='one_step_obj.keyword === 2'>
 							<Loop :tableData='one_step_obj.loop' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
 						</el-tab-pane>
-						<el-tab-pane name='While' label="一直执行(While)" lazy='true'>
+						<el-tab-pane name='While' label="While条件控制器" lazy='true' v-if='one_step_obj.keyword === 3'>
 							<Until :tableData='one_step_obj.until' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
 						</el-tab-pane>
 					</el-tabs>
-				</el-tab-pane>
-				<el-tab-pane name='check' label="步骤断言设置" lazy='true'> 
+				</el-tab-pane> -->
+				<el-tab-pane name='check' label="步骤断言设置" lazy='true'  v-if='one_step_obj.type !==StepType.Control'> 
 					<Check :tableData='one_step_obj.check' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Check>
 				</el-tab-pane>
 			</el-tabs>
@@ -433,6 +447,16 @@
 			<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
 			<el-button class='action_btn' type="primary" @click="run" v-if='!caseView'>执行用例</el-button>
 			<el-button class='action_btn' type="primary" @click='addStep' v-if='permission.has_add_permission'>添加测试步骤</el-button>
+			<el-dropdown @command="controlCommand" class='action_btn' v-if='permission.has_add_permission' style="margin-top: 0px;">
+				  <el-button class='action_btn' type="primary" v-if='permission.has_add_permission'>添加逻辑控制器</el-button>
+				  <template #dropdown>
+					<el-dropdown-menu>
+					  <el-dropdown-item divided command="1">IF条件控制器</el-dropdown-item>
+					  <el-dropdown-item divided command="2">For循环控制器</el-dropdown-item>
+					  <el-dropdown-item divided command="3">While条件控制器</el-dropdown-item>
+					</el-dropdown-menu>
+				  </template>
+			</el-dropdown>
 			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
 			<el-select v-if='isWebUI' v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" >
 				<el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
@@ -444,20 +468,30 @@
 	</div>
 	<div class='step_list'>
 		<vxe-table
+		   ref="tableRef"
 		   header-align="center"
 		   @cell-dblclick='editStep'
 		   @row-dragend='rowdrageEnd'
-		   :row-drag-config="{trigger: 'row', isCrossDrag: true}"
-		   :row-config="{drag: true}"
+		   :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag: false, isToChildDrag: true, isPeerDrag: true}"
+		   :row-config="{drag: true, keyField: 'case_step_id'}"
 		   :cell-config="{height: 35}"
 		   show-overflow
+		   :tree-config="treeConfig"
 		   :data="case_info.step">
-			<vxe-column field="step_index" title="序号" width="50" align="center">
-				 <template #default='{ row }'>
+			<!-- <vxe-column field="id" title="序号" width="50" align="center" tree-node>
+				<template #default='{ row }'>
 					<span>{{ row.step_index + 1}}</span>
 				 </template>
+			 </vxe-column> -->
+		     <vxe-column field="desc" title="步骤名称" min-width="300" align="left" tree-node>
+				 <template #default='{ row }'>
+				 	<el-tooltip effect="dark" :content="row.desc" placement="top-start">
+				 		<el-link v-if='row.desc.length <= 30' type="primary" @click='editStepTwo(row)'>{{ row.step_index + 1 }}.  {{ row.desc }}</el-link>
+				 		<el-link else type="primary" @click='editStepTwo(row)'>{{ row.step_index + 1}}.  {{ row.desc.slice(0, 30) }}...</el-link>
+				 	</el-tooltip>
+				 </template>
 			 </vxe-column>
-			 <vxe-column field="type_name" title="步骤类型-ID" width="160" align="center">
+			 <vxe-column field="type_name" title="步骤类型-ID" width="200" align="center" >
 			   <template #default="{ row }">
 					<el-tag v-if='row.type ===5' effect="dark" round>Request-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===2' effect="dark"  round>Selenium-{{ row.id }}</el-tag>
@@ -465,15 +499,8 @@
 					<el-tag v-if='row.type ===4' effect="dark"  round>UserCustomizeScript-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===3' effect="dark"  round>ComStep-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===8' effect="dark" round>SQL-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===9' effect="dark" round>Control-{{ row.id }}</el-tag>
 			   </template>
-			 </vxe-column>
-		     <vxe-column field="desc" title="步骤名称" min-width="300" align="center">
-				 <template #default='{ row }'>
-				 	<el-tooltip effect="dark" :content="row.desc" placement="top-start">
-				 		<el-link v-if='row.desc.length <= 30' type="primary" @click='editStepTwo(row)'>{{ row.desc }}</el-link>
-				 		<el-link else type="primary" @click='editStepTwo(row)'>{{ row.desc.slice(0, 30) }}...</el-link>
-				 	</el-tooltip>
-				 </template>
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="80" align="center">
 		       <template #default="{ row }">
@@ -568,6 +595,14 @@ export default{
 				// header_id: '',
 				// cooke_id: ''
 			},
+			treeConfig: {
+				transform: true,
+				rowField: 'case_step_id',
+				parentField: 'parent_id',
+				expandAll: true,
+				iconOpen: 'vxe-icon-square-minus',
+				iconClose: 'vxe-icon-square-plus',
+			},
 			loading: false,
 			runTimesVisible: false,
 			web_executor_list: [],
@@ -607,6 +642,7 @@ export default{
 			one_step_obj_tmp: {},
 			one_step_obj: {
 				id: 0,
+				parent_id: null,
 				step_index: '',
 				step_active_tab: 'json',
 				timeout: 7,
@@ -618,6 +654,7 @@ export default{
 				com_step_type: '',//步骤类型
 				keyword: '',//步骤关键字
 				is_run: true, //步骤是否执行
+				is_check: false, //是否开启json文档校验
 				common_headers: false, //步骤是否添加请求头
 				fail_is_continue: false, //步骤失败是否重复执行
 				api_all: '',//返回的api总数据
@@ -650,6 +687,7 @@ export default{
 				setup: '',
 				func_params: [],//函数入参
 			},
+			title: '',
 			stepRules:{
 				desc: [{
 					required: true,
@@ -684,7 +722,8 @@ export default{
 				ComStep:3,         
 				Step: 6,		
 				UserCustomizeScript: 4,
-				SQL: 8
+				SQL: 8,
+				Control: 9,
 			},
 		}
 	},
@@ -737,6 +776,30 @@ export default{
 				this.env_list = {...response.data}
 			}
 		},
+		controlCommand(command){
+			this.stepView = false
+			this.loading = false
+			this.editStepDetailVisible = true
+			this.one_step_obj = {...this.one_step_obj_tmp}
+			this.one_step_obj.type = this.StepType.Control
+			this.single_step_tab = 'control'
+			this.one_step_obj.step_index = this.case_info.step.length - 1
+			this.one_step_obj.plant = this.case_info.plant
+			this.one_step_obj.com_step_type = this.StepType.Control
+			if (command === '1'){
+				this.one_step_obj.keyword = '1'
+				this.one_step_obj.desc = 'IF条件控制器'
+				this.title = '新增IF条件控制器'
+			}else if(command === '2'){
+				this.one_step_obj.keyword = '2'
+				this.one_step_obj.desc = 'For循环控制器'
+				this.title = '新增For循环控制器'
+			}else if(command === '3'){
+				this.one_step_obj.keyword = '3'
+				this.one_step_obj.desc = 'While条件控制器'
+				this.title = '新增While条件控制器'
+			}
+		},
 		handleUpdateDesc(one_step_obj, newValue) {
 		      one_step_obj.desc = newValue; // 更新父组件的数据
 		},
@@ -772,7 +835,15 @@ export default{
 			}
 		},
 		rowdrageEnd({ newRow, oldRow, dragPos, dragToChild, offsetIndex, $event }){
-			this.change_step_index({old_step_id: oldRow.id, old_step_index: oldRow.step_index, new_step_id: newRow.id, new_step_index: newRow.step_index, case_id: this.$route.query.id})
+			if(dragToChild){
+				if(newRow.type !== this.StepType.Control){
+					ElMessage({message: '父级必须是逻辑控制器', type: 'error'})
+					this.getCase()
+					return 
+				}
+			}
+			const data = this.$refs.tableRef.getTableData().fullData
+			this.change_step_index({data: data})
 		},
 		addStep(){
 			this.stepView = false
@@ -780,8 +851,10 @@ export default{
 			this.editStepDetailVisible = true
 			this.one_step_obj = {...this.one_step_obj_tmp}
 			this.one_step_obj.step_index = this.case_info.step.length - 1
+			this.single_step_tab = 'step_base_info'
 			this.one_step_obj.step_active_tab = 'setup'
 			this.one_step_obj.plant = this.case_info.plant
+			this.title = '步骤名称 -> ' + this.one_step_obj.desc + '[ ID -> ' + this.one_step_obj.id +  ']'
 		},
 		loadApi(){
 			this.one_step_obj.desc = this.one_step_obj.api_all.name
@@ -962,6 +1035,7 @@ export default{
 			this.stepView = false
 			this.loading = false
 			this.editStepDetailVisible = true
+			this.single_step_tab = 'step_base_info'
 			this.one_step_obj.step_index = row.step_index
 			this.getStep(this.$route.query.id, row.id)
 		},
@@ -975,6 +1049,7 @@ export default{
 		editStep({row, column}){
 			this.stepView = false
 			this.loading = false
+			this.single_step_tab = 'step_base_info'
 			this.editStepDetailVisible = true
 			this.getStep(this.$route.query.id, row.id)
 		},
@@ -994,7 +1069,15 @@ export default{
 			    }
 			  )
 			    .then(() => {
-					this.deleteStep(row)
+					console.log(row.children, 'data')
+					if (row.children.length !== 0){
+						ElMessage({
+						  type: 'error',
+						  message: '父节点不能删除',
+						})
+					}else{
+						this.deleteStep(row)
+					}
 			    })
 			    .catch(() => {
 			      
@@ -1138,6 +1221,12 @@ export default{
 			const response = await this.$api.getCase(this.$route.query.id)
 			if (response.status === 200){
 				this.case_info = {...response.data.result}
+				const $table = this.$refs.tableRef;
+				this.$nextTick(() => {
+				    if (this.$refs.tableRef) {
+				      this.$refs.tableRef.setAllTreeExpand(true);
+				    }
+				});
 			}
 		},
 		async getCheck(){
@@ -1150,6 +1239,7 @@ export default{
 			const response = await this.$api.getStep(`${case_id}_${step_id}`)
 			if (response.status === 200){
 				this.one_step_obj = {...response.data.result}
+				this.title = '步骤名称 -> ' + this.one_step_obj.desc + '[ ID -> ' + this.one_step_obj.id +  ']'
 				if(this.one_step_obj.type === this.StepType.Selenium){
 					this.getSeleniumKey(this.one_step_obj.keyword)
 				}else if(this.one_step_obj.type === this.StepType.Appium){

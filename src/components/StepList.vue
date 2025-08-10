@@ -44,6 +44,7 @@
 				  <el-tag v-if='scope.row.type ===3' effect="dark" round>ComStep-{{ scope.row.id }}</el-tag>
 				  <el-tag v-if='scope.row.type ===7' effect="dark" round>Appium-{{ scope.row.id }}</el-tag>
 				  <el-tag v-if='scope.row.type ===8' effect="dark" round>SQL-{{ scope.row.id }}</el-tag>
+				  <el-tag v-if='scope.row.type ===9' effect="dark" round>Control-{{ scope.row.id }}</el-tag>
 		      </template>
 		</el-table-column>
 		<el-table-column label="步骤关键字" prop="keyword" width="150" align="center"/>
