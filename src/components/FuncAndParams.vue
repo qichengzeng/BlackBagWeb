@@ -675,7 +675,7 @@ export default{
 				}
 				if(params_key === ''){
 					this.localValue = `f{${function_name}}`
-					this.$emit('update:value', `f{${function_name}}`);
+					this.$emit('update:value', `f{${function_name}()}`);
 				}else{
 					this.localValue = `f{${function_name}(${params_key})}`
 					this.$emit('update:value', `f{${function_name}(${params_key})}`);
