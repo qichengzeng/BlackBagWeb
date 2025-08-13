@@ -99,8 +99,8 @@
 						</el-form-item>
 					</el-col>
 					<el-col :span='6'>
-						<el-form-item label="所属平台">
-							<el-select v-model="envServiceSearch.plant" placeholder="请选择所属平台" clearable>
+						<el-form-item label="所属产品">
+							<el-select v-model="envServiceSearch.plant" placeholder="请选择所属产品" clearable>
 								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 							</el-select>
 						</el-form-item>
@@ -139,8 +139,8 @@
 						</el-form-item>
 					</el-col>
 					<el-col :span="8">
-						<el-form-item label="所属平台" prop="plant">
-							<el-select v-model="envServiceSave.plant" placeholder="请选择所属平台" clearable>
+						<el-form-item label="所属产品" prop="plant">
+							<el-select v-model="envServiceSave.plant" placeholder="请选择所属产品s" clearable>
 								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 							</el-select>
 						</el-form-item>
@@ -152,7 +152,7 @@
 						<el-tooltip placement="left" effect="light">
 						  <template #content>
 								<ul>
-									<li>匹配规则：步骤匹配到的域名是通过用例执行时选择的环境，以及步骤本身所属的平台，和接口所属服务去唯一匹配到一条接口域名配置，在通过接口的路径去匹配对应域名地址</li>
+									<li>匹配规则：步骤匹配到的域名是通过用例执行时选择的环境，以及步骤本身所属的产品，和接口所属服务去唯一匹配到一条接口域名配置，在通过接口的路径去匹配对应域名地址</li>
 									<li>可通过配置【通配符】匹配接口文档中填写的 URL 路径，赋予不同的域名地址。默认第一行匹配规则的优先级最低，最后一行的优先级最高。** 默认匹配全局规则</li>
 									<li>如果你想为/api/user开头的匹配域名，匹配规则可以填写为 /api/user/, 匹配方法选择前缀匹配 </li>
 									<li>如果你想/api/user/login的匹配域名，匹配规则可以填写为 /api/user/login, 匹配方法选择精准匹配 </li>
@@ -180,7 +180,7 @@
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="所属环境" prop="env_name" min-width="100" align="center"/>
 					<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
-					<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
+					<el-table-column label="所属产品" prop="plant_name" min-width="100" align="center"/>
 					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -314,7 +314,7 @@ export default{
 				}],
 				plant: [{
 					required: true,
-					message: '请选择所属平台',
+					message: '请选择所属产品',
 					trigger: 'change',
 				}],
 			},
