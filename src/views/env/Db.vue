@@ -118,6 +118,7 @@
 							<el-select v-model="envDbSave.type" placeholder="请选择数据库类型" clearable>
 								<el-option label='MySQL' :value="1" />
 								<el-option label='PostgreSQL' :value="2" />
+								<el-option label='Redis' :value="3" />
 							</el-select>
 						</el-form-item>
 						<el-form-item label="数据库连接名称" prop='name'>

@@ -346,6 +346,7 @@
 										   <el-option label="Update" value="Update" ></el-option>
 										   <el-option label="Delete" value="Delete" ></el-option>
 										   <el-option label="Insert" value="Insert" ></el-option>
+										   <el-option label="RedisGet" value="RedisGet" ></el-option>
 										</el-select>
 									</el-tooltip>
 								</el-col>
