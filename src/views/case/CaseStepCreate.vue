@@ -20,16 +20,6 @@
 					<el-option  label='否' :value='false' />
 				</el-select>
 			</el-form-item>
-			<!-- <el-form-item label="Headers" label-width="100">
-				<el-select v-model="caseRunForm.header_id" placeholder="请选择Headers" clearable>
-					<el-option v-for='obj in header_list.results' :label='obj.name' :value='obj.id'/>
-				</el-select>
-			</el-form-item>
-			<el-form-item label="Cookies" label-width="100">
-				<el-select v-model="caseRunForm.cooke_id" placeholder="请选择Cookies" clearable>
-					<el-option v-for='obj in cookie_list.results' :label='obj.name' :value='obj.id'/>
-				</el-select>
-			</el-form-item> -->
 	    </el-form>
 	    <template #footer>
 			<span class="dialog-footer">
@@ -342,20 +332,24 @@
 							<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL' label="SQL" name='sql' >
-							<el-form-item label="数据库名称:">
-								<el-select v-model="one_step_obj.database_name" placeholder="请选择" clearable  style='width: 200px;'>
-									<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
-								</el-select>
-							</el-form-item>
-							<el-form-item label="SQL类型:" style="margin-left: 15px;">
-								<el-select v-model="one_step_obj.keyword" style='width: 200px;'>
-								   <el-option label="SelectFetchone" value="SelectFetchone" ></el-option>
-								   <el-option label="SelectFetchall" value="SelectFetchall" ></el-option>
-								   <el-option label="Update" value="Update" ></el-option>
-								   <el-option label="Delete" value="Delete" ></el-option>
-								   <el-option label="Insert" value="Insert" ></el-option>
-								</el-select>
-							</el-form-item>
+							<el-row :gutter="20" >
+								<el-col>
+									<el-tooltip content='数据库名称' >
+										<el-select v-model="one_step_obj.database_name" placeholder="请选择数据库" clearable  style='width: 200px; margin-right: 20px;'>
+											<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
+										</el-select>
+									</el-tooltip>
+									<el-tooltip content='SQL类型'>
+										<el-select v-model="one_step_obj.keyword" style='width: 200px;' placeholder="请选择SQL类型">
+										   <el-option label="SelectFetchone" value="SelectFetchone" ></el-option>
+										   <el-option label="SelectFetchall" value="SelectFetchall" ></el-option>
+										   <el-option label="Update" value="Update" ></el-option>
+										   <el-option label="Delete" value="Delete" ></el-option>
+										   <el-option label="Insert" value="Insert" ></el-option>
+										</el-select>
+									</el-tooltip>
+								</el-col>
+							</el-row>
 							<BodyEdit v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" v-if='one_step_obj.keyword != "Insert"'></BodyEdit>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
@@ -413,20 +407,6 @@
 				<IfRun v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "1"' :tableData='one_step_obj.run_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
 				<Loop v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "2"' :tableData='one_step_obj.loop' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
 				<Until v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "3"' :tableData='one_step_obj.until' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
-				
-				<!-- <el-tab-pane label="逻辑控制器设置" name='control' lazy='true' v-if='one_step_obj.type ===StepType.Control'>
-					<el-tabs :tab-position="position" v-model='condition_tab'>
-						<el-tab-pane name='If' label="IF条件控制器" lazy='true' v-if='one_step_obj.keyword === 1'>
-							<IfRun :tableData='one_step_obj.run_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
-						</el-tab-pane>
-						<el-tab-pane name='For' label="For循环控制器" lazy='true' v-if='one_step_obj.keyword === 2'>
-							<Loop :tableData='one_step_obj.loop' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
-						</el-tab-pane>
-						<el-tab-pane name='While' label="While条件控制器" lazy='true' v-if='one_step_obj.keyword === 3'>
-							<Until :tableData='one_step_obj.until' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
-						</el-tab-pane>
-					</el-tabs>
-				</el-tab-pane> -->
 				<el-tab-pane name='check' label="步骤断言设置" lazy='true'  v-if='one_step_obj.type !==StepType.Control'> 
 					<Check :tableData='one_step_obj.check' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Check>
 				</el-tab-pane>
@@ -435,7 +415,6 @@
 		<template #footer>
 		    <div style="flex: auto">
 			  <el-button type="primary" @click="()=>{this.editStepDetailVisible=false; this.getCase()}">取消</el-button>
-		      <!-- <el-button @click="saveStep" type="primary">保存</el-button> -->
 		      <el-button v-if='!caseView && !stepView ' type="primary" @click="saveStepClose" :loading='loading'>保存</el-button>
 		    </div>
 		</template>
@@ -446,6 +425,7 @@
 			<el-button class='action_btn' type="primary" @click="()=>{this.$router.go(-1)}">返回</el-button>
 			<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
 			<el-button class='action_btn' type="primary" @click="run" v-if='!caseView'>执行用例</el-button>
+			<el-button class='action_btn' type="primary" @click="run" v-if='!caseView && case_info.is_performance'>执行压测</el-button>
 			<el-button class='action_btn' type="primary" @click='addStep' v-if='permission.has_add_permission'>添加测试步骤</el-button>
 			<el-dropdown @command="controlCommand" class='action_btn' v-if='permission.has_add_permission' style="margin-top: 0px;">
 				  <el-button class='action_btn' type="primary" v-if='permission.has_add_permission'>添加逻辑控制器</el-button>
