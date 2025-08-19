@@ -563,6 +563,7 @@ export default{
 			name: '',
 			caseView: false,
 			stepView: false,
+			json_root_type: ['object', 'array'],
 			//用例信息
 			case_info: {},
 			db_list: [],
