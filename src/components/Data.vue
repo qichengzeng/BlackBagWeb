@@ -51,7 +51,16 @@
           </vxe-column>
           <vxe-column field="value" title="参数值" width="400" :edit-render="{autofocus: true, placeholder: '参数值'}">
             <template #edit="{ row, rowIndex }">
-               <FuncAndParams :value='row.value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+				 <el-upload
+				    class="upload-demo"
+				    :auto-upload="false"
+				    :show-file-list="false"
+				    :on-change="(file) => handleChange(file, row, rowIndex)"
+					v-if="row.type === 'file'"
+				  >
+				    <el-button style="width: 380px;">请选择文件</el-button>
+				  </el-upload>
+               <FuncAndParams  v-if='row.type !="file"' :value='row.value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="285" :edit-render="{autofocus: true, placeholder: '参数名称'}">
@@ -169,6 +178,7 @@ export default {
   },
   data () {
     return {
+      test: '1',
 	  StepType:{
 	  	PlatformSystemFunction: -1,   
 	  	UserCustomizeFunction: 1,     
@@ -195,7 +205,7 @@ export default {
 	  exportApiVisible: false,
 	  show_close: false,
 	  boolean_list: [true, false],
-	  type_list: ['string', 'null'],
+	  type_list: ['string', 'file', 'null'],
 	  treeConfig: {
 		transform: true,
 		accordion: true,
@@ -221,6 +231,15 @@ export default {
     }
   },
   methods: {
+	async handleChange(file, row, rowIndex) {
+	   const f = file.raw;
+	   const buffer = await f.arrayBuffer();
+	   const base64 = btoa(
+	       new Uint8Array(buffer)
+	         .reduce((data, byte) => data + String.fromCharCode(byte), '')
+	     );
+	   this.tableData[rowIndex].value = base64
+	},
 	handleUpdateValue(row, newValue) {
 	      row.value = newValue; // 更新父组件的数据
 	},
