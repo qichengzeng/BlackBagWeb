@@ -238,7 +238,7 @@ export default {
 	       new Uint8Array(buffer)
 	         .reduce((data, byte) => data + String.fromCharCode(byte), '')
 	     );
-	   this.tableData[rowIndex].value = base64
+	   this.tableData[rowIndex].value = {name: file.name, raw: base64, type: file.row.type}
 	},
 	handleUpdateValue(row, newValue) {
 	      row.value = newValue; // 更新父组件的数据
