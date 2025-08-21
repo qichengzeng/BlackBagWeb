@@ -50,7 +50,13 @@
             </template>
           </vxe-column>
           <vxe-column field="value" title="参数值" width="400" :edit-render="{autofocus: true, placeholder: '参数值'}">
-            <template #edit="{ row, rowIndex }">
+            <template #default="{ row }">
+                <span>
+                  <!-- 如果是文件对象，显示文件名，否则直接显示 value -->
+                  {{ typeof row.value === 'object' ? row.value?.name : row.value }}
+                </span>
+            </template>
+			<template #edit="{ row, rowIndex }">
 				 <el-upload
 				    class="upload-demo"
 				    :auto-upload="false"
@@ -238,7 +244,7 @@ export default {
 	       new Uint8Array(buffer)
 	         .reduce((data, byte) => data + String.fromCharCode(byte), '')
 	     );
-	   this.tableData[rowIndex].value = {name: file.name, raw: base64, type: file.raw.type}
+	   this.tableData[rowIndex].value = {name: file.name, raw: base64, type: file.raw.type, toString() { return this.name}}
 	},
 	handleUpdateValue(row, newValue) {
 	      row.value = newValue; // 更新父组件的数据
