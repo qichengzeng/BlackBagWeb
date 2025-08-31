@@ -328,7 +328,7 @@
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium' label="Appium关键字" name='appium_func' >
 							<SeleniumFunc :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData'></SeleniumFunc>
 						</el-tab-pane>
-						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.UserCustomizeScript || one_step_obj.com_step_type === StepType.UserCustomizeScript' label="Python脚本" name='python_script' >
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript' label="PythonScript" name='python_script' >
 							<BodyEdit v-model='one_step_obj.script' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL' label="SQL" name='sql' >
@@ -426,7 +426,6 @@
 			<el-button class='action_btn' type="primary" @click="()=>{this.$router.go(-1)}">返回</el-button>
 			<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
 			<el-button class='action_btn' type="primary" @click="run" v-if='!caseView'>执行用例</el-button>
-			<el-button class='action_btn' type="primary" @click="run" v-if='!caseView && case_info.is_performance'>执行压测</el-button>
 			<el-button class='action_btn' type="primary" @click='addStep' v-if='permission.has_add_permission'>添加测试步骤</el-button>
 			<el-dropdown @command="controlCommand" class='action_btn' v-if='permission.has_add_permission' style="margin-top: 0px;">
 				  <el-button class='action_btn' type="primary" v-if='permission.has_add_permission'>添加逻辑控制器</el-button>
@@ -477,7 +476,7 @@
 					<el-tag v-if='row.type ===5' effect="dark" round>Request-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===2' effect="dark"  round>Selenium-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===7' effect="dark" round>Appium-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===4' effect="dark"  round>UserCustomizeScript-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===4' effect="dark"  round>PythonScript-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===3' effect="dark"  round>ComStep-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===8' effect="dark" round>SQL-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===9' effect="dark" round>Control-{{ row.id }}</el-tag>
@@ -703,7 +702,7 @@ export default{
 				Appium: 7,
 				ComStep:3,         
 				Step: 6,		
-				UserCustomizeScript: 4,
+				PythonScript: 4,
 				SQL: 8,
 				Control: 9,
 			},
@@ -908,9 +907,9 @@ export default{
 				this.one_step_obj.step_active_tab = 'body'
 				this.one_step_obj.com_step_type = this.StepType.Request
 				// this.getApi(step_key, index)
-			}else if(this.one_step_obj.type === this.StepType.UserCustomizeScript){
+			}else if(this.one_step_obj.type === this.StepType.PythonScript){
 				this.one_step_obj.step_active_tab = 'python_script'
-				this.one_step_obj.com_step_type = this.StepType.UserCustomizeScript
+				this.one_step_obj.com_step_type = this.StepType.PythonScript
 			}else if(this.one_step_obj.type === this.StepType.Selenium){
 				this.one_step_obj.com_step_type = this.StepType.Selenium
 				this.one_step_obj.step_active_tab = 'selenium_func'
