@@ -1,0 +1,269 @@
+<template>
+	<div class="report">
+	  <el-form :inline="true" :model="reportSearch" style="min-width: 1200px;" class='searchForm'>
+		<el-form-item label="报告名称">
+			<el-input v-model="reportSearch.name" placeholder="请输入报告名称" clearable/>
+		</el-form-item>
+		<!-- <el-form-item label="套件名称">
+			<el-input v-model="reportSearch.name" placeholder="请输入" clearable/>
+		</el-form-item> -->
+	  </el-form>
+	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+	  	<el-button type="primary" @click="reset">重置</el-button>
+	  	<el-button type="primary" @click="search">查询</el-button>
+	  </div>
+	  <el-table :data="report_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+		<el-table-column label="序号" width="60" type="index" align="center"/>
+		<el-table-column label="用例名称" prop="name" min-width="100" align="center">
+			<template #default="scope">
+				<el-link :href="`/#/test/caseEdit?id=${scope.row.case}`" type='primary'>{{ scope.row.case_name }}</el-link>
+			</template>
+		</el-table-column>
+		<el-table-column label="执行环境" prop="env_name" width="150" align="center"/>
+		<el-table-column label="执行人" prop="user_name" width="150" align="center"/>
+		<el-table-column label="并发用户数" prop="max_user" width="100" align="center"/>
+		<el-table-column label="每秒启动用户数" prop="rate" width="100" align="center"/>
+		<el-table-column label="压测CPU使用率(%)" prop="cpu" width="150" align="center"/>
+		<el-table-column label="压测占用内存(M)" prop="memory" width="150" align="center"/>
+		<el-table-column label="压测持续时间" prop="duration"  width="150" align="center"/>
+		<el-table-column label="测试开始时间" prop="start_time"  width="180" align="center"/>
+		<el-table-column label="测试结束时间" prop="end_time"  width="180" align="center"/>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
+			<template #default="scope">
+			  <el-tooltip content="查看报告">
+			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewLocustDetail(scope.row.id)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除报告">
+			  	<el-button v-if="permission.has_delete_permission" @click="deleteReport(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
+			  </el-tooltip>
+			</template>
+		</el-table-column>
+	  </el-table>
+	  <div style="margin: 10px">
+	  	<el-pagination
+	  	  v-model:current-page="page_size_params.page"
+	  	  v-model:page-size="page_size_params.size"
+	  	  :page-sizes="[10, 20, 30, 50]"
+	  	  :hide-on-single-page="false"
+	  	  layout="total, sizes, prev, pager, next, jumper"
+	  	  :total="report_list.count"
+	  	  @size-change="handleSizeChange"
+	  	  @current-change="handleCurrentChange"
+	  	/>
+	  </div>
+	</div>
+</template>
+
+<script>
+import {mapState, mapActions, mapGetters} from 'vuex'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+import SuiteCondition from '../../components/SuiteCondition.vue'
+
+export default{
+	computed:{
+		...mapState(['pathPermission', 'projectInfo', 'env_id']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
+	},
+	components: {
+		SuiteCondition
+	},
+	data() {
+		return {
+			permission: {},
+			reportSearch:{
+				name: '',
+				project: '',
+			},
+			page_size_params: {
+				page: 1,
+				size: 10,
+			},
+			count: 1,
+			isAdd: true,
+			editDialogVisible: false,
+			report_list: [],
+			plant_module_list: [],
+			module_list: [],
+			ViewVisible: false,
+			runSuiteForm: {
+				env_id: '',
+				suite_id: '',
+			},
+			SuiteSave:{
+				project: '',
+				name: '',
+				conditions: [],
+			},
+			role_names: [],
+		}
+	},
+	setup() {
+		return {
+			Edit,
+			Delete,
+			Plus,
+			View,
+			EditPen,
+		}
+	},
+	methods:{
+		...mapActions(['getRolePermission']),
+		handleCurrentChange(){
+			this.getReports()
+		},
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
+		},
+		handleSizeChange(){
+			this.getReports()
+		},
+		search(){
+			this.getLocustReports()
+		},
+		reset(){
+			for(let key in this.reportSearch){
+				this.reportSearch[key] = ''
+			}
+		},
+		viewLocustDetail(id){
+			this.$router.push({name: 'locustDetail', query: {id: id}})
+		},
+		async deleteReport(id){
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteLocustReport(id)
+				  if (response.status === 204){
+					 this.getLocustReports()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
+		},
+		async createSuite(){
+			this.SuiteSave.project = this.projectInfo.id
+			const response = await this.$api.createSuite(this.SuiteSave)
+			if(response.status === 201){
+				this.editDialogVisible = false
+				this.getSuites()
+			}
+		},
+		async updateSuite(){
+			this.SuiteSave.project = this.projectInfo.id
+			const response = await this.$api.updateSuite(this.SuiteSave.id, this.SuiteSave)
+			if(response.status === 200){
+				this.editDialogVisible = false
+				this.getSuites()
+			}
+		},
+		async deleteSuite(id){
+			const response = await this.$api.deleteSuite(id)
+			if (response.status === 204){
+				this.getSuites()
+			}
+		},
+		async getSuite(id){
+			const response = await this.$api.getSuite(id)
+			if (response.status === 200){
+				this.SuiteSave = {...response.data.result}
+			}
+		},
+		async getLocustReports(){
+			this.reportSearch.project = this.projectInfo.id
+			const response = await this.$api.getLocustReports(Object.assign(this.reportSearch, this.page_size_params))
+			if (response.status === 200){
+				this.report_list = {...response.data}
+			}
+		},
+	},
+	created() {
+		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+			this.permission = {...res.result}
+		})
+		this.getLocustReports()
+		
+	}
+}
+</script>
+
+<style scoped>
+	.report{
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	.report .searchForm{
+		width: 100%;
+		flex: 1;
+		background-color: white;
+		padding: 15px 15px 0 15px;
+		margin-bottom: 5px;
+	}
+	.report .el-form--inline .el-form-item{
+		margin-bottom: 15px;
+	}
+	.report .table{
+		background-color: white;
+		flex: 1;
+	}
+	.searchForm .el-input{
+		width: 300px;
+	}
+	.searchForm .el-select{
+		width: 300px;
+	}
+	.dialog .el-input{
+		width: 300px;
+	}
+	.dialog .el-select{
+		width: 300px;
+	}
+	/deep/ .dialog .el-input__wrapper{
+		width: 270px;
+	}
+	.form .el-select{
+		width: 300px;
+	}
+	.el-button{
+		width: 70px;
+	}
+	.el-icon{
+		margin-left: 10px;
+	}
+	::v-deep .searchForm .el-form-item__label{
+		border-top: 1px solid #dcdfe6;
+		border-left: 1px solid #dcdfe6;
+		border-bottom: 1px solid #dcdfe6;
+		border-radius: 3px;
+		align-items: center;
+		background-color: var(--el-fill-color-light);
+		color: var(--el-color-info);
+		display: inline-flex;
+		justify-content: center;
+		min-height: 100%;
+		padding: 0 20px;
+		position: relative;
+		white-space: nowrap;
+	}
+</style>

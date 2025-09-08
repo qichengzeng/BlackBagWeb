@@ -1,0 +1,369 @@
+<template>
+	<el-container style="background-color: white;">
+		<div class='report_detail'>
+			<el-header height="210px" style="padding: 20px; overflow: hidden;">
+				<h1 style="margin-top: 0px;">{{ report_detail.case_name }}性能测试报告</h1>
+				<el-row>
+					 <el-col :span="24">
+						   <el-descriptions :column="3" border>
+							 <el-descriptions-item min-width="200px" label="执行人员" label-align='center'>{{ report_detail.user_name }}</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="执行环境" label-align='center'>{{ report_detail.env_name }}</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="并发用户数" label-align='center'>{{ report_detail.max_user }}</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="每秒启动用户数" label-align='center'>{{ report_detail.rate }}</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="压测CPU使用率" label-align='center'>{{ report_detail.cpu }} %</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="压测占用内存" label-align='center'>{{ report_detail.memory }} M</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="压测开始时间" label-align='center'>{{ report_detail.start_time }}</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="压测结束时间" label-align='center'>{{ report_detail.end_time }}</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="压测持续时间" label-align='center'>{{ report_detail.duration }}</el-descriptions-item>
+						   </el-descriptions>
+					 </el-col>
+				</el-row>
+			</el-header>
+			<el-main style="padding-top: 0px;">
+				<h1>Request Statistics</h1>
+				<el-table :data="report_detail.requests_statistics" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+					<el-table-column label="Type" prop="method" min-width="150" align="center"/>
+					<el-table-column label="Name" prop="name" min-width="150" align="center"/>
+					<el-table-column label="# Requests" prop="num_requests" min-width="150" align="center"/>
+					<el-table-column label="# Fails" prop="num_failures" min-width="150" align="center"/>
+					<el-table-column label="Average (ms)" prop="avg_response_time" min-width="150" align="center">
+						<template #default="scope">
+						    {{ scope.row.avg_response_time.toFixed(2) }}
+						</template>
+					</el-table-column>
+					<el-table-column label="Min (ms)" prop="min_response_time"  min-width="150" align="center"/>
+					<el-table-column label="Max (ms)" prop="max_response_time"  min-width="150" align="center"/>
+					<el-table-column label="Median (ms)" prop="median_response_time"  min-width="150" align="center"/>
+					<el-table-column label="Average size (bytes)" prop="avg_content_length"  min-width="150" align="center"/>
+					<el-table-column label="RPS" prop="total_rps"  min-width="150" align="center">
+						<template #default="scope">
+						    {{ scope.row.total_rps.toFixed(2) }}
+						</template>
+					</el-table-column>
+				</el-table>
+				<h1>Response Time Statistics</h1>
+				<el-table :data="report_detail.response_time_statistics" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+					<el-table-column label="Method" prop="method" min-width="150" align="center"/>
+					<el-table-column label="Name" prop="name" min-width="150" align="center"/>
+					<el-table-column label="50%ile (ms)" prop="0.5" min-width="150" align="center"/>
+					<el-table-column label="60%ile (ms)" prop="0.6" min-width="150" align="center"/>
+					<el-table-column label="70%ile (ms)" prop="0.7" min-width="150" align="center"/>
+					<el-table-column label="80%ile (ms)" prop="0.8"  min-width="150" align="center"/>
+					<el-table-column label="90%ile (ms)" prop="0.9"  min-width="150" align="center"/>
+					<el-table-column label="95%ile (ms)" prop="0.95"  min-width="150" align="center"/>
+					<el-table-column label="99%ile (ms)" prop="0.99"  min-width="150" align="center"/>
+					<el-table-column label="100%ile (ms)" prop="1.0"  min-width="150" align="center"/>
+				</el-table>
+				<h1 v-if='report_detail.exceptions_statistics.length !=0'>Exceptions Statistics</h1>
+				<el-table v-if='report_detail.exceptions_statistics.length !=0' :data="report_detail.exceptions_statistics" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+					<el-table-column label="# occurrences" prop="count" min-width="50" align="center"/>
+					<el-table-column label="Message" prop="msg" min-width="150" align="center"/>
+					<el-table-column label="Traceback" prop="traceback" min-width="150" align="center"/>
+				</el-table>
+				<h1 v-if='report_detail.failures_statistics.length !=0'>Failures Statistics</h1>
+				<el-table v-if='report_detail.failures_statistics.length !=0' :data="report_detail.failures_statistics" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+					<el-table-column label="# Failures" prop="occurrences" min-width="50" align="center"/>
+					<el-table-column label="Method" prop="method" min-width="100" align="center"/>
+					<el-table-column label="Name" prop="name" min-width="150" align="center"/>
+					<el-table-column label="Message" prop="error" min-width="150" align="center"/>
+				</el-table>
+				<h1>Charts</h1>
+				<v-chart :option="requestOption" autoresize  style="height: 400px;"/>
+				<v-chart :option="responseOption" autoresize  style="height: 400px;"/>
+				<v-chart :option="userOption" autoresize  style="height: 400px;"/>
+
+			</el-main>
+		</div>
+	</el-container>
+</template>
+
+<script>
+import {mapState, mapActions, mapGetters} from 'vuex'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import BodyEdit from '../../components/BodyEdit.vue'
+import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
+import SuiteCondition from '../../components/SuiteCondition.vue'
+import VChart from 'vue-echarts'
+import { use } from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
+import { LineChart } from 'echarts/charts' // 例如引入折线图
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent
+} from 'echarts/components'
+use([
+  CanvasRenderer,
+  LineChart, // 注册折线图
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent
+])
+
+export default{
+	computed:{
+		...mapState(['pathPermission', 'projectInfo', 'env_id']),
+	},
+	components: {
+		SuiteCondition,
+		BodyEdit,
+		'v-chart': VChart
+	},
+	data() {
+		return {
+			requestOption: {
+				color: ['#228B22', '#f5222d'], 
+				title: {
+				  text: 'Total Requests Per Second'
+				},
+				tooltip: {
+				  trigger: 'axis'
+				},
+				xAxis: {
+				  type: 'time',
+				  data: []
+				},
+				yAxis: {
+				  type: 'value'
+				},
+				legend: {
+				    show: true, 
+				    data: ['RPS', 'Failures/s']
+				},
+				series: [
+				  {
+					name: 'RPS',
+					type: 'line', // 类型需与上面引入注册的图表类型一致
+					data: [],
+					smooth: true
+				  },
+				  {
+					name: 'Failures/s',
+					type: 'line', // 类型需与上面引入注册的图表类型一致
+					data: [],
+					smooth: true
+				  }
+				]
+			},
+			responseOption: {
+				color: ['#FF8C00', '#13c2c2', '#1890ff'] ,
+				title: {
+				  text: 'Response Times (ms)'
+				},
+				tooltip: {
+				  trigger: 'axis'
+				},
+				xAxis: {
+				  type: 'time',
+				  data: []
+				},
+				yAxis: {
+				  type: 'value'
+				},
+				legend: {
+				    show: true, 
+				    data: ['50th percentile', '95th percentile', 'avg percentile']
+				},
+				series: [
+				  {
+					name: '50th percentile',
+					type: 'line', // 类型需与上面引入注册的图表类型一致
+					data: [],
+					smooth: true
+				  },
+				  {
+					name: '95th percentile',
+					type: 'line', // 类型需与上面引入注册的图表类型一致
+					data: [],
+					smooth: true
+				  },
+				  {
+					name: 'avg percentile',
+					type: 'line', // 类型需与上面引入注册的图表类型一致
+					data: [],
+					smooth: true
+				  }
+				]
+			},
+			userOption: {
+				color: ['#722ed1'],
+				title: {
+				  text: 'Number of Users'
+				},
+				tooltip: {
+				  trigger: 'axis'
+				},
+				xAxis: {
+				  type: 'time',
+				  data: []
+				},
+				yAxis: {
+				  type: 'value'
+				},
+				legend: {
+				    show: true, 
+				    data: ['Number of Users']
+				},
+				series: [
+				  {
+					name: 'Number of Users',
+					type: 'line', // 类型需与上面引入注册的图表类型一致
+					data: [],
+					smooth: true
+				  },
+				]
+			},
+			activeName: 'log',
+			lookLogVisible: false,
+			report_detail: {
+				exceptions_statistics: [],
+				failures_statistics: [],
+			},
+			stepActive: '',
+			logActive: '',
+			report_logs: [],
+			one_case_log: {},
+			editDrawerVisible: false,
+			plant_filter: [],
+			module_filter: [],
+			tag_filter: [],
+			modules: [],
+			tags: [],
+		}
+	},
+	setup() {
+		return {
+			Edit,
+			Delete,
+			Plus,
+			View,
+			EditPen,
+		}
+	},
+	methods:{
+		toCase(row){
+			this.$router.push({name: 'caseStepEdit', query: {id: row.case}})
+		},
+		filterResult(value, row){
+			  // this.getLogs({result: value})
+			  return row.result_value === value
+		},
+		filterTag(value, row){
+			for(let tag of row.tag_name){
+				if (tag.name === value){
+					return true
+				}
+			}
+		},
+		filterPlant(value, row){
+			  return row.case_plant === value
+		},
+		filterModule(value, row){
+			  return row.case_plant + '_' + row.case_module === value
+		},
+		filterType(value, row){
+			  return row.case_type === value
+		},
+		formatter_tag(row, column, cellValue, index){
+			if (row.tag_name.length !=0){
+				var tags = []
+				for (var i = 0; i < row.tag_name.length; i++) {  
+				  tags[i] = row.tag_name[i].name
+				}
+				return tags.join('/')
+			}else{
+				return '-'
+			}
+			
+		},
+		view(row){
+			this.lookLogVisible = true
+			this.one_case_log = {...row}
+		},
+		handleCurrentChange(){
+			this.getReports()
+		},
+		handleSizeChange(){
+			this.getReports()
+		},
+		search(){
+			this.getReports()
+		},
+		reset(){
+			for(let key in this.reportSearch){
+				this.reportSearch[key] = ''
+			}
+		},
+		async getLocustReport(){
+			const response = await this.$api.getLocustReport(this.$route.query.id)
+			if (response.status === 200){
+				this.report_detail = {...response.data.result}
+				this.requestOption.xAxis.data =  [...this.report_detail.history.x_time]
+				this.requestOption.series[0].data =  [...this.report_detail.history.y_rps]
+				this.requestOption.series[1].data =  [...this.report_detail.history.y_f_rps]
+				this.responseOption.xAxis.data =  [...this.report_detail.history.x_time]
+				this.responseOption.series[0].data =  [...this.report_detail.history.half_res_time]
+				this.responseOption.series[1].data =  [...this.report_detail.history.nine_five_res_time]
+				this.responseOption.series[2].data =  [...this.report_detail.history.avg_res_time]
+				this.userOption.xAxis.data =  [...this.report_detail.history.x_time]
+				this.userOption.series[0].data =  [...this.report_detail.history.user_count]
+			}
+		},
+		handleCurrentChange(){
+			this.getLogs({})
+		},
+		handleSizeChange(){
+			this.getLogs({})
+		},
+	},
+	created() {
+		this.getLocustReport()
+	}
+}
+</script>
+
+<style scoped>
+	.report_detail{
+		width: 100%;
+		height: 100%;
+		background-color: white;
+		/* background-color: #f5f7fa; */
+	}
+	.report_detail .card{
+		width: 120px;
+		height: 120px;
+		float: left;
+		margin: 25px 7px;
+	}
+	.report_detail .card :first-child{
+		margin-left: 0px;
+	}
+	/deep/.el-descriptions__label.el-descriptions__cell.is-bordered-label{
+		/* background-color: white !important; */
+		width: 60px !important;
+	}
+	.report_detail .el-progress{
+		width: 140px;
+		/* margin-top: 15px; */
+		margin-right: 40px;
+	}
+	.report_detail .el-progress--line {
+	  margin-bottom: 15px;
+	  width: 350px;
+	}
+	.percentage-value {
+	  display: block;
+	  margin-top: 10px;
+	  font-size: 20px;
+	}
+	.percentage-label {
+	  display: block;
+	  margin-top: 10px;
+	  font-size: 12px;
+	}
+	.card span{
+		font-size: 12px;
+	}
+</style>

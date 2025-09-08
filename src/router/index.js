@@ -227,9 +227,19 @@ const routes = [
 			component: () => import(/* webpackChunkName: "reportList" */ '../views/report/ReportList.vue'),
 		},
 		{
+			path: '/report/locust',
+			name: 'reportlocust',
+			component: () => import(/* webpackChunkName: "reportList" */ '../views/report/LocustReportList.vue'),
+		},
+		{
 			path: '/report/listView',
 			name: 'reportViewDetail',
 			component: () => import(/* webpackChunkName: "reportDetail" */ '../views/report/ReportDetail.vue'),
+		},
+		{
+			path: '/report/locust/detail',
+			name: 'locustDetail',
+			component: () => import(/* webpackChunkName: "reportDetail" */ '../views/report/LocustReportDetail.vue'),
 		},
 		{
 			path: '/factory/list/FactoryCaseEdit',

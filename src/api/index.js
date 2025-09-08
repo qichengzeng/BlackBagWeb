@@ -670,13 +670,23 @@ export default {
 	},
 	//报告管理模块中的接口
 	getReport(id){
-		return http_request.get(`report/${id}/`)
+		return http_request.get(`report/func/${id}/`)
 	},
 	getReports(params){
-		return http_request.get('report/', {params: params})
+		return http_request.get('report/func/', {params: params})
 	},
 	deleteReport(id){
-		return http_request.delete(`/report/${id}/`)
+		return http_request.delete(`/report/func//${id}/`)
+	},
+	//报告管理模块中的接口
+	getLocustReport(id){
+		return http_request.get(`report/locust/${id}/`)
+	},
+	getLocustReports(params){
+		return http_request.get('report/locust/', {params: params})
+	},
+	deleteLocustReport(id){
+		return http_request.delete(`/report/locust/${id}/`)
 	},
 	base_url,
 	
