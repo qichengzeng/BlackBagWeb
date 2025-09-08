@@ -86,7 +86,7 @@
 					  <el-tooltip content="编辑环境">
 						 <el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editEnv(scope.row)"></el-button>
 					  </el-tooltip>
-					  <el-tooltip content="编辑环境">
+					  <el-tooltip content="删除环境">
 					  	<el-button v-if="permission.has_delete_permission" @click="deleteEnv(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
 					  </el-tooltip>
 	  	  			</template>
