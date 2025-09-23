@@ -10,7 +10,7 @@
 				  <el-row>
 				  	<el-col :span='6'>
 						<el-form-item label="服务名称">
-							<el-input v-model="serviceSearch.host" placeholder="请输入服务名称" clearable/>
+							<el-input v-model="serviceSearch.name" placeholder="请输入服务名称" clearable/>
 						</el-form-item>
 					</el-col>
 					<el-col :span='6'>
