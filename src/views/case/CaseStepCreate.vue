@@ -96,8 +96,8 @@
 										   <el-collapse v-model="logActive" accordion>
 											  <el-collapse-item :title="log_info.title" :name='log_info.title'>
 												  <template #title>
-													   <el-text v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
-													   <el-text v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
+													   <el-text truncated v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
+													   <el-text truncated v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
 													   <el-image v-if='log_info.hasOwnProperty("uri")'
 													        style="width: 30px; height: 30px; f"
 													        :src="log_info.uri"
