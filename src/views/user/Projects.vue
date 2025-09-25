@@ -14,10 +14,17 @@
 				        	<label style="color: white;"><i>测试平台</i></label>
 				        </div>
 				      </el-menu-item>
-				  	<el-menu-item index='/myProjects' @click='toMyProject'>我的项目</el-menu-item>
-				    <el-menu-item index='/project/list' @click='toProjectList'>项目列表</el-menu-item>
-					<el-menu-item index='/project/appeal' @click='toProjectAppeal'>我的项目申请</el-menu-item>
-					<el-menu-item index='/project/myAppeal' @click='toProjectMyAppeal'>我申请的项目</el-menu-item>
+					<el-sub-menu index="/myProjects">
+					      <template #title>项目管理</template>
+					      <el-menu-item index='/myProjects' @click='toMyProject'>我的项目</el-menu-item>
+					      <el-menu-item index='/project/list' @click='toProjectList'>项目列表</el-menu-item>
+					      <el-menu-item index='/project/appeal' @click='toProjectAppeal'>我的项目申请</el-menu-item>
+					      <el-menu-item index='/project/myAppeal' @click='toProjectMyAppeal'>我申请的项目</el-menu-item>
+					</el-sub-menu>
+					<el-sub-menu index="/tool">
+					      <template #title>工具管理</template>
+					      <el-menu-item index='/tools/idCard' @click='toCard'>银行卡/身份证/社会信用代码</el-menu-item>
+					</el-sub-menu>
 				  	<div class="flex-grow" />
 				  	<el-dropdown @command="handleCommand" class='header_user' >
 				  		  <span style="color: #409eff; display: inline-block; vertical-align: middle; font-size: 16px; line-height: 28px;">{{ user_name }}
@@ -77,6 +84,10 @@ export default {
 		toProjectMyAppeal(){
 			this.$router.push({name: 'myAppeal'})
 			this.defaultPath = '/project/myAppeal'
+		},
+		toCard(){
+			const uri = this.$api.base_url + '/tools/id_card'
+			window.open(uri, '_blank');
 		}
 	},
 	created(){
