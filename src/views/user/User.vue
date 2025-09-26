@@ -59,6 +59,7 @@
 		<el-table-column label="邮箱" prop="email" min-width="120" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		<el-table-column label="最后登录时间" prop="last_login" sortable width="180" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 		<el-table-column align="center" :width='calcMinWidth' label="操作">
