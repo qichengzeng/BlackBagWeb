@@ -26,8 +26,7 @@
 						    <el-button type='success' @click="choose(scope.$index)">选择</el-button>
 						</template>
 					</el-input>
-					<FuncAndParams v-else :value='scope.row.value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
-					
+					<FuncAndParams v-else :value='scope.row.value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"></FuncAndParams>
 				</template>
 			</el-table-column>
 		   </el-table>

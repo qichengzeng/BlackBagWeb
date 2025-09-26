@@ -151,14 +151,9 @@
 								</el-form-item>
 							</el-col>
 							<el-col :span='6'>
-								<el-form-item label="执行环境" label-width="100" prop="env_id">
-									<el-select v-model="apiForm.env_id" class="env" placeholder="请选择环境" style="width: 100%;">
-										<el-option
-										  v-for="item in env_list.results"
-										  :key="item.id"
-										  :label="item.name"
-										  :value="item.id"
-										/>
+								<el-form-item label="所属服务" prop="service">
+									<el-select v-model="apiForm.service" clearable>
+										<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
 									</el-select>
 								</el-form-item>
 							</el-col>
@@ -168,10 +163,16 @@
 						</el-row>
 						<el-row :gutter="20">
 							<el-col :span="4">
-								<el-form-item label="所属服务" prop="service">
-									<el-select v-model="apiForm.service" clearable>
-										<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
-									</el-select>
+								<el-form-item label="请求域名" label-width="100" prop="host">
+									<el-input v-model="apiForm.host"></el-input>
+									<!-- <el-select v-model="apiForm.env_id" class="env" placeholder="请选择环境" style="width: 100%;">
+										<el-option
+										  v-for="item in env_list.results"
+										  :key="item.id"
+										  :label="item.name"
+										  :value="item.id"
+										/>
+									</el-select> -->
 								</el-form-item>
 							</el-col>
 							<el-col :span="4">
@@ -617,7 +618,7 @@ export default{
 				url: '',
 				method: '',
 				service: '',
-				env_id: '',
+				host: '',
 				headers: [],
 				api_json_type: 'object',
 				api_response_type: 'object',
@@ -882,8 +883,8 @@ export default{
 		testApi(){
 			this.$refs['runRef'].validate(async (valid, fields)=>{
 				if(valid){
-					if (!this.apiForm.env_id){
-						ElMessage({message: "请选择执行环境", type: 'warning'})
+					if (!this.apiForm.host){
+						ElMessage({message: "请输入请求域名", type: 'warning'})
 					}else{
 						this.remove_vxe_table_info()
 						const response = await this.$api.api_run(this.apiForm)
