@@ -28,6 +28,35 @@
 			</span>
 	    </template>
 	</el-dialog>
+	<el-dialog v-model="locustRunVisible" title="性能压测" width="400">
+	    <el-form :model="caseForm" label-position='left'>
+			<el-form-item label="执行环境" label-width="110">
+				<el-select v-model="locustRunForm.env_id" class="env" placeholder="请选择环境">
+					<el-option
+					  v-for="item in env_list.results"
+					  :key="item.id"
+					  :label="item.name"
+					  :value="item.id"
+					/>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="并发用户数" label-width="110">
+				<el-input-number v-model="locustRunForm.concurrent_users" :min="1" style="width: 100%;"/>
+			</el-form-item>
+			<el-form-item label="每秒启动用户数" label-width="110">
+				<el-input-number v-model="locustRunForm.users_per_second" :min="1" style="width: 100%;"/>
+			</el-form-item>
+			<el-form-item label="压测时间/s" label-width="110">
+				<el-input-number v-model="locustRunForm.durations" :min="1" style="width: 100%;"/>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+			<span class="dialog-footer">
+				<el-button @click="locustRunVisible = false">取消</el-button>
+				<el-button type="primary" @click="locustRun">执行</el-button>
+			</span>
+	    </template>
+	</el-dialog>
 	<el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" :z-index='9998' :append-to-body='true' destroy-on-close>
 	    <el-checkbox-group v-model="loadTypeList">
 	        <el-checkbox label="Headers" />
@@ -426,6 +455,7 @@
 			<el-button class='action_btn' type="primary" @click="()=>{this.$router.go(-1)}">返回</el-button>
 			<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
 			<el-button class='action_btn' type="primary" @click="run" v-if='!caseView'>执行用例</el-button>
+			<el-button class='action_btn' type="primary" @click="()=>{this.locustRunVisible = true}" v-if='!caseView && case_info.is_performance'>性能压测</el-button>
 			<el-button class='action_btn' type="primary" @click='addStep' v-if='permission.has_add_permission'>添加测试步骤</el-button>
 			<el-dropdown @command="controlCommand" class='action_btn' v-if='permission.has_add_permission' style="margin-top: 0px;">
 				  <el-button class='action_btn' type="primary" v-if='permission.has_add_permission'>添加逻辑控制器</el-button>
@@ -576,6 +606,18 @@ export default{
 				// header_id: '',
 				// cooke_id: ''
 			},
+			locustRunForm:{
+				env_id: '',
+				case_id: '',
+				users_per_second: 1,
+				concurrent_users: 1,
+				durations: 1,
+				// is_async: false,
+				// web_executor_id: '',
+				// app_executor_id: '',
+				// header_id: '',
+				// cooke_id: ''
+			},
 			treeConfig: {
 				transform: true,
 				rowField: 'case_step_id',
@@ -586,6 +628,7 @@ export default{
 			},
 			loading: false,
 			runTimesVisible: false,
+			locustRunVisible: false,
 			web_executor_list: [],
 			app_executor_list: [],
 			run_result: '',
@@ -987,6 +1030,18 @@ export default{
 			const response = await this.$api.caseRun(this.caseRunForm)
 			if (response.status === 200){
 				ElMessage({message: "【" + this.case_info.name + '】' + '用例执行中，请稍后在测试历史中查看执行结果', type: 'success'})
+			}
+		},
+		async locustRun(){
+			if(!this.locustRunForm.env_id){
+				ElMessage({message: '请选择执行环境', type: 'error'})
+				return
+			}
+			this.locustRunVisible = false
+			this.locustRunForm.case_id = this.$route.query.id
+			const response = await this.$api.locustRun(this.locustRunForm)
+			if (response.status === 200){
+				ElMessage({message: "【" + this.case_info.name + '】' + '用例压测中，请在报告管理中查看性能测试报告', type: 'success'})
 			}
 		},
 		isRunChange(row, id){

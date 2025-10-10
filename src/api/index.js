@@ -454,6 +454,9 @@ export default {
 	caseRun(params){
 		return http_request.post('/test/run/', params)
 	},
+	locustRun(params){
+		return http_request.post('/test/locust_run/', params)
+	},
 	copyCase(params){
 		return http_request.post('/test/copyCase/', params)
 	},
