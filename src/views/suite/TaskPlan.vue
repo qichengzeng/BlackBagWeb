@@ -1,19 +1,23 @@
 <template>
 	<div class="task_plan">
 	  <el-form :inline="true" :model="taskSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="套件名称">
-			<el-input v-model="taskSearch.suite_name" placeholder="请输入套件名称" clearable/>
+		<el-form-item label="执行套件">
+			<el-select v-model="taskSearch.suite" placeholder="请选择执行套件" clearable filterable>
+				<el-option v-for="suite_obj in suite_list" :label='suite_obj.name' :value="suite_obj.id" />
+			</el-select>
 		</el-form-item>
-		<el-form-item label="环境名称">
-			<el-input v-model="taskSearch.env_name" placeholder="请输入环境名称" clearable/>
+		<el-form-item label="执行环境">
+			<el-select v-model="taskSearch.env" placeholder="请选择执行环境" clearable filterable>
+				<el-option v-for="env_obj in env_list" :label='env_obj.name' :value="env_obj.id" />
+			</el-select>
 		</el-form-item>
 		<el-form-item label="创建人">
-			<el-select v-model="taskSearch.create_by" placeholder="请选择创建人" clearable>
+			<el-select v-model="taskSearch.create_by" placeholder="请选择创建人" clearable filterable>
 				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 			</el-select>
 		</el-form-item>
 		<el-form-item label="更新人">
-			<el-select v-model="taskSearch.update_by" placeholder="请选择更新人" clearable>
+			<el-select v-model="taskSearch.update_by" placeholder="请选择更新人" clearable filterable>
 				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 			</el-select>
 		</el-form-item>
@@ -72,8 +76,8 @@
 			    <el-switch v-model="scope.row.enabled" @change='change(scope.row)' :disabled='!permission.has_edit_permission'/>
 			</template>
 		</el-table-column>
-		<el-table-column label="套件名称" prop="suite_name" min-width="100" align="center"/>
-		<el-table-column label="环境名称" prop="env_name" width="100"  align="center"/>
+		<el-table-column label="所属套件" prop="suite_name" min-width="100" align="center"/>
+		<el-table-column label="所属环境" prop="env_name" width="100"  align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
@@ -134,10 +138,10 @@ export default{
 		return {
 			taskView: false,
 			permission: {},
-			env_list: '',
+			env_list: [],
 			taskSearch:{
 				suite_name: '',
-				env_name: '',
+				env: '',
 				project: '',
 				create_by: '',
 				update_by: ''
@@ -152,7 +156,7 @@ export default{
 			editDialogVisible: false,
 			task_list: [],
 			ViewVisible: false,
-			suite_list: '',
+			suite_list: [],
 			TaskSave:{
 				project: '',
 				suite: '',
@@ -160,7 +164,7 @@ export default{
 				desc: '',
 				crontab: '',
 				enabled: true,
-				is_async: ''
+				is_async: true
 			},
 			role_names: [],
 		}

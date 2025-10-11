@@ -11,12 +11,12 @@
 	  	  			<el-input v-model="envSearch.name" placeholder="请输入环境名称" clearable/>
 	  	  		</el-form-item>
 				<el-form-item label="创建人">
-					<el-select v-model="envSearch.create_by" placeholder="请选择创建人" clearable>
+					<el-select v-model="envSearch.create_by" placeholder="请选择创建人" clearable filterable>
 						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
 				<el-form-item label="更新人">
-					<el-select v-model="envSearch.update_by" placeholder="请选择更新人" clearable>
+					<el-select v-model="envSearch.update_by" placeholder="请选择更新人" clearable filterable>
 						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
@@ -119,12 +119,12 @@
 					<el-input v-model="paramsSearch.remark" placeholder="请输入变量备注" clearable/>
 				</el-form-item>
 				<el-form-item label="创建人">
-					<el-select v-model="paramsSearch.create_by" placeholder="请选择创建人" clearable>
+					<el-select v-model="paramsSearch.create_by" placeholder="请选择创建人" clearable filterable>
 						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
 				<el-form-item label="更新人">
-					<el-select v-model="paramsSearch.update_by" placeholder="请选择更新人" clearable>
+					<el-select v-model="paramsSearch.update_by" placeholder="请选择更新人" clearable filterable>
 						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
@@ -217,12 +217,12 @@
 					</el-select>
 				</el-form-item>
 				<el-form-item label="创建人">
-					<el-select v-model="webExecutorSearch.create_by" placeholder="请选择创建人" clearable>
+					<el-select v-model="webExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
 						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
 				<el-form-item label="更新人">
-					<el-select v-model="webExecutorSearch.update_by" placeholder="请选择更新人" clearable>
+					<el-select v-model="webExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
 						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
@@ -337,12 +337,12 @@
 					</el-select>
 				</el-form-item>
 				<el-form-item label="创建人">
-					<el-select v-model="appExecutorSearch.create_by" placeholder="请选择创建人" clearable>
+					<el-select v-model="appExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
 						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>
 				<el-form-item label="更新人">
-					<el-select v-model="appExecutorSearch.update_by" placeholder="请选择更新人" clearable>
+					<el-select v-model="appExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
 						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 					</el-select>
 				</el-form-item>

@@ -8,12 +8,12 @@
 			<el-cascader :show-all-levels="false" collapse-tags v-model='pageSearch.module_list' :options="plant_module_list" :props="props" clearable style="width: 250px;"/>
 		</el-form-item>
 		<el-form-item label="创建人">
-			<el-select v-model="pageSearch.create_by" placeholder="请选择创建人" clearable>
+			<el-select v-model="pageSearch.create_by" placeholder="请选择创建人" clearable filterable>
 				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 			</el-select>
 		</el-form-item>
 		<el-form-item label="更新人">
-			<el-select v-model="pageSearch.update_by" placeholder="请选择更新人" clearable>
+			<el-select v-model="pageSearch.update_by" placeholder="请选择更新人" clearable filterable>
 				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 			</el-select>
 		</el-form-item>

@@ -75,14 +75,14 @@
 							</el-col>
 							<el-col :span='8'>
 								<el-form-item label="创建人">
-									<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
+									<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable filterable>
 										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 									</el-select>
 								</el-form-item>
 							</el-col>
 							<el-col :span='8'>
 								<el-form-item label="更新人">
-									<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
+									<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable filterable>
 										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 									</el-select>
 								</el-form-item>
@@ -164,14 +164,14 @@
 				</el-col>
 				<el-col :span='6'>
 					<el-form-item label="创建人">
-						<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-select v-model="caseSearch.create_by" placeholder="请选择创建人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<el-col :span='6'>
 					<el-form-item label="更新人">
-						<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-select v-model="caseSearch.update_by" placeholder="请选择更新人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
