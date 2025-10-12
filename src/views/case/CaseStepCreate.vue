@@ -28,30 +28,39 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="locustRunVisible" title="性能压测" width="400">
-	    <el-form :model="caseForm" label-position='left'>
-			<el-form-item label="执行环境" label-width="110">
-				<el-select v-model="locustRunForm.env_id" class="env" placeholder="请选择环境">
-					<el-option
-					  v-for="item in env_list.results"
-					  :key="item.id"
-					  :label="item.name"
-					  :value="item.id"
-					/>
-				</el-select>
-			</el-form-item>
-			<el-form-item label="并发用户数" label-width="110">
-				<el-input-number v-model="locustRunForm.concurrent_users" :min="1" style="width: 100%;"/>
-			</el-form-item>
-			<el-form-item label="每秒启动用户数" label-width="110">
-				<el-input-number v-model="locustRunForm.users_per_second" :min="1" style="width: 100%;"/>
-			</el-form-item>
-			<el-form-item label="压测时间/s" label-width="110">
-				<el-input-number v-model="locustRunForm.durations" :min="1" style="width: 100%;"/>
-			</el-form-item>
-	    </el-form>
+	<el-dialog v-model="locustRunVisible" title="性能压测" width="420">
+		<el-tabs type="card" v-model="tab_name">
+			<el-tab-pane label="压测配置" name='config'>
+				<el-form :model="caseForm" label-position='left'>
+					<el-form-item label="执行环境" label-width="110">
+						<el-select v-model="locustRunForm.env_id" class="env" placeholder="请选择环境">
+							<el-option
+							  v-for="item in env_list.results"
+							  :key="item.id"
+							  :label="item.name"
+							  :value="item.id"
+							/>
+						</el-select>
+					</el-form-item>
+					<el-form-item label="并发用户数" label-width="110">
+						<el-input-number v-model="locustRunForm.concurrent_users" :min="1" style="width: 100%;"/>
+					</el-form-item>
+					<el-form-item label="每秒启动用户数" label-width="110">
+						<el-input-number v-model="locustRunForm.users_per_second" :min="1" style="width: 100%;"/>
+					</el-form-item>
+					<el-form-item label="压测时间/s" label-width="110">
+						<el-input-number v-model="locustRunForm.durations" :min="1" style="width: 100%;"/>
+					</el-form-item>
+				</el-form>
+			</el-tab-pane>
+			<el-tab-pane label="压测工具下载" name='tool'>
+				<el-button type="primary" style='width: 120px;' @click='downloadWindows'>Windows下载</el-button>
+				<el-button type="primary" style='width: 120px;' @click='downloadLinux'>Linux下载</el-button>
+				<el-button type='primary' style='width: 120px;' @click='downloadMacos'>MacOS下载</el-button>
+			</el-tab-pane>
+		</el-tabs>
 	    <template #footer>
-			<span class="dialog-footer">
+			<span class="dialog-footer" v-if='tab_name == "config"'>
 				<el-button @click="locustRunVisible = false">取消</el-button>
 				<el-button type="primary" @click="locustRun">执行</el-button>
 			</span>
@@ -589,6 +598,7 @@ export default{
 		return {
 			// header_list:[],
 			// cookie_list: [],
+			tab_name: 'config',
 			name: '',
 			caseView: false,
 			stepView: false,
@@ -1043,6 +1053,21 @@ export default{
 			if (response.status === 200){
 				ElMessage({message: "【" + this.case_info.name + '】' + '用例压测中，请在报告管理中查看性能测试报告', type: 'success'})
 			}
+		},
+		downloadWindows(){
+			window.open(this.$api.base_url + '/test/download/windows', '_blank')
+			ElMessage({message:  '下载中', type: 'success'})
+			
+		},
+		downloadLinux(){
+			window.open(this.$api.base_url + '/test/download/linux', '_blank')
+			ElMessage({message:  '下载中', type: 'success'})
+			
+		},
+		downloadMacos(){
+			window.open(this.$api.base_url + '/test/download/macos', '_blank')
+			ElMessage({message:  '下载中', type: 'success'})
+			
 		},
 		isRunChange(row, id){
 			this.UpdateIsRun({id: id, is_run: row.is_run})
