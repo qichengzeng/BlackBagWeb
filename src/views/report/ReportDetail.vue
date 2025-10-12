@@ -53,7 +53,7 @@
 						   <el-descriptions :column="3" border>
 							 <el-descriptions-item min-width="200px" label="报告名称" label-align='center'>{{ report_base_detail.name }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="执行人员" label-align='center'>{{ report_base_detail.create_by_name }}</el-descriptions-item>
-							 <el-descriptions-item min-width="200px" label="执行环境" label-align='center'>{{ report_base_detail.run_env_name }}</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="执行环境" label-align='center'>{{ report_base_detail.env_name }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="开始时间" label-align='center'>{{ report_base_detail.create_time }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="结束时间" label-align='center'>{{ report_base_detail.update_time }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="总用例数" label-align='center'>{{ report_base_detail.all_case_number }}</el-descriptions-item>
