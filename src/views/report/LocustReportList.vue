@@ -1,12 +1,19 @@
 <template>
 	<div class="report">
 	  <el-form :inline="true" :model="reportSearch" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="报告名称">
-			<el-input v-model="reportSearch.name" placeholder="请输入报告名称" clearable/>
+		<el-form-item label="用例名称">
+			<el-input v-model="reportSearch.case_name" placeholder="请输入用例名称" clearable/>
 		</el-form-item>
-		<!-- <el-form-item label="套件名称">
-			<el-input v-model="reportSearch.name" placeholder="请输入" clearable/>
-		</el-form-item> -->
+		<el-form-item label="执行环境">
+			<el-select v-model="reportSearch.env" placeholder="请选择执行环境" clearable filterable>
+				<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+			</el-select>
+		</el-form-item>
+		<el-form-item label="执行人">
+			<el-select v-model="reportSearch.user" placeholder="请选择执行人" clearable filterable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
 	  </el-form>
 	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 	  	<el-button type="primary" @click="reset">重置</el-button>
@@ -77,8 +84,12 @@ export default{
 	data() {
 		return {
 			permission: {},
+			env_list: [],
+			user_list: [],
 			reportSearch:{
-				name: '',
+				case_name: '',
+				env: '',
+				user: '',
 				project: '',
 			},
 			page_size_params: {
@@ -116,7 +127,7 @@ export default{
 	methods:{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
-			this.getReports()
+			this.getLocustReports()
 		},
 		headerRowStyle() {
 		    return {
@@ -126,7 +137,7 @@ export default{
 		    }
 		},
 		handleSizeChange(){
-			this.getReports()
+			this.getLocustReports()
 		},
 		search(){
 			this.getLocustReports()
@@ -195,13 +206,20 @@ export default{
 				this.report_list = {...response.data}
 			}
 		},
+		async getEnvs(params){
+			const response = await this.$api.getEnvs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.env_list = {...response.data}
+			}
+		}
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
 		this.getLocustReports()
-		
+		this.getEnvs()
 	}
 }
 </script>

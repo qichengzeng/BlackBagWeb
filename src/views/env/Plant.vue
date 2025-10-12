@@ -11,12 +11,12 @@
 			  			<el-input v-model="plantSearch.name" placeholder="请输入产品名称" clearable/>
 			  		</el-form-item>
 					<el-form-item label="创建人">
-						<el-select v-model="plantSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-select v-model="plantSearch.create_by" placeholder="请选择创建人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
 					<el-form-item label="更新人">
-						<el-select v-model="plantSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-select v-model="plantSearch.update_by" placeholder="请选择更新人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
@@ -96,12 +96,12 @@
 						</el-select>
 					</el-form-item>
 					<el-form-item label="创建人">
-						<el-select v-model="envPlantSearch.create_by" placeholder="请选择创建人" clearable>
+						<el-select v-model="envPlantSearch.create_by" placeholder="请选择创建人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
 					<el-form-item label="更新人">
-						<el-select v-model="envPlantSearch.update_by" placeholder="请选择更新人" clearable>
+						<el-select v-model="envPlantSearch.update_by" placeholder="请选择更新人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>

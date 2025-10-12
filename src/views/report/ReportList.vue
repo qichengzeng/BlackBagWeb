@@ -4,9 +4,21 @@
 		<el-form-item label="报告名称">
 			<el-input v-model="reportSearch.name" placeholder="请输入报告名称" clearable/>
 		</el-form-item>
-		<!-- <el-form-item label="套件名称">
-			<el-input v-model="reportSearch.name" placeholder="请输入" clearable/>
-		</el-form-item> -->
+		<el-form-item label="执行套件">
+			<el-select v-model="reportSearch.suite" placeholder="请选择执行环境" clearable filterable>
+				<el-option v-for="suite_obj in suite_list.results" :label='suite_obj.name' :value="suite_obj.id" />
+			</el-select>
+		</el-form-item>
+		<el-form-item label="执行环境">
+			<el-select v-model="reportSearch.env" placeholder="请选择执行环境" clearable filterable>
+				<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+			</el-select>
+		</el-form-item>
+		<el-form-item label="执行人">
+			<el-select v-model="reportSearch.create_by" placeholder="请选择执行人" clearable filterable>
+				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+			</el-select>
+		</el-form-item>
 	  </el-form>
 	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
 	  	<el-button type="primary" @click="reset">重置</el-button>
@@ -20,7 +32,7 @@
 			</template>
 		</el-table-column>
 		<el-table-column label="所属套件" prop="suite_name" width="100" align="center"/>
-		<el-table-column label="执行环境" prop="run_env_name" width="100" align="center"/>
+		<el-table-column label="执行环境" prop="env_name" width="100" align="center"/>
 		<el-table-column label="用例总数" prop="all_case_number" width="80" align="center"/>
 		<el-table-column label="成功用例数" prop="success_case_number" width="100" align="center"/>
 		<el-table-column label="成功率" prop="success_percent" width="80" align="center">
@@ -81,8 +93,14 @@ export default{
 	data() {
 		return {
 			permission: {},
+			env_list: [],
+			user_list: [],
+			suite_list: [],
 			reportSearch:{
 				name: '',
+				create_by: '',
+				env: '',
+				suite: '',
 				project: '',
 			},
 			page_size_params: {
@@ -175,12 +193,27 @@ export default{
 				this.report_list = {...response.data}
 			}
 		},
+		async getEnvs(params){
+			const response = await this.$api.getEnvs({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.env_list = {...response.data}
+			}
+		},
+		async getSuites(params){
+			const response = await this.$api.getSuites({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.suite_list = {...response.data}
+			}
+		}
 	},
 	created() {
+		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 		})
 		this.getReports()
+		this.getEnvs()
+		this.getSuites()
 		
 	}
 }
