@@ -152,6 +152,11 @@ const routes = [
 			component: () => import(/* webpackChunkName: "selenium" */ '../views/script/Enum.vue'),
 		},
 		{
+			path: '/common/file',
+			name: 'file',
+			component: () => import(/* webpackChunkName: "selenium" */ '../views/script/File.vue'),
+		},
+		{
 			path: '/test/case',
 			name: 'case',
 			component: () => import(/* webpackChunkName: "CaseList" */ '../views/case/CaseList.vue'),

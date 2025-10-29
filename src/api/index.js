@@ -378,6 +378,22 @@ export default {
 	deleteEnum(id){
 		return http_request.delete(`/script/enum/${id}/`)
 	},
+	// 文件管理接口
+	getFiles(params){
+		return http_request.get('/script/file/', {params: params})
+	},
+	getFile(id){
+		return http_request.get(`/script/file/${id}`)
+	},
+	updateFile(id, params){
+		return http_request.put(`/script/file/${id}/`, params)
+	},
+	createFile(params){
+		return http_request.post('/script/file/', params)
+	},
+	deleteFile(id){
+		return http_request.delete(`/script/file/${id}/`)
+	},
 	// API接口
 	getApis(params){
 		return http_request.get('/interface/api/', {params: params})
