@@ -34,12 +34,12 @@
 		  :checkbox-config="{checkField: 'is_required'}"
           show-overflow
           :data="tableData">
-          <vxe-column field="name"  width="400" tree-node header-align="left" :edit-render="{autofocus: true, placeholder: '请输入数据用例名称'}">
+          <vxe-column field="_name_"  width="400" tree-node header-align="left" :edit-render="{autofocus: true, placeholder: '请输入数据用例名称'}">
              <template #header>
 				 <span>数据用例名称</span>
 			 </template>
 			<template #edit="{ row, rowIndex }">
-               <FuncAndParams :value='row.name' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
+               <FuncAndParams :value='row._name_' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
           <vxe-column v-for='(column_name, index) in params_columns' header-align="left" :field="column_name" min-width="250" :edit-render="{autofocus: true, placeholder: '请输入变量值'}">
@@ -167,13 +167,8 @@ export default {
 	  boolean_list: [true, false],
 	  column_index: -1,
 	  json_params:{
-	  	id: 0,
-	  	is_required: true, //是否必填
-	  	name: '' ,//参数名称
-	  	explain: '', //参数说明
-	  	type: 'string',//参数类型
-	  	value: '',//参数值
-		parentId: null,
+	  	// _id_: 0,
+	  	_name_: '' ,//参数名称
 	  },
     }
   },
@@ -215,7 +210,7 @@ export default {
 	      row[column_name] = newValue; // 更新父组件的数据
 	},
 	handleUpdateName(row, newValue) {
-	      row.name = newValue; // 更新父组件的数据
+	      row._name_ = newValue; // 更新父组件的数据
 	},
 	loadApi(){
 	  	this.loadApiVisible = false
@@ -230,8 +225,8 @@ export default {
 		}
 	},
 	pushJsonParams(){
-		this.json_params.id = uuidv4()
-		this.json_params.parentId = null
+		// this.json_params._id = uuidv4()
+		// this.json_params.parentId = null
 		this.tableData.push({...this.json_params})
 	},
 	findAllChildrenIndexes(data, parentId, indexes = []) {
@@ -254,8 +249,8 @@ export default {
 		this.tableData.splice(parentIndex, 1)
 	},
 	addJsonParams(row){
-		this.json_params.id = uuidv4()
-		this.json_params.parentId = row.parentId
+		// this.json_params.id = uuidv4()
+		// this.json_params.parentId = row.parentId
 		const index = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(index + 1, 0, {...this.json_params})
 	},
