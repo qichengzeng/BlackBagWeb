@@ -1,6 +1,6 @@
 <template>
-  <el-dialog v-model="exportApiVisible" title="导入Params" width="800" append-to-body='append_to_body' :show-close='show_close'>
-  	<span>导入格式为 key=value&key=value&key=value</span>
+  <el-dialog v-model="exportApiVisible" title="导入列数据" width="800" append-to-body='append_to_body' :show-close='show_close'>
+  	<span>导入格式为 value1 换行 value2</span>
       <v-ace-editor v-model:value='exportJson' lang='json' theme='chrome' style="height: 400px" :options='editOption'/>
       <template #footer>
         <div class="dialog-footer">
@@ -34,12 +34,13 @@
 		  :checkbox-config="{checkField: 'is_required'}"
           show-overflow
           :data="tableData">
+		  <vxe-column type='seq' width="70" align="center"/>
           <vxe-column field="_name_"  width="400" tree-node header-align="left" :edit-render="{autofocus: true, placeholder: '请输入数据用例名称'}">
              <template #header>
 				 <span>数据用例名称</span>
 			 </template>
 			<template #edit="{ row, rowIndex }">
-               <FuncAndParams :value='row._name_' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
+               <FuncAndParams :value='row._name_' :row='row' :is_case_params="true" :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
           <vxe-column v-for='(column_name, index) in params_columns' header-align="left" :field="column_name" min-width="250" :edit-render="{autofocus: true, placeholder: '请输入变量值'}">
@@ -61,13 +62,16 @@
 				   </el-dropdown>
 			 </template>
             <template #edit="{ row, rowIndex }">
-               <FuncAndParams :value='row[column_name]' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, column_name,$event)"></FuncAndParams>
+               <FuncAndParams :value='row[column_name]' :row='row' :is_case_params="true" :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, column_name,$event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="操作" width="110" header-align="left" fixed="right">
 			  <template #header>
 				  <el-tooltip content="新增行">
 				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
+				  </el-tooltip>
+				  <el-tooltip content="删除全部">
+				  	<el-button :icon="Delete" @click="delAllJsonParams" size="small"></el-button>
 				  </el-tooltip>
 			  </template>
 			  <template #default="{ row, rowIndex }">
@@ -196,14 +200,18 @@ export default {
 			this.column_index = index
 			this.edit_params_name = ''
 		}else if(command === '4'){
-			this.params_columns.splice(index, 1);
-		}else if(command ==='4'){
-			window.open('https://gitee.com/zengqicheng/black-bag-test/wikis/pages', '_blank');
-		}else if(command === '5'){
-			this.$router.push({name: 'navigation'})
-		}else if(command === '6'){
-			this.colorSettingVisible = true
-			this.get_color_setting()
+			if (this.params_columns.length === 1){
+				ElMessage({
+				  type: 'error',
+				  message: '至少保留一列',
+				})
+			}else{
+				this.params_columns.splice(index, 1);
+			}
+		}else if(command ==='5'){
+			this.exportApiVisible = true
+			this.column_index = index
+			this.edit_params_name = this.params_columns[index]
 		}
 	},
 	handleUpdateValue(row, column_name, newValue) {
@@ -211,13 +219,6 @@ export default {
 	},
 	handleUpdateName(row, newValue) {
 	      row._name_ = newValue; // 更新父组件的数据
-	},
-	loadApi(){
-	  	this.loadApiVisible = false
-	  	this.tableData.splice(0, this.tableData.length)
-	  	for (const key in this.apiJson) {
-	  		this.tableData.push({...this.apiJson[key]})
-	  	}
 	},
 	typeChange(row){
 		if (row.type === "object" || row.type === "array"){
@@ -248,6 +249,20 @@ export default {
 		const parentIndex = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(parentIndex, 1)
 	},
+	delAllJsonParams(){
+		ElMessageBox.confirm(
+		    '确定删除全部数据?',
+		    '提示',
+		    {
+		      confirmButtonText: '确认',
+		      cancelButtonText: '取消',
+		      type: 'warning',
+		    }
+		  ).then(async() => {
+			  this.tableData.splice(0, this.tableData.length)
+			  
+		    }).catch(() => {})
+	},
 	addJsonParams(row){
 		// this.json_params.id = uuidv4()
 		// this.json_params.parentId = row.parentId
@@ -273,25 +288,23 @@ export default {
 	},
 	exportParamsFunc(){
 		try{
-			const params = this.exportJson.split('&');
-			this.tableData.splice(0, this.tableData.length)
-			params.forEach(param => {
-			        // 如果参数不为空，则以'='分割得到键和值
-			        if (param) {
-			            const [key, value] = param.split('=');
-			            const data = {...this.json_params}
-			            data.id = uuidv4()
-			            data.name = key
-			            data.type = 'string'
-						data.value = value
-						this.tableData.push(data)
-			        }
+			const params = this.exportJson.split('\r\n');
+			const org_length = this.tableData.length
+			// this.tableData.splice(0, this.tableData.length)
+			params.forEach((value, index) =>{
+				if (index < org_length){
+					this.tableData[index][this.edit_params_name] = value
+				}else{
+					const data = {...this.json_params}
+					data[this.edit_params_name] = value
+					this.tableData.push(data)
+				}
 			});
 			this.exportApiVisible = false
 		}catch (e){
 			ElMessage({
 			  type: 'error',
-			  message: '格式错误',
+			  message: '导入数据格式错误',
 			})
 		}
 	},
@@ -300,6 +313,13 @@ export default {
 		this.edit_row = row
 	},
 	saveExplainValue(){
+		if (this.edit_params_name === ''){
+			ElMessage({
+			  type: 'error',
+			  message: '请输入变量名称',
+			})
+			return
+		}
 		const findIndex = this.params_columns.indexOf(this.edit_params_name)
 		if (this.is_add_params){
 			if(findIndex === -1){

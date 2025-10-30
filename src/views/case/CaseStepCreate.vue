@@ -484,8 +484,8 @@
 					</el-dropdown-menu>
 				  </template>
 			</el-dropdown>
-			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
 			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editDataVisible= true">添加测试数据</el-button>
+			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
 			<el-select v-if='isWebUI' v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" >
 				<el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
 			</el-select>
