@@ -475,7 +475,7 @@
 			<el-button class='action_btn' type="primary" @click="()=>{this.locustRunVisible = true}" v-if='!caseView && case_info.is_performance'>性能压测</el-button>
 			<el-button class='action_btn' type="primary" @click='addStep' v-if='permission.has_add_permission'>添加测试步骤</el-button>
 			<el-dropdown @command="controlCommand" class='action_btn' v-if='permission.has_add_permission' style="margin-top: 0px;">
-				  <el-button class='action_btn' type="primary" v-if='permission.has_add_permission'>添加逻辑控制器</el-button>
+				  <el-button style='margin-top: 10px;' type="primary" v-if='permission.has_add_permission'>添加逻辑控制器</el-button>
 				  <template #dropdown>
 					<el-dropdown-menu>
 					  <el-dropdown-item divided command="1">IF条件控制器</el-dropdown-item>
