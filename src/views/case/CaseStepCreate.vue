@@ -171,6 +171,14 @@
 			</div>
 		</div>
 	</el-drawer>
+	<el-drawer v-model="editDataVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='false' destroy-on-close @close='saveCaseData'>
+		<template #header="{ close, titleId, titleClass }">
+			  <h4>添加数据集</h4>
+		</template>
+		<div>
+			<CaseData :params_columns='case_info.data.name' :tableData='case_info.data.value' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></CaseData>
+		</div>
+	</el-drawer>
 	<el-dialog  v-model="editParamsVisible" title="设置用例变量" width="1100" :show-close='false'>
 	    <CaseParams :tableData='case_info.params' :func_list='func_list' :bind_env_params='bind_env_params'></CaseParams>
 		<template #footer>
@@ -477,6 +485,7 @@
 				  </template>
 			</el-dropdown>
 			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
+			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editDataVisible= true">添加测试数据</el-button>
 			<el-select v-if='isWebUI' v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" >
 				<el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
 			</el-select>
@@ -574,6 +583,7 @@ import PythonFunc from '../../components/PythonFunc.vue'
 import SeleniumFunc from '../../components/SeleniumFunc.vue'
 import Header from '../../components/Header.vue'
 import Params from '../../components/Params.vue'
+import CaseData from '../../components/CaseData.vue'
 import Json from '../../components/Json.vue'
 import Data from '../../components/Data.vue'
 import CaseParams from '../../components/CaseParams.vue'
@@ -667,6 +677,7 @@ export default{
 			permissions: [],
 			permission: {},
 			editParamsVisible: false,
+			editDataVisible: false,
 			editStepParamsVisible: false,
 			stepRowInfo: {},
 			editStepDetailVisible: false,
@@ -783,6 +794,7 @@ export default{
 		SeleniumList,
 		AppiumList,
 		StepParams,
+		CaseData,
 	},
 	computed:{
 		...mapState(['projectInfo', 'env_id', 'user_id']),
@@ -1338,6 +1350,12 @@ export default{
 			if (response.status === 200){
 				this.editParamsVisible = false
 				ElMessage({message: "保存成功", type: 'success'})
+			}
+		},
+		async saveCaseData(){
+			const response = await this.$api.updateCase(this.$route.query.id, this.case_info)
+			if (response.status === 200){
+				this.editDataVisible = false
 			}
 		},
 		async updateStepParams(){
