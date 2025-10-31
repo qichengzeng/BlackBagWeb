@@ -57,11 +57,9 @@
 					</vxe-column>
 				</vxe-table>
 			</el-tab-pane>
-			<el-tab-pane  lazy='true' label="引用数据集" name='case_data' >
+			<el-tab-pane  lazy='true' label="引用数据集" name='case_data' v-if='!is_case_data'>
 				<vxe-table header-align="center" :data="_bind_case_data" height="800">
 					<vxe-column field="params_name" title="变量名称" min-width="250" align="center"/>
-					<!-- <vxe-column field="value" title="变量值" min-width="250" align="center"/>
-					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/> -->
 					<vxe-column title="操作" width="100" header-align="center" align="center">
 					   <template #default="{ row, rowIndex }">
 							<el-button type='success' @click="bind_case_data_func(row.params_name)">绑定</el-button>
@@ -380,6 +378,10 @@ export default{
 			type: Number
 		},
 		'is_case_params':{
+			type: Boolean,
+			default: false
+		},
+		'is_case_data':{
 			type: Boolean,
 			default: false
 		},

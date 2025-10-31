@@ -21,7 +21,7 @@
 			  </el-form-item>
 			  <el-form-item label="模块导入">
 			  </el-form-item>
-			  <BodyEdit v-model='PythonSave.package' lang='python' height="60px"></BodyEdit>
+			  <BodyEdit :bind_case_data='bind_case_data' v-model='PythonSave.package' lang='python' height="60px"></BodyEdit>
 			  <br>
 			  <span>函数体</span>
 			  <el-tooltip placement="right" effect="light">
@@ -40,7 +40,7 @@
 			       <el-icon color='green' style="margin-bottom: 20px;"><InfoFilled /></el-icon>
 			  </el-tooltip>
 			  <br>
-			  <BodyEdit v-model='PythonSave.script' lang='python' height="250px"></BodyEdit>
+			  <BodyEdit :bind_case_data='bind_case_data' v-model='PythonSave.script' lang='python' height="250px"></BodyEdit>
 		  </el-form>
 		  <template #footer>
 			<span class="dialog-footer" v-if='!funcView'>
@@ -136,6 +136,7 @@ export default{
 	emits: ['update:choosePythonFuncVisible', 'setPythonFuncData'],
 	data() {
 		return {
+			bind_case_data: [],
 			title: '',
 			funView: false,
 			props: {

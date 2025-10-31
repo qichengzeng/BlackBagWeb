@@ -40,7 +40,7 @@
 				 <span>数据用例名称</span>
 			 </template>
 			<template #edit="{ row, rowIndex }">
-               <FuncAndParams :value='row._name_' :row='row' :is_case_params="true" :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
+               <FuncAndParams :bind_case_data='params_columns' :value='row._name_' :row='row' :is_case_params="true" :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
           <vxe-column v-for='(column_name, index) in params_columns' header-align="left" :field="column_name" min-width="250" :edit-render="{autofocus: true, placeholder: '请输入变量值'}">
@@ -62,7 +62,7 @@
 				   </el-dropdown>
 			 </template>
             <template #edit="{ row, rowIndex }">
-               <FuncAndParams :value='row[column_name]' :row='row' :is_case_params="true" :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, column_name,$event)"></FuncAndParams>
+               <FuncAndParams :bind_case_data='params_columns' :value='row[column_name]' :row='row' :is_case_data="true" :is_case_params="true" :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, column_name,$event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="操作" width="110" header-align="left" fixed="right">

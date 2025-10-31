@@ -37,7 +37,7 @@
           :data="tableData">
           <vxe-column field="name" title="参数名称" width="400" tree-node align="left" :edit-render="{autofocus: true, placeholder: '参数名称'}">
             <template #edit="{ row, rowIndex }">
-               <FuncAndParams :value='row.name' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
+               <FuncAndParams :bind_case_data='bind_case_data' :value='row.name' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateName(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
           <vxe-column field="is_required" title="必填" width="80" type='checkbox'>
@@ -51,7 +51,7 @@
           </vxe-column>
           <vxe-column field="value" title="参数值" width="400" :edit-render="{autofocus: true, placeholder: '参数值'}">
             <template #edit="{ row, rowIndex }">
-               <FuncAndParams :value='row.value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+               <FuncAndParams :bind_case_data='bind_case_data' :value='row.value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="285" :edit-render="{autofocus: true, placeholder: '参数名称'}">
@@ -137,6 +137,9 @@ export default {
   	'apiJson':{
   		type: Array,
   	},
+	'bind_case_data':{
+		type: Array
+	},
 	'func_list':{
 		type: Array,
 	},

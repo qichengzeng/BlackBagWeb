@@ -52,6 +52,16 @@
 					</vxe-column>
 				</vxe-table>
 			</el-tab-pane>
+			<el-tab-pane  lazy='true' label="引用数据集" name='case_data'>
+				<vxe-table header-align="center" :data="_bind_case_data" height="800">
+					<vxe-column field="params_name" title="变量名称" min-width="250" align="center"/>
+					<vxe-column title="操作" width="100" header-align="center" align="center">
+					   <template #default="{ row, rowIndex }">
+							<el-button type='success' @click="bind_case_data_func(row.params_name)">绑定</el-button>
+					   </template>
+					</vxe-column>
+				</vxe-table>
+			</el-tab-pane>
 		</el-tabs>
 	</el-drawer>
 	<el-dialog v-model="bindEnumVisible" title="枚举值引用" width="920" style="height: 600px;" draggable :append-to-body='true'>
@@ -346,6 +356,9 @@ export default{
 		'case_table_data':{
 			type: Array
 		},
+		'bind_case_data':{
+			type: Array
+		},
 		'index':{
 			type: Number
 		},
@@ -378,6 +391,7 @@ export default{
 	data() {
 		return {
 			maxDepth: 3,
+			_bind_case_data: [],
 			step_active_tab: '',
 			step_id: '',
 			step_response_tab: '',
@@ -474,6 +488,12 @@ export default{
 		},
 		bind_case(name){
 			const value = 'case_params.' + `caseParams['${name}']`
+			this.localValue = value
+			this.$emit('update:value', value)
+			this.bindParamsVisible = false
+		},
+		bind_case_data_func(name){
+			const value = 'case_params.' + `caseData['${name}']`
 			this.localValue = value
 			this.$emit('update:value', value)
 			this.bindParamsVisible = false
@@ -768,9 +788,15 @@ export default{
 				})
 			}
 		},
+		deal_params_name(){
+			this.bind_case_data.forEach((value,index) =>{
+				this._bind_case_data.push({'params_name': value})
+			})
+		}
 	},
 	created() {
 		this.getEnums()
+		this.deal_params_name()
 		//判断是否是用例参数，如果不是用例参数，就可以引用上一个步骤的所有用例参数
 		if (this.is_case_params){
 			this.bind_case_params = [...this.case_table_data.slice(0, this.index)]

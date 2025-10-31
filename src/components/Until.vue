@@ -9,7 +9,7 @@
 		  <vxe-column width="70" align="center" drag-sort/>
           <vxe-column field="act_value" title="实际值" min-width="300" >
             <template #default="{ row, rowIndex }">
-               <FuncAndParams :value='row.act_value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateActValue(row, $event)"></FuncAndParams>
+               <FuncAndParams :bind_case_data='bind_case_data' :value='row.act_value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateActValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="断言方式" field="method" align="center" width="200">
@@ -21,7 +21,7 @@
 		  </vxe-column>
           <vxe-column field="exp_value" title="预期值" min-width="300" >
             <template #default="{ row, rowIndex }">
-               <FuncAndParams :value='row.exp_value' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateExpValue(row, $event)"></FuncAndParams>
+               <FuncAndParams :bind_case_data='bind_case_data' :value='row.exp_value' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateExpValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="与或非" field="andOr" align="center" width="120px">
@@ -33,7 +33,7 @@
 		  </vxe-column>
 		  <vxe-column title="最大循环次数" field="max_loop_times" align="center" width="350px">
 		  	<template #default="{ row, rowIndex }">
-				<FuncAndParams v-if='rowIndex ===0' :value='row.max_loop_times' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+				<FuncAndParams :bind_case_data='bind_case_data' v-if='rowIndex ===0' :value='row.max_loop_times' :row='row' :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='case_params_data'  :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
 		  	</template>
 		  </vxe-column>
 		  <vxe-column title="操作" width="110"  header-align="left">
@@ -76,6 +76,9 @@ export default {
   		default: 500,
   	},
 	'method': {
+		type: Array
+	},
+	'bind_case_data':{
 		type: Array
 	},
 	'func_list':{

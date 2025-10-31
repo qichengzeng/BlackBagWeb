@@ -26,7 +26,7 @@
 				<Printer />
 			</el-icon>
 		</el-tooltip>
-		<ScriptAndParams :value='script_text' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue($event)"></ScriptAndParams>
+		<ScriptAndParams :bind_case_data='bind_case_data' :value='script_text' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue($event)"></ScriptAndParams>
 	</div>
 	<div>
 		<v-ace-editor :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' theme='chrome' :style="{height: height}"/>
@@ -203,6 +203,9 @@ export default{
 		'case_params_data':{
 			type: Array,
 			default: []
+		},
+		'bind_case_data':{
+			type: Array
 		},
 		'steps':{
 			type: Array,
