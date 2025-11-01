@@ -34,7 +34,7 @@
 											        fit="cover"
 											      />
 										  </template>
-										  <BodyEdit v-model='one_case_log.logs[step_index].logs[log_index].value'></BodyEdit>
+										  <BodyEdit :bind_case_data='bind_case_data' v-model='one_case_log.logs[step_index].logs[log_index].value'></BodyEdit>
 									  </el-collapse-item>
 								   </el-collapse>
 							   </template>
@@ -103,7 +103,10 @@
 					  	</el-table-column>
 					  	<el-table-column align="center" width="100">
 					  		<template #default="scope">
-					  		  <el-button :icon="View" size="small" type='primary' @click="view(scope.row)">查看日志</el-button>
+							  <el-tooltip content="查看日志" >
+							  	 <el-button :icon="View" @click="view(scope.row)" style="width: 36px; height: 24px;"></el-button>
+							  </el-tooltip>
+					  		  <!-- <el-button :icon="View" size="small" type='primary' @click="view(scope.row)">查看日志</el-button> -->
 					  		</template>
 					  	</el-table-column>
 					  </el-table>
@@ -203,6 +206,7 @@ export default{
 				page: 1,
 				size: 10,
 			},
+			bind_case_data: [],
 			activeName: 'log',
 			lookLogVisible: false,
 			report_base_detail: '',

@@ -120,9 +120,9 @@
 					<el-collapse v-model="caseActive" accordion>
 			           <el-collapse-item :name='case_index'>
 						   <template #title>
-						       <el-text v-if="case_log.result_value === '成功'" type="success">【用例执行人: {{ case_log.create_by_name }}】【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
-						       <el-text v-if="case_log.result_value === '失败'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
-						       <el-text v-if="case_log.result_value === '错误'" type="danger">【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+						       <el-text v-if="case_log.result_value === '成功'" type="success">【用例名称: {{ case_log.case_name }}】【用例执行人: {{ case_log.create_by_name }}】【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+						       <el-text v-if="case_log.result_value === '失败'" type="danger">【用例名称: {{ case_log.case_name }}】【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+						       <el-text v-if="case_log.result_value === '错误'" type="danger">【用例名称: {{ case_log.case_name }}】【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
 						   </template>
 						   <template v-for="(step_log, step_index) in case_log.logs" :key='step_index'>
 							   <el-collapse v-model="stepActive" accordion>
@@ -147,7 +147,7 @@
 													        fit="cover"
 													      />
 												  </template>
-												  <BodyEdit v-model='case_logs.results[case_index].logs[step_index].logs[log_index].value'></BodyEdit>
+												  <BodyEdit :bind_case_data='case_info.data.name' v-model='case_logs.results[case_index].logs[step_index].logs[log_index].value'></BodyEdit>
 											  </el-collapse-item>
 										   </el-collapse>
 									   </template>
