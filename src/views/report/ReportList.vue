@@ -27,38 +27,48 @@
 	  <el-table :data="report_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="60" type="index" align="center"/>
 		<el-table-column label="报告名称" prop="name" min-width="100" align="center">
-			<template #default="scope">
+			<!-- <template #default="scope">
 				<el-link :href="`/#/report/listView?id=${scope.row.id}`" type='primary'>{{ scope.row.name }}</el-link>
-			</template>
+			</template> -->
 		</el-table-column>
 		<el-table-column label="所属套件" prop="suite_name" width="100" align="center"/>
 		<el-table-column label="执行环境" prop="env_name" width="100" align="center"/>
 		<el-table-column label="用例总数" prop="all_case_number" width="80" align="center"/>
-		<el-table-column label="成功用例数" prop="success_case_number" width="100" align="center"/>
+		<el-table-column label="成功数" prop="success_case_number" width="80" align="center"/>
 		<el-table-column label="成功率" prop="success_percent" width="80" align="center">
 			<template #default="scope">
 				<el-text type='primary'>{{ scope.row.success_percent }}%</el-text>
 			</template>
 		</el-table-column>
-		<el-table-column label="失败用例数" prop="fail_case_number" width="100" align="center"/>
+		<el-table-column label="失败数" prop="fail_case_number" width="80" align="center"/>
 		<el-table-column label="失败率" prop="success_percent" width="80" align="center">
 			<template #default="scope">
 				<el-text type='danger'>{{ scope.row.fail_percent }}%</el-text>
 			</template>
 		</el-table-column>
-		<el-table-column label="错误用例数" prop="error_case_number" width="100" align="center"/>
+		<el-table-column label="错误数" prop="error_case_number" width="80" align="center"/>
 		<el-table-column label="错误率" prop="success_percent" width="80" align="center">
 			<template #default="scope">
 				<el-text type='danger'>{{ scope.row.error_percent }}%</el-text>
 			</template>
 		</el-table-column>
 		<el-table-column label="执行人" prop="create_by_name"  width="100" align="center"/>
-		<el-table-column label="用例开始时间" prop="create_time" sortable width="180" align="center"/>
-		<el-table-column label="用例结束时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column label="执行进度"  width="150" prop="status" align="center">
+		<el-table-column label="用例开始时间" prop="create_time" sortable width="160" align="center"/>
+		<el-table-column label="用例结束时间" prop="update_time" sortable width="160" align="center"/>
+		<el-table-column label="执行进度"  width="100" prop="status" align="center">
 			<template #default="scope">
 				  <el-tag v-if='(scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number === 1' effect="dark">已完成</el-tag>
 			      <el-progress v-else :percentage="((scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number * 100).toFixed(2)"  :stroke-width="10" striped striped-flow/>
+			</template>
+		</el-table-column>
+		<el-table-column align="center" :width='calcMinWidth' label="操作">
+			<template #default="scope">
+			  <el-tooltip content="查看功能报告">
+			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewReportDetail(scope.row.id)"></el-button>
+			  </el-tooltip>
+			  <el-tooltip content="删除功能报告">
+			  	<el-button v-if="permission.has_delete_permission" @click="deleteReport(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
+			  </el-tooltip>
 			</template>
 		</el-table-column>
 	  </el-table>
@@ -86,9 +96,17 @@ import SuiteCondition from '../../components/SuiteCondition.vue'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo', 'env_id']),
+		calcMinWidth() {
+		  let visibleButtons = 0;
+		  if (this.permission.has_read_permission) visibleButtons += 1;
+		  // if (this.permission.has_edit_permission) visibleButtons += 1;
+		  if (this.permission.has_delete_permission) visibleButtons += 1;
+		  return Math.max(10, visibleButtons * 55);
+		}
 	},
 	components: {
 		SuiteCondition
+		
 	},
 	data() {
 		return {
@@ -140,6 +158,9 @@ export default{
 		handleCurrentChange(){
 			this.getReports()
 		},
+		viewReportDetail(id){
+			this.$router.push({name: 'reportViewDetail', query: {id: id}})
+		},
 		headerRowStyle() {
 		    return {
 		      'font-weight': 'bold',
@@ -157,6 +178,27 @@ export default{
 			for(let key in this.reportSearch){
 				this.reportSearch[key] = ''
 			}
+		},
+		async deleteReport(id){
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteReport(id)
+				  if (response.status === 204){
+					 this.getReports()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		async createSuite(){
 			this.SuiteSave.project = this.projectInfo.id

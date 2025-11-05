@@ -47,139 +47,145 @@
 	</el-drawer>
 	<el-container style="background-color: white;">
 		<div class='report_detail'>
-			<el-header height="160px" style="padding: 0px; overflow: hidden;">
+			<el-header height="250px" style="padding: 20px; overflow: hidden;">
+				<h1 style="margin-top: 0px;">{{ report_base_detail.name }}</h1>
 				<el-row>
 					 <el-col :span="24">
 						   <el-descriptions :column="3" border>
-							 <el-descriptions-item min-width="200px" label="报告名称" label-align='center'>{{ report_base_detail.name }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="执行人员" label-align='center'>{{ report_base_detail.create_by_name }}</el-descriptions-item>
-							 <el-descriptions-item min-width="200px" label="执行环境" label-align='center'>{{ report_base_detail.env_name }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="开始时间" label-align='center'>{{ report_base_detail.create_time }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="结束时间" label-align='center'>{{ report_base_detail.update_time }}</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="执行环境" label-align='center'>{{ report_base_detail.env_name }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="总用例数" label-align='center'>{{ report_base_detail.all_case_number }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="成功用例数" label-align='center'>{{ report_base_detail.success_case_number }}</el-descriptions-item>
-							 <el-descriptions-item min-width="200px" label="失败用例数" label-align='center'>{{ report_base_detail.fail_case_number }}</el-descriptions-item>
-							 <el-descriptions-item min-width="200px" label="错误用例数" label-align='center'>{{ report_base_detail.error_case_number }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="成功率" label-align='center'>{{ report_base_detail.success_percent }}%</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="失败用例数" label-align='center'>{{ report_base_detail.fail_case_number }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="失败率" label-align='center'>{{ report_base_detail.fail_percent }}%</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="错误用例数" label-align='center'>{{ report_base_detail.error_case_number }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="错误率" label-align='center'>{{ report_base_detail.error_percent }}%</el-descriptions-item>
 						   </el-descriptions>
 					 </el-col>
 				</el-row>
 			</el-header>
 			<el-main>
-				<el-tabs
+				<h1>用例执行日志</h1>
+				<el-table :data="report_logs.results" class='table'>
+					<el-table-column label="序号" width="60" type="index"/>
+					<el-table-column label="用例名称" prop="case_name" min-width="200" align="center">
+											<template #default="scope">
+												<el-link :href="`/#/test/caseEdit?id=${scope.row.case}`" type='primary' target="_blank">{{ scope.row.case_name }}</el-link>
+											</template>
+										</el-table-column>
+										<el-table-column label="用例类型" prop="case_type" min-width="80"  align="center"/>
+					<el-table-column label="用例标签" prop="tag_name" min-width="100" :formatter="formatter_tag" :filters='tag_filter' :filter-method="filterTag" align="center">
+						<template #default="scope">
+						  <el-tag v-for="item in scope.row.tag_name"  effect="dark" round>{{ item.name }}</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column label="所属平台" prop="case_plant" min-width="100"  :filters='plant_filter' :filter-method="filterPlant" align="center"/>
+					<el-table-column label="所属模块" prop="case_module" min-width="100" :filters='module_filter' :filter-method="filterModule" align="center"/>
+					<el-table-column label='耗时' align="center" min-width="50">
+						<template #default="scope">
+						  <span>{{ scope.row.time.toFixed(2) }} 秒</span>
+						</template>
+					</el-table-column>
+					<el-table-column label='执行结果' align="center" min-width="80"  :filters="[{ text: '成功', value: '1' }, { text: '失败', value: '2' }, { text: '错误', value: '3' }]" :filter-method="filterResult">
+						<template #default="scope">
+						  <span v-if="scope.row.result_value === '失败'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
+						  <span v-if="scope.row.result_value === '错误'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
+						  <span v-if="scope.row.result_value === '成功'" style="color: #00FF00;">{{ scope.row.result_value}}</span>
+						</template>
+					</el-table-column>
+					<el-table-column align="center" width="100">
+						<template #default="scope">
+											  <el-tooltip content="查看日志" >
+											  	 <el-button :icon="View" @click="view(scope.row)" style="width: 36px; height: 24px;"></el-button>
+											  </el-tooltip>
+						  <!-- <el-button :icon="View" size="small" type='primary' @click="view(scope.row)">查看日志</el-button> -->
+						</template>
+					</el-table-column>
+				</el-table>
+				<div style="margin: 10px">
+					<el-pagination
+					  v-model:current-page="page_size_params.page"
+					  v-model:page-size="page_size_params.size"
+					  :page-sizes="[10, 20, 30, 50]"
+					  :hide-on-single-page="false"
+					  layout="total, sizes, prev, pager, next, jumper"
+					  :total="report_logs.count"
+					  @size-change="handleSizeChange"
+					  @current-change="handleCurrentChange"
+					/>
+				</div>
+				<h1>用例模块统计信息</h1>
+				<el-table :data="modules" class='table' >
+					<el-table-column label="模块名称"  min-width="150" align="center">
+						<template #default="scope">
+						  <el-tag  effect="dark" round>{{ scope.row.plant_name }}_{{ scope.row.module_name }}</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column label="用例总数" prop="all_case_number" min-width="80" align="center"/>
+					<el-table-column label="成功数" prop="success_number" min-width="80" align="center" />
+					<el-table-column label="失败数" prop="fail_number" min-width="80" align="center"/>
+					<el-table-column label="错误数" prop="error_number" min-width="80" align="center"/>
+					<el-table-column label='成功率' align="center" min-width="100">
+						<template #default="scope">
+						  <span>{{ (scope.row.success_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
+						</template>
+					</el-table-column>
+					<el-table-column label='失败率' align="center" min-width="100">
+						<template #default="scope">
+						  <span>{{ (scope.row.fail_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
+						</template>
+					</el-table-column>
+					<el-table-column label='错误率' align="center" min-width="100">
+						<template #default="scope">
+						  <span>{{ (scope.row.error_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
+						</template>
+					</el-table-column>
+				</el-table>
+				<h1>用例标签统计信息</h1>
+				<el-table :data="tags" class='table'>
+					<el-table-column label="用例标签"  min-width="100" align="center">
+						<template #default="scope">
+						  <el-tag  effect="dark" round>{{ scope.row.name }}</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column label="用例总数" prop="all_case_number" min-width="80" align="center"/>
+					<el-table-column label="成功数" prop="success_number" min-width="80" align="center"/>
+					<el-table-column label="失败数" prop="fail_number" min-width="80" align="center"/>
+					<el-table-column label="错误数" prop="error_number" min-width="80" align="center"/>
+					<el-table-column label='成功率' align="center" min-width="100">
+						<template #default="scope">
+						  <span>{{ (scope.row.success_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
+						</template>
+					</el-table-column>
+					<el-table-column label='失败率' align="center" min-width="100">
+						<template #default="scope">
+						  <span>{{ (scope.row.fail_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
+						</template>
+					</el-table-column>
+					<el-table-column label='错误率' align="center" min-width="100">
+						<template #default="scope">
+						  <span>{{ (scope.row.error_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
+						</template>
+					</el-table-column>
+				</el-table>
+				<!-- <el-tabs
 				  v-model="activeName"
 				  type="card"
 				  class="demo-tabs"
 				  @tab-click="handleClick">
 				  <el-tab-pane label="用例执行日志" name="log" lazy>
-					  <el-table :data="report_logs.results" class='table'>
-					  	<el-table-column label="序号" width="60" type="index"/>
-					  	<el-table-column label="用例名称" prop="case_name" min-width="200" align="center">
-							<template #default="scope">
-								<el-link :href="`/#/test/caseEdit?id=${scope.row.case}`" type='primary' target="_blank">{{ scope.row.case_name }}</el-link>
-							</template>
-						</el-table-column>
-						<el-table-column label="用例类型" prop="case_type" min-width="80"  align="center"/>
-					  	<el-table-column label="用例标签" prop="tag_name" min-width="100" :formatter="formatter_tag" :filters='tag_filter' :filter-method="filterTag" align="center">
-					  		<template #default="scope">
-					  		  <el-tag v-for="item in scope.row.tag_name"  effect="dark" round>{{ item.name }}</el-tag>
-					  		</template>
-					  	</el-table-column>
-					  	<el-table-column label="所属平台" prop="case_plant" min-width="100"  :filters='plant_filter' :filter-method="filterPlant" align="center"/>
-					  	<el-table-column label="所属模块" prop="case_module" min-width="100" :filters='module_filter' :filter-method="filterModule" align="center"/>
-					  	<el-table-column label='耗时' align="center" min-width="50">
-					  		<template #default="scope">
-					  		  <span>{{ scope.row.time.toFixed(2) }} 秒</span>
-					  		</template>
-					  	</el-table-column>
-					  	<el-table-column label='执行结果' align="center" min-width="80"  :filters="[{ text: '成功', value: '1' }, { text: '失败', value: '2' }, { text: '错误', value: '3' }]" :filter-method="filterResult">
-					  		<template #default="scope">
-					  		  <span v-if="scope.row.result_value === '失败'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
-					  		  <span v-if="scope.row.result_value === '错误'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
-					  		  <span v-if="scope.row.result_value === '成功'" style="color: #00FF00;">{{ scope.row.result_value}}</span>
-					  		</template>
-					  	</el-table-column>
-					  	<el-table-column align="center" width="100">
-					  		<template #default="scope">
-							  <el-tooltip content="查看日志" >
-							  	 <el-button :icon="View" @click="view(scope.row)" style="width: 36px; height: 24px;"></el-button>
-							  </el-tooltip>
-					  		  <!-- <el-button :icon="View" size="small" type='primary' @click="view(scope.row)">查看日志</el-button> -->
-					  		</template>
-					  	</el-table-column>
-					  </el-table>
-					  <div style="margin: 10px">
-					  	<el-pagination
-					  	  v-model:current-page="page_size_params.page"
-					  	  v-model:page-size="page_size_params.size"
-					  	  :page-sizes="[10, 20, 30, 50]"
-					  	  :hide-on-single-page="false"
-					  	  layout="total, sizes, prev, pager, next, jumper"
-					  	  :total="report_logs.count"
-					  	  @size-change="handleSizeChange"
-					  	  @current-change="handleCurrentChange"
-					  	/>
-					  </div>
+					  
 				  </el-tab-pane>
 				  <el-tab-pane label="用例模块统计信息" name="module" lazy>
-					  <el-table :data="modules" class='table' >
-					  	<el-table-column label="模块名称"  min-width="150" align="center">
-					  		<template #default="scope">
-					  		  <el-tag  effect="dark" round>{{ scope.row.plant_name }}_{{ scope.row.module_name }}</el-tag>
-					  		</template>
-					  	</el-table-column>
-					  	<el-table-column label="用例总数" prop="all_case_number" min-width="80" align="center"/>
-					  	<el-table-column label="成功数" prop="success_number" min-width="80" align="center" />
-					  	<el-table-column label="失败数" prop="fail_number" min-width="80" align="center"/>
-					  	<el-table-column label="错误数" prop="error_number" min-width="80" align="center"/>
-					  	<el-table-column label='成功率' align="center" min-width="100">
-					  		<template #default="scope">
-					  		  <span>{{ (scope.row.success_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
-					  		</template>
-					  	</el-table-column>
-					  	<el-table-column label='失败率' align="center" min-width="100">
-					  		<template #default="scope">
-					  		  <span>{{ (scope.row.fail_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
-					  		</template>
-					  	</el-table-column>
-					  	<el-table-column label='错误率' align="center" min-width="100">
-					  		<template #default="scope">
-					  		  <span>{{ (scope.row.error_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
-					  		</template>
-					  	</el-table-column>
-					  </el-table>
+					  
 				  </el-tab-pane>
 				  <el-tab-pane label="用例标签统计信息" name="tag" lazy>
-					  <el-table :data="tags" class='table'>
-					  	<el-table-column label="用例标签"  min-width="100" align="center">
-					  		<template #default="scope">
-					  		  <el-tag  effect="dark" round>{{ scope.row.name }}</el-tag>
-					  		</template>
-					  	</el-table-column>
-					  	<el-table-column label="用例总数" prop="all_case_number" min-width="80" align="center"/>
-					  	<el-table-column label="成功数" prop="success_number" min-width="80" align="center"/>
-					  	<el-table-column label="失败数" prop="fail_number" min-width="80" align="center"/>
-					  	<el-table-column label="错误数" prop="error_number" min-width="80" align="center"/>
-					  	<el-table-column label='成功率' align="center" min-width="100">
-					  		<template #default="scope">
-					  		  <span>{{ (scope.row.success_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
-					  		</template>
-					  	</el-table-column>
-					  	<el-table-column label='失败率' align="center" min-width="100">
-					  		<template #default="scope">
-					  		  <span>{{ (scope.row.fail_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
-					  		</template>
-					  	</el-table-column>
-					  	<el-table-column label='错误率' align="center" min-width="100">
-					  		<template #default="scope">
-					  		  <span>{{ (scope.row.error_number/scope.row.all_case_number*100).toFixed(2) }}%</span>
-					  		</template>
-					  	</el-table-column>
-					  </el-table>
+					  
 				  </el-tab-pane>
-				</el-tabs>
+				</el-tabs> -->
 			</el-main>
 		</div>
 	</el-container>
