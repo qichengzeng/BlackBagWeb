@@ -698,7 +698,7 @@ export default {
 		return http_request.get('report/func/', {params: params})
 	},
 	deleteReport(id){
-		return http_request.delete(`/report/func//${id}/`)
+		return http_request.delete(`/report/func/${id}/`)
 	},
 	//报告管理模块中的接口
 	getLocustReport(id){

@@ -1,7 +1,8 @@
 <template>
 	<div class='projectIndex'>
+		<h1>项目基本信息</h1>
 		<div class='data base_info'>
-			<el-descriptions :column="3" border title="项目基本信息">
+			<el-descriptions :column="3" border >
 				 <el-descriptions-item min-width="200px" label="项目名称" label-align='center'>{{ projectDetail.name }}</el-descriptions-item>
 				 <el-descriptions-item min-width="200px" label="项目描述" label-align='center'>{{ projectDetail.desc }}</el-descriptions-item>
 				 <el-descriptions-item min-width="200px" label="消息推送地址" label-align='center'>{{ projectDetail.url }}</el-descriptions-item>
@@ -13,8 +14,9 @@
 				 </el-descriptions-item>
 			</el-descriptions>
 		</div>
+		<h1>数据看板</h1>
 		<div class='data interface_info'>
-			<el-descriptions title="数据看板"></el-descriptions>
+			<el-descriptions ></el-descriptions>
 			<el-row style='margin: 15px;'>
 				<el-col :span='2'>
 					<el-statistic :value="projectDetail.env_number" :value-style="{ color: '#61a0a8',  paddingLeft: '17px'}"></el-statistic>
@@ -41,7 +43,7 @@
 					<h5 style="display: inline-flex; align-items: center; color: #fc8452" @click='()=>{this.$router.push({name: "element"})}'>元素个数</h5>
 				</el-col>
 				<el-col :span='2'>
-					<el-statistic :value="projectDetail.step_number" :value-style="{ color: '#3ba272', paddingLeft: '17px' }"></el-statistic>
+					<el-statistic :value="projectDetail.step_number" :value-style="{ color: '#3ba272', paddingLeft: '10px' }"></el-statistic>
 					<h5 style="display: inline-flex; align-items: center; color: #3ba272" @click='()=>{this.$router.push({name: "step"})}'>步骤个数</h5>
 				</el-col>
 				<el-col :span='2'>
@@ -57,15 +59,16 @@
 					<h5 style="display: inline-flex; align-items: center; color: #fac858" @click='()=>{this.$router.push({name: "step"})}'>函数个数</h5>
 				</el-col>
 				<el-col :span='2'>
-					<el-statistic :value="projectDetail.report_number" :value-style="{ color: '#91cc75', paddingLeft: '30px' }"></el-statistic>
+					<el-statistic :value="projectDetail.report_number" :value-style="{ color: '#91cc75', paddingLeft: '25px' }"></el-statistic>
 					<h5 style="display: inline-flex; align-items: center; color: #91cc75" @click='()=>{this.$router.push({name: "report"})}'>功能报告个数</h5>
 				</el-col>
 				<el-col :span='2'>
-					<el-statistic :value="projectDetail.p_report_number" :value-style="{ color: '#5470c6', paddingLeft: '30px' }"></el-statistic>
+					<el-statistic :value="projectDetail.p_report_number" :value-style="{ color: '#5470c6', paddingLeft: '25px' }"></el-statistic>
 					<h5 style="display: inline-flex; align-items: center; color: #5470c6" @click='()=>{this.$router.push({name: "reportlocust"})}'>性能报告个数</h5>
 				</el-col>
 			</el-row>
-			<el-descriptions title="接口看板"></el-descriptions>
+			<h1>接口看板</h1>
+			<!-- <el-descriptions title="接口看板"></el-descriptions> -->
 			<el-row>
 				<el-col :span="8">
 					<v-chart  :option="apiOption" autoresize  style="height: 300px"/>
@@ -74,7 +77,8 @@
 					<v-chart  :option="serverOption" autoresize  style="height: 300px"/>
 				</el-col>
 			</el-row>
-			<el-descriptions title="用例看板"></el-descriptions>
+			<h1>用例看板</h1>
+			<!-- <el-descriptions title="用例看板"></el-descriptions> -->
 			<el-row>
 				<el-col :span="12">
 					<v-chart :option="testCountOption" autoresize  style="height: 300px; "/>
