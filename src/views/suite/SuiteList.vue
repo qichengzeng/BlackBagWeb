@@ -14,11 +14,14 @@
 			<el-form-item label="测试报告名称" label-width="100">
 				<el-input v-model='runSuiteForm.title' placeholder="请输入测试报告名称"></el-input>
 			</el-form-item>
-			<el-form-item label="是否异步执行" label-width="100">
+			<el-form-item label="是否并发执行" label-width="100">
 				<el-select v-model="runSuiteForm.is_async" >
 					<el-option label='是' :value='true'/>
 					<el-option  label='否' :value='false' />
 				</el-select>
+			</el-form-item>
+			<el-form-item label="并发数" label-width="100" v-if='runSuiteForm.is_async'>
+				<el-input-number v-model="runSuiteForm.count" :min="1" :max="4" style="width: 100%;"/>
 			</el-form-item>
 	    </el-form>
 	    <template #footer>
@@ -210,6 +213,7 @@ export default{
 				env_id: '',
 				is_async: false,
 				suite_id: '',
+				count: 1,
 				title: ''
 				
 			},

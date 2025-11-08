@@ -42,21 +42,20 @@
 			<el-form-item label="定时策略">
 				<el-input v-model="TaskSave.crontab" autocomplete="off" placeholder="请输入定时策略"/>
 			</el-form-item>
-			<el-form-item label="定时策略">				
-				<el-input type='textarea' v-model="TaskSave.desc" autocomplete="off" placeholder="请输入定时策略描述"/>
-			</el-form-item>
-			<el-row>
-				<el-col :span="18">
-					<el-form-item label="是否启用">
-						<el-switch v-model="TaskSave.enabled" />
-					</el-form-item>
+			<el-row style="margin-bottom: 10px;">
+				<el-col :span="7">
+					<span>是否启用&nbsp;&nbsp;<el-switch size="large" v-model="TaskSave.enabled"/></span>
 				</el-col>
-				<el-col :span="6">
-					<el-form-item label="是否并发执行">
-						<el-switch v-model="TaskSave.is_async" />
-					</el-form-item>
+				<el-col :span="7">
+					<span>是否并发执行&nbsp;&nbsp;<el-switch size="large" v-model="TaskSave.is_async"/></span>
+				</el-col>
+				<el-col :span="10">
+					<span style="position: absolute; margin-top: 4px;" v-if='TaskSave.is_async'>并发数&nbsp;&nbsp;<el-input-number v-model="TaskSave.count" :min="1" :max="4"/></span>
 				</el-col>
 			</el-row>
+			<el-form-item label="定时策略说明">				
+				<el-input type='textarea' v-model="TaskSave.desc" autocomplete="off" placeholder="请输入定时策略描述"/>
+			</el-form-item>
 		  </el-form>
 		  <template #footer>
 		  			<span class="dialog-footer" v-if='!taskView'>
@@ -164,7 +163,8 @@ export default{
 				desc: '',
 				crontab: '',
 				enabled: true,
-				is_async: true
+				is_async: true,
+				count: 1
 			},
 			role_names: [],
 		}
