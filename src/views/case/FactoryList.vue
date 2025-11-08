@@ -375,10 +375,12 @@ export default{
 			if (this.case_model === 'tree'){
 				this.case_model = 'list'
 				this.caseSearch.module_list = []
+				this.getCases()
 			}else{
 				this.case_model = 'tree'
 				this.setTree()
 			}
+			localStorage.setItem('case_model', this.case_model)
 		},
 		headerRowStyle() {
 		    return {
@@ -570,7 +572,11 @@ export default{
 			const response = await this.$api.getAllPlantModuleCase({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.moduleTree = response.data.results
-				this.setTree()
+				if(this.case_model === 'tree'){
+					this.setTree()
+				}else{
+					this.getCases()
+				}
 			}
 		},
 		async getCases(){
@@ -618,11 +624,8 @@ export default{
 		}
 	},
 	created() {
-		const model =  localStorage.getItem('case_model')
+		this.case_model =  localStorage.getItem('case_model')
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
-		if (model){
-			this.case_model = model
-		}
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 			localStorage.setItem('caseListPermission', JSON.stringify(this.permission))

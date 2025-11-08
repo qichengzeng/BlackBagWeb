@@ -433,6 +433,7 @@ export default{
 				this.case_model = 'tree'
 				this.setTree()
 			}
+			localStorage.setItem('case_model', this.case_model)
 		},
 		headerRowStyle() {
 		    return {
@@ -687,6 +688,7 @@ export default{
 		}
 	},
 	created() {
+		this.case_model = localStorage.getItem('case_model')
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
@@ -696,7 +698,11 @@ export default{
 		this.getPlantModule()
 		this.getPlantModule()
 		this.getTags()
-		this.setTree()
+		if (this.case_model === 'tree'){
+			this.setTree()
+		}else{
+			this.getCases()
+		}
 	}
 }
 </script>

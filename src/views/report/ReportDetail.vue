@@ -212,6 +212,7 @@ export default{
 				page: 1,
 				size: 10,
 			},
+			tmpFilters: {},
 			bind_case_data: [],
 			activeName: 'log',
 			lookLogVisible: false,
@@ -241,28 +242,12 @@ export default{
 		toCase(row){
 			this.$router.push({name: 'caseStepEdit', query: {id: row.case}})
 		},
-		filterResult(value, row){
-			  console.log(value, '111')
-			  // this.getLogs({result: value})
-			  return row.result_value === value
-		},
-		filterTag(value, row){
-			for(let tag of row.tag_name){
-				if (tag.name === value){
-					return true
-				}
-			}
-		},
 		filterChange(filters){
+			this.tmpFilters = {...filters}
 			const params = {};
 			for (const filter of Object.keys(filters)) {
 			    params[filter] = filters[filter].join(',')
-			  // for (const value of filters[filter]){
-				 //  params.append(filter, value)
-			  // }
 			}
-			// const paramsObj = Object.fromEntries(params.entries())
-			console.log(params, 'test')
 			this.getLogs(params)
 		},
 		filterPlant(value, row){
@@ -291,18 +276,10 @@ export default{
 			this.one_case_log = {...row}
 		},
 		handleCurrentChange(){
-			this.getReports()
+			this.filterChange(this.tmpFilters)
 		},
 		handleSizeChange(){
-			this.getReports()
-		},
-		search(){
-			this.getReports()
-		},
-		reset(){
-			for(let key in this.reportSearch){
-				this.reportSearch[key] = ''
-			}
+			this.filterChange(this.tmpFilters)
 		},
 		async getReport(){
 			const response = await this.$api.getReport(this.$route.query.id)
@@ -315,17 +292,13 @@ export default{
 				this.tags = this.report_base_detail.tags
 			}
 		},
-		handleCurrentChange(){
-			this.getLogs({})
-		},
-		handleSizeChange(){
-			this.getLogs({})
-		},
 		async getLogs(params){
 			const searchLog = Object.assign({report: this.$route.query.id}, params)
 			const response = await this.$api.getCaseLogs(Object.assign(searchLog, this.page_size_params))
 			if (response.status === 200){
 				this.report_logs = response.data
+			}else if(response.status === 404){
+				
 			}
 		},
 	},
