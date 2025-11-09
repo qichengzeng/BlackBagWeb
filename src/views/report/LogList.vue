@@ -130,6 +130,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import BodyEdit from '../../components/BodyEdit.vue'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 import SuiteCondition from '../../components/SuiteCondition.vue'
 
@@ -145,8 +146,8 @@ export default{
 		}
 	},
 	components: {
-		SuiteCondition
-		
+		SuiteCondition,
+		BodyEdit
 	},
 	data() {
 		return {
