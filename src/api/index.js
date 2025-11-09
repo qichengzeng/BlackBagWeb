@@ -488,6 +488,9 @@ export default {
 	getCaseLogs(params){
 		return http_request.get('/test/logs/', {params: params})
 	},
+	deleteCaseLog(id){
+		return http_request.delete(`/test/logs/${id}/`)
+	},
 	getCases(params){
 		return http_request.get('/test/case/', {params: params})
 	},
