@@ -171,7 +171,7 @@
 			</div>
 		</div>
 	</el-drawer>
-	<el-drawer v-model="editDataVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='false' destroy-on-close @close='saveCaseData'>
+	<el-drawer v-model="editDataVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='false' :before-close="handleBeforeClose" destroy-on-close >
 		<template #header="{ close, titleId, titleClass }">
 			  <h4>添加数据集</h4>
 		</template>
@@ -1351,6 +1351,22 @@ export default{
 				this.editParamsVisible = false
 				ElMessage({message: "保存成功", type: 'success'})
 			}
+		},
+		handleBeforeClose(done) {
+			if(this.hasDuplicateValues(this.case_info.data.value, '_name_')){
+				ElMessage({message: "数据用例名称存在重复值", type: 'error'})
+			}else{
+				this.saveCaseData()
+				done();
+			}
+		},
+		hasDuplicateValues(array, key) {
+		  if (!Array.isArray(array)) return false;
+		  
+		  const values = array.map(item => item[key]);
+		  const uniqueValues = new Set(values);
+		  
+		  return uniqueValues.size !== values.length;
 		},
 		async saveCaseData(){
 			const response = await this.$api.updateCase(this.$route.query.id, this.case_info)
