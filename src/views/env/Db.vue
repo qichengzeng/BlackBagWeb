@@ -2,7 +2,7 @@
 	<div class="service">
 		<el-tabs
 	      v-model="activeName"
-	      type="card"
+	      type="border-card"
 	      class="demo-tabs"
 	      @tab-click="handleClick">
 	      <el-tab-pane label="数据库列表" name="first">
@@ -39,7 +39,7 @@
 			  		<el-button type="primary" @click="search">查询</el-button>
 			  	<el-button v-if='permission.has_add_permission' @click="addDb"  type='primary'>新增</el-button>
 			  </div>
-			  <el-table :data="db_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+			  <el-table :max-height='500' :data="db_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="数据库名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -149,7 +149,7 @@
 				<el-button type="primary" @click="searchEnv">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addEnvDb"  type='primary'>新增</el-button>
 			</div>
-			<el-table :data="envDbList.results" class='table' size='small' :header-row-style="headerRowStyle">
+			<el-table :max-height='500' :data="envDbList.results" class='table' size='small' :header-row-style="headerRowStyle">
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="数据库类型" prop="type_name" min-width="100" align="center"/>
 				<el-table-column label="数据库名称" prop="db_name" min-width="70" align="center"/>

@@ -38,7 +38,7 @@
 	  	<el-button type="primary" @click="search">查询</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addEnum"  type='primary'>新增</el-button>
 	  </div>
-	  <el-table :data="enum_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+	  <el-table :max-height='500' :data="enum_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="枚举值类名" prop="name" min-width="100" align="center"/>
 		<el-table-column label="枚举值描述" prop="desc" min-width="100" align="center"/>
@@ -183,7 +183,7 @@ export default{
 		    }
 		},
 		handleSizeChange(){
-			this.getHeaders()
+			this.getEnums()
 		},
 		search(){
 			this.getEnums()

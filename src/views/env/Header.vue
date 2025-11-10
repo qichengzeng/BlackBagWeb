@@ -110,7 +110,7 @@
 	</el-dialog>
 	<el-tabs
 	  v-model="activeName"
-	  type="card">
+	   type="border-card">
 	  <el-tab-pane label="Header列表" name="first" lazy>
 		  <div class="header">
 		    <el-form :inline="true" :model="headerSearch" style="min-width: 1200px;" class='searchForm'>
@@ -146,7 +146,7 @@
 				<el-button type="primary" @click="search">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addHeader"  type='primary'>新增</el-button>
 			</div>
-		    <el-table :data="header_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+		    <el-table :max-height='500' :data="header_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  	<el-table-column label="请求头名称" prop="name" min-width="100" align="center"/>
 			<el-table-column label="是否批跑" prop="is_all_run_tag" min-width="100" align="center"/>
@@ -219,7 +219,7 @@
 					<el-button type="primary" @click="searchCookie">查询</el-button>
 					<el-button v-if='permission.has_add_permission' @click="addCookie"  type='primary'>新增</el-button>
 				</div>
-	  		    <el-table :data="cookie_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+	  		    <el-table :max-height='500' :data="cookie_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 	  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 	  		  	<el-table-column label="Cookie名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="Cookie类型" prop="type_name" min-width="100" align="center"/>

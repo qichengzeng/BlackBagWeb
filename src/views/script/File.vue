@@ -35,7 +35,7 @@
 	  	<el-button type="primary" @click="search">查询</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addFile"  type='primary'>新增</el-button>
 	  </div>
-	  <el-table :data="file_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+	  <el-table :max-height='500' :data="file_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="文件名称" prop="name" width="200" align="center"/>
 		<el-table-column label="文件描述" prop="desc" min-width="200" align="center"/>

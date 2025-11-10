@@ -60,7 +60,7 @@
 	  	<el-button type="primary" @click="search">查询</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addMenu"  type='primary'>新增</el-button>
 	  </div>
-	  <el-table :data="menu_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+	  <el-table :max-height='500' :data="menu_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="菜单名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="菜单路径" prop="path" min-width="100" align="center"/>

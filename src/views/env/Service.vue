@@ -2,7 +2,7 @@
 	<div class="service">
 		<el-tabs
 	      v-model="activeName"
-	      type="card"
+	      type="border-card"
 	      class="demo-tabs"
 	      @tab-click="handleClick">
 	      <el-tab-pane label="服务列表" name="first">
@@ -47,7 +47,7 @@
 			  	<el-button type="primary" @click="search">查询</el-button>
 			  	<el-button v-if='permission.has_add_permission' @click="addService"  type='primary'>新增</el-button>
 			  </div>
-			  <el-table :data="service_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+			  <el-table :data="service_list.results" class='table' size='small' :header-row-style="headerRowStyle" :max-height='500'>
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="服务名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -176,7 +176,7 @@
 				<el-button type="primary" @click="searchEnv">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addEnvService"  type='primary'>新增</el-button>
 			</div>
-			<el-table :data="envServiceList.results" class='table' size='small' :header-row-style="headerRowStyle">
+			<el-table :data="envServiceList.results" class='table' size='small' :header-row-style="headerRowStyle" :max-height='500'>
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="所属环境" prop="env_name" min-width="100" align="center"/>
 					<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>

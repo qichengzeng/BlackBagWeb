@@ -95,7 +95,7 @@
 						<el-button type="primary" @click="changeMode">模式</el-button>
 						<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 					</div>
-				    <el-table :data="case_list.results" class='table'  size='small' :header-row-style="headerRowStyle">
+				    <el-table :max-height='500' :data="case_list.results" class='table'  size='small' :header-row-style="headerRowStyle">
 				  	<el-table-column label="序号" width="70" type="index" align="center"/>
 				  	<el-table-column label="用例名称" prop="name" width="150" align="center">
 				  		<template #default='scope'>
@@ -184,7 +184,7 @@
 		<el-button type="primary" @click="changeMode">模式</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 	  </div>
-	  <el-table :data="case_list.results" class='table'  size='small' :header-row-style="headerRowStyle">
+	  <el-table :max-height='500' :data="case_list.results" class='table'  size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="用例名称" prop="name" width="300" align="center">
 			<template #default='scope'>

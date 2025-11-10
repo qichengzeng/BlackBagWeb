@@ -109,7 +109,7 @@
 					<el-button type="primary" @click="changeMode">模式</el-button>
 					<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 				</div>
-			    <el-table :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+			    <el-table :max-height='500' :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 			  	<el-table-column label="ID" width="70" prop="id" align="center"/>
 			  	<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 			  		<template #default='scope'>
@@ -219,7 +219,7 @@
 		<el-button type="primary" @click="changeMode">模式</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 	  </div>
-	  <el-table :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+	  <el-table :max-height='500' :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="ID" width="70" prop="id" align="center"/>
 		<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 			<template #default='scope'>

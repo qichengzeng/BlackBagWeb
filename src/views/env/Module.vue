@@ -1,7 +1,7 @@
 <template>
 	<el-tabs
 	  v-model="activeName"
-	  type="card">
+	  type="border-card">
 	  <el-tab-pane label="服务模块" name="first" lazy>
 		  <div class="common-layout">
 		      <el-container>
@@ -62,7 +62,7 @@
 		  				<el-button type="primary" @click="serviceSearch">查询</el-button>
 		  				<el-button v-if='permission.has_add_permission' @click="addServiceModule"  type='primary'>新增</el-button>
 		  			</div>
-		  		    <el-table :data="service_module_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+		  		    <el-table :max-height='500' :data="service_module_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  		  	<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
 		  		  	<el-table-column label="服务名称" prop="service_name" min-width="100" align="center"/>
@@ -161,7 +161,7 @@
 		  				<el-button type="primary" @click="search">查询</el-button>
 		  				<el-button v-if='permission.has_add_permission' @click="addModule"  type='primary'>新增</el-button>
 		  			</div>
-		  		    <el-table :data="module_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+		  		    <el-table :max-height='500' :data="module_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  		  	<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
 		  		  	<el-table-column label="产品名称" prop="plant_name" min-width="100" align="center"/>

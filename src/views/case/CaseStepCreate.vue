@@ -594,6 +594,7 @@ import IfRun from '../../components/IfRun.vue'
 import Loop from '../../components/Loop.vue'
 import Until from '../../components/Until.vue'
 import Response from '../../components/Response.vue'
+import * as common from '../../utils/common.js'
 
 export default{
 	setup() {
@@ -1353,7 +1354,9 @@ export default{
 			}
 		},
 		handleBeforeClose(done) {
-			if(this.hasDuplicateValues(this.case_info.data.value, '_name_')){
+			if(common.hasEmptyValues(this.case_info.data.value, this.case_info.data.name)){
+				ElMessage({message: "请完善表格数据，所有字段都必填", type: 'error'})
+			}else if(this.hasDuplicateValues(this.case_info.data.value, '_name_')){
 				ElMessage({message: "数据用例名称存在重复值", type: 'error'})
 			}else{
 				this.saveCaseData()

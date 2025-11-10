@@ -2,7 +2,7 @@
 	<div class="plant">
 		<el-tabs
 	      v-model="activeName"
-	      type="card"
+	      type="border-card"
 	      class="demo-tabs"
 	      @tab-click="handleClick">
 	      <el-tab-pane label="产品列表" name="first">
@@ -48,7 +48,7 @@
 			  	<el-button type="primary" @click="search">查询</el-button>
 			  	<el-button v-if='permission.has_add_permission' @click="addPlant"  type='primary'>新增</el-button>
 			  </div>
-			  <el-table :data="plant_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+			  <el-table :max-height='500' :data="plant_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 				<el-table-column label="序号" width="70" type="index" align="center"/>
 				<el-table-column label="产品名称" prop="name" min-width="100" align="center"/>
 				<el-table-column label="产品类型" prop="type_name" width="160" align="center"/>
@@ -146,7 +146,7 @@
 				<el-button type="primary" @click="searchEnv">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addEnvPlant"  type='primary'>新增</el-button>
 			</div>
-			<el-table :data="envPlantList.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+			<el-table :max-height='500' :data="envPlantList.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="产品类型" prop="type_name" min-width="100" align="center"/>
 					<el-table-column label="WEB产品域名" prop="host" min-width="100" align="center" :formatter="(row) => row.host || '-'"/>

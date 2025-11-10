@@ -2,7 +2,7 @@
 	<div class="env">
 	  <el-tabs
 	    v-model="activeName"
-	    type="card"
+	    type="border-card"
 	    class="demo-tabs"
 	    @tab-click="handleClick">
 	    <el-tab-pane label="环境列表" name="first" lazy>
@@ -71,7 +71,7 @@
 			<el-button type="primary" @click="search">查询</el-button>
 			<el-button v-if='permission.has_add_permission' @click="addEnv"  type='primary'>新增</el-button>
 		  </div>
-	  	  <el-table :data="env_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+	  	  <el-table :max-height='500' :data="env_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 	  	  		<el-table-column label="序号" width="70" type="index" align="center"/>
 	  	  		<el-table-column label="环境名称" prop="name" min-width="100" align="center"/>
 	  	  		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
@@ -158,7 +158,7 @@
 				<el-button type="primary" @click="searchParams">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addParams"  type='primary'>新增</el-button>
 			</div>
-			<el-table :data="params_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+			<el-table :max-height='500' :data="params_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="所属环境" prop="env_name" width="150" align="center"/>
 					<el-table-column label="变量名称" prop="name" width="150" align="center"/>
@@ -264,7 +264,7 @@
 				<el-button type="primary" @click="searchExecutor">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addExecutor"  type='primary'>新增</el-button>
 			</div>
-			<el-table :data="web_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+			<el-table :max-height='500' :data="web_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="执行机名称" prop="name" width="200" align="center"/>
 					<el-table-column label="执行机类型" prop="type" width="150" align="center">
@@ -386,7 +386,7 @@
 				<el-button type="primary" @click="searchAppExecutor">查询</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addAppExecutor"  type='primary'>新增</el-button>
 			</div>
-			<el-table :data="app_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+			<el-table :max-height='500' :data="app_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="70" type="index" align="center"/>
 					<el-table-column label="设备名称" prop="device_name" width="150" align="center"/>
 					<el-table-column label="设备类型" prop="platform_name" width="100" align="center">

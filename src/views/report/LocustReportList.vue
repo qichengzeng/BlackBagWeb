@@ -19,7 +19,7 @@
 	  	<el-button type="primary" @click="reset">重置</el-button>
 	  	<el-button type="primary" @click="search">查询</el-button>
 	  </div>
-	  <el-table :data="report_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+	  <el-table :max-height='500' :data="report_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="60" type="index" align="center"/>
 		<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 			<template #default="scope">

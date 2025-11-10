@@ -48,7 +48,7 @@
 	  		<el-button type="primary" @click="search">查询</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addUser"  type='primary'>新增</el-button>
 	  </div>
-	  <el-table :data="user_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+	  <el-table :max-height='500' :data="user_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="用户名称" prop="username" min-width="100" align="center"/>
 		<el-table-column label="角色名" prop="role_name" min-width="120" align="center">

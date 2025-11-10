@@ -117,7 +117,7 @@
 	  	<el-button type="primary" @click="search">查询</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addSuite" type="primary" >新增</el-button>
 	  </div>
-	  <el-table :data="suite_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+	  <el-table :max-height='500' :data="suite_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="套件名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="套件类型" prop="type" width="180" align="center"/>

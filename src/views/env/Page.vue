@@ -42,7 +42,7 @@
 	  	<el-button type="primary" @click="search">查询</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addPage"  type='primary'>新增</el-button>
 	  </div>
-	  <el-table :data="page_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+	  <el-table :max-height='500' :data="page_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="页面名称" prop="name" min-width="70" align="center"/>
 		<el-table-column label="页面地址或Activity" prop="url" min-width="100" align="center"/>

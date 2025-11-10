@@ -241,7 +241,7 @@
 					</el-tooltip>
 				    <el-link type="primary" style="float: right; margin-right: 20px;" :underline="false">示例调用地址 : {{ $api.base_url }}/api_mock/{{ apiForm.id }}{{ apiForm.url }}</el-link>
 				</div>
-				<el-table :data="api_mock_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+				<el-table :max-height='500' :data="api_mock_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 						<el-table-column label="序号" width="70" type="index"/>
 						<el-table-column label="Mock名称" prop="name" min-width="200" align="center"/>
 						<el-table-column label="Mock描述" prop="desc" min-width="400" align="center"/>
@@ -390,7 +390,7 @@
 	  	<el-button v-if='permission.has_add_permission' @click="addApi"  type='primary'>新增</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="apiExportVisible = true"  type='primary'>导入</el-button>
 	  </div>
-	  <el-table :data="api_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+	  <el-table :max-height='500' :data="api_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index"/>
 		<el-table-column label="接口名称" prop="name" min-width="200" align="center"/>
 		<el-table-column label="请求方法" prop="method" width="80" align="center"/>

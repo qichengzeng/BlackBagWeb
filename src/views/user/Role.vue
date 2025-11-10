@@ -39,7 +39,7 @@
 	  	<el-button type="primary" @click="search">查询</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addRole"  type='primary'>新增</el-button>
 	  </div>
-	  <el-table :data="roles_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+	  <el-table :max-height='500' :data="roles_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="角色名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="关联用户个数" prop="users" min-width="120" align="center"/>

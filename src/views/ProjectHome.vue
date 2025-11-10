@@ -61,7 +61,7 @@ export default {
 	}
 	.body{
 		background-color: #f7f8fa;
-		padding: 5px;
+		padding: 10px;
 		margin-top: 50px
 	}
 	.right{

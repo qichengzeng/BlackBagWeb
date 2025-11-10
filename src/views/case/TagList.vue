@@ -41,7 +41,7 @@
 	  	<el-button type="primary" @click="search">查询</el-button>
 	  	<el-button v-if='permission.has_add_permission' @click="addTag" type="primary" >新增</el-button>
 	  </div>
-	  <el-table :data="tag_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+	  <el-table :max-height='500' :data="tag_list.results" class='table' size='small' :header-row-style="headerRowStyle">
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="标签名称" prop="name" min-width="100" align="center"/>
 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
