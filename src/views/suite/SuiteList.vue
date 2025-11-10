@@ -163,7 +163,7 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, VideoPlay, Plus, EditPen, Cpu} from '@element-plus/icons-vue'
 import SuiteCondition from '../../components/SuiteCondition.vue'
-
+import * as common from '../../utils/common.js'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo', 'env_id']),
@@ -337,7 +337,9 @@ export default{
 			}
 		},
 		save(){
-			if (this.isAdd){
+			if(common.hasEmptyValues(this.SuiteSave.conditions, ['value', 'method', 'andOr'])){
+				ElMessage({message: "请完善套件条件表格数据，所有字段都必填", type: 'error'})
+			}else if (this.isAdd){
 				this.createSuite()
 			}else{
 				this.updateSuite()

@@ -111,6 +111,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen, Pointer} from '@element-plus/icons-vue'
 import { number } from 'echarts'
 import Loc from './Loc.vue'
+import * as common from '../utils/common.js'
 
 export default{
 	computed:{
@@ -292,7 +293,13 @@ export default{
 			this.$refs.locRef.resetFields();
 		},
 		save(){
-			if (this.isAdd){
+			if (this.elementSave.type ==='web' && common.hasEmptyValues(this.elementSave.web, ['by', 'value'])){
+				ElMessage({message: "请完善Web元素定位表格，所有字段都必填", type: 'error'})
+			}else if(this.elementSave.type ==='app' && common.hasEmptyValues(this.elementSave.android, ['by', 'value'])){
+				ElMessage({message: "请完善Android元素定位表格，所有字段都必填", type: 'error'})
+			}else if(this.elementSave.type ==='app' && common.hasEmptyValues(this.elementSave.ios, ['by', 'value'])){
+				ElMessage({message: "请完善IOS元素定位表格，所有字段都必填", type: 'error'})
+			}else if (this.isAdd){
 				this.createElement()
 			}else{
 				this.updateElement()

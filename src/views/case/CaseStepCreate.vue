@@ -188,7 +188,7 @@
 	    </template>
 	</el-dialog>
 	<el-dialog  v-model="editStepParamsVisible" title="设置步骤变量" width="1100" :show-close='false'>
-	    <StepParams :tableData='stepRowInfo.step_params' :step_index="stepRowInfo.step_index" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" :steps='case_info.step'></StepParams>
+	    <StepParams :bind_case_data='case_info.data.name' :tableData='stepRowInfo.step_params' :step_index="stepRowInfo.step_index" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" :steps='case_info.step'></StepParams>
 		<template #footer>
 			<span class="dialog-footer">
 				<el-button type="primary" @click="updateStepParams">确认</el-button>
@@ -202,7 +202,7 @@
 		<el-form :disabled='stepView' :rules="stepRules" ref='stepRef' :model="one_step_obj" >
 			<el-tabs v-model='single_step_tab'>
 				<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true' v-if='one_step_obj.type !==StepType.Control'>
-					<StepParams :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
+					<StepParams :bind_case_data='case_info.data.name' :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
 				</el-tab-pane>
 				<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true' v-if='one_step_obj.type !==StepType.Control'>
 					<el-row :gutter="20">
@@ -1217,6 +1217,37 @@ export default{
 		  }
 		},
 		saveStep(){
+			if(this.one_step_obj.type === this.StepType.Control && this.one_step_obj.keyword === "1" && common.hasEmptyValues(this.one_step_obj.run_params, ['andOr', 'method', 'exp_value', 'act_value'])){
+				ElMessage({message: "请完善IF条件控制表格数据，所有字段必填", type: 'error'})
+				return
+			}
+			if(this.one_step_obj.type === this.StepType.Control && this.one_step_obj.keyword === "1" && this.one_step_obj.run_params.length === 0){
+				ElMessage({message: "IF条件控制器不能为空", type: 'error'})
+				return
+			}
+			if(this.one_step_obj.type === this.StepType.Control && this.one_step_obj.keyword === "2" && this.one_step_obj.loop.length === 0){
+				ElMessage({message: "FOR循环控制器不能为空", type: 'error'})
+				return
+			}
+			if(this.one_step_obj.type === this.StepType.Control && this.one_step_obj.keyword === "3" && this.one_step_obj.until.length === 0){
+				ElMessage({message: "While条件控制器不能为空", type: 'error'})
+				return
+			}
+			 if(this.one_step_obj.type === this.StepType.Control && this.one_step_obj.keyword === "2" && common.hasEmptyValues(this.one_step_obj.loop, ['loop_times'])){
+			 	ElMessage({message: "请完善FOR循环控制表格数据，所有字段必填", type: 'error'})
+			 	return
+			 } 
+			 if(this.one_step_obj.type === this.StepType.Control && this.one_step_obj.keyword === "3" && common.hasEmptyValues(this.one_step_obj.until, ['andOr', 'method', 'exp_value', 'act_value', 'max_loop_times'])){
+			 	ElMessage({message: "请完善While条件控制表格数据，所有字段必填", type: 'error'})
+			 	return
+			} 
+			if(common.hasEmptyValues(this.one_step_obj.step_params, ['name', 'value'])){
+				ElMessage({message: "请完善步骤局部变量Tab下中的参数名称和参数值", type: 'error'})
+				return
+			}else if(common.hasEmptyValues(this.one_step_obj.check, ['method', 'act_value', 'exp_value'])){
+				ElMessage({message: "请完善步骤断言设置Tab中的表格数据，所有字段必填", type: 'error'})
+				return
+			}
 			if (this.one_step_obj.type === this.StepType.ComStep){
 				ElMessageBox.confirm(
 				    '保存共用步骤后，其他关联该步骤的用例也会影响，确定保存该步骤?',
@@ -1347,6 +1378,10 @@ export default{
 			}
 		},
 		async updateCaseParams(){
+			if(common.hasEmptyValues(this.case_info.params, ['name', 'value'])){
+				ElMessage({message: "请完善表格数据中参数名称和参数值", type: 'error'})
+				return 
+			}
 			const response = await this.$api.updateCase(this.$route.query.id, this.case_info)
 			if (response.status === 200){
 				this.editParamsVisible = false
@@ -1378,6 +1413,10 @@ export default{
 			}
 		},
 		async updateStepParams(){
+			if(common.hasEmptyValues(this.stepRowInfo.step_params, ['name', 'value'])){
+				ElMessage({message: "请完善表格数据中的参数名称和参数值", type: 'error'}) 
+				return 
+			}
 			this.stepRowInfo.case = this.$route.query.id
 			this.stepRowInfo.step = this.stepRowInfo.id
 			const response = await this.$api.updateCaseSteps(this.stepRowInfo.case_step_id, this.stepRowInfo)

@@ -40,7 +40,7 @@
 					</el-form-item>
 				</el-col>
 			</el-row>
-			<Header :tableData='HeaderSave.value'></Header>
+			<Header :bind_case_data='[]':tableData='HeaderSave.value'></Header>
 	    </el-form>
 	    <template #footer>
 			<span class="dialog-footer" v-if='!headerView'>
@@ -99,7 +99,7 @@
 					</el-form-item>
 				</el-col>
 			</el-row>
-			<Header :tableData='CookieSave.value'></Header>
+			<Header :bind_case_data='[]' :tableData='CookieSave.value'></Header>
 	    </el-form>
 	    <template #footer>
 			<span class="dialog-footer" v-if='!cookieView'>
@@ -267,7 +267,7 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 import Header from '../../components/Header.vue'
-
+import * as common from '../../utils/common.js'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
@@ -481,14 +481,18 @@ export default{
 			}
 		},
 		save(){
-			if (this.isAdd){
+			if(common.hasEmptyValues(this.HeaderSave.value, ['name', 'type', 'value'])){
+				ElMessage({message: "请完善请求头表格，所有字段都必填", type: 'error'})
+			}else if (this.isAdd){
 				this.createHeader()
 			}else{
 				this.updateHeader()
 			}
 		},
 		saveCookie(){
-			if (this.isAdd){
+			if(common.hasEmptyValues(this.CookieSave.value, ['name', 'type', 'value'])){
+				ElMessage({message: "请完善Cookie表格，所有字段都必填", type: 'error'})
+			}else if (this.isAdd){
 				this.createCookie()
 			}else{
 				this.updateCookie()

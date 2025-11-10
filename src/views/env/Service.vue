@@ -140,7 +140,7 @@
 					</el-col>
 					<el-col :span="8">
 						<el-form-item label="所属产品" prop="plant">
-							<el-select v-model="envServiceSave.plant" placeholder="请选择所属产品s" clearable>
+							<el-select v-model="envServiceSave.plant" placeholder="请选择所属产品" clearable>
 								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
 							</el-select>
 						</el-form-item>
@@ -224,7 +224,7 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 import HostRules from '../../components/HostRules.vue'
-
+import * as common from '../../utils/common.js'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
@@ -422,7 +422,9 @@ export default{
 			}
 		},
 		saveEnvService(){
-			if (this.isAdd){
+			if(common.hasEmptyValues(this.envServiceSave.host_rules, ['host', 'rule', 'method'])){
+				ElMessage({message: "请完善服务域名匹配规则表格，所有字段都必填", type: 'error'})
+			}else if (this.isAdd){
 				this.createEnvService()
 			}else{
 				this.updateEnvService()

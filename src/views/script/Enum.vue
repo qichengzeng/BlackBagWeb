@@ -81,7 +81,7 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 import Enum from '../../components/Enum.vue'
-
+import * as common from '../../utils/common.js'
 export default{
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
@@ -231,7 +231,9 @@ export default{
 			}
 		},
 		save(){
-			if (this.isAdd){
+			if(common.hasEmptyValues(this.EnumSave.value, ['value', 'name', 'explain'])){
+				ElMessage({message: "请完善枚举表格数据，所有字段都必填", type: 'error'})
+			}else if (this.isAdd){
 				this.createEnum()
 			}else{
 				this.updateEnum()
