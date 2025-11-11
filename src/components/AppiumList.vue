@@ -209,5 +209,5 @@ export default{
 		position: relative;
 		white-space: nowrap;
 	}
-	
+
 </style>

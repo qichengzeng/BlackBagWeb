@@ -37,7 +37,7 @@
 			</span>
 		</template>
 	</el-dialog>
-	<div class="common-layout" v-if='case_model==="tree"' style="margin-top: 15px;">
+	<div class="case" v-if='case_model==="tree"' style="margin-top: 15px;">
 		<el-container>
 		  <el-aside style=" margin-left: 10px; height: 780px; background-color: white;" :style="{ width: `${asideWidth}px` }">
 			   <vxe-tree
@@ -714,7 +714,7 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .case .el-form-item__label{
+	::v-deep .searchForm .el-form-item__label{
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;
 		border-bottom: 1px solid #dcdfe6;

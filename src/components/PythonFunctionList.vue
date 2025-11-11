@@ -160,7 +160,8 @@ export default{
 			pythonSearchTmp: {},
 			page_size_params: {
 				page: 1,
-				size: 10,
+				size: 10,
+
 			},
 			count: 1,
 			title: 'python函数',

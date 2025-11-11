@@ -106,9 +106,12 @@ export default{
 				create_by: '',
 				update_by: '',
 			},
-			page_size_params: {
-				page: 1,
-				size: 10,
+			page_size_params: {
+
+				page: 1,
+
+				size: 10,
+
 			},
 			count: 1,
 			title: '新增模块',
