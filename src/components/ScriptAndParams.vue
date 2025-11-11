@@ -26,9 +26,9 @@
 		</template>
 	</el-dropdown>
 	<el-drawer v-model="bindParamsVisible" title="环境变量引用" size="calc(100vw)" draggable :append-to-body='true'>
-		<el-tabs v-model='bind_active_name' type='card'>
+		<el-tabs v-model='bind_active_name' type='border-card'  style='align-items: center, justify-content: center'>
 			<el-tab-pane  lazy='true' label="引用环境变量" name='env_bind'>
-				<vxe-table header-align="center" :data="bind_env_params" height="800">
+				<vxe-table header-align="center" :data="bind_env_params" height="800" show-overflow>
 					<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 					<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 					<vxe-column field="env_name" title="所属环境" min-width="250" align="center" :filters="envFilterOptions" :filter-multiple="false"/>
@@ -41,7 +41,7 @@
 				</vxe-table>
 			</el-tab-pane>
 			<el-tab-pane  lazy='true' label="引用用例变量" name='case_bind' >
-				<vxe-table header-align="center" :data="bind_case_params" height="800">
+				<vxe-table header-align="center" :data="bind_case_params" height="800" show-overflow>
 					<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 					<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 					<vxe-column field="remark" title="变量说明" min-width="220" align="center"/>
@@ -53,7 +53,7 @@
 				</vxe-table>
 			</el-tab-pane>
 			<el-tab-pane  lazy='true' label="引用数据集" name='case_data'>
-				<vxe-table header-align="center" :data="_bind_case_data" height="800">
+				<vxe-table header-align="center" :data="_bind_case_data" height="800" show-overflow>
 					<vxe-column field="params_name" title="变量名称" min-width="250" align="center"/>
 					<vxe-column title="操作" width="100" header-align="center" align="center">
 					   <template #default="{ row, rowIndex }">
@@ -70,7 +70,7 @@
 				<el-option :label="`${enum_obj.name}${enum_obj.desc ? ' (' + enum_obj.desc + ')' : ''}`" :value='enum_obj.value' :vale-key='enum_obj.value'></el-option>
 			</template>
 		</el-select>
-		<vxe-table header-align="center" :data="enum_value_list" height="450">
+		<vxe-table header-align="center" :data="enum_value_list" height="450" show-overflow>
 			<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 			<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 			<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
@@ -82,7 +82,7 @@
 		</vxe-table>
 	</el-dialog>
 	<el-drawer v-model="StepParamsVisible" title="步骤变量引用" size="calc(100vw)"   destroy-on-close draggable :append-to-body='true'>
-		<el-tabs tab-position="left" v-model="step_active_tab"  @tab-change='toStepParams' style="height: 100%">
+		<el-tabs tab-position="right" v-model="step_active_tab"  @tab-change='toStepParams' style="height: 100%" type='card'>
 			<el-tab-pane v-for="step, index in sliceSteps" :key="index" :name="index" lazy='true'>
 				<template #label>
 					<div style="float: left;">
@@ -92,9 +92,9 @@
 						</el-tooltip>
 					</div>
 				</template>
-				<el-tabs tab-position="top"  v-model="step_response_tab" @tab-change='handlerStepParams'>
+				<el-tabs tab-position="top"  v-model="step_response_tab" @tab-change='handlerStepParams' type='card'>
 					<el-tab-pane key="stepParams" label="stepParams" name="stepParams" lazy='true'>
-						<vxe-table header-align="center" :data="step.step_params">
+						<vxe-table header-align="center" :data="step.step_params" show-overflow>
 							<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 							<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
@@ -112,7 +112,7 @@
 					<el-tab-pane key="apiMethod" label="apiMethod" name="apiMethod" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
 					</el-tab-pane>
 					<el-tab-pane key="apiRequestHeaders" label="apiRequestHeaders" name="apiRequestHeaders" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
-						<vxe-table header-align="center" :data="one_step_obj.api_headers">
+						<vxe-table header-align="center" :data="one_step_obj.api_headers" show-overflow>
 							<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 							<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
@@ -124,7 +124,7 @@
 						</vxe-table>
 					</el-tab-pane>
 					<el-tab-pane key="apiRequestParams" label="apiRequestParams" name="apiRequestParams" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
-						<vxe-table header-align="center" :data="one_step_obj.api_params">
+						<vxe-table header-align="center" :data="one_step_obj.api_params" show-overflow>
 							<vxe-column field="name" title="变量名称" min-width="250" align="center"/>
 							<vxe-column field="value" title="变量值" min-width="250" align="center"/>
 							<vxe-column field="explain" title="变量说明" min-width="220" align="center"/>
@@ -470,6 +470,7 @@ export default{
 			   this.bindEnumVisible = true
 		   }else{
 			   this.StepParamsVisible = true	
+			   this.step_active_tab = 0
 		   }
 		 },
 		updateEditRow(key, value) {
@@ -814,7 +815,7 @@ export default{
 	  border: none;
 	  box-shadow: none;
 	} */
-	:deep .el-tabs__item{
+	/* :deep .el-tabs__item{
 		display: unset;
 		padding: 0px;
 		padding-right: 20px;
@@ -825,6 +826,6 @@ export default{
 	}
 	:deep .el-tabs--right .el-tabs__item.is-left{
 		justify-content: flex-start;
-	}
+	} */
 
 </style>
