@@ -351,6 +351,7 @@ export default{
 				tag: '',
 				module_list: [],
 				is_data_factory: false,
+				is_performance: false,
 				result: '',
 				create_by: '',
 				update_by: '',
@@ -512,6 +513,7 @@ export default{
 				}
 			}
 			this.caseSearch['is_data_factory'] = false
+			this.caseSearch['is_performance'] = false
 		},
 		editCase(row_data){
 			this.editCaseVisible = true

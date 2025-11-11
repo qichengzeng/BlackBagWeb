@@ -481,6 +481,7 @@
 					  <el-dropdown-item divided command="1">IF条件控制器</el-dropdown-item>
 					  <el-dropdown-item divided command="2">For循环控制器</el-dropdown-item>
 					  <el-dropdown-item divided command="3">While条件控制器</el-dropdown-item>
+					  <el-dropdown-item  v-if='case_info.is_performance' divided command="4">事务控制器</el-dropdown-item>
 					</el-dropdown-menu>
 				  </template>
 			</el-dropdown>

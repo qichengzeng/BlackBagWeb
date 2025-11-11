@@ -40,7 +40,7 @@
 									 <el-icon color='green' style="margin-top:0px; margin-left: 5px;"><InfoFilled /></el-icon>
 								</el-tooltip>
 							</template>
-							<BodyEdit v-model='envSave.setup' lang='python' :is_function='false' height="300px" ></BodyEdit>
+							<BodyEdit :bind_case_data='[]' v-model='envSave.setup' lang='python' :is_function='false' height="300px" ></BodyEdit>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true'  name='teardown' >
 							<template #label>
@@ -55,7 +55,7 @@
 								     <el-icon color='green' style="margin-top:0px; margin-left: 5px;"><InfoFilled /></el-icon>
 								</el-tooltip>
 							</template>
-							<BodyEdit v-model='envSave.teardown' lang='python' :is_function='false' height="300px" ></BodyEdit>
+							<BodyEdit :bind_case_data='[]' v-model='envSave.teardown' lang='python' :is_function='false' height="300px" ></BodyEdit>
 						</el-tab-pane>
 					</el-tabs>
 	  	  		  </el-form>
