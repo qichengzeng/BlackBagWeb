@@ -74,7 +74,7 @@
 		   			      <el-progress v-else :percentage="((scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number * 100).toFixed(2)"  :stroke-width="10" striped striped-flow/>
 		   			</template>
 		   		</el-table-column>
-		   		<el-table-column align="center" :width='calcMinWidth' label="操作">
+		   		<el-table-column align="center" :width='calcMinWidth' label="操作" fixed="right">
 		   			<template #default="scope">
 		   			  <el-tooltip content="查看功能报告">
 		   			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewReportDetail(scope.row.id)"></el-button>

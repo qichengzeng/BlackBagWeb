@@ -36,7 +36,7 @@
 		</el-table-column>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150" align="center"/>
-		<el-table-column align="center" width="55" label="操作" >
+		<el-table-column align="center" width="70" label="操作" >
 			<template #default="scope" >
 			  <el-tooltip content="同意" v-if='scope.row.status === false'>
 				  <el-button  style="width: 36px; height: 24px;" :icon='Message'  @click="approved(scope.row)"></el-button>

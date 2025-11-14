@@ -44,7 +44,7 @@
 		   		<el-table-column label="压测持续时间" prop="duration"  width="150" align="center"/>
 		   		<el-table-column label="测试开始时间" prop="start_time"  width="180" align="center"/>
 		   		<el-table-column label="测试结束时间" prop="end_time"  width="180" align="center"/>
-		   		<el-table-column align="center" :width='calcMinWidth' label="操作">
+		   		<el-table-column align="center" :width='calcMinWidth' label="操作" fixed='right'>
 		   			<template #default="scope">
 		   			  <el-tooltip content="查看报告">
 		   			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewLocustDetail(scope.row.id)"></el-button>

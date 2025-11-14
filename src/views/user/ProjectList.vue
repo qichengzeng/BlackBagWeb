@@ -92,7 +92,7 @@
 		<el-table-column label="更新人" prop="update_by_name"  min-width="80" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable min-width="150" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable min-width="150" align="center"/>
-		<el-table-column align="center" width="200" label="操作">
+		<el-table-column align="center" width="250" label="操作">
 			<template #default="scope">
 			  <el-tooltip content="申请加入">
 				<el-button v-if='scope.row.has_appeal === "未申请" && user_id !== scope.row.create_by' size="small" :icon="Message" @click="joinProject(scope.row)" style="width: 36px; height: 24px;"></el-button>

@@ -91,7 +91,7 @@
 		<el-table-column label="更新人" prop="update_by_name"  min-width="100" align="center"/>
 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center" />
-		<el-table-column align="center"  label="操作" width="200">
+		<el-table-column align="center"  label="操作" width='250px'>
 			<template #default="scope" >
 			  <el-tooltip content="进入项目">
 			  	 <el-button v-if="isInter(scope.row)"  :icon="Pointer" style="width: 36px; height: 24px;" @click="enterProject(scope.row)"></el-button>
@@ -139,7 +139,7 @@ export default{
 		  if (this.permission.has_read_permission) visibleButtons += 1;
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 55);
+		  return Math.max(10, visibleButtons * 5);
 		},
 	},
 	data() {

@@ -72,43 +72,46 @@
 		  		  		</span>
 		  		  	  </template>
 		  		    </el-dialog>
-		  			<div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end;" class='btn_right'>
-		  				<el-button v-if='permission.has_add_permission' @click="addServiceModule"  type='primary'>新增</el-button>
-		  			</div>
-		  		    <el-table :max-height='550' :data="service_module_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
-		  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
-		  		  	<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
-		  		  	<el-table-column label="服务名称" prop="service_name" min-width="100" align="center"/>
-		  		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-		  		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		  		  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-		  		  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		  		  	<el-table-column align="center" :width='calcMinWidth' label="操作">
-		  		  		<template #default="scope">
-		  				  <el-tooltip content="查看模块">
-		  				  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewServiceModule(scope.row)"></el-button>
-		  				  </el-tooltip>
-		  				  <el-tooltip content="编辑模块">
-		  				  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editServiceModule(scope.row)"></el-button>
-		  				  </el-tooltip>
-		  				  <el-tooltip content="删除模块">
-		  				  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteServiceModule(scope.row.id)"></el-button>
-		  				  </el-tooltip>
-		  		  		</template>
-		  		  	</el-table-column>
-		  		    </el-table>
-		  		    <div style="margin: 10px">
-		  		    	<el-pagination
-		  		    	  v-model:current-page="page_size_params.page"
-		  		    	  v-model:page-size="page_size_params.size"
-		  		    	  :page-sizes="[10, 20, 30, 50]"
-		  		    	  :hide-on-single-page="false"
-		  		    	  layout="total, sizes, prev, pager, next, jumper"
-		  		    	  :total="service_module_list.count"
-		  		    	  @size-change="handleServiceSizeChange"
-		  		    	  @current-change="handleServiceCurrentChange"
-		  		    	/>
-		  		    </div>
+					 <div style="background-color: white; padding-bottom: 10px;">
+						 <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end;" class='btn_right'>
+						 	<el-button v-if='permission.has_add_permission' @click="addServiceModule"  type='primary'>新增</el-button>
+						 </div>
+						 <el-table :max-height='550' :data="service_module_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+						 <el-table-column label="序号" width="70" type="index" align="center"/>
+						 <el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
+						 <el-table-column label="服务名称" prop="service_name" min-width="100" align="center"/>
+						 <el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+						 <el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+						 <el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+						 <el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+						 <el-table-column align="center" :width='calcMinWidth' label="操作">
+						 	<template #default="scope">
+						 	  <el-tooltip content="查看模块">
+						 	  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewServiceModule(scope.row)"></el-button>
+						 	  </el-tooltip>
+						 	  <el-tooltip content="编辑模块">
+						 	  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editServiceModule(scope.row)"></el-button>
+						 	  </el-tooltip>
+						 	  <el-tooltip content="删除模块">
+						 	  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteServiceModule(scope.row.id)"></el-button>
+						 	  </el-tooltip>
+						 	</template>
+						 </el-table-column>
+						 </el-table>
+						 <div style="margin: 10px;display: flex; justify-content: flex-end">
+						 	<el-pagination
+						 	  v-model:current-page="page_size_params.page"
+						 	  v-model:page-size="page_size_params.size"
+						 	  :page-sizes="[10, 20, 30, 50]"
+						 	  :hide-on-single-page="false"
+						 	  layout="total, sizes, prev, pager, next, jumper"
+						 	  :total="service_module_list.count"
+						 	  @size-change="handleServiceSizeChange"
+						 	  @current-change="handleServiceCurrentChange"
+						 	/>
+						 </div>
+					 </div>
+		  			
 		  		  </div>
 		  	  </el-main>
 		      </el-container>
@@ -184,43 +187,46 @@
 		  		  		</span>
 		  		  	  </template>
 		  		    </el-dialog>
-		  			<div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
-		  				<el-button v-if='permission.has_add_permission' @click="addModule"  type='primary'>新增</el-button>
-		  			</div>
-		  		    <el-table :max-height='550' :data="module_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
-		  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
-		  		  	<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
-		  		  	<el-table-column label="产品名称" prop="plant_name" min-width="100" align="center"/>
-		  		  	<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-		  		  	<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		  		  	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-		  		  	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		  		  	<el-table-column align="center" :width='calcMinWidth' label="操作">
-		  		  		<template #default="scope">
-		  				  <el-tooltip content="查看模块">
-		  				  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewModule(scope.row)"></el-button>
-		  				  </el-tooltip>
-		  				  <el-tooltip content="编辑模块">
-		  				  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editModule(scope.row)"></el-button>
-		  				  </el-tooltip>
-		  				  <el-tooltip content="删除模块">
-		  				  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteModule(scope.row.id)"></el-button>
-		  				  </el-tooltip>
-		  		  		</template>
-		  		  	</el-table-column>
-		  		    </el-table>
-		  		    <div style="margin: 10px">
-		  		    	<el-pagination
-		  		    	  v-model:current-page="page_size_params.page"
-		  		    	  v-model:page-size="page_size_params.size"
-		  		    	  :page-sizes="[10, 20, 30, 50]"
-		  		    	  :hide-on-single-page="false"
-		  		    	  layout="total, sizes, prev, pager, next, jumper"
-		  		    	  :total="module_list.count"
-		  		    	  @size-change="handleSizeChange"
-		  		    	  @current-change="handleCurrentChange"
-		  		    	/>
-		  		    </div>
+					<div style="background-color: white; padding-bottom: 10px;">
+						<div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
+							<el-button v-if='permission.has_add_permission' @click="addModule"  type='primary'>新增</el-button>
+						</div>
+						<el-table :max-height='550' :data="module_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
+						<el-table-column label="序号" width="70" type="index" align="center"/>
+						<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
+						<el-table-column label="产品名称" prop="plant_name" min-width="100" align="center"/>
+						<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+						<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+						<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+						<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+						<el-table-column align="center" :width='calcMinWidth' label="操作">
+							<template #default="scope">
+							  <el-tooltip content="查看模块">
+							  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewModule(scope.row)"></el-button>
+							  </el-tooltip>
+							  <el-tooltip content="编辑模块">
+							  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editModule(scope.row)"></el-button>
+							  </el-tooltip>
+							  <el-tooltip content="删除模块">
+							  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteModule(scope.row.id)"></el-button>
+							  </el-tooltip>
+							</template>
+						</el-table-column>
+						</el-table>
+						<div style="margin: 10px;display: flex; justify-content: flex-end">
+							<el-pagination
+							  v-model:current-page="page_size_params.page"
+							  v-model:page-size="page_size_params.size"
+							  :page-sizes="[10, 20, 30, 50]"
+							  :hide-on-single-page="false"
+							  layout="total, sizes, prev, pager, next, jumper"
+							  :total="module_list.count"
+							  @size-change="handleSizeChange"
+							  @current-change="handleCurrentChange"
+							/>
+						</div>
+					 </div>
+		  			
 		  		  </div>
 		  	  </el-main>
 		      </el-container>
