@@ -1,194 +1,224 @@
 <template>
 	<div class="service">
-		<el-tabs
-	      v-model="activeName"
-	      type="border-card"
-	      class="demo-tabs"
-	      @tab-click="handleClick">
-	      <el-tab-pane label="数据库列表" name="first">
-			  <el-form :inline="true" :model="dbSearch" style="min-width: 1200px;" class='searchForm'>
-			  		<el-form-item label="数据库名称">
-			  			<el-input v-model="dbSearch.name" placeholder="请输入数据库名称" clearable/>
-			  		</el-form-item>
-					<el-form-item label="创建人">
-						<el-select v-model="dbSearch.create_by" placeholder="请选择创建人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-					<el-form-item label="更新人">
-						<el-select v-model="dbSearch.update_by" placeholder="请选择更新人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-			  </el-form>
-			  <el-dialog v-model="editDialogVisible" :title="title" width="600">
-				  <el-form :model="dbSave" label-position='top' :disabled='dbView' :rules="dbRules" ref='dbRef'>
-					<el-form-item label="数据库名称" prop='name'>
-						<el-input v-model="dbSave.name" autocomplete="off" placeholder="请输入数据库名称"/>
-					</el-form-item>
-				  </el-form>
-				  <template #footer>
-					<span class="dialog-footer" v-if='!dbView'>
-					  <el-button @click="editDialogVisible = false">取消</el-button>
-					  <el-button type="primary" @click="save" v-if='permission.has_add_permission || has_edit_permission'>保存</el-button>
-					</span>
-				  </template>
-			  </el-dialog>
-			  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-			  		<el-button type="primary" @click="reset">重置</el-button>
-			  		<el-button type="primary" @click="search">查询</el-button>
-			  	<el-button v-if='permission.has_add_permission' @click="addDb"  type='primary'>新增</el-button>
-			  </div>
-			  <el-table :max-height='500' :data="db_list.results" class='table' size='small' :header-row-style="headerRowStyle">
-				<el-table-column label="序号" width="70" type="index" align="center"/>
-				<el-table-column label="数据库名称" prop="name" min-width="100" align="center"/>
-				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-				<el-table-column align="center" :width='calcMinWidth' label="操作">
-					<template #default="scope">
-					  <el-tooltip content="查看数据库">
-					  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewDb(scope.row)"></el-button>
-					  </el-tooltip>
-					  <el-tooltip content="编辑数据库">
-					  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editDb(scope.row)"></el-button>
-					  </el-tooltip>
-					  <el-tooltip content="删除数据库">
-					  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteDb(scope.row.id)"></el-button>
-					  </el-tooltip>
-					</template>
-				</el-table-column>
-			  </el-table>
-			  <div style="margin: 10px">
-			  	<el-pagination
-			  	  v-model:current-page="page_size_params.page"
-			  	  v-model:page-size="page_size_params.size"
-			  	  :page-sizes="[10, 20, 30, 50]"
-			  	  :hide-on-single-page="false"
-			  	  layout="total, sizes, prev, pager, next, jumper"
-			  	  :total="db_list.count"
-			  	  @size-change="handleSizeChange"
-			  	  @current-change="handleCurrentChange"
-			  	/>
-			  </div>
-		  </el-tab-pane>
-	      <el-tab-pane label="数据库环境列表" name="second">
-			<el-form :inline="true" :model="envdbSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
+		<el-form  :model="envdbSearch" label-width="90px"  class='searchForm' v-if='activeName != "first"'>
+			<el-row :gutter='20'>
+				<el-col :span='6'>
 					<el-form-item label="数据库类型">
 						<el-select v-model="envdbSearch.type" placeholder="请选择数据库类型" clearable>
 							<el-option label='MySQL' :value="1" />
 							<el-option label='PostgreSQL' :value="2" />
 						</el-select>
 					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
 					<el-form-item label="名称">
 						<el-select v-model="envdbSearch.db" placeholder="请选择数据库名称" clearable>
 							<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
 						</el-select>
 					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
 					<el-form-item label="环境名称">
 						<el-select v-model="envdbSearch.env" placeholder="请选择环境名称" clearable>
 							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
 						</el-select>
 					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
 					<el-form-item label="创建人">
 						<el-select v-model="envdbSearch.create_by" placeholder="请选择创建人" clearable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
 					<el-form-item label="更新人">
 						<el-select v-model="envdbSearch.update_by" placeholder="请选择更新人" clearable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
-			</el-form>
-			<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
-					  <el-form :model="envDbSave" label-position='top' :disabled='dbEnvView' :rules="envDbRules" ref='envDbRef'>
-						<el-form-item label="所属环境" prop='env'>
-							<el-select v-model="envDbSave.env" placeholder="请选择" clearable>
-								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-							</el-select>
-						</el-form-item>
-						<el-form-item label="所属数据库" prop='db'>
-							<el-select v-model="envDbSave.db" placeholder="请选择" clearable>
-								<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
-							</el-select>
-						</el-form-item>
-						<el-form-item label="数据库类型" prop='type'>
-							<el-select v-model="envDbSave.type" placeholder="请选择数据库类型" clearable>
-								<el-option label='MySQL' :value="1" />
-								<el-option label='PostgreSQL' :value="2" />
-								<el-option label='Redis' :value="3" />
-							</el-select>
-						</el-form-item>
-						<el-form-item label="数据库连接名称" prop='name'>
-							<el-input v-model="envDbSave.name" autocomplete="off" placeholder="请输入数据库连接名称"/>
-						</el-form-item>
-						<el-form-item label="数据库地址" prop='host'>
-							<el-input v-model="envDbSave.host" autocomplete="off" placeholder="请输入数据库地址"/>
-						</el-form-item>
-						<el-form-item label="数据库端口号" prop='port'>
-							<el-input-number v-model="envDbSave.port" :step="2" style="width: 100%;"/>
-						</el-form-item>
-						<el-form-item label="数据库用户名" prop='username'>
-							<el-input v-model="envDbSave.username" autocomplete="off" placeholder="请输入数据库用户名"/>
-						</el-form-item>
-						<el-form-item label="数据库密码" prop='password'>
-							<el-input v-model="envDbSave.password" autocomplete="off" placeholder="请输入数据库密码"/>
+				</el-col>
+				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					<el-button @click="resetEnv">重置</el-button>
+					<el-button type="primary" @click="searchEnv">查询</el-button>
+				</div>
+			</el-row>
+		</el-form>
+		<el-form  :model="dbSearch" label-width="90px" class='searchForm' v-if='activeName === "first"'>
+			  <el-row :gutter='20'>
+				<el-col :span='6'>
+					<el-form-item label="数据库名称">
+						<el-input v-model="dbSearch.name" placeholder="请输入数据库名称" clearable/>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="创建人">
+						<el-select v-model="dbSearch.create_by" placeholder="请选择创建人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="更新人">
+						<el-select v-model="dbSearch.update_by" placeholder="请选择更新人" clearable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					<el-button @click="reset">重置</el-button>
+					<el-button type="primary" @click="search">查询</el-button>
+				</div>
+			  </el-row>
+		</el-form>
+		<div style='background-color: white;'>
+			<el-tabs
+			  v-model="activeName"
+			  type='card'
+			  @tab-click="handleClick" >
+			  <el-tab-pane label="数据库列表" name="first">
+				  <el-dialog v-model="editDialogVisible" :title="title" width="600">
+					  <el-form :model="dbSave" label-position='top' :disabled='dbView' :rules="dbRules" ref='dbRef'>
+						<el-form-item label="数据库名称" prop='name'>
+							<el-input v-model="dbSave.name" autocomplete="off" placeholder="请输入数据库名称"/>
 						</el-form-item>
 					  </el-form>
 					  <template #footer>
-						<span class="dialog-footer" v-if='!dbEnvView'>
-						  <el-button @click="envEditDialogVisible = false">取消</el-button>
-						  <el-button type="primary" @click="saveEnvDb" v-if='permission.has_add_permission || permission.has_edit_permission'>保存</el-button>
+						<span class="dialog-footer" v-if='!dbView'>
+						  <el-button @click="editDialogVisible = false">取消</el-button>
+						  <el-button type="primary" @click="save" v-if='permission.has_add_permission || has_edit_permission'>保存</el-button>
 						</span>
 					  </template>
-			</el-dialog>
-			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-				<el-button type="primary" @click="resetEnv">重置</el-button>
-				<el-button type="primary" @click="searchEnv">查询</el-button>
-				<el-button v-if='permission.has_add_permission' @click="addEnvDb"  type='primary'>新增</el-button>
-			</div>
-			<el-table :max-height='500' :data="envDbList.results" class='table' size='small' :header-row-style="headerRowStyle">
-				<el-table-column label="序号" width="70" type="index" align="center"/>
-				<el-table-column label="数据库类型" prop="type_name" min-width="100" align="center"/>
-				<el-table-column label="数据库名称" prop="db_name" min-width="70" align="center"/>
-				<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
-				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-				<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-				<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-				<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-				<el-table-column align="center" :width='calcMinWidth' label="操作">
-					<template #default="scope">
-					  <el-tooltip content="查看数据库环境">
-					  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewEnvDb(scope.row)"></el-button>
-					  </el-tooltip>
-					  <el-tooltip content="编辑数据库环境">
-					  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editEnvDb(scope.row)"></el-button>
-					  </el-tooltip>
-					  <el-tooltip content="删除数据库环境">
-					  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteEnvDb(scope.row.id)"></el-button>
-					  </el-tooltip>
-					</template>
-				</el-table-column>
-			</el-table>
-			<div style="margin: 10px">
-				<el-pagination
-				  v-model:current-page="page_size_params.page"
-				  v-model:page-size="page_size_params.size"
-				  :page-sizes="[10, 20, 30, 50]"
-				  :small="small"
-				  :disabled="disabled"
-				  :background="background"
-				  :hide-on-single-page="false"
-				  layout="total, sizes, prev, pager, next, jumper"
-				  :total="envDbList.count"
-				  @size-change="handleSizeChange"
-				  @current-change="handleCurrentChange"
-				/>
-			</div>
-		  </el-tab-pane>
-		</el-tabs>
+				  </el-dialog>
+				   <div style="background-color: white; padding-bottom: 10px;">
+					   <div style="padding-top: 10px; padding-right: 5px; padding-bottom: 10px;  display: flex; justify-content: flex-end; margin-right: 20px;">
+							<el-button v-if='permission.has_add_permission' @click="addDb"  type='primary'>新增</el-button>
+					   </div>
+					   <el-table :max-height='550' :data="db_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+							<el-table-column label="序号" width="70" type="index" align="center"/>
+							<el-table-column label="数据库名称" prop="name" min-width="100" align="center"/>
+							<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+							<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+							<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+							<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+							<el-table-column align="center" :width='calcMinWidth' label="操作">
+								<template #default="scope">
+								  <el-tooltip content="查看数据库">
+									<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewDb(scope.row)"></el-button>
+								  </el-tooltip>
+								  <el-tooltip content="编辑数据库">
+									<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editDb(scope.row)"></el-button>
+								  </el-tooltip>
+								  <el-tooltip content="删除数据库">
+									<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteDb(scope.row.id)"></el-button>
+								  </el-tooltip>
+								</template>
+							</el-table-column>
+					   </el-table>
+					   <div style="margin: 10px; float: right; padding-top: 10px;">
+					   	<el-pagination
+					   	  v-model:current-page="page_size_params.page"
+					   	  v-model:page-size="page_size_params.size"
+					   	  :page-sizes="[10, 20, 30, 50]"
+					   	  :hide-on-single-page="false"
+					   	  layout="total, sizes, prev, pager, next, jumper"
+					   	  :total="db_list.count"
+					   	  @size-change="handleSizeChange"
+					   	  @current-change="handleCurrentChange"
+					   	/>
+					   </div>
+				   </div>
+			  </el-tab-pane>
+			  <el-tab-pane label="数据库环境列表" name="second">
+				<el-dialog v-model="envEditDialogVisible" :title="title" width="600">
+						  <el-form :model="envDbSave" label-position='top' :disabled='dbEnvView' :rules="envDbRules" ref='envDbRef'>
+							<el-form-item label="所属环境" prop='env'>
+								<el-select v-model="envDbSave.env" placeholder="请选择" clearable>
+									<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+								</el-select>
+							</el-form-item>
+							<el-form-item label="所属数据库" prop='db'>
+								<el-select v-model="envDbSave.db" placeholder="请选择" clearable>
+									<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
+								</el-select>
+							</el-form-item>
+							<el-form-item label="数据库类型" prop='type'>
+								<el-select v-model="envDbSave.type" placeholder="请选择数据库类型" clearable>
+									<el-option label='MySQL' :value="1" />
+									<el-option label='PostgreSQL' :value="2" />
+									<el-option label='Redis' :value="3" />
+								</el-select>
+							</el-form-item>
+							<el-form-item label="数据库连接名称" prop='name'>
+								<el-input v-model="envDbSave.name" autocomplete="off" placeholder="请输入数据库连接名称"/>
+							</el-form-item>
+							<el-form-item label="数据库地址" prop='host'>
+								<el-input v-model="envDbSave.host" autocomplete="off" placeholder="请输入数据库地址"/>
+							</el-form-item>
+							<el-form-item label="数据库端口号" prop='port'>
+								<el-input-number v-model="envDbSave.port" :step="2" style="width: 100%;"/>
+							</el-form-item>
+							<el-form-item label="数据库用户名" prop='username'>
+								<el-input v-model="envDbSave.username" autocomplete="off" placeholder="请输入数据库用户名"/>
+							</el-form-item>
+							<el-form-item label="数据库密码" prop='password'>
+								<el-input v-model="envDbSave.password" autocomplete="off" placeholder="请输入数据库密码"/>
+							</el-form-item>
+						  </el-form>
+						  <template #footer>
+							<span class="dialog-footer" v-if='!dbEnvView'>
+							  <el-button @click="envEditDialogVisible = false">取消</el-button>
+							  <el-button type="primary" @click="saveEnvDb" v-if='permission.has_add_permission || permission.has_edit_permission'>保存</el-button>
+							</span>
+						  </template>
+				</el-dialog>
+				 <div style="background-color: white; padding-bottom: 10px;">
+					 <div style="padding-top: 10px; padding-right: 5px; padding-bottom: 10px;  display: flex; justify-content: flex-end; margin-right: 20px;">
+					 	<el-button v-if='permission.has_add_permission' @click="addEnvDb"  type='primary'>新增</el-button>
+					 </div>
+					 <el-table :max-height='550' :data="envDbList.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+					 	<el-table-column label="序号" width="70" type="index" align="center"/>
+					 	<el-table-column label="数据库类型" prop="type_name" min-width="100" align="center"/>
+					 	<el-table-column label="数据库名称" prop="db_name" min-width="70" align="center"/>
+					 	<el-table-column label="所属环境" prop="env_name" min-width="70" align="center"/>
+					 	<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+					 	<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+					 	<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+					 	<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+					 	<el-table-column align="center" :width='calcMinWidth' label="操作">
+					 		<template #default="scope">
+					 		  <el-tooltip content="查看数据库环境">
+					 		  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewEnvDb(scope.row)"></el-button>
+					 		  </el-tooltip>
+					 		  <el-tooltip content="编辑数据库环境">
+					 		  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editEnvDb(scope.row)"></el-button>
+					 		  </el-tooltip>
+					 		  <el-tooltip content="删除数据库环境">
+					 		  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteEnvDb(scope.row.id)"></el-button>
+					 		  </el-tooltip>
+					 		</template>
+					 	</el-table-column>
+					 </el-table>
+					 <div style="margin: 10px; float: right; padding-top: 10px;">
+					 	<el-pagination
+					 	  v-model:current-page="page_size_params.page"
+					 	  v-model:page-size="page_size_params.size"
+					 	  :page-sizes="[10, 20, 30, 50]"
+					 	  :small="small"
+					 	  :disabled="disabled"
+					 	  :background="background"
+					 	  :hide-on-single-page="false"
+					 	  layout="total, sizes, prev, pager, next, jumper"
+					 	  :total="envDbList.count"
+					 	  @size-change="handleSizeChange"
+					 	  @current-change="handleCurrentChange"
+					 	/>
+					 </div>
+				 </div>
+			  </el-tab-pane>
+			</el-tabs>
+		</div>
+		
 	</div>
 </template>
 
@@ -199,17 +229,18 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
 export default{
 	computed:{
-		...mapState(['pathPermission', 'projectInfo']),
+		...mapState(['pathPermission', 'projectInfo', 'user_id']),
 		calcMinWidth() {
 		  let visibleButtons = 0;
 		  if (this.permission.has_read_permission) visibleButtons += 1;
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 55);
+		  return Math.max(10, visibleButtons * 65);
 		}
 	},
 	data() {
 		return {
+			userColor: {},
 			dbView: false,
 			dbEnvView: false,
 			permission: {},
@@ -561,25 +592,27 @@ export default{
 		margin-left: 20px;
 	}
 	.service .searchForm{
-		width: 100%;
-		flex: 1;
+		/* width: 100%;
+		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 5px;
+		margin-bottom: 10px;
 	}
 	.service .el-form--inline .el-form-item{
 		margin-bottom: 15px;
 	}
-	.service .table{
+	.table{
 		background-color: white;
 		flex: 1;
+		margin-right: 20px;
+		margin-left: 20px;
 	}
-	.searchForm .el-input{
+	/* .searchForm .el-input{
 		width: 250px;
 	}
 	.searchForm .el-select{
 		width: 250px;
-	}
+	} */
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -595,7 +628,7 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .searchForm .el-form-item__label{
+	/* ::v-deep .searchForm .el-form-item__label{
 		width: 100px;
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;
@@ -610,7 +643,7 @@ export default{
 		padding: 0 20px;
 		position: relative;
 		white-space: nowrap;
-	}
+	} */
 	
 </style>
 

@@ -1,11 +1,12 @@
 <template>
+	
 	<el-tabs
 	  v-model="activeName"
 	  type="border-card">
 	  <el-tab-pane label="服务模块" name="first" lazy>
 		  <div class="common-layout">
 		      <el-container>
-		        <el-aside width="300px" style="margin-top: 20px; margin-left: 10px; height: 700px; background-color: white;">
+		        <el-aside width="300px" style="  height: 700px; background-color: white;">
 		  		   <vxe-tree
 		  		         ref="treeRef"
 		  				 @current-change='serviceCurrentChange'
@@ -22,27 +23,41 @@
 		  				 </template>
 		  		    </vxe-tree>
 		  	  </el-aside>
-		        <el-main>
+		        <el-main style='padding-top: 0px; padding-right: 0px;padding-left: 10px;'>
 		  		  <div class="module">
-		  		    <el-form :inline="true" :model="serviceModuleSearch" style="min-width: 1200px;" class='searchForm'>
-						<el-form-item label="模块名称">
-							<el-input v-model="serviceModuleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
-						</el-form-item>
-						<el-form-item label="服务名称">
-							<el-select v-model="serviceModuleSearch.service" placeholder="请选择所属服务" clearable>
-								<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
-							</el-select>
-						</el-form-item>
-						<el-form-item label="创建人">
-							<el-select v-model="serviceModuleSearch.create_by" placeholder="请选择创建人" clearable filterable>
-								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-							</el-select>
-						</el-form-item>
-						<el-form-item label="更新人">
-							<el-select v-model="serviceModuleSearch.update_by" placeholder="请选择更新人" clearable filterable>
-								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-							</el-select>
-						</el-form-item>
+		  		    <el-form  :model="serviceModuleSearch" style=";" class='searchForm'>
+						<el-row :gutter='20'>
+							<el-col :span='6'>
+								<el-form-item label="模块名称">
+									<el-input v-model="serviceModuleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
+								</el-form-item>
+							</el-col>
+							<el-col :span='6'>
+								<el-form-item label="服务名称">
+									<el-select v-model="serviceModuleSearch.service" placeholder="请选择所属服务" clearable>
+										<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<el-col :span='6'>
+								<el-form-item label="创建人">
+									<el-select v-model="serviceModuleSearch.create_by" placeholder="请选择创建人" clearable filterable>
+										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<el-col :span='6'>
+								<el-form-item label="更新人">
+									<el-select v-model="serviceModuleSearch.update_by" placeholder="请选择更新人" clearable filterable>
+										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+								<el-button  @click="serviceReset">重置</el-button>
+								<el-button type="primary" @click="serviceSearch">查询</el-button>
+							</div>
+						</el-row>
 		  		    </el-form>
 		  		    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
 		  		  	  <el-form :model="serviceModuleSave" label-position='top' label-width="70px" :disabled='serviceModuleView' :rules="serviceModuleRules" ref='serviceModuleRef'>
@@ -57,12 +72,10 @@
 		  		  		</span>
 		  		  	  </template>
 		  		    </el-dialog>
-		  			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-		  				<el-button type="primary" @click="serviceReset">重置</el-button>
-		  				<el-button type="primary" @click="serviceSearch">查询</el-button>
+		  			<div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end;" class='btn_right'>
 		  				<el-button v-if='permission.has_add_permission' @click="addServiceModule"  type='primary'>新增</el-button>
 		  			</div>
-		  		    <el-table :max-height='500' :data="service_module_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+		  		    <el-table :max-height='550' :data="service_module_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  		  	<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
 		  		  	<el-table-column label="服务名称" prop="service_name" min-width="100" align="center"/>
@@ -104,7 +117,7 @@
 	  <el-tab-pane label="产品模块" name="second" lazy>
 		  <div class="common-layout">
 		      <el-container>
-		        <el-aside width="300px" style="margin-top: 20px; margin-left: 10px; height: 700px; background-color: white;">
+		        <el-aside width="300px" style="height: 700px; background-color: white;">
 		  		   <vxe-tree
 		  		         ref="treeRef"
 		  				 @current-change='currentChange'
@@ -121,27 +134,42 @@
 		  				 </template>
 		  		    </vxe-tree>
 		  	  </el-aside>
-		        <el-main>
-		  		  <div class="module">
-		  		    <el-form :inline="true" :model="moduleSearch" style="min-width: 1200px;" class='searchForm'>
-						<el-form-item label="模块名称">
-							<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
-						</el-form-item>
-						<el-form-item label="产品名称">
-							<el-select v-model="moduleSearch.plant" placeholder="请选择所属产品" clearable>
-								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
-							</el-select>
-						</el-form-item>
-						<el-form-item label="创建人">
-							<el-select v-model="moduleSearch.create_by" placeholder="请选择创建人" clearable filterable>
-								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-							</el-select>
-						</el-form-item>
-						<el-form-item label="更新人">
-							<el-select v-model="moduleSearch.update_by" placeholder="请选择更新人" clearable filterable>
-								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-							</el-select>
-						</el-form-item>
+		        <el-main style='padding-top: 0px; padding-right: 0px; padding-left: 10px;'>
+		  		  <div class="module" style='padding-top: 0px; padding-right: 0px;'>
+		  		    <el-form  :model="moduleSearch"  class='searchForm' label-width="80px">
+						<el-row :gutter='20'>
+							<el-col :span='6'>
+								<el-form-item label="模块名称">
+									<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
+								</el-form-item>
+							</el-col>
+							<el-col :span='6'>
+								<el-form-item label="产品名称">
+									<el-select v-model="moduleSearch.plant" placeholder="请选择所属产品" clearable>
+										<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<el-col :span='6'>
+								<el-form-item label="创建人">
+									<el-select v-model="moduleSearch.create_by" placeholder="请选择创建人" clearable filterable>
+										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<el-col :span='6'>
+								<el-form-item label="更新人">
+									<el-select v-model="moduleSearch.update_by" placeholder="请选择更新人" clearable filterable>
+										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+								<el-button @click="reset">重置</el-button>
+								<el-button type="primary" @click="search">查询</el-button>
+							</div>
+							
+						</el-row>
 		  		    </el-form>
 		  		    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
 		  		  	  <el-form :model="moduleSave" label-position='top' label-width="70px" :disabled='moduleView' :rules="moduleRules" ref='moduleRef'>
@@ -156,12 +184,10 @@
 		  		  		</span>
 		  		  	  </template>
 		  		    </el-dialog>
-		  			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-		  				<el-button type="primary" @click="reset">重置</el-button>
-		  				<el-button type="primary" @click="search">查询</el-button>
+		  			<div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
 		  				<el-button v-if='permission.has_add_permission' @click="addModule"  type='primary'>新增</el-button>
 		  			</div>
-		  		    <el-table :max-height='500' :data="module_list.results" class='table' size='small' :header-row-style="headerRowStyle">
+		  		    <el-table :max-height='550' :data="module_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
 		  		  	<el-table-column label="序号" width="70" type="index" align="center"/>
 		  		  	<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
 		  		  	<el-table-column label="产品名称" prop="plant_name" min-width="100" align="center"/>
@@ -597,6 +623,9 @@ export default{
 </script>
 
 <style scoped>
+	::v-deep .el-tabs__content {
+	    padding: 10px;
+	}
 	.module{
 		width: 100%;
 		display: flex;
@@ -604,11 +633,11 @@ export default{
 		overflow: hidden;
 	}
 	.module .searchForm{
-		width: 100%;
-		flex: 1;
+		/* width: 100%;
+		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 5px;
+		margin-bottom: 10px;
 	}
 	.module .el-form--inline .el-form-item{
 		margin-bottom: 10px;
@@ -617,12 +646,12 @@ export default{
 		background-color: white;
 		flex: 1;
 	}
-	.searchForm .el-input{
+	/* .searchForm .el-input{
 		width: 300px;
 	}
 	.searchForm .el-select{
 		width: 300px;
-	}
+	} */
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -638,7 +667,10 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .searchForm .el-form-item__label{
+	::v-deep .el-tabs--border-card> .el-tabs__header{
+		background-color: white;
+	}
+	/* ::v-deep .searchForm .el-form-item__label{
 		width: 100px;
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;
@@ -653,6 +685,6 @@ export default{
 		padding: 0 20px;
 		position: relative;
 		white-space: nowrap;
-	}
+	} */
 	
 </style>

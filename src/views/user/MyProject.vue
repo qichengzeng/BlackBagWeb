@@ -1,12 +1,22 @@
 <template>
 	<div class="project_list">
-	  <el-form :inline="true" :model="projectSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="项目名称">
-			<el-input v-model="projectSearch.name" placeholder="请输入项目名称" clearable/>
-		</el-form-item>
-		<el-form-item label="项目描述">
-			<el-input v-model="projectSearch.desc" placeholder="请输入项目描述" clearable/>
-		</el-form-item>
+	  <el-form  :model="projectSearch" label-width="80px"  class='searchForm'>
+		  <el-row :gutter='20'>
+		  	<el-col :span='6'>
+		  		<el-form-item label="项目名称">
+		  			<el-input v-model="projectSearch.name" placeholder="请输入项目名称" clearable/>
+		  		</el-form-item>
+		  	</el-col>
+		  	<el-col :span='6'>
+		  		<el-form-item label="项目描述">
+		  			<el-input v-model="projectSearch.desc" placeholder="请输入项目描述" clearable/>
+		  		</el-form-item>
+		  	</el-col>
+		  	<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+		  		<el-button @click="reset">重置</el-button>
+		  		<el-button type="primary" @click="search">查询</el-button>
+		  	</div>
+		  </el-row>
 	  </el-form>
 	  <el-dialog v-model="editDialogVisible" :title="title" width="600">
 		  <el-form :model="projectSave" label-position='top' :disabled='projectView' >
@@ -58,12 +68,10 @@
 			</span>
 		  </template>
 	  </el-dialog>
-	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-	  	<el-button type="primary" @click="reset">重置</el-button>
-	  	<el-button type="primary" @click="search">查询</el-button>
+	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;display: flex; justify-content: flex-end" class='btn_right'>
 	  	<el-button @click="addProject"  type='primary'>新增</el-button>
 	  </div>
-	  <el-table :data="project_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+	  <el-table :data="project_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="项目名称" min-width="150" align="center">
 			<template #default="scope">
@@ -100,7 +108,7 @@
 			</template>
 		</el-table-column>
 	  </el-table>
-	  <div style="margin: 10px">
+	  <div style="margin: 10px;display: flex; justify-content: flex-end">
 	  	<el-pagination
 	  	  v-model:current-page="page_size_params.page"
 	  	  v-model:page-size="page_size_params.size"
@@ -340,12 +348,12 @@ export default{
 		background-color: white;
 		flex: 1;
 	}
-	.searchForm .el-input{
+	/* .searchForm .el-input{
 		width: 300px;
 	}
 	.searchForm .el-select{
 		width: 300px;
-	}
+	} */
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -361,7 +369,7 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .searchForm .el-form-item__label{
+	/* ::v-deep .searchForm .el-form-item__label{
 		width: 100px;
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;
@@ -376,6 +384,6 @@ export default{
 		padding: 0 20px;
 		position: relative;
 		white-space: nowrap;
-	}
+	} */
 	
 </style>

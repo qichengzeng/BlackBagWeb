@@ -1,30 +1,45 @@
 <template>
 	<div class="task_plan">
-	  <el-form :inline="true" :model="taskSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="执行套件">
-			<el-select v-model="taskSearch.suite" placeholder="请选择执行套件" clearable filterable>
-				<el-option v-for="suite_obj in suite_list" :label='suite_obj.name' :value="suite_obj.id" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="执行环境">
-			<el-select v-model="taskSearch.env" placeholder="请选择执行环境" clearable filterable>
-				<el-option v-for="env_obj in env_list" :label='env_obj.name' :value="env_obj.id" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="创建人">
-			<el-select v-model="taskSearch.create_by" placeholder="请选择创建人" clearable filterable>
-				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			</el-select>
-		</el-form-item>
-		<el-form-item label="更新人">
-			<el-select v-model="taskSearch.update_by" placeholder="请选择更新人" clearable filterable>
-				<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			</el-select>
-		</el-form-item>
+	  <el-form  :model="taskSearch" label-width="80px"  class='searchForm'>
+		<el-row :gutter='20'>
+			<el-col :span='6'>
+				<el-form-item label="执行套件">
+					<el-select v-model="taskSearch.suite" placeholder="请选择执行套件" clearable filterable>
+						<el-option v-for="suite_obj in suite_list" :label='suite_obj.name' :value="suite_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="执行环境">
+					<el-select v-model="taskSearch.env" placeholder="请选择执行环境" clearable filterable>
+						<el-option v-for="env_obj in env_list" :label='env_obj.name' :value="env_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="创建人">
+					<el-select v-model="taskSearch.create_by" placeholder="请选择创建人" clearable filterable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="更新人">
+					<el-select v-model="taskSearch.update_by" placeholder="请选择更新人" clearable filterable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
+				
+			</el-col>
+		</el-row>
+		<el-row>
+			<div style="margin-left: auto; margin-right: 6px; margin-bottom: 20px;">
+				<el-button  @click="reset">重置</el-button>
+				<el-button type="primary" @click="search">查询</el-button>
+			</div>
+		</el-row>
 	  </el-form>
-	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-	  	<el-button type="primary" @click="reset">重置</el-button>
-	  	<el-button type="primary" @click="search">查询</el-button>
+	  <div style="padding-top: 10px; padding-right: 20px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end;" class='btn_right'>
 	  	<el-button v-if='permission.has_add_permission' @click="addTask" type="primary" >新增</el-button>
 	  </div>
 	  <el-dialog v-model="editDialogVisible" direction="rtl" :show-close="false" :title="title" width="600">
@@ -66,50 +81,53 @@
 		  			</span>
 		  </template>
 	  </el-dialog>
-	  <el-table :max-height='500' :data="task_list.results" class='table' size='small' :header-row-style="headerRowStyle">
-		<el-table-column label="序号" width="70" type="index" align="center"/>
-		<el-table-column label="任务策略" prop="crontab" width="100" align="center"/>
-		<el-table-column label="策略描述" prop="desc" min-width="100" align="center"/>
-		<el-table-column label="是否启用" width="100" align="center" >
-			<template #default="scope">
-			    <el-switch v-model="scope.row.enabled" @change='change(scope.row)' :disabled='!permission.has_edit_permission'/>
-			</template>
-		</el-table-column>
-		<el-table-column label="所属套件" prop="suite_name" min-width="100" align="center"/>
-		<el-table-column label="所属环境" prop="env_name" width="100"  align="center"/>
-		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" :width='calcMinWidth' label="操作">
-			<template #default="scope">
-			  <el-tooltip content="查看用例" >
-			  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewTask(scope.row)" style="width: 36px; height: 24px;"></el-button>
-			  </el-tooltip>
-			  <el-tooltip content="编辑用例" >
-			  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editTask(scope.row)" style="width: 36px; height: 24px;"></el-button>
-			  </el-tooltip>
-			  <el-tooltip content="删除用例">
-			    <el-button v-if="permission.has_delete_permission" @click="deleteTask(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
-			  </el-tooltip>
-			</template>
-		</el-table-column>
-	  </el-table>
-	  <div style="margin: 10px">
-	  	<el-pagination
-	  	  v-model:current-page="page_size_params.page"
-	  	  v-model:page-size="page_size_params.size"
-	  	  :page-sizes="[10, 20, 30, 50]"
-	  	  :small="small"
-	  	  :disabled="disabled"
-	  	  :background="background"
-	  	  :hide-on-single-page="false"
-	  	  layout="total, sizes, prev, pager, next, jumper"
-	  	  :total="task_list.count"
-	  	  @size-change="handleSizeChange"
-	  	  @current-change="handleCurrentChange"
-	  	/>
-	  </div>
+	   <div style="background-color: white; padding-bottom: 10px;">
+		   <el-table :max-height='550' :data="task_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+		   		<el-table-column label="序号" width="70" type="index" align="center"/>
+		   		<el-table-column label="任务策略" prop="crontab" width="100" align="center"/>
+		   		<el-table-column label="策略描述" prop="desc" min-width="100" align="center"/>
+		   		<el-table-column label="是否启用" width="100" align="center" >
+		   			<template #default="scope">
+		   			    <el-switch v-model="scope.row.enabled" @change='change(scope.row)' :disabled='!permission.has_edit_permission'/>
+		   			</template>
+		   		</el-table-column>
+		   		<el-table-column label="所属套件" prop="suite_name" min-width="100" align="center"/>
+		   		<el-table-column label="所属环境" prop="env_name" width="100"  align="center"/>
+		   		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		   		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		   		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		   		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		   		<el-table-column align="center" :width='calcMinWidth' label="操作">
+		   			<template #default="scope">
+		   			  <el-tooltip content="查看用例" >
+		   			  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewTask(scope.row)" style="width: 36px; height: 24px;"></el-button>
+		   			  </el-tooltip>
+		   			  <el-tooltip content="编辑用例" >
+		   			  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editTask(scope.row)" style="width: 36px; height: 24px;"></el-button>
+		   			  </el-tooltip>
+		   			  <el-tooltip content="删除用例">
+		   			    <el-button v-if="permission.has_delete_permission" @click="deleteTask(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+		   			  </el-tooltip>
+		   			</template>
+		   		</el-table-column>
+		   </el-table>
+		   <div style="margin: 10px;float: right; padding-top: 10px;">
+		   	<el-pagination
+		   	  v-model:current-page="page_size_params.page"
+		   	  v-model:page-size="page_size_params.size"
+		   	  :page-sizes="[10, 20, 30, 50]"
+		   	  :small="small"
+		   	  :disabled="disabled"
+		   	  :background="background"
+		   	  :hide-on-single-page="false"
+		   	  layout="total, sizes, prev, pager, next, jumper"
+		   	  :total="task_list.count"
+		   	  @size-change="handleSizeChange"
+		   	  @current-change="handleCurrentChange"
+		   	/>
+		   </div>
+	   </div>
+	  
 	</div>
 </template>
 
@@ -127,7 +145,7 @@ export default{
 		  if (this.permission.has_read_permission) visibleButtons += 1;
 		  if (this.permission.has_edit_permission) visibleButtons += 1
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 55);
+		  return Math.max(10, visibleButtons * 65);
 		}
 	},
 	components: {
@@ -323,25 +341,29 @@ export default{
 		overflow: hidden;
 	}
 	.task_plan .searchForm{
-		width: 100%;
-		flex: 1;
+		/* width: 100%;
+		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 5px;
+		margin-bottom: 10px;
 	}
 	.task_plan .el-form--inline .el-form-item{
 		margin-bottom: 15px;
 	}
 	.task_plan .table{
 		background-color: white;
+		/* width: calc(100vw - 260px); */
 		flex: 1;
+		
+		margin-right: 20px;
+		margin-left: 20px;
 	}
-	.searchForm .el-input{
+	/* .searchForm .el-input{
 		width: 250px;
 	}
 	.searchForm .el-select{
 		width: 250px;
-	}
+	} */
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -360,7 +382,7 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .searchForm .el-form-item__label{
+	/* ::v-deep .searchForm .el-form-item__label{
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;
 		border-bottom: 1px solid #dcdfe6;
@@ -374,5 +396,5 @@ export default{
 		padding: 0 20px;
 		position: relative;
 		white-space: nowrap;
-	}
+	} */
 </style>

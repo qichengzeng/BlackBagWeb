@@ -790,9 +790,11 @@ export default{
 			}
 		},
 		deal_params_name(){
-			this.bind_case_data.forEach((value,index) =>{
-				this._bind_case_data.push({'params_name': value})
-			})
+			if(this.bind_case_data != undefined && this.bind_case_data.length !=0 ){
+				this.bind_case_data.forEach((value,index) =>{
+					this._bind_case_data.push({'params_name': value})
+				})
+			}
 		}
 	},
 	created() {

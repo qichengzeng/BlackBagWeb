@@ -1,18 +1,24 @@
 <template>
 	<div class="appeal_list">
 	  <el-form :inline="true" :model="appealSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
-		<el-form-item label="项目名称">
-			<el-input v-model="appealSearch.project_name" placeholder="请输入项目名称" clearable/>
-		</el-form-item>
-		<el-form-item label="项目创建人" label-width="100px">
-			<el-input v-model="appealSearch.project_create_by" placeholder="请输入项目创建人" clearable/>
-		</el-form-item>
+		  <el-row :gutter='20'>
+		  	<el-col :span='6'>
+		  		<el-form-item label="项目名称">
+		  			<el-input v-model="appealSearch.project_name" placeholder="请输入项目名称" clearable/>
+		  		</el-form-item>
+		  	</el-col>
+		  	<el-col :span='6'>
+		  		<el-form-item label="项目创建人" label-width="100px">
+		  			<el-input v-model="appealSearch.project_create_by" placeholder="请输入项目创建人" clearable/>
+		  		</el-form-item>
+		  	</el-col>
+		  	<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+		  		<el-button @click="reset">重置</el-button>
+		  		<el-button type="primary" @click="search">查询</el-button>
+		  	</div>
+		  </el-row>
 	  </el-form>
-	  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-	  	<el-button type="primary" @click="reset">重置</el-button>
-	  	<el-button type="primary" @click="search">查询</el-button>
-	  </div>
-	  <el-table :data="appeal_list.results" class='table' size='small' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+	  <el-table :data="appeal_list.results" class='table' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 		<el-table-column label="序号" width="70" type="index" align="center"/>
 		<el-table-column label="项目名称" min-width="150" align="center">
 			<template #default="scope">
@@ -32,7 +38,7 @@
 		<el-table-column label="申请时间" prop="create_time" sortable min-width="150" align="center"/>
 		<el-table-column label="加入时间" prop="update_time" sortable min-width="150" align="center"/>
 	  </el-table>
-	  <div style="margin: 10px">
+	  <div style="margin: 10px;display: flex; justify-content: flex-end">
 	  	<el-pagination
 	  	  v-model:current-page="page_size_params.page"
 	  	  v-model:page-size="page_size_params.size"
@@ -168,7 +174,7 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .searchForm .el-form-item__label{
+	/* ::v-deep .searchForm .el-form-item__label{
 		width: 100px;
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;
@@ -183,6 +189,6 @@ export default{
 		padding: 0 20px;
 		position: relative;
 		white-space: nowrap;
-	}
+	} */
 	
 </style>

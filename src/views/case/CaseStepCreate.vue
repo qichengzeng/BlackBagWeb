@@ -397,7 +397,7 @@
 									</el-tooltip>
 								</el-col>
 							</el-row>
-							<BodyEdit v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" v-if='one_step_obj.keyword != "Insert"'></BodyEdit>
+							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" v-if='one_step_obj.keyword != "Insert"'></BodyEdit>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
 							<Header :bind_case_data='case_info.data.name' :tableData='one_step_obj.api_headers' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Header>
@@ -503,7 +503,7 @@
 		   @row-dragend='rowdrageEnd'
 		   :row-drag-config="{trigger: 'row', isCrossDrag: true, isSelfToChildDrag: false, isToChildDrag: true, isPeerDrag: true}"
 		   :row-config="{drag: true, keyField: 'case_step_id'}"
-		   :cell-config="{height: 35}"
+		   :cell-config="{height: 45}"
 		   show-overflow
 		   :tree-config="treeConfig"
 		   :data="case_info.step">
@@ -544,8 +544,8 @@
 					  <span v-if='row.fail_is_continue === false'>停止测试</span>
 				 </template>
 			 </vxe-column>
-			 <vxe-column field="create_by_name" title="创建人" width="100" align="center"/>
-			 <vxe-column field="update_by_name" title="更新人" width="100" align="center"/>
+			 <vxe-column field="create_by_name" title="创建人" width="150" align="center"/>
+			 <vxe-column field="update_by_name" title="更新人" width="150" align="center"/>
 			 <vxe-column field="create_time" title="创建时间" width="160" align="center"/>
 			 <vxe-column field="update_time" title="更新时间" width="160" align="center"/>
 			 <vxe-column title="操作" :width='calcMinWidth'  header-align="center">

@@ -13,8 +13,8 @@
 			</span>
 		  </template>
 		</el-dialog>
-	  <el-form :inline="true" :model="tagSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
-		<el-row>
+	  <el-form  :model="tagSearch" label-width="80px" class='searchForm'>
+		<el-row :gutter="20">
 			<el-col :span='6'>
 				<el-form-item label="标签名称">
 					<el-input v-model="tagSearch.name" placeholder="请输入标签名称" clearable/>
@@ -34,49 +34,54 @@
 					</el-select>
 				</el-form-item>
 			</el-col>
+			<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+				<el-button @click="reset">重置</el-button>
+				<el-button type="primary" @click="search">查询</el-button>
+			</div>
 		</el-row>
 	  </el-form>
-	  <div style="padding-top: 10px; padding-left: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-	  	<el-button type="primary" @click="reset">重置</el-button>
-	  	<el-button type="primary" @click="search">查询</el-button>
+	  <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
 	  	<el-button v-if='permission.has_add_permission' @click="addTag" type="primary" >新增</el-button>
 	  </div>
-	  <el-table :max-height='500' :data="tag_list.results" class='table' size='small' :header-row-style="headerRowStyle">
-		<el-table-column label="序号" width="70" type="index" align="center"/>
-		<el-table-column label="标签名称" prop="name" min-width="100" align="center"/>
-		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		<el-table-column align="center" :width='calcMinWidth' label="操作">
-			<template #default="scope">
-			    <el-tooltip content="查看用例" >
-			    	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewTag(scope.row)" style="width: 36px; height: 24px;"></el-button>
-			    </el-tooltip>
-			    <el-tooltip content="编辑用例" >
-			    	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editTag(scope.row)" style="width: 36px; height: 24px;"></el-button>
-			    </el-tooltip>
-			    <el-tooltip content="删除用例">
-			  	  <el-button v-if="permission.has_delete_permission" @click="deleteTag(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
-			    </el-tooltip>
-			</template>
-		</el-table-column>
-	  </el-table>
-	  <div style="margin: 10px">
-	  	<el-pagination
-	  	  v-model:current-page="page_size_params.page"
-	  	  v-model:page-size="page_size_params.size"
-	  	  :page-sizes="[10, 20, 30, 50]"
-	  	  :small="small"
-	  	  :disabled="disabled"
-	  	  :background="background"
-	  	  :hide-on-single-page="false"
-	  	  layout="total, sizes, prev, pager, next, jumper"
-	  	  :total="tag_list.count"
-	  	  @size-change="handleSizeChange"
-	  	  @current-change="handleCurrentChange"
-	  	/>
-	  </div>
+	   <div style="background-color: white; padding-bottom: 10px;">
+		   <el-table :max-height='550' :data="tag_list.results" class='table'  :header-row-style="headerRowStyle">
+		   		<el-table-column label="序号" width="70" type="index" align="center"/>
+		   		<el-table-column label="标签名称" prop="name" min-width="100" align="center"/>
+		   		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+		   		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+		   		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+		   		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+		   		<el-table-column align="center" :width='calcMinWidth' label="操作">
+		   			<template #default="scope">
+		   			    <el-tooltip content="查看用例" >
+		   			    	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewTag(scope.row)" style="width: 36px; height: 24px;"></el-button>
+		   			    </el-tooltip>
+		   			    <el-tooltip content="编辑用例" >
+		   			    	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editTag(scope.row)" style="width: 36px; height: 24px;"></el-button>
+		   			    </el-tooltip>
+		   			    <el-tooltip content="删除用例">
+		   			  	  <el-button v-if="permission.has_delete_permission" @click="deleteTag(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+		   			    </el-tooltip>
+		   			</template>
+		   		</el-table-column>
+		   </el-table>
+		   <div style="margin: 10px; float: right; padding-top: 10px;">
+		   	<el-pagination
+		   	  v-model:current-page="page_size_params.page"
+		   	  v-model:page-size="page_size_params.size"
+		   	  :page-sizes="[10, 20, 30, 50]"
+		   	  :small="small"
+		   	  :disabled="disabled"
+		   	  :background="background"
+		   	  :hide-on-single-page="false"
+		   	  layout="total, sizes, prev, pager, next, jumper"
+		   	  :total="tag_list.count"
+		   	  @size-change="handleSizeChange"
+		   	  @current-change="handleCurrentChange"
+		   	/>
+		   </div>
+	   </div>
+	 
 	</div>
 </template>
 
@@ -93,7 +98,7 @@ export default{
 		  if (this.permission.has_read_permission) visibleButtons += 1;
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 55);
+		  return Math.max(10, visibleButtons * 65);
 		}
 	},
 	data() {
@@ -280,25 +285,28 @@ export default{
 		overflow: hidden;
 	}
 	.case .searchForm{
-		width: 100%;
-		flex: 1;
+		/* width: 100%;
+		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 5px;
+		margin-bottom: 10px;
 	}
 	.case .el-form--inline .el-form-item{
 		margin-bottom: 15px;
 	}
 	.case .table{
 		background-color: white;
+		/* width: calc(100vw - 260px); */
 		flex: 1;
+		margin-right: 50px;
+		margin-left: 20px;
 	}
-	.searchForm .el-input{
+	/* .searchForm .el-input{
 		width: 300px;
 	}
 	.searchForm .el-select{
 		width: 300px;
-	}
+	} */
 	.form .el-select{
 		width: 300px;
 	}
@@ -308,7 +316,7 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .searchForm .el-form-item__label{
+	/* ::v-deep .searchForm .el-form-item__label{
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;
 		border-bottom: 1px solid #dcdfe6;
@@ -322,6 +330,6 @@ export default{
 		padding: 0 20px;
 		position: relative;
 		white-space: nowrap;
-	}
+	} */
 	
 </style>

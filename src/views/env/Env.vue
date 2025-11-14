@@ -1,28 +1,171 @@
 <template>
 	<div class="env">
+		<el-form :model="appExecutorSearch" label-width="80px" class='searchForm' v-if='activeName==="four"'>
+			<el-row :gutter="20">
+				<el-col :span='6'>
+					<el-form-item label="设备名称">
+						<el-input v-model="appExecutorSearch.device_name" placeholder="请输入设备名称" clearable/>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="设备类型" >
+						<el-select v-model="appExecutorSearch.platform_name" placeholder="请选择设备类型"  clearable>
+							<el-option label='Android' value="1" />
+							<el-option label='iOS' value="2" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="设备状态">
+						<el-select v-model="appExecutorSearch.status" placeholder="请选择" clearable>
+							<el-option label='启用' :value="1" />
+							<el-option label='禁用' :value="2" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="创建人">
+						<el-select v-model="appExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+			</el-row>
+			<el-row :gutter="20">
+				<el-col :span='6'>
+					<el-form-item label="更新人">
+						<el-select v-model="appExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					<el-button  @click="resetAppExecutor">重置</el-button>
+					<el-button type="primary" @click="searchAppExecutor">查询</el-button>
+				</div>
+			</el-row>
+		</el-form>
+		<el-form :model="webExecutorSearch" label-width="100px"  class='searchForm' v-if='activeName==="thrid"'>
+			<el-row :gutter="20">
+				<el-col :span='6'>
+					<el-form-item label="执行机名称">
+						<el-input v-model="webExecutorSearch.name" placeholder="请输入执行机名称" clearable/>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="执行机类型">
+						<el-select v-model="webExecutorSearch.type" placeholder="请选择执行机类型"  clearable>
+							<el-option label='StandAlone' value="1" />
+							<el-option label='Hub' value="2" />
+							<el-option label='Node' :value="3" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="执行机状态">
+						<el-select v-model="webExecutorSearch.status" placeholder="请选择执行机状态" clearable>
+							<el-option label='启用' :value="1" />
+							<el-option label='禁用' :value="2" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="创建人">
+						<el-select v-model="webExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+			</el-row>
+			<el-row :gutter="20">
+				<el-col :span='6'>
+					<el-form-item label="更新人">
+						<el-select v-model="webExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					<el-button  @click="resetExecutor">重置</el-button>
+					<el-button type="primary" @click="searchExecutor">查询</el-button>
+				</div>
+			</el-row>
+		</el-form>
+		<el-form  :model="paramsSearch" class='searchForm'  label-width="80px" v-if='activeName==="second"'>
+			<el-row :gutter="20">
+				<el-col :span='6'>
+					<el-form-item label="环境名称">
+						<el-select v-model="paramsSearch.env" placeholder="请选择环境名称" clearable>
+							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="变量名称">
+						<el-input v-model="paramsSearch.name" placeholder="请输入变量名称" clearable/>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="变量备注">
+						<el-input v-model="paramsSearch.remark" placeholder="请输入变量备注" clearable/>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="创建人">
+						<el-select v-model="paramsSearch.create_by" placeholder="请选择创建人" clearable filterable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+			</el-row>
+			<el-row :gutter="20">
+				<el-col :span='6'>
+					<el-form-item label="更新人">
+						<el-select v-model="paramsSearch.update_by" placeholder="请选择更新人" clearable filterable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					<el-button  @click="resetParams">重置</el-button>
+					<el-button type="primary" @click="searchParams">查询</el-button>
+				</div>
+			</el-row>
+		</el-form>
+		<el-form  :model="envSearch"  class='searchForm' label-width="80px" v-if='activeName==="first"'>
+			<el-row :gutter="20">
+				<el-col :span='6'>
+					<el-form-item label="环境名称">
+						<el-input v-model="envSearch.name" placeholder="请输入环境名称" clearable/>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="创建人">
+						<el-select v-model="envSearch.create_by" placeholder="请选择创建人" clearable filterable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="更新人">
+						<el-select v-model="envSearch.update_by" placeholder="请选择更新人" clearable filterable>
+							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+						</el-select>
+					</el-form-item>
+				</el-col>
+				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					<el-button @click="reset">重置</el-button>
+					<el-button type="primary" @click="search">查询</el-button>
+				</div>
+			</el-row>
+		</el-form>
 	  <el-tabs
 	    v-model="activeName"
 	    type="border-card"
-	    class="demo-tabs"
-	    @tab-click="handleClick">
+	    @tab-click="handleClick" >
 	    <el-tab-pane label="环境列表" name="first" lazy>
-	  	  <el-form :inline="true" :model="envSearch" style="min-width: 1200px;" class='searchForm'>
-	  	  		<el-form-item label="环境名称">
-	  	  			<el-input v-model="envSearch.name" placeholder="请输入环境名称" clearable/>
-	  	  		</el-form-item>
-				<el-form-item label="创建人">
-					<el-select v-model="envSearch.create_by" placeholder="请选择创建人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="更新人">
-					<el-select v-model="envSearch.update_by" placeholder="请选择更新人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-	  	  </el-form>
 	  	  <el-dialog v-model="editDialogVisible" :title="title" width="1000">
-	  	  		  <el-form :model="envSave" label-position='top' :disabled='envView' :rules="envRules" ref='envRef'>
+	  	  		  <el-form :model="envSave" label-position='top' :disabled='envView' :rules="envRules" ref='envRef' label-width="100px">
 	  	  			<el-form-item label="环境名称" prop="name">
 	  	  				<el-input v-model="envSave.name" autocomplete="off" placeholder="请输入环境名称"/>
 	  	  			</el-form-item>
@@ -66,69 +209,46 @@
 	  	  			</span>
 	  	  		  </template>
 	  	  </el-dialog>
-		  <div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-			<el-button type="primary" @click="reset">重置</el-button>
-			<el-button type="primary" @click="search">查询</el-button>
-			<el-button v-if='permission.has_add_permission' @click="addEnv"  type='primary'>新增</el-button>
+		  <div style="background-color: white; padding-bottom: 10px;">
+			  <div style="padding-top: 10px; padding-right: 5px; padding-bottom: 10px;  display: flex; justify-content: flex-end; margin-right: 20px;" >
+			  		<el-button v-if='permission.has_add_permission' @click="addEnv"  type='primary'>新增</el-button>
+			  </div>
+			  <el-table :max-height='550' :data="env_list.results" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
+			  		<el-table-column label="序号" width="70" type="index" align="center"/>
+			  		<el-table-column label="环境名称" prop="name" min-width="100" align="center"/>
+			  		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+			  		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+			  		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
+			  		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
+			  		<el-table-column align="center" :width='calcMinWidth' label="操作">
+			  			<template #default="scope">
+			  					  <el-tooltip content="查看环境">
+			  					  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewEnv(scope.row)"></el-button>
+			  					  </el-tooltip>
+			  					  <el-tooltip content="编辑环境">
+			  						 <el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editEnv(scope.row)"></el-button>
+			  					  </el-tooltip>
+			  					  <el-tooltip content="删除环境">
+			  					  	<el-button v-if="permission.has_delete_permission" @click="deleteEnv(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
+			  					  </el-tooltip>
+			  			</template>
+			  		</el-table-column>
+			  </el-table>
+			  <div style="margin: 20px; float: right; padding-top: 10px;">
+			  	<el-pagination
+			  	  v-model:current-page="page_size_params.page"
+			  	  v-model:page-size="page_size_params.size"
+			  	  :page-sizes="[10, 20, 30, 50]"
+			  	  :hide-on-single-page="false"
+			  	  layout="total, sizes, prev, pager, next, jumper"
+			  	  :total="env_list.count"
+			  	  @size-change="handleSizeChange"
+			  	  @current-change="handleCurrentChange"
+			  	/>
+			  </div>
 		  </div>
-	  	  <el-table :max-height='500' :data="env_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
-	  	  		<el-table-column label="序号" width="70" type="index" align="center"/>
-	  	  		<el-table-column label="环境名称" prop="name" min-width="100" align="center"/>
-	  	  		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
-	  	  		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
-	  	  		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
-	  	  		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
-	  	  		<el-table-column align="center" :width='calcMinWidth' label="操作">
-	  	  			<template #default="scope">
-					  <el-tooltip content="查看环境">
-					  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewEnv(scope.row)"></el-button>
-					  </el-tooltip>
-					  <el-tooltip content="编辑环境">
-						 <el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editEnv(scope.row)"></el-button>
-					  </el-tooltip>
-					  <el-tooltip content="删除环境">
-					  	<el-button v-if="permission.has_delete_permission" @click="deleteEnv(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
-					  </el-tooltip>
-	  	  			</template>
-	  	  		</el-table-column>
-	  	  </el-table>
-	  	  <div style="margin: 10px">
-	  	  	<el-pagination
-	  	  	  v-model:current-page="page_size_params.page"
-	  	  	  v-model:page-size="page_size_params.size"
-	  	  	  :page-sizes="[10, 20, 30, 50]"
-	  	  	  :hide-on-single-page="false"
-	  	  	  layout="total, sizes, prev, pager, next, jumper"
-	  	  	  :total="env_list.count"
-	  	  	  @size-change="handleSizeChange"
-	  	  	  @current-change="handleCurrentChange"
-	  	  	/>
-	  	  </div>
 	    </el-tab-pane>
 	    <el-tab-pane label="环境变量" name="second" lazy>
-			<el-form :inline="true" :model="paramsSearch" style="min-width: 1200px;" class='searchForm' >
-				<el-form-item label="环境名称">
-					<el-select v-model="paramsSearch.env" placeholder="请选择环境名称" clearable>
-						<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="变量名称">
-					<el-input v-model="paramsSearch.name" placeholder="请输入变量名称" clearable/>
-				</el-form-item>
-				<el-form-item label="变量备注">
-					<el-input v-model="paramsSearch.remark" placeholder="请输入变量备注" clearable/>
-				</el-form-item>
-				<el-form-item label="创建人">
-					<el-select v-model="paramsSearch.create_by" placeholder="请选择创建人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="更新人">
-					<el-select v-model="paramsSearch.update_by" placeholder="请选择更新人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-			</el-form>
 			<el-dialog v-model="editDialogVisible" :title="params_title" width="600" >
 			  <el-form :model="paramsSave" label-position='top' :disabled='envUrlView' :rules="envVarRules" ref='envVarRef'>
 				<el-form-item label="环境名称" prop='env'>
@@ -153,84 +273,57 @@
 				</span>
 			  </template>
 			</el-dialog>
-			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-				<el-button type="primary" @click="resetParams">重置</el-button>
-				<el-button type="primary" @click="searchParams">查询</el-button>
-				<el-button v-if='permission.has_add_permission' @click="addParams"  type='primary'>新增</el-button>
-			</div>
-			<el-table :max-height='500' :data="params_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
-					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="所属环境" prop="env_name" width="150" align="center"/>
-					<el-table-column label="变量名称" prop="name" width="150" align="center"/>
-					<el-table-column label="变量值" prop="value" width="150" align="center"/>
-					<el-table-column label="变量备注" prop="remark" min-width="150" align="center"/>
-					<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
-					<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
-					<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
-					<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
-					<el-table-column align="center" :width='calcMinWidth' label="操作">
-						<template #default="scope">
-						 <el-tooltip content="查看环境变量">
-						 	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewParams(scope.row)"></el-button>
-						 </el-tooltip>
-						 <el-tooltip content="编辑环境变量">
-							 <el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editParams(scope.row)"></el-button>
-						 </el-tooltip>
-						 <el-tooltip content="删除环境变量">
-						 	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteParams(scope.row.id)"></el-button>
-						 </el-tooltip>
-						</template>
-					</el-table-column>
-			</el-table>
-			<div style="margin: 10px">
-				<el-pagination
-				  v-model:current-page="page_size_params.page"
-				  v-model:page-size="page_size_params.size"
-				  :page-sizes="[10, 20, 30, 50]"
-				  :small="small"
-				  :disabled="disabled"
-				  :background="background"
-				  :hide-on-single-page="false"
-				  layout="total, sizes, prev, pager, next, jumper"
-				  :total="params_list.count"
-				  @size-change="handleSizeParamsChange"
-				  @current-change="handleCurrentParamsChange"
-				/>
-			</div>
+			 <div style="background-color: white; padding-bottom: 10px;">
+				 <div style="padding-top: 10px; padding-right: 5px; padding-bottom: 10px;  display: flex; justify-content: flex-end; margin-right: 20px;">
+				 	<el-button v-if='permission.has_add_permission' @click="addParams"  type='primary'>新增</el-button>
+				 </div>
+				 <el-table :max-height='550' :data="params_list.results" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
+				 		<el-table-column label="序号" width="70" type="index" align="center"/>
+				 		<el-table-column label="所属环境" prop="env_name" width="150" align="center"/>
+				 		<el-table-column label="变量名称" prop="name" width="150" align="center"/>
+				 		<el-table-column label="变量值" prop="value" width="150" align="center"/>
+				 		<el-table-column label="变量备注" prop="remark" min-width="150" align="center"/>
+				 		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+				 		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+				 		<el-table-column label="创建时间" prop="create_time" sortable width="200" align="center"/>
+				 		<el-table-column label="更新时间" prop="update_time" sortable width="200" align="center"/>
+				 		<el-table-column align="center" :width='calcMinWidth' label="操作">
+				 			<template #default="scope">
+				 			 <el-tooltip content="查看环境变量">
+				 			 	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewParams(scope.row)"></el-button>
+				 			 </el-tooltip>
+				 			 <el-tooltip content="编辑环境变量">
+				 				 <el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editParams(scope.row)"></el-button>
+				 			 </el-tooltip>
+				 			 <el-tooltip content="删除环境变量">
+				 			 	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteParams(scope.row.id)"></el-button>
+				 			 </el-tooltip>
+				 			</template>
+				 		</el-table-column>
+				 </el-table>
+				 <div style="margin: 10px; float: right; padding-top: 10px;">
+				 	<el-pagination
+				 	  v-model:current-page="page_size_params.page"
+				 	  v-model:page-size="page_size_params.size"
+				 	  :page-sizes="[10, 20, 30, 50]"
+				 	  :small="small"
+				 	  :disabled="disabled"
+				 	  :background="background"
+				 	  :hide-on-single-page="false"
+				 	  layout="total, sizes, prev, pager, next, jumper"
+				 	  :total="params_list.count"
+				 	  @size-change="handleSizeParamsChange"
+				 	  @current-change="handleCurrentParamsChange"
+				 	/>
+				 </div>
+			 </div>
+			
 	    </el-tab-pane>
 		<el-tab-pane label="Web执行机" name="thrid" lazy>
-			<el-form :inline="true" :model="webExecutorSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-				<el-form-item label="执行机类型">
-					<el-select v-model="webExecutorSearch.type" placeholder="请选择" style='width: 250px' clearable>
-						<el-option label='StandAlone' value="1" />
-						<el-option label='Hub' value="2" />
-						<el-option label='Node' :value="3" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="执行机名称">
-					<el-input v-model="webExecutorSearch.name" placeholder="请输入执行机名称" clearable/>
-				</el-form-item>
-				<el-form-item label="执行机状态">
-					<el-select v-model="webExecutorSearch.status" placeholder="请选择状态" clearable>
-						<el-option label='启用' :value="1" />
-						<el-option label='禁用' :value="2" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="创建人">
-					<el-select v-model="webExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="更新人">
-					<el-select v-model="webExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-			</el-form>
 			<el-dialog v-model="editExecutorVisible" :title="executorTitle" width="600" >
 			  <el-form :model="executorSave" label-position='top' :disabled='webExecuteView' :rules="webRules" ref='webRef'>
 				<el-form-item label="执行机类型" prop='type'>
-					<el-select v-model="executorSave.type" placeholder="请选择">
+					<el-select v-model="executorSave.type" placeholder="请选择执行机类型">
 						<el-option label='StandAlone' :value="1" />
 						<el-option label='Hub' :value="2" />
 						<el-option label='Node' :value="3" />
@@ -259,94 +352,68 @@
 				</span>
 			  </template>
 			</el-dialog>
-			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-				<el-button type="primary" @click="resetExecutor">重置</el-button>
-				<el-button type="primary" @click="searchExecutor">查询</el-button>
-				<el-button v-if='permission.has_add_permission' @click="addExecutor"  type='primary'>新增</el-button>
-			</div>
-			<el-table :max-height='500' :data="web_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
-					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="执行机名称" prop="name" width="200" align="center"/>
-					<el-table-column label="执行机类型" prop="type" width="150" align="center">
-						<template #default="scope">
-							<el-text v-if="scope.row.type === 1" type="success">StandAlone</el-text>
-							<el-text v-if="scope.row.type === 2" type="primary">Hub</el-text>
-							<el-text v-if="scope.row.type === 3" type="primary">Node</el-text>
-						</template>
-					</el-table-column>
-					<el-table-column label="执行机地址" prop="url" min-width="100" align="center">
-						<template #default="scope">
-							<el-link  :href='scope.row.url' target='_blank'>{{ scope.row.url }}</el-link>
-						</template>
-					</el-table-column>
-					<el-table-column label="执行机VNC地址" prop="url" min-width="100" align="center">
-						<template #default="scope">
-							<el-link  :href='scope.row.vnc_url' target='_blank'>{{ scope.row.vnc_url }}</el-link>
-						</template>
-					</el-table-column>
-					<el-table-column label="状态" prop="status_name" width="60" align="center"></el-table-column>
-					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-					<el-table-column align="center" :width='calcMinWidth' label="操作">
-						<template #default="scope">
-						  <el-tooltip content="查看执行机">
-						  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewExecutor(scope.row)"></el-button>
-						  </el-tooltip>
-						  <el-tooltip content="编辑执行机">
-						  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editExecutor(scope.row)"></el-button>
-						  </el-tooltip>
-						  <el-tooltip content="删除执行机">
-						  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteWebExecutor(scope.row.id)"></el-button>
-						  </el-tooltip>
-						</template>
-					</el-table-column>
-			</el-table>
-			<div style="margin: 10px">
-				<el-pagination
-				  v-model:current-page="page_size_params.page"
-				  v-model:page-size="page_size_params.size"
-				  :page-sizes="[10, 20, 30, 50]"
-				  :small="small"
-				  :disabled="disabled"
-				  :background="background"
-				  :hide-on-single-page="false"
-				  layout="total, sizes, prev, pager, next, jumper"
-				  :total="web_executor_list.count"
-				  @size-change="handleSizeWebChange"
-				  @current-change="handleCurrentWebChange"
-				/>
-			</div>
+			 <div style="background-color: white; padding-bottom: 10px;">
+				 <div style="padding-top: 10px; padding-right: 5px; padding-bottom: 10px;  display: flex; justify-content: flex-end; margin-right: 20px;">
+				 	<el-button v-if='permission.has_add_permission' @click="addExecutor"  type='primary'>新增</el-button>
+				 </div>
+				 <el-table :max-height='550' :data="web_executor_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
+				 		<el-table-column label="序号" width="70" type="index" align="center"/>
+				 		<el-table-column label="执行机名称" prop="name" width="200" align="center"/>
+				 		<el-table-column label="执行机类型" prop="type" width="150" align="center">
+				 			<template #default="scope">
+				 				<el-text v-if="scope.row.type === 1" type="success">StandAlone</el-text>
+				 				<el-text v-if="scope.row.type === 2" type="primary">Hub</el-text>
+				 				<el-text v-if="scope.row.type === 3" type="primary">Node</el-text>
+				 			</template>
+				 		</el-table-column>
+				 		<el-table-column label="执行机地址" prop="url" min-width="100" align="center">
+				 			<template #default="scope">
+				 				<el-link  :href='scope.row.url' target='_blank'>{{ scope.row.url }}</el-link>
+				 			</template>
+				 		</el-table-column>
+				 		<el-table-column label="执行机VNC地址" prop="url" min-width="100" align="center">
+				 			<template #default="scope">
+				 				<el-link  :href='scope.row.vnc_url' target='_blank'>{{ scope.row.vnc_url }}</el-link>
+				 			</template>
+				 		</el-table-column>
+				 		<el-table-column label="状态" prop="status_name" width="60" align="center"></el-table-column>
+				 		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+				 		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+				 		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+				 		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+				 		<el-table-column align="center" :width='calcMinWidth' label="操作">
+				 			<template #default="scope">
+				 			  <el-tooltip content="查看执行机">
+				 			  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewExecutor(scope.row)"></el-button>
+				 			  </el-tooltip>
+				 			  <el-tooltip content="编辑执行机">
+				 			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editExecutor(scope.row)"></el-button>
+				 			  </el-tooltip>
+				 			  <el-tooltip content="删除执行机">
+				 			  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteWebExecutor(scope.row.id)"></el-button>
+				 			  </el-tooltip>
+				 			</template>
+				 		</el-table-column>
+				 </el-table>
+				 <div style="margin: 10px; float: right; padding-top: 10px;">
+				 	<el-pagination
+				 	  v-model:current-page="page_size_params.page"
+				 	  v-model:page-size="page_size_params.size"
+				 	  :page-sizes="[10, 20, 30, 50]"
+				 	  :small="small"
+				 	  :disabled="disabled"
+				 	  :background="background"
+				 	  :hide-on-single-page="false"
+				 	  layout="total, sizes, prev, pager, next, jumper"
+				 	  :total="web_executor_list.count"
+				 	  @size-change="handleSizeWebChange"
+				 	  @current-change="handleCurrentWebChange"
+				 	/>
+				 </div>
+			 </div>
+			
 		</el-tab-pane>
 		<el-tab-pane label="App执行机" name="four" lazy>
-			<el-form :inline="true" :model="appExecutorSearch" label-width="100px" style="min-width: 1200px;" class='searchForm'>
-				<el-form-item label="设备类型" >
-					<el-select v-model="appExecutorSearch.platform_name" placeholder="请选择设备类型" style='width: 250px' clearable>
-						<el-option label='Android' value="1" />
-						<el-option label='iOS' value="2" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="设备名称">
-					<el-input v-model="appExecutorSearch.device_name" placeholder="请输入设备名称" clearable/>
-				</el-form-item>
-				<el-form-item label="状态">
-					<el-select v-model="appExecutorSearch.status" placeholder="请选择" clearable>
-						<el-option label='启用' :value="1" />
-						<el-option label='禁用' :value="2" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="创建人">
-					<el-select v-model="appExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-				<el-form-item label="更新人">
-					<el-select v-model="appExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-			</el-form>
 			<el-dialog v-model="editAppExecutorVisible" :title="appExecutorTitle" width="600" >
 			  <el-form :model="appExecutorSave" label-position='top' :disabled='appExecuteView' :rules="appRules" ref='appRef'>
 				<el-form-item label="设备类型" prop="platform_name" >
@@ -381,65 +448,65 @@
 				</span>
 			  </template>
 			</el-dialog>
-			<div style="padding-top: 10px; padding-left: 15px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-				<el-button type="primary" @click="resetAppExecutor">重置</el-button>
-				<el-button type="primary" @click="searchAppExecutor">查询</el-button>
-				<el-button v-if='permission.has_add_permission' @click="addAppExecutor"  type='primary'>新增</el-button>
-			</div>
-			<el-table :max-height='500' :data="app_executor_list.results" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
-					<el-table-column label="序号" width="70" type="index" align="center"/>
-					<el-table-column label="设备名称" prop="device_name" width="150" align="center"/>
-					<el-table-column label="设备类型" prop="platform_name" width="100" align="center">
-						<template #default="scope">
-							<el-text v-if="scope.row.platform_name === 1" type="success">Android</el-text>
-							<el-text v-if="scope.row.platform_name === 2" type="primary">iOS</el-text>
-						</template>
-					</el-table-column>
-					<el-table-column label="设备版本号" prop="platform_version" width="100" align="center"/>
-					<el-table-column label="Hub地址" prop="hub_url" min-width="100" align="center">
-						<template #default="scope">
-							<el-link  :href='scope.row.hub_url' target='_blank'>{{ scope.row.hub_url }}</el-link>
-						</template>
-					</el-table-column>
-					<el-table-column label="Node地址" prop="node_url" min-width="100" align="center">
-						<template #default="scope">
-							<el-link  :href='scope.row.node_url' target='_blank'>{{ scope.row.node_url }}</el-link>
-						</template>
-					</el-table-column>
-					<el-table-column label="状态" prop="status_name" width="70" align="center">
-					</el-table-column>
-					<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-					<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-					<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-					<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-					<el-table-column align="center" :width='calcMinWidth' label="操作">
-						<template #default="scope">
-						  <el-tooltip content="查看设备">
-						  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewAppExecutor(scope.row)"></el-button>
-						  </el-tooltip>
-						  <el-tooltip content="编辑设备">
-						  	<el-button v-if="permission.has_read_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editAppExecutor(scope.row)"></el-button>
-						  </el-tooltip>
-						  <el-tooltip content="删除设备">
-						  	<el-button v-if="permission.has_read_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteAppExecutor(scope.row.id)"></el-button>
-						  </el-tooltip>
-						</template>
-					</el-table-column>
-			</el-table>
-			<div style="margin: 10px">
-				<el-pagination
-				  v-model:current-page="page_size_params.page"
-				  v-model:page-size="page_size_params.size"
-				  :page-sizes="[10, 20, 30, 50]"
-				  :small="small"
-				  :disabled="disabled"
-				  :background="background"
-				  :hide-on-single-page="false"
-				  layout="total, sizes, prev, pager, next, jumper"
-				  :total="app_executor_list.count"
-				  @size-change="handleSizeAppChange"
-				  @current-change="handleCurrentAppChange"
-				/>
+			<div style="background-color: white; padding-bottom: 10px;">
+				<div style="padding-top: 10px; padding-right: 5px; padding-bottom: 10px;  display: flex; justify-content: flex-end; margin-right: 20px;">
+					<el-button v-if='permission.has_add_permission' @click="addAppExecutor"  type='primary'>新增</el-button>
+				</div>
+				<el-table :max-height='550' :data="app_executor_list.results" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
+						<el-table-column label="序号" width="70" type="index" align="center"/>
+						<el-table-column label="设备名称" prop="device_name" width="150" align="center"/>
+						<el-table-column label="设备类型" prop="platform_name" width="100" align="center">
+							<template #default="scope">
+								<el-text v-if="scope.row.platform_name === 1" type="success">Android</el-text>
+								<el-text v-if="scope.row.platform_name === 2" type="primary">iOS</el-text>
+							</template>
+						</el-table-column>
+						<el-table-column label="设备版本号" prop="platform_version" width="100" align="center"/>
+						<el-table-column label="Hub地址" prop="hub_url" min-width="100" align="center">
+							<template #default="scope">
+								<el-link  :href='scope.row.hub_url' target='_blank'>{{ scope.row.hub_url }}</el-link>
+							</template>
+						</el-table-column>
+						<el-table-column label="Node地址" prop="node_url" min-width="100" align="center">
+							<template #default="scope">
+								<el-link  :href='scope.row.node_url' target='_blank'>{{ scope.row.node_url }}</el-link>
+							</template>
+						</el-table-column>
+						<el-table-column label="状态" prop="status_name" width="70" align="center">
+						</el-table-column>
+						<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+						<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+						<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+						<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+						<el-table-column align="center" :width='calcMinWidth' label="操作">
+							<template #default="scope">
+							  <el-tooltip content="查看设备">
+							  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewAppExecutor(scope.row)"></el-button>
+							  </el-tooltip>
+							  <el-tooltip content="编辑设备">
+							  	<el-button v-if="permission.has_read_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editAppExecutor(scope.row)"></el-button>
+							  </el-tooltip>
+							  <el-tooltip content="删除设备">
+							  	<el-button v-if="permission.has_read_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteAppExecutor(scope.row.id)"></el-button>
+							  </el-tooltip>
+							</template>
+						</el-table-column>
+				</el-table>
+				<div style="margin: 10px; float: right; padding-top: 10px;">
+					<el-pagination
+					  v-model:current-page="page_size_params.page"
+					  v-model:page-size="page_size_params.size"
+					  :page-sizes="[10, 20, 30, 50]"
+					  :small="small"
+					  :disabled="disabled"
+					  :background="background"
+					  :hide-on-single-page="false"
+					  layout="total, sizes, prev, pager, next, jumper"
+					  :total="app_executor_list.count"
+					  @size-change="handleSizeAppChange"
+					  @current-change="handleCurrentAppChange"
+					/>
+				</div>
 			</div>
 		</el-tab-pane>
 	  </el-tabs>
@@ -454,7 +521,7 @@ import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
 export default{
 	computed:{
-		...mapState(['pathPermission', 'projectInfo', 'env_id', 'env_name']),
+		...mapState(['pathPermission', 'projectInfo', 'env_id', 'env_name', 'user_id']),
 		calcMinWidth() {
 		  let visibleButtons = 0;
 		  if (this.permission.has_read_permission) visibleButtons += 1;
@@ -465,6 +532,7 @@ export default{
 	},
 	data() {
 		return {
+			userColor: {},
 			envRules: {
 				name: [{
 					required: true,
@@ -1079,6 +1147,13 @@ export default{
 				this.role_names = response.data.results
 			}
 		},
+		async get_color_setting(){
+			const response = await this.$api.get_color_setting({id: this.user_id})
+			if(response.status === 200){
+				this.userColor = {...response.data.result}
+				
+			}
+		},
 	},
 	created() {
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
@@ -1089,6 +1164,7 @@ export default{
 		this.getPars()
 		this.getWebExecutors()
 		this.getAppExecutors()
+		 this.get_color_setting()
 	}
 }
 </script>
@@ -1101,25 +1177,26 @@ export default{
 		overflow: hidden;
 	}
 	.env .searchForm{
-		width: 100%;
-		flex: 1;
+		/* width: 100%;
+		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 5px;
+		margin-bottom: 10px;
 	}
 	.env .el-form--inline .el-form-item{
 		margin-bottom: 15px;
 	}
-	.env .table{
+	.table{
+		/* margin: 10px; */
 		background-color: white;
 		flex: 1;
 	}
-	.searchForm .el-input{
-		width: 250px;
+	/* .searchForm .el-input{
+		width: 300px;
 	}
 	.searchForm .el-select{
-		width: 250px;
-	}
+		width: 300px;
+	} */
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -1135,7 +1212,10 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	::v-deep .searchForm .el-form-item__label{
+	::v-deep .el-tabs--border-card> .el-tabs__header{
+		background-color: white;
+	}
+	/* ::v-deep .searchForm .el-form-item__label{
 		width: 100px;
 		border-top: 1px solid #dcdfe6;
 		border-left: 1px solid #dcdfe6;
@@ -1150,6 +1230,6 @@ export default{
 		padding: 0 20px;
 		position: relative;
 		white-space: nowrap;
-	}
+	} */
 	
 </style>
