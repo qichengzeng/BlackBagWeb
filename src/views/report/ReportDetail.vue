@@ -47,8 +47,8 @@
 	</el-drawer>
 	<el-container style="background-color: white;">
 		<div class='report_detail'>
-			<el-header height="250px" style="padding: 20px; overflow: hidden;">
-				<h1 style="margin-top: 0px;">{{ report_base_detail.name }}</h1>
+			<el-card style="margin-bottom: 10px;">
+				<h2 style="margin-top: 0px;">{{ report_base_detail.name }}</h2>
 				<el-row>
 					 <el-col :span="24">
 						   <el-descriptions :column="3" border>
@@ -66,10 +66,10 @@
 						   </el-descriptions>
 					 </el-col>
 				</el-row>
-			</el-header>
-			<el-main>
-				<h1>用例标签执行结果统计</h1>
-				<el-table :data="tags" class='table'>
+			</el-card>
+			<el-card style="margin-bottom: 10px;">
+				<h2 style="margin-top: 0px;">用例标签执行结果统计</h2>
+				<el-table :data="tags" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					<el-table-column label="用例标签"  min-width="100" align="center">
 						<template #default="scope">
 						  <span>{{ scope.row.name }}</span>
@@ -95,8 +95,10 @@
 						</template>
 					</el-table-column>
 				</el-table>
-				<h1>用例模块执行结果统计</h1>
-				<el-table :data="modules" class='table' >
+			</el-card>
+			<el-card style="margin-bottom: 10px;">
+				<h2 style="margin-top: 0px;">用例模块执行结果统计</h2>
+				<el-table :data="modules" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					<el-table-column label="模块名称"  min-width="150" align="center">
 						<template #default="scope">
 						  <span>{{ scope.row.plant_name }}_{{ scope.row.module_name }}</span>
@@ -122,8 +124,10 @@
 						</template>
 					</el-table-column>
 				</el-table>
-				<h1>用例执行日志</h1>
-				<el-table :data="report_logs.results" class='table' @filter-change='filterChange'>
+			</el-card>
+			<el-card style="margin-bottom: 10px;">
+				<h2 style="margin-top: 0px;">用例执行日志</h2>
+				<el-table :data="report_logs.results" class='table' @filter-change='filterChange' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					<el-table-column label="序号" width="60" type="index"/>
 					<el-table-column label="用例名称" prop="case_name" min-width="200" align="center">
 							<template #default="scope">
@@ -159,7 +163,7 @@
 						</template>
 					</el-table-column>
 				</el-table>
-				<div style="margin: 10px">
+				<div style="margin: 10px; float: right;">
 					<el-pagination
 					  v-model:current-page="page_size_params.page"
 					  v-model:page-size="page_size_params.size"
@@ -186,7 +190,7 @@
 					  
 				  </el-tab-pane>
 				</el-tabs> -->
-			</el-main>
+			</el-card>
 		</div>
 	</el-container>
 </template>
@@ -239,6 +243,13 @@ export default{
 		}
 	},
 	methods:{
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
+		},
 		toCase(row){
 			this.$router.push({name: 'caseStepEdit', query: {id: row.case}})
 		},

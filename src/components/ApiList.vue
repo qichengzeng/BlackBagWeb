@@ -218,7 +218,7 @@
 									    </el-tab-pane>
 									</el-tabs>
 								</el-tab-pane>
-								<el-tab-pane label="Result" name="Result" v-if='api_test_result' lazy='true'>
+								<el-tab-pane label="响应结果" name="Result" v-if='api_test_result' lazy='true'>
 									<BodyEdit v-model='this.api_test_result'></BodyEdit>
 								</el-tab-pane>
 							</el-tabs>

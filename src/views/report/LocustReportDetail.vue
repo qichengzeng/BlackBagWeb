@@ -1,8 +1,8 @@
 <template>
 	<el-container style="background-color: white;">
 		<div class='report_detail'>
-			<el-header height="210px" style="padding: 20px; overflow: hidden;">
-				<h1 style="margin-top: 0px;">{{ report_detail.case_name }}性能测试报告</h1>
+			<el-card style='margin-bottom: 10px;'>
+				<h2 style="margin-top: 0px;">{{ report_detail.case_name }}性能测试报告</h2>
 				<el-row>
 					 <el-col :span="24">
 						   <el-descriptions :column="3" border>
@@ -18,10 +18,10 @@
 						   </el-descriptions>
 					 </el-col>
 				</el-row>
-			</el-header>
-			<el-main style="padding-top: 0px;">
-				<h1>Request Statistics</h1>
-				<el-table :data="report_detail.requests_statistics" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+			</el-card>
+			<el-card style='margin-bottom: 10px;'>
+				<h2 style="margin-top: 0px;">Request Statistics</h2>
+				<el-table :data="report_detail.requests_statistics" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					<el-table-column label="Type" prop="method" min-width="150" align="center"/>
 					<el-table-column label="Name" prop="name" min-width="150" align="center"/>
 					<el-table-column label="# Requests" prop="num_requests" min-width="150" align="center"/>
@@ -34,15 +34,17 @@
 					<el-table-column label="Min (ms)" prop="min_response_time"  min-width="150" align="center"/>
 					<el-table-column label="Max (ms)" prop="max_response_time"  min-width="150" align="center"/>
 					<el-table-column label="Median (ms)" prop="median_response_time"  min-width="150" align="center"/>
-					<el-table-column label="Average size (bytes)" prop="avg_content_length"  min-width="150" align="center"/>
+					<el-table-column label="Average size (bytes)" prop="avg_content_length"  min-width="200" align="center"/>
 					<el-table-column label="RPS" prop="total_rps"  min-width="150" align="center">
 						<template #default="scope">
 						    {{ scope.row.total_rps.toFixed(2) }}
 						</template>
 					</el-table-column>
 				</el-table>
-				<h1>Response Time Statistics</h1>
-				<el-table :data="report_detail.response_time_statistics" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+			</el-card>
+			<el-card style='margin-bottom: 10px;'>
+				<h2 style="margin-top: 0px;">Response Time Statistics</h2>
+				<el-table :data="report_detail.response_time_statistics" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
 					<el-table-column label="Method" prop="method" min-width="150" align="center"/>
 					<el-table-column label="Name" prop="name" min-width="150" align="center"/>
 					<el-table-column label="50%ile (ms)" prop="0.5" min-width="150" align="center"/>
@@ -54,25 +56,34 @@
 					<el-table-column label="99%ile (ms)" prop="0.99"  min-width="150" align="center"/>
 					<el-table-column label="100%ile (ms)" prop="1.0"  min-width="150" align="center"/>
 				</el-table>
-				<h1 v-if='report_detail.exceptions_statistics.length !=0'>Exceptions Statistics</h1>
-				<el-table v-if='report_detail.exceptions_statistics.length !=0' :data="report_detail.exceptions_statistics" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+			</el-card>
+			<el-card style='margin-bottom: 10px;' v-if='report_detail.exceptions_statistics.length !=0'>
+				<h2  style="margin-top: 0px;">Exceptions Statistics</h2>
+				<el-table  :data="report_detail.exceptions_statistics" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					<el-table-column label="# occurrences" prop="count" min-width="50" align="center"/>
 					<el-table-column label="Message" prop="msg" min-width="150" align="center"/>
 					<el-table-column label="Traceback" prop="traceback" min-width="150" align="center"/>
 				</el-table>
-				<h1 v-if='report_detail.failures_statistics.length !=0'>Failures Statistics</h1>
-				<el-table v-if='report_detail.failures_statistics.length !=0' :data="report_detail.failures_statistics" class='table' :show-overflow-tooltip='true' size='small' :header-row-style="headerRowStyle">
+			</el-card>
+			<el-card style='margin-bottom: 10px;' v-if='report_detail.failures_statistics.length !=0'>
+				<h2  style="margin-top: 0px;">Failures Statistics</h2>
+				<el-table  :data="report_detail.failures_statistics" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					<el-table-column label="# Failures" prop="occurrences" min-width="50" align="center"/>
 					<el-table-column label="Method" prop="method" min-width="100" align="center"/>
 					<el-table-column label="Name" prop="name" min-width="150" align="center"/>
 					<el-table-column label="Message" prop="error" min-width="150" align="center"/>
 				</el-table>
-				<h1>Charts</h1>
+			</el-card>
+			<el-card style='margin-bottom: 10px;'>
 				<v-chart :option="requestOption" autoresize  style="height: 400px;"/>
+			</el-card>
+			<el-card style='margin-bottom: 10px;'>
 				<v-chart :option="responseOption" autoresize  style="height: 400px;"/>
+			</el-card>
+			<el-card style='margin-bottom: 10px;'>
 				<v-chart :option="userOption" autoresize  style="height: 400px;"/>
-
-			</el-main>
+			</el-card>
+			
 		</div>
 	</el-container>
 </template>
@@ -243,6 +254,13 @@ export default{
 		}
 	},
 	methods:{
+		headerRowStyle() {
+		    return {
+		      'font-weight': 'bold',
+		      'color': '#606266',
+		      'background-color': '#f5f7fa' // 可选背景色
+		    }
+		},
 		toCase(row){
 			this.$router.push({name: 'caseStepEdit', query: {id: row.case}})
 		},

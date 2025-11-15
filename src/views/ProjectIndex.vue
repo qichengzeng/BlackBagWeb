@@ -1,22 +1,23 @@
 <template>
 	<div class='projectIndex'>
-		<h1>项目基本信息</h1>
-		<div class='data base_info'>
-			<el-descriptions :column="3" border >
-				 <el-descriptions-item min-width="200px" label="项目名称" label-align='center'>{{ projectDetail.name }}</el-descriptions-item>
-				 <el-descriptions-item min-width="200px" label="项目描述" label-align='center'>{{ projectDetail.desc }}</el-descriptions-item>
-				 <el-descriptions-item min-width="200px" label="消息推送地址" label-align='center'>{{ projectDetail.url }}</el-descriptions-item>
-				 <el-descriptions-item min-width="200px" label="创建人" label-align='center'>{{ projectDetail.create_by_name }}</el-descriptions-item>
-				 <el-descriptions-item min-width="200px" label="项目创建时间" label-align='center'>{{ projectDetail.create_time }}</el-descriptions-item>
-				 <el-descriptions-item min-width="200px" label="项目更新时间" label-align='center'>{{ projectDetail.update_time }}</el-descriptions-item>
-				 <el-descriptions-item min-width="200px" label="项目成员" label-align='center'>
-					<el-tag v-for="item in projectDetail.user_names"  effect="dark" round style="margin-right: 5px;">{{ item.username }}</el-tag>
-				 </el-descriptions-item>
-			</el-descriptions>
-		</div>
-		<h1>数据看板</h1>
-		<div class='data interface_info'>
-			<el-descriptions ></el-descriptions>
+		<el-card style="margin-bottom: 10px;">
+			<h2 style="margin-top: 0px;">项目基本信息</h2>
+			<div class='data base_info'>
+				<el-descriptions :column="3" border >
+					 <el-descriptions-item min-width="200px" label="项目名称" label-align='center'>{{ projectDetail.name }}</el-descriptions-item>
+					 <el-descriptions-item min-width="200px" label="项目描述" label-align='center'>{{ projectDetail.desc }}</el-descriptions-item>
+					 <el-descriptions-item min-width="200px" label="消息推送地址" label-align='center'>{{ projectDetail.url }}</el-descriptions-item>
+					 <el-descriptions-item min-width="200px" label="创建人" label-align='center'>{{ projectDetail.create_by_name }}</el-descriptions-item>
+					 <el-descriptions-item min-width="200px" label="项目创建时间" label-align='center'>{{ projectDetail.create_time }}</el-descriptions-item>
+					 <el-descriptions-item min-width="200px" label="项目更新时间" label-align='center'>{{ projectDetail.update_time }}</el-descriptions-item>
+					 <el-descriptions-item min-width="200px" label="项目成员" label-align='center'>
+						<el-tag v-for="item in projectDetail.user_names"  effect="dark" round style="margin-right: 5px;">{{ item.username }}</el-tag>
+					 </el-descriptions-item>
+				</el-descriptions>
+			</div>
+		</el-card>
+		<el-card style="margin-bottom: 10px;">
+			<h2 style="margin-top: 0px;">数据看板</h2>
 			<el-row style='margin: 15px;'>
 				<el-col :span='2'>
 					<el-statistic :value="projectDetail.env_number" :value-style="{ color: '#61a0a8',  paddingLeft: '17px'}"></el-statistic>
@@ -67,64 +68,55 @@
 					<h5 style="display: inline-flex; align-items: center; color: #5470c6" @click='()=>{this.$router.push({name: "reportlocust"})}'>性能报告个数</h5>
 				</el-col>
 			</el-row>
-			<h1>接口看板</h1>
-			<!-- <el-descriptions title="接口看板"></el-descriptions> -->
-			<el-row>
-				<el-col :span="8">
-					<v-chart  :option="apiOption" autoresize  style="height: 300px"/>
-				</el-col>
+		</el-card>
+		<div class='data interface_info'>
+			<el-row :gutter="10">
 				<el-col :span="16">
-					<v-chart  :option="serverOption" autoresize  style="height: 300px"/>
+					<el-card style="margin-bottom: 10px;">
+						<v-chart  :option="serverOption" autoresize  style="height: 300px"/>
+					</el-card>
+				</el-col>
+				<el-col :span="8">
+					<el-card style="margin-bottom: 10px;">
+						<v-chart  :option="apiOption" autoresize  style="height: 300px"/>
+					</el-card>
 				</el-col>
 			</el-row>
-			<h1>用例看板</h1>
-			<!-- <el-descriptions title="用例看板"></el-descriptions> -->
-			<el-row>
+			<el-row :gutter="10">
+				<el-col :span="8">
+					<el-card style="margin-bottom: 10px;">
+						<v-chart :option="testResultOption" autoresize  style="height: 300px; "/>
+					</el-card>
+				</el-col>
+				<el-col :span="8">
+					<el-card style="margin-bottom: 10px;">
+						<v-chart  :option="testOption" autoresize  style="height: 300px"/>
+					</el-card>
+				</el-col>
+				<el-col :span="8">
+					<el-card style="margin-bottom: 10px;">
+						<v-chart  :option="testTypeOption" autoresize  style="height: 300px"/>
+					</el-card>
+				</el-col>
+			</el-row>
+			<el-row :gutter="10">
 				<el-col :span="12">
-					<v-chart :option="testCountOption" autoresize  style="height: 300px; "/>
+					<el-card style="margin-bottom: 10px;">
+						<v-chart :option="testCountOption" autoresize  style="height: 300px; "/>
+					</el-card>
 				</el-col>
-				<el-col :span="6">
-					<v-chart  :option="testOption" autoresize  style="height: 300px"/>
-				</el-col>
-				<el-col :span="6">
-					<v-chart  :option="testTypeOption" autoresize  style="height: 300px"/>
-				</el-col>
-				<el-col :span="6">
-					<v-chart :option="testResultOption" autoresize  style="height: 300px; "/>
-				</el-col>
-				<el-col :span="18">
-					<v-chart :option="caseTagOption" autoresize  style="height: 300px; "/>
+				<el-col :span="12">
+					<el-card style="margin-bottom: 10px;">
+						<v-chart :option="caseTagOption" autoresize  style="height: 300px; "/>
+					</el-card>
 				</el-col>
 			</el-row>
 		</div>
 		<div class='data caes_info'>
-			<v-chart :option="suiteResultOption" autoresize  style="height: 300px; "/>
-			<!-- <el-row>
-				<el-col :span="12">
-					<el-table :data="projectDetail.module_detail" class='table'>
-							<el-table-column label="模块名称"  min-width="150" align="center">
-								<template #default="scope">
-								  <el-tag  effect="dark" round>{{ scope.row.module__plant__name }}_{{ scope.row.module__name }}</el-tag>
-								</template>
-							</el-table-column>
-							<el-table-column label="用例总数" prop="count" min-width="80" align="center"/>
-							<el-table-column label="API用例总数" prop="api_count" min-width="80" align="center" />
-							<el-table-column label="UI用例总数" prop="ui_count" min-width="80" align="center"/>
-					</el-table>
-				</el-col>
-				<el-col :span="12">
-					<el-table :data="projectDetail.tag_detail" class='table'>
-							<el-table-column label="用例标签"  min-width="100" align="center">
-								<template #default="scope">
-								  <el-tag  effect="dark" round>{{ scope.row.tag__name }}</el-tag>
-								</template>
-							</el-table-column>
-							<el-table-column label="用例总数" prop="count" min-width="80" align="center"/>
-							<el-table-column label="API用例总数" prop="api_count" min-width="80" align="center"/>
-							<el-table-column label="UI用例总数" prop="ui_count" min-width="80" align="center"/>
-					</el-table>
-				</el-col>
-			</el-row> -->
+			<el-card>
+				<v-chart :option="suiteResultOption" autoresize  style="height: 300px; "/>
+			</el-card>
+			
 		</div>
 	</div>
 </template>
@@ -458,14 +450,9 @@ export default {
 
 <style scoped>
 	.projectIndex{
-			margin: 10px;
-			background-color: ghostwhite;
+			background-color: white;
 		}
-	.data {
-		padding: 10px;
-		background-color: white;
-		margin-bottom: 10px;
-	}
+	
 	.projectIndex .card{
 		width: 120px;
 		height: 120px;
