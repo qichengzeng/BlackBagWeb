@@ -34,30 +34,30 @@
 			<el-collapse v-model="active_request_collapse" @change="handleChange" accordion>
 			      <el-collapse-item title="触发条件" name="request">
 					  <el-tabs v-model="mock_active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-					  	<el-tab-pane label="Headers" name="headers" lazy='true'>
+					  	<el-tab-pane label="请求头" name="headers" lazy='true'>
 					  		<MockHeader :tableData='apiMockForm.headers' :func_list='func_list' :height="250" :check_methods="check_methods"></MockHeader>
 					  	</el-tab-pane>
-						<el-tab-pane label="Params" name="params" lazy='true'>
+						<el-tab-pane label="请求参数" name="params" lazy='true'>
 							<MockParams :tableData='apiMockForm.params' :func_list='func_list' :height='250' :check_methods='check_methods'></MockParams>
 						</el-tab-pane>
-						<el-tab-pane label="Body" name="Body">
-							<el-radio-group v-model="apiMockForm.body_type">
-							      <el-radio :value="1" size="large">Json</el-radio>
-							      <el-radio :value="2" size="large">Form-data</el-radio>
-							</el-radio-group>
+						<el-tab-pane label="请求体" name="Body">
 							<el-row>
-								<el-tooltip content='JSON根类型' v-if='apiMockForm.body_type === 1'>
+								<el-radio-group v-model="apiMockForm.body_type" style="margin-top: -10px;">
+								      <el-radio :value="1" size="large">Json</el-radio>
+								      <el-radio :value="2" size="large">Form-data</el-radio>
+								</el-radio-group>
+								<el-form-item v-if='apiMockForm.body_type === 1'  label="JSON根类型" style="margin-bottom: 0px;" label-width="120px" label-position="right">
 									<el-select v-model="apiMockForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
 									   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
 									</el-select>
-								</el-tooltip>
+								</el-form-item>
 							</el-row>
 							<MockJson :tableData='apiMockForm.json' :func_list='func_list' :height='250' :check_methods='check_methods' v-if='apiMockForm.body_type === 1'></MockJson>
 							<MockData :tableData='apiMockForm.data' :func_list='func_list' :height='250' :check_methods='check_methods' v-if='apiMockForm.body_type === 2'></MockData>
 						</el-tab-pane>
 					  </el-tabs>
 			      </el-collapse-item>
-				  <el-collapse-item title="响应内容" name="response">
+				  <el-collapse-item title="响应体" name="response">
 					  <el-row>
 						  <el-col :span="8">
 							  <el-radio-group v-model="apiMockForm.response_type">
@@ -146,19 +146,16 @@
 								</el-form-item>
 							</el-col>
 							<el-col :span="7" >
-								<el-form-item label="所属模块" prop="module">
+								<el-form-item label="所属模块" prop="module" label-width="80">
 									<el-cascader collapse-tags v-model='apiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
 								</el-form-item>
 							</el-col>
-							<el-col :span='5'>
+							<el-col :span='7'>
 								<el-form-item label="所属服务" prop="service">
 									<el-select v-model="apiForm.service" clearable>
 										<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
 									</el-select>
 								</el-form-item>
-							</el-col>
-							<el-col :span="2">
-								<el-button type="primary" @click='testApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>测试</el-button>
 							</el-col>
 						</el-row>
 						<el-row :gutter="20">
@@ -182,36 +179,39 @@
 									</el-select>
 								</el-form-item>
 							</el-col>
-							<el-col :span="14">
+							<el-col :span="12">
 								<el-form-item label="接口地址" prop="url">
 									<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
 								</el-form-item>
 							</el-col>
+							<el-col :span="2">
+								<el-button type="primary" @click='testApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>发送</el-button>
+							</el-col>
 						</el-row>
 						<div class='api_request_info'>
 							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-								<el-tab-pane label="Headers" name="headers" lazy='true'>
+								<el-tab-pane label="请求头" name="headers" lazy='true'>
 									<Header :tableData='apiForm.headers' :func_list='func_list'></Header>
 								</el-tab-pane>
-								<el-tab-pane label="Params" name="params" lazy='true'>
+								<el-tab-pane label="请求参数" name="params" lazy='true'>
 									<Params :tableData='apiForm.params' :func_list='func_list'></Params>
 								</el-tab-pane>
-								<el-tab-pane label="Body" name="body">
-									<el-radio-group v-model="apiForm.body_type">
-									      <el-radio :value="1" size="large">Json</el-radio>
-									      <el-radio :value="2" size="large">Form-data</el-radio>
-									</el-radio-group>
+								<el-tab-pane label="请求体" name="body">
 									<el-row>
-										<el-tooltip content='JSON根类型' v-if='apiForm.body_type === 1'>
+										<el-radio-group v-model="apiForm.body_type" style="margin-top: -10px;">
+										      <el-radio :value="1" size="large">Json</el-radio>
+										      <el-radio :value="2" size="large">Form-data</el-radio>
+										</el-radio-group>
+										<el-form-item label-width="120px" label="JSON根类型" v-if='apiForm.body_type === 1' style="margin-bottom: 0px;">
 											<el-select v-model="apiForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
 											   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
 											</el-select>
-										</el-tooltip>
+										</el-form-item>
 									</el-row>
 									<Data :tableData='apiForm.data' :func_list='func_list' v-if='apiForm.body_type === 2'></Data>
 									<Json :tableData='apiForm.json' :func_list='func_list' v-if='apiForm.body_type === 1'></Json>
 								</el-tab-pane>
-								<el-tab-pane label="Response" name="response" v-if='!isRunApi'>
+								<el-tab-pane label="响应体" name="response" v-if='!isRunApi'>
 									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
 									    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
 									       <Response :tableData='item.response_data' :func_list='func_list'></Response>
@@ -291,23 +291,23 @@
 						</el-row>
 						<div class='api_request_info'>
 							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-								<el-tab-pane label="Headers" name="headers" lazy='true'>
+								<el-tab-pane label="请求头" name="headers" lazy='true'>
 									<Header :tableData='mockTestForm.headers' :func_list='func_list'></Header>
 								</el-tab-pane>
-								<el-tab-pane label="Params" name="params" lazy='true'>
+								<el-tab-pane label="请求参数" name="params" lazy='true'>
 									<Params :tableData='mockTestForm.params' :func_list='func_list'></Params>
 								</el-tab-pane>
-								<el-tab-pane label="Body" name="body">
-									<el-radio-group v-model="mockTestForm.body_type">
-									      <el-radio :value="1" size="large">Json</el-radio>
-									      <el-radio :value="2" size="large">Form-data</el-radio>
-									</el-radio-group>
+								<el-tab-pane label="请求体" name="body">
 									<el-row>
-										<el-tooltip content='JSON根类型' v-if='mockTestForm.body_type === 1'>
+										<el-radio-group v-model="mockTestForm.body_type" style="margin-top: -10px;">
+										      <el-radio :value="1" size="large">Json</el-radio>
+										      <el-radio :value="2" size="large">Form-data</el-radio>
+										</el-radio-group>
+										<el-form-item label="JSON根类型" v-if='mockTestForm.body_type === 1' label-width="120px" style='margin-bottom: 0px;' >
 											<el-select v-model="apiMockForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
 											   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
 											</el-select>
-										</el-tooltip>
+										</el-form-item>
 									</el-row>
 									<Data :tableData='mockTestForm.data' :func_list='func_list' v-if='mockTestForm.body_type === 2'></Data>
 									<Json :tableData='mockTestForm.json' :func_list='func_list' v-if='mockTestForm.body_type === 1'></Json>

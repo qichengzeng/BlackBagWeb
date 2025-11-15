@@ -206,8 +206,8 @@
 				</el-tab-pane>
 				<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true' v-if='one_step_obj.type !==StepType.Control'>
 					<el-row :gutter="20">
-						<el-col :span="9">
-							<el-form-item label="步骤名称" prop='desc'>
+						<el-col :span="12">
+							<el-form-item label="步骤名称" prop='desc' label-width="88px">
 								<FuncAndParams :value='one_step_obj.desc' :bind_case_data='case_info.data.name' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>
 								<!-- <el-input v-model="one_step_obj.desc"></el-input> -->
 							</el-form-item>
@@ -266,25 +266,25 @@
 								</el-select>
 							</el-form-item>
 						</el-col>
-						<el-col :span="3">
+						<!-- <el-col :span="3">
 							<el-form-item label="步骤是否执行">
 								<el-switch v-model="one_step_obj.is_run"/>
 							</el-form-item>
-						</el-col>
+						</el-col> -->
 					</el-row>
 					<el-row :gutter="20" v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
-						<el-col :span="4">
+						<el-col :span="6">
 							<el-form-item label='所属服务'>
 								<template #label>
-									<span>所属服务</span>
 									<el-tooltip placement="left" effect="light">
 									  <template #content>
 											<ul>
 												<li>对应接口文档中的所属服务</li>
 											</ul>
 										</template>
-									     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
+									     <el-icon color='green' style="margin-top:9px; margin-right: 5px;"><InfoFilled /></el-icon>
 									</el-tooltip>
+									<span>所属服务</span>
 								</template>
 								<el-tooltip placement="left" effect="light">
 								  <template #content>
@@ -307,15 +307,15 @@
 						<el-col :span="12">
 							<el-form-item>
 								<template #label>
-									<span>请求方法/请求地址</span>
 									<el-tooltip placement="left" effect="light">
 									  <template #content>
 											<ul>
 												<li>接口实际请求地址前缀会被拼接上用例执行时所选环境在【环境管理-服务列表-接口域名配置】下该步骤所选服务和所选产品对应的唯一域名配置，在根据接口的路径匹配到对应的请求域名</li>
 											</ul>
 										</template>
-									     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
+									     <el-icon color='green' style="margin-top:9px; margin-right: 5px;"><InfoFilled /></el-icon>
 									</el-tooltip>
+									<span>请求方法/请求地址</span>
 								</template>
 								<el-tooltip placement="bottom" effect="light">
 								  <template #content>
@@ -338,34 +338,13 @@
 								</el-tooltip>
 							</el-form-item>
 						</el-col>
-						<el-col :span="3">
-							<el-form-item>
-								<template #label>
-									<span>设置为公共请求头</span>
-									<el-tooltip placement="left" effect="light">
-									  <template #content>
-											<ul>
-												<li>开关开启后，在当前用例下该步骤之后的所有步骤的请求头都会带上该步骤请求头参数</li>
-											</ul>
-										</template>
-									     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
-									</el-tooltip>
-								</template>
-								<el-switch v-model="one_step_obj.common_headers" />
-							</el-form-item>
-						</el-col>
-						<el-col :span="3">
-							<el-form-item label="超时时间">
-								<el-input-number v-model="one_step_obj.timeout" :step="1"  :precision="0" :min='1' style="width: 100%;"/>
-							</el-form-item>
-						</el-col>
 						<el-col :span="2" >
 							<el-button type="primary" @click='setApiVisible' >从接口同步</el-button>
 						</el-col>
 					</el-row>
 					
 					<el-tabs v-model='one_step_obj.step_active_tab'>
-						<el-tab-pane  lazy='true'  label="Setup" name='setup' >
+						<el-tab-pane  lazy='true'  label="前置步骤" name='setup' >
 							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.setup' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium' label="Selenium关键字" name='selenium_func' >
@@ -399,54 +378,60 @@
 							</el-row>
 							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" v-if='one_step_obj.keyword != "Insert"'></BodyEdit>
 						</el-tab-pane>
-						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Headers" name='headers' >
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="请求头" name='headers' >
+							<el-row >
+								<el-form-item>
+									<template #label>
+										<span>设置为公共请求头</span>
+										<el-tooltip placement="left" effect="light">
+										  <template #content>
+												<ul>
+													<li>开关开启后，在当前用例下该步骤之后的所有步骤的请求头都会带上该步骤请求头参数</li>
+												</ul>
+											</template>
+										     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
+										</el-tooltip>
+									</template>
+									<el-switch v-model="one_step_obj.common_headers" />
+								</el-form-item>
+							</el-row>
 							<Header :bind_case_data='case_info.data.name' :tableData='one_step_obj.api_headers' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Header>
 						</el-tab-pane>
-						<el-tab-pane lazy='true'  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="Params" name='params' >
+						<el-tab-pane lazy='true'  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="请求参数" name='params' >
 							<Params :bind_case_data='case_info.data.name' :tableData='one_step_obj.api_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Params>
 						</el-tab-pane>
-						<el-tab-pane label="Body" name="body"  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
-							<el-radio-group v-model="one_step_obj.body_type">
-							      <el-radio :value="1" size="large">Json</el-radio>
-							      <el-radio :value="2" size="large">Form-data</el-radio>
-							</el-radio-group>
+						<el-tab-pane label="请求体" name="body"  v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
 							<el-row>
-								<el-tooltip content='JSON根类型' v-if='one_step_obj.body_type === 1'>
+								<el-radio-group v-model="one_step_obj.body_type" style="margin-top: -14px;">
+								      <el-radio :value="1" size="large">Json</el-radio>
+								      <el-radio :value="2" size="large">Form-data</el-radio>
+								</el-radio-group>
+								<el-form-item label="JSON根类型"  style='margin-bottom: 0px;' v-if='one_step_obj.body_type === 1' label-width="130px">
 									<el-select v-model="one_step_obj.api_json_type" style='width: 150px; margin-bottom: 10px;'>
 									   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
 									</el-select>
-								</el-tooltip>
-								<!-- <el-col :span='4'>
-									<el-tooltip content='JSON请求体' v-if='one_step_obj.body_type === 1'>
-										<FuncAndParams :value='one_step_obj.json_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateJson(one_step_obj, $event)"></FuncAndParams>
-									</el-tooltip>
-								</el-col> -->
+								</el-form-item>
 							</el-row>
 							<Data :bind_case_data='case_info.data.name' :tableData='one_step_obj.api_data' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" v-if='one_step_obj.body_type === 2'></Data>
 							<Json :bind_case_data='case_info.data.name' :tableData='one_step_obj.api_json' :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" v-if='one_step_obj.body_type === 1'></Json>
 						</el-tab-pane>
-						<el-tab-pane  label="Response" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
-							<el-row type="flex" justify="space-between" align="middle">
-								<el-tooltip content='JSON根类型' v-if='one_step_obj.body_type === 1'>
-									<el-select v-model="one_step_obj.api_response_type" style='width: 200px; margin-bottom: 10px'>
+						<el-tab-pane  label="响应体" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
+							<el-row >
+								<el-form-item label="JSON根类型"  style="margin-bottom: 0px;">
+									<el-select v-model="one_step_obj.api_response_type" style='width: 200px; margin-bottom: 16px'>
 									   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 									</el-select>
-								</el-tooltip>
-								<el-tooltip content='是否开启JSON文档结构校验' v-if='one_step_obj.body_type === 1'>
-									<el-switch v-model="one_step_obj.is_check" style="float: right;"/>
-								</el-tooltip>
-								<!-- <el-form-item label="JSON 根类型:" style="margin-left: 15px; ">
-									<el-select v-model="one_step_obj.api_response_type" style='width: 200px;'>
-									   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
-									</el-select>
-								</el-form-item> -->
-								<!-- <el-form-item label="Response请求体:" style="margin-left: 15px; width: 30%;">
-									<FuncAndParams :value='one_step_obj.response_body_deal' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateResponse(one_step_obj, $event)"></FuncAndParams>
-								</el-form-item> -->
+								</el-form-item>
+								<el-form-item label="响应超时时间" label-width="140px" tyle="margin-bottom: 0px;">
+									<el-input-number v-model="one_step_obj.timeout" :step="1"  :precision="0" :min='1' style="width: 100%;"/>
+								</el-form-item>
+								<el-form-item label="是否开启JSON文档结构校验"  style="margin-bottom: 0px;" label-width="245px">
+									<el-switch v-model="one_step_obj.is_check" style="margin-bottom: 20px;" />
+								</el-form-item>
 							</el-row>
 							<Response :bind_case_data='case_info.data.name' :check_method='method' :tableData='one_step_obj.api_response'  :isApi="false" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Response>
 						</el-tab-pane>
-						<el-tab-pane  lazy='true'  label="Teardown" name='teardown' >
+						<el-tab-pane  lazy='true'  label="后置步骤" name='teardown' >
 							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.teardown' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 						</el-tab-pane>
 					</el-tabs>
