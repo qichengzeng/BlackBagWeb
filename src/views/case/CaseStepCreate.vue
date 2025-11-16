@@ -83,13 +83,13 @@
 	      </div>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="chooseApiVisible" title="请选择接口"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	<el-dialog v-model="chooseApiVisible" title="请选择接口" :append-to-body='true' :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
 	</el-dialog>
 	<el-dialog v-model="choosePythonFuncVisible" title="请选择函数"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <PythonFunctionList :isCanChoose='true' v-model:choosePythonFuncVisible='choosePythonFuncVisible' @setPythonFuncData='setPythonFuncData'></PythonFunctionList>
 	</el-dialog>
-	<el-dialog v-model="chooseStepVisible" title="请选择步骤"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	<el-dialog v-model="chooseStepVisible" title="请选择步骤" :append-to-body='true' :show-close='show_close' :z-index='9999'  fullscreen='true' destroy-on-close>
 	    <StepList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setStepData='setStepData'></StepList>
 	</el-dialog>
 	<el-dialog v-model="chooseComStepVisible" title="请选择共用步骤"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
@@ -418,12 +418,12 @@
 						<el-tab-pane  label="响应体" name='response' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request'>
 							<el-row >
 								<el-form-item label="JSON根类型"  style="margin-bottom: 0px;">
-									<el-select v-model="one_step_obj.api_response_type" style='width: 200px; margin-bottom: 16px'>
+									<el-select v-model="one_step_obj.api_response_type" style='width: 150px; margin-bottom: 16px'>
 									   <el-option v-for="value in josn_root_type" :label="value" :value="value" ></el-option>
 									</el-select>
 								</el-form-item>
 								<el-form-item label="响应超时时间" label-width="140px" tyle="margin-bottom: 0px;">
-									<el-input-number v-model="one_step_obj.timeout" :step="1"  :precision="0" :min='1' style="width: 100%;"/>
+									<el-input-number v-model="one_step_obj.timeout" :step="1"  :precision="0" :min='1' style="width: 150px;"/>
 								</el-form-item>
 								<el-form-item label="是否开启JSON文档结构校验"  style="margin-bottom: 0px;" label-width="245px">
 									<el-switch v-model="one_step_obj.is_check" style="margin-bottom: 20px;" />

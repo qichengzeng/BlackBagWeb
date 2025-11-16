@@ -1,76 +1,80 @@
 <template>
 	<div class="service">
-		<el-form  :model="envdbSearch" label-width="90px"  class='searchForm' v-if='activeName != "first"'>
-			<el-row :gutter='20'>
-				<el-col :span='6'>
-					<el-form-item label="数据库类型">
-						<el-select v-model="envdbSearch.type" placeholder="请选择数据库类型" clearable>
-							<el-option label='MySQL' :value="1" />
-							<el-option label='PostgreSQL' :value="2" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="名称">
-						<el-select v-model="envdbSearch.db" placeholder="请选择数据库名称" clearable>
-							<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="环境名称">
-						<el-select v-model="envdbSearch.env" placeholder="请选择环境名称" clearable>
-							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="创建人">
-						<el-select v-model="envdbSearch.create_by" placeholder="请选择创建人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="更新人">
-						<el-select v-model="envdbSearch.update_by" placeholder="请选择更新人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-					<el-button @click="resetEnv">重置</el-button>
-					<el-button type="primary" @click="searchEnv">查询</el-button>
-				</div>
-			</el-row>
-		</el-form>
-		<el-form  :model="dbSearch" label-width="90px" class='searchForm' v-if='activeName === "first"'>
-			  <el-row :gutter='20'>
-				<el-col :span='6'>
-					<el-form-item label="数据库名称">
-						<el-input v-model="dbSearch.name" placeholder="请输入数据库名称" clearable/>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="创建人">
-						<el-select v-model="dbSearch.create_by" placeholder="请选择创建人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="更新人">
-						<el-select v-model="dbSearch.update_by" placeholder="请选择更新人" clearable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-					<el-button @click="reset">重置</el-button>
-					<el-button type="primary" @click="search">查询</el-button>
-				</div>
-			  </el-row>
-		</el-form>
+		<el-card style='margin-bottom: 10px;' v-if='activeName != "first"'>
+			<el-form  :model="envdbSearch" label-width="90px"  class='searchForm' >
+				<el-row :gutter='20'>
+					<el-col :span='6'>
+						<el-form-item label="数据库类型">
+							<el-select v-model="envdbSearch.type" placeholder="请选择数据库类型" clearable>
+								<el-option label='MySQL' :value="1" />
+								<el-option label='PostgreSQL' :value="2" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="名称">
+							<el-select v-model="envdbSearch.db" placeholder="请选择数据库名称" clearable>
+								<el-option v-for="db_obj in db_list.results" :label='db_obj.name' :value="db_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="环境名称">
+							<el-select v-model="envdbSearch.env" placeholder="请选择环境名称" clearable>
+								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="envdbSearch.create_by" placeholder="请选择创建人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="envdbSearch.update_by" placeholder="请选择更新人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+						<el-button @click="resetEnv">重置</el-button>
+						<el-button type="primary" @click="searchEnv">查询</el-button>
+					</div>
+				</el-row>
+			</el-form>	  
+		</el-card>
+		<el-card style='margin-bottom: 10px;' v-if='activeName === "first"'>
+			<el-form  :model="dbSearch" label-width="90px" class='searchForm' >
+				  <el-row :gutter='20'>
+					<el-col :span='6'>
+						<el-form-item label="数据库名称">
+							<el-input v-model="dbSearch.name" placeholder="请输入数据库名称" clearable/>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="dbSearch.create_by" placeholder="请选择创建人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="dbSearch.update_by" placeholder="请选择更新人" clearable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+						<el-button @click="reset">重置</el-button>
+						<el-button type="primary" @click="search">查询</el-button>
+					</div>
+				  </el-row>
+			</el-form>	  
+		</el-card>
 		<div style='background-color: white;'>
 			<el-tabs
 			  v-model="activeName"
@@ -592,11 +596,10 @@ export default{
 		margin-left: 20px;
 	}
 	.service .searchForm{
-		/* width: 100%;
-		flex: 1; */
+	
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 10px;
+		
 	}
 	.service .el-form--inline .el-form-item{
 		margin-bottom: 15px;
@@ -607,12 +610,7 @@ export default{
 		margin-right: 20px;
 		margin-left: 20px;
 	}
-	/* .searchForm .el-input{
-		width: 250px;
-	}
-	.searchForm .el-select{
-		width: 250px;
-	} */
+	
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -628,22 +626,9 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	/* ::v-deep .searchForm .el-form-item__label{
-		width: 100px;
-		border-top: 1px solid #dcdfe6;
-		border-left: 1px solid #dcdfe6;
-		border-bottom: 1px solid #dcdfe6;
-		border-radius: 3px;
-		align-items: center;
-		background-color: var(--el-fill-color-light);
-		color: var(--el-color-info);
-		display: inline-flex;
-		justify-content: center;
-		min-height: 100%;
-		padding: 0 20px;
-		position: relative;
-		white-space: nowrap;
-	} */
+	::v-deep .el-card__body{
+			padding: 0px;
+	}
 	
 </style>
 

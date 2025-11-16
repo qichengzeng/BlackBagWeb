@@ -1,58 +1,61 @@
 <template>
 	<div class="common-layout">
-	  <el-form  :model="menuSearch"  class='searchForm' label-width="80px">
-		  <el-row :gutter='20'>
-			  <el-col :span='6'>
-				  <el-form-item label="菜单名称">
-				  	<el-input v-model="menuSearch.name" placeholder="请输入菜单名称" clearable/>
-				  </el-form-item>
-			  </el-col>
-			  <el-col :span='6'>
-				  <el-form-item label="菜单等级">
-				  	<el-select v-model="menuSearch.level" placeholder="请选择菜单等级" clearable>
-				  		<el-option v-for="menu_obj in menu_level" :label='menu_obj.name' :value="menu_obj.id" />
-				      </el-select>
-				  </el-form-item>
-			  </el-col>
-			  <el-col :span='6'>
-			  		<el-form-item label="父菜单" >
-			  			<el-select v-model="menuSearch.parent" placeholder="请选择父菜单名" filterable clearable>
-			  				<el-option v-for="main_menu in mainMenu" :label='main_menu.name' :value="main_menu.id" />
-			  			</el-select>
-			  		</el-form-item>		  
-			  </el-col>
-			  <el-col :span='6'>
-			  		<el-form-item label="菜单图标">
-			  		  <el-input v-model="menuSearch.icon" placeholder="请输入菜单图标" clearable/>
-			  		</el-form-item>		  
-			  </el-col>
-		  </el-row>
-		  <el-row :gutter="20">
-			  <el-col :span='6'>
-				  <el-form-item label="菜单路径">
-				  	  <el-input v-model="menuSearch.path" placeholder="请输入菜单路径" clearable/>
-				  </el-form-item>
-			  </el-col>
-			  <el-col :span='6'>
-			  	<el-form-item label="创建人">
-			  		<el-select v-model="menuSearch.create_by" placeholder="请选择创建人" clearable filterable>
-			  			<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			  		</el-select>
-			  	</el-form-item>
-			  </el-col>
-			  <el-col :span='6'>
-			  	<el-form-item label="更新人">
-			  		<el-select v-model="menuSearch.update_by" placeholder="请选择更新人" clearable filterable>
-			  			<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			  		</el-select>
-			  	</el-form-item>
-			  </el-col>
-			  <div style="margin-left: auto; margin-right: 20px;">
-				  <el-button @click="reset" >重置</el-button>
-				  <el-button type="primary" @click="search">查询</el-button>
-			  </div>
-		  </el-row>
-	  </el-form>
+	  <el-card style='margin-bottom: 10px;'>
+		  <el-form  :model="menuSearch"  class='searchForm' label-width="80px">
+		  		  <el-row :gutter='20'>
+		  			  <el-col :span='6'>
+		  				  <el-form-item label="菜单名称">
+		  				  	<el-input v-model="menuSearch.name" placeholder="请输入菜单名称" clearable/>
+		  				  </el-form-item>
+		  			  </el-col>
+		  			  <el-col :span='6'>
+		  				  <el-form-item label="菜单等级">
+		  				  	<el-select v-model="menuSearch.level" placeholder="请选择菜单等级" clearable>
+		  				  		<el-option v-for="menu_obj in menu_level" :label='menu_obj.name' :value="menu_obj.id" />
+		  				      </el-select>
+		  				  </el-form-item>
+		  			  </el-col>
+		  			  <el-col :span='6'>
+		  			  		<el-form-item label="父菜单" >
+		  			  			<el-select v-model="menuSearch.parent" placeholder="请选择父菜单名" filterable clearable>
+		  			  				<el-option v-for="main_menu in mainMenu" :label='main_menu.name' :value="main_menu.id" />
+		  			  			</el-select>
+		  			  		</el-form-item>		  
+		  			  </el-col>
+		  			  <el-col :span='6'>
+		  			  		<el-form-item label="菜单图标">
+		  			  		  <el-input v-model="menuSearch.icon" placeholder="请输入菜单图标" clearable/>
+		  			  		</el-form-item>		  
+		  			  </el-col>
+		  		  </el-row>
+		  		  <el-row :gutter="20">
+		  			  <el-col :span='6'>
+		  				  <el-form-item label="菜单路径">
+		  				  	  <el-input v-model="menuSearch.path" placeholder="请输入菜单路径" clearable/>
+		  				  </el-form-item>
+		  			  </el-col>
+		  			  <el-col :span='6'>
+		  			  	<el-form-item label="创建人">
+		  			  		<el-select v-model="menuSearch.create_by" placeholder="请选择创建人" clearable filterable>
+		  			  			<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+		  			  		</el-select>
+		  			  	</el-form-item>
+		  			  </el-col>
+		  			  <el-col :span='6'>
+		  			  	<el-form-item label="更新人">
+		  			  		<el-select v-model="menuSearch.update_by" placeholder="请选择更新人" clearable filterable>
+		  			  			<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+		  			  		</el-select>
+		  			  	</el-form-item>
+		  			  </el-col>
+		  			  <div style="margin-left: auto; margin-right: 20px;">
+		  				  <el-button @click="reset" >重置</el-button>
+		  				  <el-button type="primary" @click="search">查询</el-button>
+		  			  </div>
+		  		  </el-row>
+		  </el-form>
+	  </el-card>
+	  
 	  <el-dialog v-model="editDialogVisible" :title="title" width="600" size='small'>
 		  <el-form :model="menuSave" label-position='top' :disabled='permissionView'>
 			<el-form-item label="菜单名称">
@@ -87,48 +90,50 @@
 			</span>
 		  </template>
 	  </el-dialog>
-	   <div style="background-color: white; padding-bottom: 10px;">
-		   <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end;" class='btn_right'>
-		   	<el-button v-if='permission.has_add_permission' @click="addMenu"  type='primary'>新增</el-button>
-		   </div>
-		   <el-table :max-height='550' :data="menu_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
-		   		<el-table-column label="序号" width="70" type="index" align="center"/>
-		   		<el-table-column label="菜单名称" prop="name" min-width="100" align="center"/>
-		   		<el-table-column label="菜单路径" prop="path" min-width="100" align="center"/>
-		   		<el-table-column label="菜单图标" prop="icon" min-width="100" align="center"/>
-		   		<el-table-column label="菜单等级" prop="level" min-width="100" :formatter="formatterLevel" align="center"/>
-		   		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-		   		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		   		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-		   		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		   		<el-table-column align="center" :width='calcMinWidth' label="操作">
-		   			<template #default="scope">
-		   			  <el-tooltip content="查看权限">
-		   			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewMenu(scope.row)"></el-button>
-		   			  </el-tooltip>
-		   			  <el-tooltip content="编辑权限">
-		   			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editMenu(scope.row)"></el-button>
-		   			  </el-tooltip>
-		   			  <el-tooltip content="删除权限">
-		   			  	<el-button v-if="permission.has_delete_permission" @click="deletePermission(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
-		   			  </el-tooltip>
-		   			</template>
-		   		</el-table-column>
-		   </el-table>
-		   <div style="margin: 10px; float: right; padding-top: 10px;">
-		   	<el-pagination
-		   	  v-model:current-page="page_size_params.page"
-		   	  v-model:page-size="page_size_params.size"
-		   	  :page-sizes="[10, 20, 30, 50]"
-		   	  :hide-on-single-page="false"
-		   	  layout="total, sizes, prev, pager, next, jumper"
-		   	  :total="menu_list.count"
-		   	  @size-change="handleSizeChange"
-		   	  @current-change="handleCurrentChange"
-		   	/>
-		   </div>
-	   </div>
-	 
+	  	
+	  <el-card style='margin-bottom: 10px;'>
+	  	<div style="background-color: white; padding-bottom: 10px;">
+	  			   <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end;" class='btn_right'>
+	  			   	<el-button v-if='permission.has_add_permission' @click="addMenu"  type='primary'>新增</el-button>
+	  			   </div>
+	  			   <el-table :max-height='550' :data="menu_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+	  			   		<el-table-column label="序号" width="70" type="index" align="center"/>
+	  			   		<el-table-column label="菜单名称" prop="name" min-width="100" align="center"/>
+	  			   		<el-table-column label="菜单路径" prop="path" min-width="100" align="center"/>
+	  			   		<el-table-column label="菜单图标" prop="icon" min-width="100" align="center"/>
+	  			   		<el-table-column label="菜单等级" prop="level" min-width="100" :formatter="formatterLevel" align="center"/>
+	  			   		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+	  			   		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+	  			   		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+	  			   		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+	  			   		<el-table-column align="center" :width='calcMinWidth' label="操作">
+	  			   			<template #default="scope">
+	  			   			  <el-tooltip content="查看权限">
+	  			   			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewMenu(scope.row)"></el-button>
+	  			   			  </el-tooltip>
+	  			   			  <el-tooltip content="编辑权限">
+	  			   			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editMenu(scope.row)"></el-button>
+	  			   			  </el-tooltip>
+	  			   			  <el-tooltip content="删除权限">
+	  			   			  	<el-button v-if="permission.has_delete_permission" @click="deletePermission(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+	  			   			  </el-tooltip>
+	  			   			</template>
+	  			   		</el-table-column>
+	  			   </el-table>
+	  			   <div style="margin: 10px; float: right; padding-top: 10px;">
+	  			   	<el-pagination
+	  			   	  v-model:current-page="page_size_params.page"
+	  			   	  v-model:page-size="page_size_params.size"
+	  			   	  :page-sizes="[10, 20, 30, 50]"
+	  			   	  :hide-on-single-page="false"
+	  			   	  layout="total, sizes, prev, pager, next, jumper"
+	  			   	  :total="menu_list.count"
+	  			   	  @size-change="handleSizeChange"
+	  			   	  @current-change="handleCurrentChange"
+	  			   	/>
+	  			   </div>
+	  	</div>	  
+	  </el-card>
 	</div>
 </template>
 
@@ -326,12 +331,14 @@ export default{
 		flex-direction: column;
 		overflow: hidden;
 	}
+	::v-deep .el-card__body{
+		padding: 0px;
+	}
 	.searchForm{
 		/* width: 100%;
 		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 10px;
 	}
 	.el-form--inline .el-form-item{
 		margin-bottom: 15px;

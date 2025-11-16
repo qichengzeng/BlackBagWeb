@@ -1,238 +1,261 @@
 <template>
-	
-	<el-tabs
-	  v-model="activeName"
-	  type="border-card">
-	  <el-tab-pane label="服务模块" name="first" lazy>
-		  <div class="common-layout">
-		      <el-container>
-		        <el-aside width="300px" style="  height: 700px; background-color: white;">
-		  		   <vxe-tree
-		  		         ref="treeRef"
-		  				 @current-change='serviceCurrentChange'
-		  				 :show-line="false"
-		  				 :node-config="{isHover: true, isCurrent: true}"
-		  		         transform
-		  		         title-field="name"
-		  		         key-field="id"
-		  		         parent-field="parent_id"
-		  		         :data="serviceModuleTree">
-		  				 <template #title="{ node }">
-		  					 <vxe-icon status="primary" name="folder"></vxe-icon>
-		  					 <span>{{ "  " + node.name }}</span>
-		  				 </template>
-		  		    </vxe-tree>
-		  	  </el-aside>
-		        <el-main style='padding-top: 0px; padding-right: 0px;padding-left: 10px;'>
-		  		  <div class="module">
-		  		    <el-form  :model="serviceModuleSearch" style=";" class='searchForm'>
-						<el-row :gutter='20'>
-							<el-col :span='6'>
-								<el-form-item label="模块名称">
-									<el-input v-model="serviceModuleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
-								</el-form-item>
-							</el-col>
-							<el-col :span='6'>
-								<el-form-item label="服务名称">
-									<el-select v-model="serviceModuleSearch.service" placeholder="请选择所属服务" clearable>
-										<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<el-col :span='6'>
-								<el-form-item label="创建人">
-									<el-select v-model="serviceModuleSearch.create_by" placeholder="请选择创建人" clearable filterable>
-										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<el-col :span='6'>
-								<el-form-item label="更新人">
-									<el-select v-model="serviceModuleSearch.update_by" placeholder="请选择更新人" clearable filterable>
-										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-								<el-button  @click="serviceReset">重置</el-button>
-								<el-button type="primary" @click="serviceSearch">查询</el-button>
-							</div>
-						</el-row>
-		  		    </el-form>
-		  		    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
-		  		  	  <el-form :model="serviceModuleSave" label-position='top' label-width="70px" :disabled='serviceModuleView' :rules="serviceModuleRules" ref='serviceModuleRef'>
-		  		  		<el-form-item label="模块名称" prop='name'>
-		  		  			<el-input v-model="serviceModuleSave.name" autocomplete="off" placeholder="请输入模块名称"/>
-		  		  		</el-form-item>
-		  		  	  </el-form>
-		  		  	  <template #footer>
-		  		  		<span class="dialog-footer" v-if='!serviceModuleView'>
-		  		  		  <el-button @click="editDialogVisible = false">取消</el-button>
-		  		  		  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="serviceSave">保存</el-button>
-		  		  		</span>
-		  		  	  </template>
-		  		    </el-dialog>
-					 <div style="background-color: white; padding-bottom: 10px;">
-						 <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end;" class='btn_right'>
-						 	<el-button v-if='permission.has_add_permission' @click="addServiceModule"  type='primary'>新增</el-button>
-						 </div>
-						 <el-table :max-height='550' :data="service_module_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
-						 <el-table-column label="序号" width="70" type="index" align="center"/>
-						 <el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
-						 <el-table-column label="服务名称" prop="service_name" min-width="100" align="center"/>
-						 <el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-						 <el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-						 <el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-						 <el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-						 <el-table-column align="center" :width='calcMinWidth' label="操作">
-						 	<template #default="scope">
-						 	  <el-tooltip content="查看模块">
-						 	  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewServiceModule(scope.row)"></el-button>
-						 	  </el-tooltip>
-						 	  <el-tooltip content="编辑模块">
-						 	  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editServiceModule(scope.row)"></el-button>
-						 	  </el-tooltip>
-						 	  <el-tooltip content="删除模块">
-						 	  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteServiceModule(scope.row.id)"></el-button>
-						 	  </el-tooltip>
-						 	</template>
-						 </el-table-column>
-						 </el-table>
-						 <div style="margin: 10px;display: flex; justify-content: flex-end">
-						 	<el-pagination
-						 	  v-model:current-page="page_size_params.page"
-						 	  v-model:page-size="page_size_params.size"
-						 	  :page-sizes="[10, 20, 30, 50]"
-						 	  :hide-on-single-page="false"
-						 	  layout="total, sizes, prev, pager, next, jumper"
-						 	  :total="service_module_list.count"
-						 	  @size-change="handleServiceSizeChange"
-						 	  @current-change="handleServiceCurrentChange"
-						 	/>
-						 </div>
-					 </div>
-		  			
-		  		  </div>
-		  	  </el-main>
-		      </el-container>
-		  </div>
-	  </el-tab-pane>
-	  <el-tab-pane label="产品模块" name="second" lazy>
-		  <div class="common-layout">
-		      <el-container>
-		        <el-aside width="300px" style="height: 700px; background-color: white;">
-		  		   <vxe-tree
-		  		         ref="treeRef"
-		  				 @current-change='currentChange'
-		  				 :show-line="false"
-		  				 :node-config="{isHover: true, isCurrent: true}"
-		  		         transform
-		  		         title-field="name"
-		  		         key-field="id"
-		  		         parent-field="parent_id"
-		  		         :data="moduleTree">
-		  				 <template #title="{ node }">
-		  					 <vxe-icon status="primary" name="folder"></vxe-icon>
-		  					 <span>{{ "  " + node.name }}</span>
-		  				 </template>
-		  		    </vxe-tree>
-		  	  </el-aside>
-		        <el-main style='padding-top: 0px; padding-right: 0px; padding-left: 10px;'>
-		  		  <div class="module" style='padding-top: 0px; padding-right: 0px;'>
-		  		    <el-form  :model="moduleSearch"  class='searchForm' label-width="80px">
-						<el-row :gutter='20'>
-							<el-col :span='6'>
-								<el-form-item label="模块名称">
-									<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
-								</el-form-item>
-							</el-col>
-							<el-col :span='6'>
-								<el-form-item label="产品名称">
-									<el-select v-model="moduleSearch.plant" placeholder="请选择所属产品" clearable>
-										<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<el-col :span='6'>
-								<el-form-item label="创建人">
-									<el-select v-model="moduleSearch.create_by" placeholder="请选择创建人" clearable filterable>
-										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<el-col :span='6'>
-								<el-form-item label="更新人">
-									<el-select v-model="moduleSearch.update_by" placeholder="请选择更新人" clearable filterable>
-										<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-								<el-button @click="reset">重置</el-button>
-								<el-button type="primary" @click="search">查询</el-button>
-							</div>
+	<div style="background-color: white;">
+		<el-card>
+			<el-tabs
+			  v-model="activeName"
+			  type="border-card">
+			  <el-tab-pane label="服务模块" name="first" lazy>
+				  <div class="common-layout">
+				      <el-container>
+						  <el-card style='margin-bottom: 10px;'>
+						  	<el-aside width="300px" style="  height: 700px; background-color: white; margin-top: 10px; margin-left: 10px;">
+							   <vxe-tree
+									 ref="treeRef"
+									 @current-change='serviceCurrentChange'
+									 :show-line="false"
+									 :node-config="{isHover: true, isCurrent: true}"
+									 transform
+									 title-field="name"
+									 key-field="id"
+									 parent-field="parent_id"
+									 :data="serviceModuleTree">
+									 <template #title="{ node }">
+										 <vxe-icon status="primary" name="folder"></vxe-icon>
+										 <span>{{ "  " + node.name }}</span>
+									 </template>
+								</vxe-tree>
+						  	</el-aside>	  
+						  </el-card>
+				        
+				        <el-main style='padding-top: 0px; padding-right: 0px;padding-left: 10px;'>
+				  		  <div class="module">
+							  <el-card style='margin-bottom: 10px;'>
+							  	<el-form  :model="serviceModuleSearch" style=";" class='searchForm'>
+							  		<el-row :gutter='20'>
+							  			<el-col :span='6'>
+							  				<el-form-item label="模块名称">
+							  					<el-input v-model="serviceModuleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
+							  				</el-form-item>
+							  			</el-col>
+							  			<el-col :span='6'>
+							  				<el-form-item label="服务名称">
+							  					<el-select v-model="serviceModuleSearch.service" placeholder="请选择所属服务" clearable>
+							  						<el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
+							  					</el-select>
+							  				</el-form-item>
+							  			</el-col>
+							  			<el-col :span='6'>
+							  				<el-form-item label="创建人">
+							  					<el-select v-model="serviceModuleSearch.create_by" placeholder="请选择创建人" clearable filterable>
+							  						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							  					</el-select>
+							  				</el-form-item>
+							  			</el-col>
+							  			<el-col :span='6'>
+							  				<el-form-item label="更新人">
+							  					<el-select v-model="serviceModuleSearch.update_by" placeholder="请选择更新人" clearable filterable>
+							  						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							  					</el-select>
+							  				</el-form-item>
+							  			</el-col>
+							  			<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+							  				<el-button  @click="serviceReset">重置</el-button>
+							  				<el-button type="primary" @click="serviceSearch">查询</el-button>
+							  			</div>
+							  		</el-row>
+							  	</el-form>	  
+							  </el-card>
+				  		  
+				  		    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
+				  		  	  <el-form :model="serviceModuleSave" label-position='top' label-width="70px" :disabled='serviceModuleView' :rules="serviceModuleRules" ref='serviceModuleRef'>
+				  		  		<el-form-item label="模块名称" prop='name'>
+				  		  			<el-input v-model="serviceModuleSave.name" autocomplete="off" placeholder="请输入模块名称"/>
+				  		  		</el-form-item>
+				  		  	  </el-form>
+				  		  	  <template #footer>
+				  		  		<span class="dialog-footer" v-if='!serviceModuleView'>
+				  		  		  <el-button @click="editDialogVisible = false">取消</el-button>
+				  		  		  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="serviceSave">保存</el-button>
+				  		  		</span>
+				  		  	  </template>
+				  		    </el-dialog>
+							<el-card style='margin-bottom: 10px;'>
+								<div style="background-color: white; padding-bottom: 10px;">
+									 <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end;" class='btn_right'>
+										<el-button v-if='permission.has_add_permission' @click="addServiceModule"  type='primary'>新增</el-button>
+									 </div>
+									 <el-table :max-height='550' :data="service_module_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+									 <el-table-column label="序号" width="70" type="index" align="center"/>
+									 <el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
+									 <el-table-column label="服务名称" prop="service_name" min-width="100" align="center"/>
+									 <el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+									 <el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+									 <el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+									 <el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+									 <el-table-column align="center" :width='calcMinWidth' label="操作">
+										<template #default="scope">
+										  <el-tooltip content="查看模块">
+											<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewServiceModule(scope.row)"></el-button>
+										  </el-tooltip>
+										  <el-tooltip content="编辑模块">
+											<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editServiceModule(scope.row)"></el-button>
+										  </el-tooltip>
+										  <el-tooltip content="删除模块">
+											<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteServiceModule(scope.row.id)"></el-button>
+										  </el-tooltip>
+										</template>
+									 </el-table-column>
+									 </el-table>
+									 <div style="margin: 10px;display: flex; justify-content: flex-end">
+										<el-pagination
+										  v-model:current-page="page_size_params.page"
+										  v-model:page-size="page_size_params.size"
+										  :page-sizes="[10, 20, 30, 50]"
+										  :hide-on-single-page="false"
+										  layout="total, sizes, prev, pager, next, jumper"
+										  :total="service_module_list.count"
+										  @size-change="handleServiceSizeChange"
+										  @current-change="handleServiceCurrentChange"
+										/>
+									 </div>
+								</div>
+											  				  
+							</el-card>
+							 
+				  		  </div>
+				  	  </el-main>
+				      </el-container>
+				  </div>
+			  </el-tab-pane>
+			  <el-tab-pane label="产品模块" name="second" lazy>
+				  <div class="common-layout">
+				      <el-container>
+						  <el-card style='margin-bottom: 10px;'>
+						  		<el-aside width="300px" style="height: 700px; background-color: white; margin-top: 10px; margin-left: 10px;">
+								   <vxe-tree
+										 ref="treeRef"
+										 @current-change='currentChange'
+										 :show-line="false"
+										 :node-config="{isHover: true, isCurrent: true}"
+										 transform
+										 title-field="name"
+										 key-field="id"
+										 parent-field="parent_id"
+										 :data="moduleTree">
+										 <template #title="{ node }">
+											 <vxe-icon status="primary" name="folder"></vxe-icon>
+											 <span>{{ "  " + node.name }}</span>
+										 </template>
+									</vxe-tree>
+						  		</el-aside>  
+						  </el-card>
+				       
+				        <el-main style='padding-top: 0px; padding-right: 0px; padding-left: 10px;'>
+				  		  <div class="module" style='padding-top: 0px; padding-right: 0px;'>
+							  <el-card style='margin-bottom: 10px;'>
+							  		<el-form  :model="moduleSearch"  class='searchForm' label-width="80px">
+							  			<el-row :gutter='20'>
+							  				<el-col :span='6'>
+							  					<el-form-item label="模块名称">
+							  						<el-input v-model="moduleSearch.name" placeholder="请输入模块名称" clearable prop="name"/>
+							  					</el-form-item>
+							  				</el-col>
+							  				<el-col :span='6'>
+							  					<el-form-item label="产品名称">
+							  						<el-select v-model="moduleSearch.plant" placeholder="请选择所属产品" clearable>
+							  							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+							  						</el-select>
+							  					</el-form-item>
+							  				</el-col>
+							  				<el-col :span='6'>
+							  					<el-form-item label="创建人">
+							  						<el-select v-model="moduleSearch.create_by" placeholder="请选择创建人" clearable filterable>
+							  							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							  						</el-select>
+							  					</el-form-item>
+							  				</el-col>
+							  				<el-col :span='6'>
+							  					<el-form-item label="更新人">
+							  						<el-select v-model="moduleSearch.update_by" placeholder="请选择更新人" clearable filterable>
+							  							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							  						</el-select>
+							  					</el-form-item>
+							  				</el-col>
+							  				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+							  					<el-button @click="reset">重置</el-button>
+							  					<el-button type="primary" @click="search">查询</el-button>
+							  				</div>
+							  				
+							  			</el-row>
+							  		</el-form>  
+							  </el-card>
+				  		   
+				  		    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
+				  		  	  <el-form :model="moduleSave" label-position='top' label-width="70px" :disabled='moduleView' :rules="moduleRules" ref='moduleRef'>
+				  		  		<el-form-item label="模块名称" prop='name'>
+				  		  			<el-input v-model="moduleSave.name" autocomplete="off" placeholder="请输入模块名称"/>
+				  		  		</el-form-item>
+				  		  	  </el-form>
+				  		  	  <template #footer>
+				  		  		<span class="dialog-footer" v-if='!moduleView'>
+				  		  		  <el-button @click="editDialogVisible = false">取消</el-button>
+				  		  		  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="save">保存</el-button>
+				  		  		</span>
+				  		  	  </template>
+				  		    </el-dialog>
+							<el-card style='margin-bottom: 10px;'>
+								<div style="background-color: white; padding-bottom: 10px;">
+									<div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
+										<el-button v-if='permission.has_add_permission' @click="addModule"  type='primary'>新增</el-button>
+									</div>
+									<el-table :max-height='550' :data="module_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
+									<el-table-column label="序号" width="70" type="index" align="center"/>
+									<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
+									<el-table-column label="产品名称" prop="plant_name" min-width="100" align="center"/>
+									<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
+									<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
+									<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+									<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+									<el-table-column align="center" :width='calcMinWidth' label="操作">
+										<template #default="scope">
+										  <el-tooltip content="查看模块">
+										  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewModule(scope.row)"></el-button>
+										  </el-tooltip>
+										  <el-tooltip content="编辑模块">
+										  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editModule(scope.row)"></el-button>
+										  </el-tooltip>
+										  <el-tooltip content="删除模块">
+										  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteModule(scope.row.id)"></el-button>
+										  </el-tooltip>
+										</template>
+									</el-table-column>
+									</el-table>
+									<div style="margin: 10px;display: flex; justify-content: flex-end">
+										<el-pagination
+										  v-model:current-page="page_size_params.page"
+										  v-model:page-size="page_size_params.size"
+										  :page-sizes="[10, 20, 30, 50]"
+										  :hide-on-single-page="false"
+										  layout="total, sizes, prev, pager, next, jumper"
+										  :total="module_list.count"
+										  @size-change="handleSizeChange"
+										  @current-change="handleCurrentChange"
+										/>
+									</div>
+								 </div>
+									  
+							</el-card>
 							
-						</el-row>
-		  		    </el-form>
-		  		    <el-dialog v-model="editDialogVisible" :title="title" width='600'>
-		  		  	  <el-form :model="moduleSave" label-position='top' label-width="70px" :disabled='moduleView' :rules="moduleRules" ref='moduleRef'>
-		  		  		<el-form-item label="模块名称" prop='name'>
-		  		  			<el-input v-model="moduleSave.name" autocomplete="off" placeholder="请输入模块名称"/>
-		  		  		</el-form-item>
-		  		  	  </el-form>
-		  		  	  <template #footer>
-		  		  		<span class="dialog-footer" v-if='!moduleView'>
-		  		  		  <el-button @click="editDialogVisible = false">取消</el-button>
-		  		  		  <el-button v-if='permission.has_add_permission || permission.has_edit_permission' type="primary" @click="save">保存</el-button>
-		  		  		</span>
-		  		  	  </template>
-		  		    </el-dialog>
-					<div style="background-color: white; padding-bottom: 10px;">
-						<div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
-							<el-button v-if='permission.has_add_permission' @click="addModule"  type='primary'>新增</el-button>
-						</div>
-						<el-table :max-height='550' :data="module_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
-						<el-table-column label="序号" width="70" type="index" align="center"/>
-						<el-table-column label="模块名称" prop="name" min-width="100" align="center"/>
-						<el-table-column label="产品名称" prop="plant_name" min-width="100" align="center"/>
-						<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-						<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-						<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-						<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-						<el-table-column align="center" :width='calcMinWidth' label="操作">
-							<template #default="scope">
-							  <el-tooltip content="查看模块">
-							  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewModule(scope.row)"></el-button>
-							  </el-tooltip>
-							  <el-tooltip content="编辑模块">
-							  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editModule(scope.row)"></el-button>
-							  </el-tooltip>
-							  <el-tooltip content="删除模块">
-							  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteModule(scope.row.id)"></el-button>
-							  </el-tooltip>
-							</template>
-						</el-table-column>
-						</el-table>
-						<div style="margin: 10px;display: flex; justify-content: flex-end">
-							<el-pagination
-							  v-model:current-page="page_size_params.page"
-							  v-model:page-size="page_size_params.size"
-							  :page-sizes="[10, 20, 30, 50]"
-							  :hide-on-single-page="false"
-							  layout="total, sizes, prev, pager, next, jumper"
-							  :total="module_list.count"
-							  @size-change="handleSizeChange"
-							  @current-change="handleCurrentChange"
-							/>
-						</div>
-					 </div>
-		  			
-		  		  </div>
-		  	  </el-main>
-		      </el-container>
-		  </div>
-	  </el-tab-pane>
-	  </el-tabs>
+				  		  </div>
+				  	  </el-main>
+				      </el-container>
+				  </div>
+			  </el-tab-pane>
+			  </el-tabs>
+		</el-card>
+		
+	</div>
+	
 </template>
 
 <script>
@@ -639,11 +662,9 @@ export default{
 		overflow: hidden;
 	}
 	.module .searchForm{
-		/* width: 100%;
-		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 10px;
+		
 	}
 	.module .el-form--inline .el-form-item{
 		margin-bottom: 10px;
@@ -652,12 +673,7 @@ export default{
 		background-color: white;
 		flex: 1;
 	}
-	/* .searchForm .el-input{
-		width: 300px;
-	}
-	.searchForm .el-select{
-		width: 300px;
-	} */
+	
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -676,21 +692,8 @@ export default{
 	::v-deep .el-tabs--border-card> .el-tabs__header{
 		background-color: white;
 	}
-	/* ::v-deep .searchForm .el-form-item__label{
-		width: 100px;
-		border-top: 1px solid #dcdfe6;
-		border-left: 1px solid #dcdfe6;
-		border-bottom: 1px solid #dcdfe6;
-		border-radius: 3px;
-		align-items: center;
-		background-color: var(--el-fill-color-light);
-		color: var(--el-color-info);
-		display: inline-flex;
-		justify-content: center;
-		min-height: 100%;
-		padding: 0 20px;
-		position: relative;
-		white-space: nowrap;
-	} */
+	::v-deep .el-card__body{
+			padding: 0px;
+	}
 	
 </style>

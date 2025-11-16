@@ -1,5 +1,5 @@
 <template>
-	<el-dialog v-model="chooseElementVisible" title="请选择元素对象" width='1300' show-close='true' :z-index='9998' fullscreen='true'  destroy-on-close>
+	<el-dialog v-model="chooseElementVisible" title="请选择元素" width='1300'  :z-index='9998' fullscreen='true'  destroy-on-close >
 	    <ElementList :isCanChoose='isCanChoose' v-model:chooseElementVisible='chooseElementVisible' @setElementData='setElementData' :obj='func_params[index]'></ElementList>
 	</el-dialog>
 	<el-row style='background-color: white;'>
@@ -172,5 +172,7 @@ export default{
 	  border: none;
 	  box-shadow: none;
 	}
-
+	.el-button{
+		width: 70px;
+	}
 </style>

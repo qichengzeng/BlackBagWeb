@@ -1,75 +1,81 @@
 <template>
 	<div class="service">
-		<el-form  :model="envServiceSearch"  class='searchForm' label-width="80px" v-if='activeName==="second"'>
-			<el-row :gutter='20'>
+		<el-card style='margin-bottom: 10px;' v-if='activeName==="second"'>
+			<el-form  :model="envServiceSearch"  class='searchForm' label-width="80px" >
+				<el-row :gutter='20'>
+					<el-col :span='6'>
+						<el-form-item label="所属环境">
+							<el-select v-model="envServiceSearch.env" placeholder="请选择所属环境" clearable filterable>
+								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="所属服务">
+							<el-select v-model="envServiceSearch.service" placeholder="请选择所属服务" clearable filterable>
+								<el-option v-for="service_obj in service_list_no_limit.results" :label='service_obj.name' :value="service_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="所属产品">
+							<el-select v-model="envServiceSearch.plant" placeholder="请选择所属产品" clearable filterable>
+								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="envServiceSearch.create_by" placeholder="请选择创建人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="envServiceSearch.update_by" placeholder="请选择更新人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+						<el-button @click="resetEnv">重置</el-button>
+						<el-button type="primary" @click="searchEnv">查询</el-button>
+					</div>
+				</el-row>
+			</el-form>	  
+		</el-card>
+		<el-card style='margin-bottom: 10px;' v-if='activeName ==="first"'>
+			<el-form  :model="serviceSearch"  class='searchForm' label-width="80px" >
+			  <el-row :gutter='20'>
 				<el-col :span='6'>
-					<el-form-item label="所属环境">
-						<el-select v-model="envServiceSearch.env" placeholder="请选择所属环境" clearable filterable>
-							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="所属服务">
-						<el-select v-model="envServiceSearch.service" placeholder="请选择所属服务" clearable filterable>
-							<el-option v-for="service_obj in service_list_no_limit.results" :label='service_obj.name' :value="service_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="所属产品">
-						<el-select v-model="envServiceSearch.plant" placeholder="请选择所属产品" clearable filterable>
-							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
-						</el-select>
+					<el-form-item label="服务名称">
+						<el-input v-model="serviceSearch.name" placeholder="请输入服务名称" clearable/>
 					</el-form-item>
 				</el-col>
 				<el-col :span='6'>
 					<el-form-item label="创建人">
-						<el-select v-model="envServiceSearch.create_by" placeholder="请选择创建人" clearable filterable>
+						<el-select v-model="serviceSearch.create_by" placeholder="请选择创建人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<el-col :span='6'>
 					<el-form-item label="更新人">
-						<el-select v-model="envServiceSearch.update_by" placeholder="请选择更新人" clearable filterable>
+						<el-select v-model="serviceSearch.update_by" placeholder="请选择更新人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-					<el-button @click="resetEnv">重置</el-button>
-					<el-button type="primary" @click="searchEnv">查询</el-button>
+					<el-button  @click="reset">重置</el-button>
+					<el-button type="primary" @click="search">查询</el-button>
 				</div>
-			</el-row>
-		</el-form>
-		<el-form  :model="serviceSearch"  class='searchForm' label-width="80px" v-if='activeName ==="first"'>
-		  <el-row :gutter='20'>
-			<el-col :span='6'>
-				<el-form-item label="服务名称">
-					<el-input v-model="serviceSearch.name" placeholder="请输入服务名称" clearable/>
-				</el-form-item>
-			</el-col>
-			<el-col :span='6'>
-				<el-form-item label="创建人">
-					<el-select v-model="serviceSearch.create_by" placeholder="请选择创建人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-			</el-col>
-			<el-col :span='6'>
-				<el-form-item label="更新人">
-					<el-select v-model="serviceSearch.update_by" placeholder="请选择更新人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-			</el-col>
-			<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-				<el-button  @click="reset">重置</el-button>
-				<el-button type="primary" @click="search">查询</el-button>
-			</div>
-		  </el-row>
-		</el-form>
+			  </el-row>
+			</el-form>	  
+		</el-card>
+		
+		
 		<div style='background-color: white;'>
 			<el-tabs
 			  v-model="activeName"
@@ -606,11 +612,8 @@ export default{
 		margin-left: 20px;
 	}
 	.service .searchForm{
-		/* width: 100%;
-		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 10px;
 	}
 	.service .el-form--inline .el-form-item{
 		margin-bottom: 15px;
@@ -619,14 +622,8 @@ export default{
 		background-color: white;
 		flex: 1;
 		margin-right: 20px;
-		/* margin-left: 20px; */
 	}
-	/* .searchForm .el-input{
-		width: 300px;
-	}
-	.searchForm .el-select{
-		width: 300px;
-	} */
+	
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -645,22 +642,9 @@ export default{
 	::v-deep .el-tabs--border-card> .el-tabs__header{
 		background-color: white;
 	}
-	/* ::v-deep .searchForm .el-form-item__label{
-		width: 100px;
-		border-top: 1px solid #dcdfe6;
-		border-left: 1px solid #dcdfe6;
-		border-bottom: 1px solid #dcdfe6;
-		border-radius: 3px;
-		align-items: center;
-		background-color: var(--el-fill-color-light);
-		color: var(--el-color-info);
-		display: inline-flex;
-		justify-content: center;
-		min-height: 100%;
-		padding: 0 20px;
-		position: relative;
-		white-space: nowrap;
-	} */
+	::v-deep .el-card__body{
+			padding: 0px;
+	}
 	
 </style>
 

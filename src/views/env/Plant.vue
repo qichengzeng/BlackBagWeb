@@ -1,68 +1,74 @@
 <template>
 	<div class="plant">
-		<el-form  :model="plantSearch"  class='searchForm' label-width="80px" v-if='activeName === "first"'>
-		  <el-row :gutter='20'>
-			<el-col :span='6'>
-				<el-form-item label="产品名称">
-					<el-input v-model="plantSearch.name" placeholder="请输入产品名称" clearable/>
-				</el-form-item>
-			</el-col>
-			<el-col :span='6'>
-				<el-form-item label="创建人">
-					<el-select v-model="plantSearch.create_by" placeholder="请选择创建人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-			</el-col>
-			<el-col :span='6'>
-				<el-form-item label="更新人">
-					<el-select v-model="plantSearch.update_by" placeholder="请选择更新人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-			</el-col>
-			<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-				<el-button  @click="reset">重置</el-button>
-				<el-button type="primary" @click="search">查询</el-button>
-			</div>
-		  </el-row>
-		</el-form>
-		<el-form  :model="envPlantSearch" label-width="80px"  class='searchForm'  v-if='activeName != "first"'>
-			<el-row :gutter='20'>
+		<el-card style='margin-bottom: 10px;' v-if='activeName === "first"'>
+			<el-form  :model="plantSearch"  class='searchForm' label-width="80px" >
+			  <el-row :gutter='20'>
 				<el-col :span='6'>
 					<el-form-item label="产品名称">
-						<el-select v-model="envPlantSearch.plant" placeholder="请选择" clearable>
-							<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="环境名称">
-						<el-select v-model="envPlantSearch.env" placeholder="请选择" clearable>
-							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-						</el-select>
+						<el-input v-model="plantSearch.name" placeholder="请输入产品名称" clearable/>
 					</el-form-item>
 				</el-col>
 				<el-col :span='6'>
 					<el-form-item label="创建人">
-						<el-select v-model="envPlantSearch.create_by" placeholder="请选择创建人" clearable filterable>
+						<el-select v-model="plantSearch.create_by" placeholder="请选择创建人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<el-col :span='6'>
 					<el-form-item label="更新人">
-						<el-select v-model="envPlantSearch.update_by" placeholder="请选择更新人" clearable filterable>
+						<el-select v-model="plantSearch.update_by" placeholder="请选择更新人" clearable filterable>
 							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-					<el-button  @click="resetEnv">重置</el-button>
-					<el-button type="primary" @click="searchEnv">查询</el-button>
+					<el-button  @click="reset">重置</el-button>
+					<el-button type="primary" @click="search">查询</el-button>
 				</div>
-			</el-row>
-		</el-form>
+			  </el-row>
+			</el-form>	  
+		</el-card>
+		<el-card style='margin-bottom: 10px;' v-if='activeName != "first"'>
+			<el-form  :model="envPlantSearch" label-width="80px"  class='searchForm'  >
+				<el-row :gutter='20'>
+					<el-col :span='6'>
+						<el-form-item label="产品名称">
+							<el-select v-model="envPlantSearch.plant" placeholder="请选择" clearable>
+								<el-option v-for="plant_obj in plant_list.results" :label='plant_obj.name' :value="plant_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="环境名称">
+							<el-select v-model="envPlantSearch.env" placeholder="请选择" clearable>
+								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="envPlantSearch.create_by" placeholder="请选择创建人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="envPlantSearch.update_by" placeholder="请选择更新人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+						<el-button  @click="resetEnv">重置</el-button>
+						<el-button type="primary" @click="searchEnv">查询</el-button>
+					</div>
+				</el-row>
+			</el-form>	  
+		</el-card>
+		
+		
 		<div style="background-color: white;">
 			<el-tabs
 			  v-model="activeName"
@@ -584,11 +590,8 @@ export default{
 		margin-left: 20px;
 	}
 	.plant .searchForm{
-		/* width: 100%;
-		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 10px;
 	}
 	.plant .el-form--inline .el-form-item{
 		margin-bottom: 15px;
@@ -599,12 +602,6 @@ export default{
 		margin-right: 20px;
 		margin-left: 20px;
 	}
-	/* .searchForm .el-input{
-		width: 250px;
-	}
-	.searchForm .el-select{
-		width: 250px;
-	} */
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -623,22 +620,9 @@ export default{
 	::v-deep .el-tabs--border-card> .el-tabs__header{
 		background-color: white;
 	}
-	/* ::v-deep .searchForm .el-form-item__label{
-		width: 100px;
-		border-top: 1px solid #dcdfe6;
-		border-left: 1px solid #dcdfe6;
-		border-bottom: 1px solid #dcdfe6;
-		border-radius: 3px;
-		align-items: center;
-		background-color: var(--el-fill-color-light);
-		color: var(--el-color-info);
-		display: inline-flex;
-		justify-content: center;
-		min-height: 100%;
-		padding: 0 20px;
-		position: relative;
-		white-space: nowrap;
-	} */
+	::v-deep .el-card__body{
+			padding: 0px;
+	}
 	
 </style>
 

@@ -1,59 +1,102 @@
 <template>
 	<div class="element">
-	  <el-form  :model="elementSearch"   class='searchForm' label-width="80px">
+	  <el-card style='margin-bottom: 10px;'>
+	  	<el-form  :model="elementSearch" class='searchForm' label-width="80px">
 		  <el-row :gutter='20'>
-		  	<el-col :span='6' >
-		  		<el-form-item label="元素ID" >
-		  			<el-input v-model="elementSearch.id" placeholder="请输入元素ID" clearable />
-		  		</el-form-item>
-		  	</el-col>
-		  	<el-col :span='6'>
-		  		<el-form-item label="元素名称">
-		  			<el-input v-model="elementSearch.name" placeholder="请输入元素名称" clearable/>
-		  		</el-form-item>
-		  	</el-col>
-		  	<el-col :span='6'>
-		  		<el-form-item label="元素类型">
-		  			<el-select v-model="elementSearch.type"  clearable placeholder="请选择元素类型">
-		  				<el-option label="web" value="web" ></el-option>
-		  				<el-option label="app" value="app" ></el-option>
-		  			</el-select>
-		  		</el-form-item>
-		  	</el-col>
-		  	<el-col :span='6'>
-		  		<el-form-item label="所属页面" >
-		  			<el-cascader collapse-tags :show-all-levels="false" v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable  style="width: 100%;"/>
-		  		</el-form-item>
-		  	</el-col>
+			<el-col :span='6' >
+				<el-form-item label="元素ID" >
+					<el-input v-model="elementSearch.id" placeholder="请输入元素ID" clearable />
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="元素名称">
+					<el-input v-model="elementSearch.name" placeholder="请输入元素名称" clearable/>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="元素类型">
+					<el-select v-model="elementSearch.type"  clearable placeholder="请选择元素类型">
+						<el-option label="web" value="web" ></el-option>
+						<el-option label="app" value="app" ></el-option>
+					</el-select>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
+				<el-form-item label="所属页面" >
+					<el-cascader collapse-tags :show-all-levels="false" v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable  style="width: 100%;"/>
+				</el-form-item>
+			</el-col>
 		  </el-row>
 		  <el-row :gutter='20'>
 			 <el-col :span='6'>
-			 	<el-form-item label="创建人">
-			 		<el-select v-model="elementSearch.create_by" placeholder="请选择创建人" clearable filterable>
-			 			<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			 		</el-select>
-			 	</el-form-item>
+				<el-form-item label="创建人">
+					<el-select v-model="elementSearch.create_by" placeholder="请选择创建人" clearable filterable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
 			 </el-col>
 			 <el-col :span='6'>
-			 	<el-form-item label="更新人">
-			 		<el-select v-model="elementSearch.update_by" placeholder="请选择更新人" clearable filterable>
-			 			<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-			 		</el-select>
-			 	</el-form-item>
+				<el-form-item label="更新人">
+					<el-select v-model="elementSearch.update_by" placeholder="请选择更新人" clearable filterable>
+						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+					</el-select>
+				</el-form-item>
 			 </el-col>
 			  <div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-			  	<el-button  @click="reset">重置</el-button>
-			  	<el-button type="primary" @click="search">查询</el-button>
+				<el-button  @click="reset">重置</el-button>
+				<el-button type="primary" @click="search">查询</el-button>
 			  </div>
-		  </el-row>
-
-		<!-- <el-form-item label="定位方式">
-			<el-select v-model="elementSearch.by"  clearable>
-				<el-option v-for="value in by_list" :label="value" :value="value" ></el-option>
-			</el-select>
-		</el-form-item> -->
-		
-	  </el-form>
+		  </el-row>	
+			</el-form>
+	  </el-card>
+	  <el-card style='margin-bottom: 10px;'>
+	  	<div style="background-color: white; padding-bottom: 10px;">
+	  			   <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
+	  			   	<el-button v-if='permission.has_add_permission' @click="addElement"  type='primary'>新增</el-button>
+	  			   </div>
+	  			   <el-table :max-height="550" :data="page_list.results" class='table' :show-overflow-tooltip='true':header-row-style="headerRowStyle">
+	  			   		<el-table-column label="ID" width="70" prop="id"/>
+	  			   		<el-table-column label="元素名称" prop="name" min-width="100" align="center"/>
+	  			   		<el-table-column label="元素类型" prop="type" width="100" align="center"/>
+						<el-table-column label="产品名称" prop="plant_name" min-width="100" align="center"/>
+						<el-table-column label="页面名称" prop="page_name" width="100" align="center"/>
+	  			   		<el-table-column label="模块名称" prop="module_name" width="100" align="center"/>
+	  			   		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+	  			   		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+	  			   		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+	  			   		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+	  			   		<el-table-column align="center" :width='calcMinWidth' label="操作">
+	  			   			<template #default="scope">
+	  			   			  <el-tooltip content="查看元素">
+	  			   			  	 <el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="viewElement(scope.row)" style="width: 36px; height: 24px;"></el-button>
+	  			   			  </el-tooltip>
+	  			   			  <el-tooltip content="编辑元素">
+	  			   			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen" size="small" @click="editElement(scope.row)" style="width: 36px; height: 24px;"></el-button>
+	  			   			  </el-tooltip>
+	  			   			  <el-tooltip content="删除元素">
+	  			   			  	<el-button v-if="permission.has_delete_permission" @click="deleteElement(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+	  			   			  </el-tooltip>
+	  			   			  <el-tooltip content="选择元素">
+	  			   				  <el-button v-if="isCanChoose === true" size="small"  :icon="Pointer" @click="chooseElementId(scope.row)" style="width: 36px; height: 24px;"></el-button>
+	  			   			  </el-tooltip>
+	  			   			</template>
+	  			   		</el-table-column>
+	  			   </el-table>
+	  			   <div style="margin: 10px; float: right; padding-top: 10px;">
+	  			   	<el-pagination
+	  			   	  v-model:current-page="page_size_params.page"
+	  			   	  v-model:page-size="page_size_params.size"
+	  			   	  :page-sizes="[10, 20, 30, 50]"
+	  			   	  :hide-on-single-page="false"
+	  			   	  layout="total, sizes, prev, pager, next, jumper"
+	  			   	  :total="page_list.count"
+	  			   	  @size-change="handleSizeChange"
+	  			   	  @current-change="handleCurrentChange"
+	  			   	/>
+	  			   </div>
+	  	</div>
+	  		  	  
+	  </el-card>
 	  <el-dialog v-model="editDialogVisible" :title="title" width="960">
 		  <el-form :model="elementSave" label-position='top' label-width="70px" :disabled='elementView' :rules="locRules" ref='locRef'>
 			<el-form-item label="元素名称" prop='name'>
@@ -89,51 +132,6 @@
 			</span>
 		  </template>
 	  </el-dialog>
-	   <div style="background-color: white; padding-bottom: 10px;">
-		   <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
-		   	<el-button v-if='permission.has_add_permission' @click="addElement"  type='primary'>新增</el-button>
-		   </div>
-		   <el-table :max-height="550" :data="page_list.results" class='table' :show-overflow-tooltip='true':header-row-style="headerRowStyle">
-		   		<el-table-column label="ID" width="70" prop="id"/>
-		   		<el-table-column label="元素名称" prop="name" min-width="100" align="center"/>
-		   		<el-table-column label="元素类型" prop="type" width="100" align="center"/>
-		   		<el-table-column label="页面名称" prop="page_name" width="100" align="center"/>
-		   		<el-table-column label="模块名称" prop="module_name" width="100" align="center"/>
-		   		<el-table-column label="产品名称" prop="plant_name" min-width="100" align="center"/>
-		   		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
-		   		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-		   		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-		   		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-		   		<el-table-column align="center" :width='calcMinWidth' label="操作">
-		   			<template #default="scope">
-		   			  <el-tooltip content="查看元素">
-		   			  	 <el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="viewElement(scope.row)" style="width: 36px; height: 24px;"></el-button>
-		   			  </el-tooltip>
-		   			  <el-tooltip content="编辑元素">
-		   			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen" size="small" @click="editElement(scope.row)" style="width: 36px; height: 24px;"></el-button>
-		   			  </el-tooltip>
-		   			  <el-tooltip content="删除元素">
-		   			  	<el-button v-if="permission.has_delete_permission" @click="deleteElement(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
-		   			  </el-tooltip>
-		   			  <el-tooltip content="选择元素">
-		   				  <el-button v-if="isCanChoose === true" size="small"  :icon="Pointer" @click="chooseElementId(scope.row)" style="width: 36px; height: 24px;"></el-button>
-		   			  </el-tooltip>
-		   			</template>
-		   		</el-table-column>
-		   </el-table>
-		   <div style="margin: 10px; float: right; padding-top: 10px;">
-		   	<el-pagination
-		   	  v-model:current-page="page_size_params.page"
-		   	  v-model:page-size="page_size_params.size"
-		   	  :page-sizes="[10, 20, 30, 50]"
-		   	  :hide-on-single-page="false"
-		   	  layout="total, sizes, prev, pager, next, jumper"
-		   	  :total="page_list.count"
-		   	  @size-change="handleSizeChange"
-		   	  @current-change="handleCurrentChange"
-		   	/>
-		   </div>
-	   </div>
 	  
 	</div>
 </template>
@@ -162,8 +160,8 @@ export default{
 		  if (this.permission.has_read_permission) visibleButtons += 1;
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
-		  if (this.isCanChoose) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 65);
+		  if (this.isCanChoose) visibleButtons += 1.5;
+		  return Math.max(10, visibleButtons * 75);
 		}
 	},
 	components: {
@@ -433,28 +431,21 @@ export default{
 		overflow: hidden;
 	}
 	.element .searchForm{
-		/* width: 100%;
-		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 10px;
+		
 	}
 	.element .el-form--inline .el-form-item{
 		margin-bottom: 15px;
 	}
 	.element .table{
 		 background-color: white;
-		/* width: calc(100vw - 260px); */
+		
 		flex: 1;
 		margin-right: 20px;
 		margin-left: 20px;
 	}
-	/* .searchForm .el-input{
-		width: 250px;
-	}
-	.searchForm .el-select{
-		width: 250px;
-	} */
+	
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -473,21 +464,7 @@ export default{
 	.el-icon{
 		margin-left: 10px;
 	}
-	/* ::v-deep .searchForm .el-form-item__label, ::v-deep .body .el-form-item__label{
-		width: 100px;
-		border-top: 1px solid #dcdfe6;
-		border-left: 1px solid #dcdfe6;
-		border-bottom: 1px solid #dcdfe6;
-		border-radius: 3px;
-		align-items: center;
-		background-color: var(--el-fill-color-light);
-		color: var(--el-color-info);
-		display: inline-flex;
-		justify-content: center;
-		min-height: 100%;
-		padding: 0 20px;
-		position: relative;
-		white-space: nowrap;
-	} */
-	
+	::v-deep .el-card__body{
+			padding: 0px;
+	}
 </style>

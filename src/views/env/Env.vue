@@ -1,164 +1,172 @@
 <template>
 	<div class="env">
-		<el-form :model="appExecutorSearch" label-width="80px" class='searchForm' v-if='activeName==="four"'>
-			<el-row :gutter="20">
-				<el-col :span='6'>
-					<el-form-item label="设备名称">
-						<el-input v-model="appExecutorSearch.device_name" placeholder="请输入设备名称" clearable/>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="设备类型" >
-						<el-select v-model="appExecutorSearch.platform_name" placeholder="请选择设备类型"  clearable>
-							<el-option label='Android' value="1" />
-							<el-option label='iOS' value="2" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="设备状态">
-						<el-select v-model="appExecutorSearch.status" placeholder="请选择" clearable>
-							<el-option label='启用' :value="1" />
-							<el-option label='禁用' :value="2" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="创建人">
-						<el-select v-model="appExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-			</el-row>
-			<el-row :gutter="20">
-				<el-col :span='6'>
-					<el-form-item label="更新人">
-						<el-select v-model="appExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-					<el-button  @click="resetAppExecutor">重置</el-button>
-					<el-button type="primary" @click="searchAppExecutor">查询</el-button>
-				</div>
-			</el-row>
-		</el-form>
-		<el-form :model="webExecutorSearch" label-width="100px"  class='searchForm' v-if='activeName==="thrid"'>
-			<el-row :gutter="20">
-				<el-col :span='6'>
-					<el-form-item label="执行机名称">
-						<el-input v-model="webExecutorSearch.name" placeholder="请输入执行机名称" clearable/>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="执行机类型">
-						<el-select v-model="webExecutorSearch.type" placeholder="请选择执行机类型"  clearable>
-							<el-option label='StandAlone' value="1" />
-							<el-option label='Hub' value="2" />
-							<el-option label='Node' :value="3" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="执行机状态">
-						<el-select v-model="webExecutorSearch.status" placeholder="请选择执行机状态" clearable>
-							<el-option label='启用' :value="1" />
-							<el-option label='禁用' :value="2" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="创建人">
-						<el-select v-model="webExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-			</el-row>
-			<el-row :gutter="20">
-				<el-col :span='6'>
-					<el-form-item label="更新人">
-						<el-select v-model="webExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-					<el-button  @click="resetExecutor">重置</el-button>
-					<el-button type="primary" @click="searchExecutor">查询</el-button>
-				</div>
-			</el-row>
-		</el-form>
-		<el-form  :model="paramsSearch" class='searchForm'  label-width="80px" v-if='activeName==="second"'>
-			<el-row :gutter="20">
-				<el-col :span='6'>
-					<el-form-item label="环境名称">
-						<el-select v-model="paramsSearch.env" placeholder="请选择环境名称" clearable>
-							<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="变量名称">
-						<el-input v-model="paramsSearch.name" placeholder="请输入变量名称" clearable/>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="变量备注">
-						<el-input v-model="paramsSearch.remark" placeholder="请输入变量备注" clearable/>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="创建人">
-						<el-select v-model="paramsSearch.create_by" placeholder="请选择创建人" clearable filterable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-			</el-row>
-			<el-row :gutter="20">
-				<el-col :span='6'>
-					<el-form-item label="更新人">
-						<el-select v-model="paramsSearch.update_by" placeholder="请选择更新人" clearable filterable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-					<el-button  @click="resetParams">重置</el-button>
-					<el-button type="primary" @click="searchParams">查询</el-button>
-				</div>
-			</el-row>
-		</el-form>
-		<el-form  :model="envSearch"  class='searchForm' label-width="80px" v-if='activeName==="first"'>
-			<el-row :gutter="20">
-				<el-col :span='6'>
-					<el-form-item label="环境名称">
-						<el-input v-model="envSearch.name" placeholder="请输入环境名称" clearable/>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="创建人">
-						<el-select v-model="envSearch.create_by" placeholder="请选择创建人" clearable filterable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<el-col :span='6'>
-					<el-form-item label="更新人">
-						<el-select v-model="envSearch.update_by" placeholder="请选择更新人" clearable filterable>
-							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-						</el-select>
-					</el-form-item>
-				</el-col>
-				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-					<el-button @click="reset">重置</el-button>
-					<el-button type="primary" @click="search">查询</el-button>
-				</div>
-			</el-row>
-		</el-form>
+		<el-card style='margin-bottom: 10px;' v-if='activeName==="four"'>
+			<el-form :model="appExecutorSearch" label-width="80px" class='searchForm' >
+				<el-row :gutter="20">
+					<el-col :span='6'>
+						<el-form-item label="设备名称">
+							<el-input v-model="appExecutorSearch.device_name" placeholder="请输入设备名称" clearable/>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="设备类型" >
+							<el-select v-model="appExecutorSearch.platform_name" placeholder="请选择设备类型"  clearable>
+								<el-option label='Android' value="1" />
+								<el-option label='iOS' value="2" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="设备状态">
+							<el-select v-model="appExecutorSearch.status" placeholder="请选择" clearable>
+								<el-option label='启用' :value="1" />
+								<el-option label='禁用' :value="2" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="appExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+				</el-row>
+				<el-row :gutter="20">
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="appExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+						<el-button  @click="resetAppExecutor">重置</el-button>
+						<el-button type="primary" @click="searchAppExecutor">查询</el-button>
+					</div>
+				</el-row>
+			</el-form>	  
+		</el-card>
+		<el-card style='margin-bottom: 10px;' v-if='activeName==="thrid"'>
+			<el-form :model="webExecutorSearch" label-width="100px"  class='searchForm' >
+				<el-row :gutter="20">
+					<el-col :span='6'>
+						<el-form-item label="执行机名称">
+							<el-input v-model="webExecutorSearch.name" placeholder="请输入执行机名称" clearable/>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="执行机类型">
+							<el-select v-model="webExecutorSearch.type" placeholder="请选择执行机类型"  clearable>
+								<el-option label='StandAlone' value="1" />
+								<el-option label='Hub' value="2" />
+								<el-option label='Node' :value="3" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="执行机状态">
+							<el-select v-model="webExecutorSearch.status" placeholder="请选择执行机状态" clearable>
+								<el-option label='启用' :value="1" />
+								<el-option label='禁用' :value="2" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="webExecutorSearch.create_by" placeholder="请选择创建人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+				</el-row>
+				<el-row :gutter="20">
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="webExecutorSearch.update_by" placeholder="请选择更新人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+						<el-button  @click="resetExecutor">重置</el-button>
+						<el-button type="primary" @click="searchExecutor">查询</el-button>
+					</div>
+				</el-row>
+			</el-form>	  
+		</el-card>
+		<el-card style='margin-bottom: 10px;' v-if='activeName==="second"'>
+			<el-form  :model="paramsSearch" class='searchForm'  label-width="80px" >
+				<el-row :gutter="20">
+					<el-col :span='6'>
+						<el-form-item label="环境名称">
+							<el-select v-model="paramsSearch.env" placeholder="请选择环境名称" clearable>
+								<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="变量名称">
+							<el-input v-model="paramsSearch.name" placeholder="请输入变量名称" clearable/>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="变量备注">
+							<el-input v-model="paramsSearch.remark" placeholder="请输入变量备注" clearable/>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="paramsSearch.create_by" placeholder="请选择创建人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+				</el-row>
+				<el-row :gutter="20">
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="paramsSearch.update_by" placeholder="请选择更新人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+						<el-button  @click="resetParams">重置</el-button>
+						<el-button type="primary" @click="searchParams">查询</el-button>
+					</div>
+				</el-row>
+			</el-form>	  
+		</el-card>
+		<el-card style='margin-bottom: 10px;' v-if='activeName==="first"'>
+			<el-form  :model="envSearch"  class='searchForm' label-width="80px" >
+				<el-row :gutter="20">
+					<el-col :span='6'>
+						<el-form-item label="环境名称">
+							<el-input v-model="envSearch.name" placeholder="请输入环境名称" clearable/>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="创建人">
+							<el-select v-model="envSearch.create_by" placeholder="请选择创建人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span='6'>
+						<el-form-item label="更新人">
+							<el-select v-model="envSearch.update_by" placeholder="请选择更新人" clearable filterable>
+								<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+						<el-button @click="reset">重置</el-button>
+						<el-button type="primary" @click="search">查询</el-button>
+					</div>
+				</el-row>
+			</el-form>	  
+		</el-card>
 	  <el-tabs
 	    v-model="activeName"
 	    type="border-card"
@@ -1177,26 +1185,17 @@ export default{
 		overflow: hidden;
 	}
 	.env .searchForm{
-		/* width: 100%;
-		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 10px;
 	}
 	.env .el-form--inline .el-form-item{
 		margin-bottom: 15px;
 	}
 	.table{
-		/* margin: 10px; */
+		
 		background-color: white;
 		flex: 1;
 	}
-	/* .searchForm .el-input{
-		width: 300px;
-	}
-	.searchForm .el-select{
-		width: 300px;
-	} */
 	.dialog .el-input{
 		width: 300px;
 	}
@@ -1215,21 +1214,8 @@ export default{
 	::v-deep .el-tabs--border-card> .el-tabs__header{
 		background-color: white;
 	}
-	/* ::v-deep .searchForm .el-form-item__label{
-		width: 100px;
-		border-top: 1px solid #dcdfe6;
-		border-left: 1px solid #dcdfe6;
-		border-bottom: 1px solid #dcdfe6;
-		border-radius: 3px;
-		align-items: center;
-		background-color: var(--el-fill-color-light);
-		color: var(--el-color-info);
-		display: inline-flex;
-		justify-content: center;
-		min-height: 100%;
-		padding: 0 20px;
-		position: relative;
-		white-space: nowrap;
-	} */
+	::v-deep .el-card__body{
+			padding: 0px;
+	}
 	
 </style>

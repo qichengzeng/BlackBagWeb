@@ -46,98 +46,103 @@
 		</div>
 	</el-drawer>
 	<div class="report">
-	  <el-form :model="logSearch" class='searchForm' label-width="80px">
-		  <el-row :gutter='20'>
-		  	<el-col :span='6'>
-		  		<el-form-item label="用例名称">
-		  			<el-input v-model="logSearch.case_name" placeholder="请输入用例名称" clearable/>
-		  		</el-form-item>
-		  	</el-col>
-		  	<el-col :span='6'>
-		  		<el-form-item label="执行结果">
-		  			<el-select v-model="logSearch.result" placeholder="请选择执行结果" clearable>
-		  				<el-option v-for="test_result in test_results" :label='test_result.name' :value="test_result.value" />
-		  			</el-select>
-		  		</el-form-item>
-		  	</el-col>
-		  	<el-col :span='6'>
-		  		<el-form-item label="执行环境">
-		  			<el-select v-model="logSearch.env" placeholder="请选择执行环境" clearable filterable>
-		  				<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
-		  			</el-select>
-		  		</el-form-item>
-		  	</el-col>
-			<el-col :span='6'>
-				<el-form-item label="执行人">
-					<el-select v-model="logSearch.create_by" placeholder="请选择执行人" clearable filterable>
-						<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
-					</el-select>
-				</el-form-item>
-			</el-col>
-		    <div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-		  		<el-button @click="reset">重置</el-button>
-		  		<el-button type="primary" @click="search">查询</el-button>
-		    </div>
-		  </el-row>
-	  </el-form>
-	   <div style="background-color: white; padding-bottom: 10px;">
-		   <el-table :max-height='550' :data="log_list.results"   class='table' :show-overflow-tooltip='true'  >
-		   		<el-table-column label="序号" width="60" type="index" align="center"/>
-		   		<el-table-column label="用例名称" prop="case_name"  align="center" min-width='100'>
-		   				<template #default="scope">
-		   					<el-link :href="`/#/test/caseEdit?id=${scope.row.case}`" type='primary' target="_blank">{{ scope.row.case_name }}</el-link>
-		   				</template>
-		   		</el-table-column>
-				<el-table-column  label="关联报告" prop="report_name" min-width='100'  align="center">
-					<template #default="scope">
-						<el-link v-if='!(scope.row.report === null)' :href="`/#/test/listView?id=${scope.row.report}`" type='primary' target="_blank">{{ scope.row.report_name }}</el-link>
-						<span v-else>-</span>
-					</template>
-				</el-table-column>
-				<el-table-column label='测试耗时' align="center" width='100'>
-					<template #default="scope">
-					  <span>{{ scope.row.time.toFixed(2) }} 秒</span>
-					</template>
-				</el-table-column>
-				<el-table-column label='执行结果' width='100' align="center" >
-					<template #default="scope">
-					  <span v-if="scope.row.result_value === '失败'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
-					  <span v-if="scope.row.result_value === '错误'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
-					  <span v-if="scope.row.result_value === '成功'" style="color: #00FF00;">{{ scope.row.result_value}}</span>
-					</template>
-				</el-table-column>
-		   		<el-table-column  label="所属平台" prop="case_plant"  width='150'  align="center"/>
-		   		<el-table-column  label="所属模块" prop="case_module"  width='150' align="center"/>
-		   		
-		   		<el-table-column label="执行人" prop="create_by_name" width='100'  align="center"/>
-		   		<el-table-column label="执行环境" prop="env_name" width='100' align="center"/>
-		   		<el-table-column label="测试开始时间" prop="create_time" sortable width='180' align="center"/>
-		   		<el-table-column label="测试结束时间" prop="update_time" sortable width='180' align="center"/>
-		   		
-		   		<el-table-column align="center" :width='calcMinWidth' label="操作" fixed="right">
-		   			<template #default="scope">
-		   			  <el-tooltip content="查看日志" >
-		   				  <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="view(scope.row)"></el-button>
-		   			  </el-tooltip>
-		   			  <el-tooltip content="删除日志">
-		   			  	<el-button v-if="permission.has_delete_permission" @click="deleteCaseLog(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
-		   			  </el-tooltip>
-		   			</template>
-		   		</el-table-column>
-		   </el-table>
-		   <div style="margin: 10px;float: right; padding-top: 10px;">
-		   	<el-pagination
-		   	  v-model:current-page="page_size_params.page"
-		   	  v-model:page-size="page_size_params.size"
-		   	  :page-sizes="[10, 20, 30, 50]"
-		   	  :hide-on-single-page="false"
-		   	  layout="total, sizes, prev, pager, next, jumper"
-		   	  :total="log_list.count"
-		   	  @size-change="handleSizeChange"
-		   	  @current-change="handleCurrentChange"
-		   	/>
-		   </div>
-	   </div>
+		<el-card style="margin-bottom: 10px;">
+			<el-form :model="logSearch" class='searchForm' label-width="80px">
+					  <el-row :gutter='20'>
+					  	<el-col :span='6'>
+					  		<el-form-item label="用例名称">
+					  			<el-input v-model="logSearch.case_name" placeholder="请输入用例名称" clearable/>
+					  		</el-form-item>
+					  	</el-col>
+					  	<el-col :span='6'>
+					  		<el-form-item label="执行结果">
+					  			<el-select v-model="logSearch.result" placeholder="请选择执行结果" clearable>
+					  				<el-option v-for="test_result in test_results" :label='test_result.name' :value="test_result.value" />
+					  			</el-select>
+					  		</el-form-item>
+					  	</el-col>
+					  	<el-col :span='6'>
+					  		<el-form-item label="执行环境">
+					  			<el-select v-model="logSearch.env" placeholder="请选择执行环境" clearable filterable>
+					  				<el-option v-for="env_obj in env_list.results" :label='env_obj.name' :value="env_obj.id" />
+					  			</el-select>
+					  		</el-form-item>
+					  	</el-col>
+						<el-col :span='6'>
+							<el-form-item label="执行人">
+								<el-select v-model="logSearch.create_by" placeholder="请选择执行人" clearable filterable>
+									<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
+								</el-select>
+							</el-form-item>
+						</el-col>
+					    <div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					  		<el-button @click="reset">重置</el-button>
+					  		<el-button type="primary" @click="search">查询</el-button>
+					    </div>
+					  </el-row>
+			</el-form>
+		</el-card>
+		<el-card>
+			<div style="background-color: white; padding-bottom: 10px;">
+			   <el-table :max-height='550' :data="log_list.results"   class='table' :show-overflow-tooltip='true'  >
+					<el-table-column label="序号" width="60" type="index" align="center"/>
+					<el-table-column label="用例名称" prop="case_name"  align="center" min-width='100'>
+							<template #default="scope">
+								<el-link :href="`/#/test/caseEdit?id=${scope.row.case}`" type='primary' target="_blank">{{ scope.row.case_name }}</el-link>
+							</template>
+					</el-table-column>
+					<el-table-column  label="关联报告" prop="report_name" min-width='100'  align="center">
+						<template #default="scope">
+							<el-link v-if='!(scope.row.report === null)' :href="`/#/test/listView?id=${scope.row.report}`" type='primary' target="_blank">{{ scope.row.report_name }}</el-link>
+							<span v-else>-</span>
+						</template>
+					</el-table-column>
+					<el-table-column label='测试耗时' align="center" width='100'>
+						<template #default="scope">
+						  <span>{{ scope.row.time.toFixed(2) }} 秒</span>
+						</template>
+					</el-table-column>
+					<el-table-column label='执行结果' width='100' align="center" >
+						<template #default="scope">
+						  <span v-if="scope.row.result_value === '失败'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
+						  <span v-if="scope.row.result_value === '错误'" style="color: #FF0000;">{{ scope.row.result_value}}</span>
+						  <span v-if="scope.row.result_value === '成功'" style="color: #00FF00;">{{ scope.row.result_value}}</span>
+						</template>
+					</el-table-column>
+					<el-table-column  label="所属平台" prop="case_plant"  width='150'  align="center"/>
+					<el-table-column  label="所属模块" prop="case_module"  width='150' align="center"/>
+					
+					<el-table-column label="执行人" prop="create_by_name" width='100'  align="center"/>
+					<el-table-column label="执行环境" prop="env_name" width='100' align="center"/>
+					<el-table-column label="测试开始时间" prop="create_time" sortable width='180' align="center"/>
+					<el-table-column label="测试结束时间" prop="update_time" sortable width='180' align="center"/>
+					
+					<el-table-column align="center" :width='calcMinWidth' label="操作" fixed="right">
+						<template #default="scope">
+						  <el-tooltip content="查看日志" >
+							  <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="view(scope.row)"></el-button>
+						  </el-tooltip>
+						  <el-tooltip content="删除日志">
+							<el-button v-if="permission.has_delete_permission" @click="deleteCaseLog(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+						  </el-tooltip>
+						</template>
+					</el-table-column>
+			   </el-table>
+			   <div style="margin: 10px;float: right; padding-top: 10px;">
+				<el-pagination
+				  v-model:current-page="page_size_params.page"
+				  v-model:page-size="page_size_params.size"
+				  :page-sizes="[10, 20, 30, 50]"
+				  :hide-on-single-page="false"
+				  layout="total, sizes, prev, pager, next, jumper"
+				  :total="log_list.count"
+				  @size-change="handleSizeChange"
+				  @current-change="handleCurrentChange"
+				/>
+			   </div>
+			</div>
+		</el-card>
+	   
 	</div>
 </template>
 
@@ -306,6 +311,9 @@ export default{
 </script>
 
 <style scoped>
+	::v-deep .el-card__body{
+		padding: 0px;
+	}
 	.report{
 		width: 100%;
 		display: flex;
@@ -317,7 +325,6 @@ export default{
 		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		margin-bottom: 10px;
 	}
 	.report .el-form--inline .el-form-item{
 		margin-bottom: 15px;
@@ -331,12 +338,6 @@ export default{
 		margin-left: 20px;
 		
 	}
-	/* .searchForm .el-input{
-		width: 300px;
-	}
-	.searchForm .el-select{
-		width: 300px;
-	} */
 	.dialog .el-input{
 		width: 300px;
 	}
