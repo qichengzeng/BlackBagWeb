@@ -51,7 +51,7 @@
 	  				</template>
 	  			</el-table-column>
 	  	</el-table>
-	  	<div style="margin: 10px">
+	  	<div style="margin: 10px; float: right; padding-top: 10px;">
 	  		<el-pagination
 	  		  v-model:current-page="page_size_params.page"
 	  		  v-model:page-size="page_size_params.size"
@@ -174,7 +174,8 @@ export default{
 			pythonSearchTmp: {},
 			page_size_params: {
 				page: 1,
-				size: 10,
+				size: 10,
+
 			},
 			count: 1,
 			title: 'python函数',
