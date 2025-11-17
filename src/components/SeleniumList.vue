@@ -44,6 +44,7 @@
 	  			   </el-table>
 	  			   <div style="margin: 10px; float: right; padding-top: 10px;">
 	  			   	<el-pagination
+					:teleported='false'
 	  			   	  v-model:current-page="page_size_params.page"
 	  			   	  v-model:page-size="page_size_params.size"
 	  			   	  :page-sizes="[10, 20, 30, 50]"
