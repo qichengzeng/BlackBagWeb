@@ -4,14 +4,14 @@
 			<el-tabs
 			  v-model="activeName"
 			  type="border-card">
-			  <el-tab-pane label="服务模块" name="first" lazy>
+			  <el-tab-pane label="服务模块" name="first" >
 				  <div class="common-layout">
 				      <el-container>
 						  <el-card style='margin-bottom: 10px;'>
 						  	<el-aside width="300px" style="  height: 700px; background-color: white; margin-top: 10px; margin-left: 10px;">
 							   <vxe-tree
-									 ref="treeRef"
-									 @current-change='serviceCurrentChange'
+									 ref="treeServerRef"
+									 @current-change='serviceChange'
 									 :show-line="false"
 									 :node-config="{isHover: true, isCurrent: true}"
 									 transform
@@ -127,14 +127,14 @@
 				      </el-container>
 				  </div>
 			  </el-tab-pane>
-			  <el-tab-pane label="产品模块" name="second" lazy>
+			  <el-tab-pane label="产品模块" name="second" >
 				  <div class="common-layout">
 				      <el-container>
 						  <el-card style='margin-bottom: 10px;'>
 						  		<el-aside width="300px" style="height: 700px; background-color: white; margin-top: 10px; margin-left: 10px;">
 								   <vxe-tree
 										 ref="treeRef"
-										 @current-change='currentChange'
+										 @current-change='plantChange'
 										 :show-line="false"
 										 :node-config="{isHover: true, isCurrent: true}"
 										 transform
@@ -301,6 +301,8 @@ export default{
 				project: '',
 				create_by: '',
 				update_by: '',
+				module_list: [],
+				id: '',
 			},
 			user_list: [],
 			serviceModuleSearch:{
@@ -308,6 +310,8 @@ export default{
 				project: '',
 				create_by: '',
 				update_by: '',
+				module_list: [],
+				id: '',
 			},
 			page_size_params: {
 				page: 1,
@@ -417,8 +421,32 @@ export default{
 			this.editDialogVisible = true
 			this.$refs.serviceModuleRef.resetFields();
 		},
-		currentChange(event){
+		getAllIds(node) {
+		  // 如果节点为空，返回空数组
+		  if (!node) return [];
+		  
+		  // 初始化结果数组（包含当前节点ID）
+		  const ids = [node.id];
+		  
+		  // 递归处理子节点
+		  if (node.children && Array.isArray(node.children)) {
+		    node.children.forEach(child => {
+		      // 递归获取子节点的ID并合并到结果数组
+		      ids.push(...this.getAllIds(child));
+		    });
+		  }
+		  
+		  return ids;
+		},
+		plantChange({ node, checked, $event }){
 			this.currentNode = {...event.node}
+			this.moduleSearch.module_list = this.getAllIds(node)
+			this.getModules()
+		},
+		serviceChange({ node, checked, $event }){
+			this.currentNode = {...event.node}
+			this.serviceModuleSearch.module_list = this.getAllIds(node)
+			this.getServiceModules()
 		},
 		serviceCurrentChange(event){
 			this.serviceCurrentNode = {...event.node}
@@ -622,6 +650,7 @@ export default{
 		async getModules(){
 			this.moduleSearch.project = this.projectInfo.id
 			this.moduleSave.project = this.projectInfo.id
+			this.moduleSearch.id = this.moduleSearch.module_list.join(',')
 			const response = await this.$api.getModules(Object.assign(this.moduleSearch, this.page_size_params))
 			if (response.status === 200){
 				this.module_list = {...response.data}
@@ -630,11 +659,78 @@ export default{
 		async getServiceModules(){
 			this.serviceModuleSearch.project = this.projectInfo.id
 			this.serviceModuleSave.project = this.projectInfo.id
+			this.serviceModuleSearch.id = this.serviceModuleSearch.module_list.join(',')
 			const response = await this.$api.getServiceModules(Object.assign(this.serviceModuleSearch, this.page_size_params))
 			if (response.status === 200){
 				this.service_module_list = {...response.data}
 			}
 		},
+		async setTree() {
+		  try {
+		    await Promise.race([
+		      new Promise(resolve => {
+		        const checkRef = () => {
+		          if (this.$refs.treeRef) {
+		            resolve();
+		          } else if (Date.now() - startTime < 8000) {
+		            setTimeout(checkRef, 500);
+		          } else {
+		            throw new Error('treeRef未在3秒内加载完成');
+		          }
+		        };
+		        const startTime = Date.now();
+		        checkRef();
+		      }),
+		      new Promise((_, reject) => 
+		        setTimeout(() => reject('操作超时'), 8000)
+		      )
+		    ]);
+		
+		    // 执行树操作
+		    await this.$refs.treeRef.setAllExpandNode(true);
+		   //  const node =  JSON.parse(localStorage.getItem('case_node'));
+		   //  if (node) {
+		   //    this.$refs.treeRef.setCurrentNodeId(node.id);
+			  // this.caseSearch.module_list = this.getAllIds(node)
+		   //  }
+		  } catch (error) {
+		    console.error('树操作失败:', error);
+		  }
+		  // this.getModules(false)
+		},
+		async setServerTree() {
+		  try {
+		    await Promise.race([
+		      new Promise(resolve => {
+		        const checkRef = () => {
+		          if (this.$refs.treeServerRef) {
+		            resolve();
+		          } else if (Date.now() - startTime < 8000) {
+		            setTimeout(checkRef, 500);
+		          } else {
+		            throw new Error('treeRef未在3秒内加载完成');
+		          }
+		        };
+		        const startTime = Date.now();
+		        checkRef();
+		      }),
+		      new Promise((_, reject) => 
+		        setTimeout(() => reject('操作超时'), 8000)
+		      )
+		    ]);
+		
+		    // 执行树操作
+		    await this.$refs.treeServerRef.setAllExpandNode(true);
+		   //  const node =  JSON.parse(localStorage.getItem('case_node'));
+		   //  if (node) {
+		   //    this.$refs.treeRef.setCurrentNodeId(node.id);
+			  // this.caseSearch.module_list = this.getAllIds(node)
+		   //  }
+		  } catch (error) {
+		    console.error('树操作失败:', error);
+		  }
+		  // this.getModules(false)
+		}
 	},
 	created() {
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
@@ -647,6 +743,8 @@ export default{
 		this.getServiceModules()
 		this.getPlantModuleTwo()
 		this.getServiceModuleTwo()
+		this.setTree()
+		this.setServerTree()
 	}
 }
 </script>

@@ -471,6 +471,8 @@ export default{
 		   }else{
 			   this.StepParamsVisible = true	
 			   this.step_active_tab = 0
+			   this.step_id = this.slice_steps[this.step_active_tab].id
+			   this.getStep(this.step_id)
 		   }
 		 },
 		updateEditRow(key, value) {
@@ -574,12 +576,14 @@ export default{
 			this.getStep(this.step_id)
 		},
 		handlerStepParams(){
+			console.log(111, '111')
 			if (this.step_response_tab === 'apiStatusCode'){
 				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiStatusCode']`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
 			}else if(this.step_response_tab === 'apiRequestBody' && this.one_step_obj.api_json.length ===0){
+				console.log(this.one_step_obj.api_json, 'api_Json')
 				const value =  'case_params.' + `stepResponse['${this.step_id}']['apiRequestBody']`
 				this.localValue = value
 				this.$emit('update:value', value)

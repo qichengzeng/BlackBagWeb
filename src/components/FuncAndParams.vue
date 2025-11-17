@@ -487,6 +487,8 @@ export default{
 		   }else{
 			   this.StepParamsVisible = true
 			   this.step_active_tab = 0
+			   this.step_id = this.slice_steps[this.step_active_tab].id
+			   this.getStep(this.step_id)
 		   }
 		 },
 		updateEditRow(key, value) {
