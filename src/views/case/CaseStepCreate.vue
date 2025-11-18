@@ -436,6 +436,9 @@
 						</el-tab-pane>
 					</el-tabs>
 				</el-tab-pane>
+				<el-form-item label="步骤名称" prop='desc' label-width="88px" v-if='one_step_obj.type ===StepType.Control'>
+					<FuncAndParams :value='one_step_obj.desc' :bind_case_data='case_info.data.name' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>
+				</el-form-item>
 				<IfRun :bind_case_data='case_info.data.name' v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "1"' :tableData='one_step_obj.run_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
 				<Loop :bind_case_data='case_info.data.name' v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "2"' :tableData='one_step_obj.loop' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
 				<Until :bind_case_data='case_info.data.name' v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "3"' :tableData='one_step_obj.until' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :method='method' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Until>
@@ -513,7 +516,10 @@
 					<el-tag v-if='row.type ===4' effect="dark"  round>PythonScript-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===3' effect="dark"  round>ComStep-{{ row.id }}</el-tag>
 					<el-tag v-if='row.type ===8' effect="dark" round>SQL-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===9' effect="dark" round>Control-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===9 && row.keyword ==="1"' effect="dark" round>IF条件控制器-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===9 && row.keyword ==="2"' effect="dark" round>FOR循环控制器-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===9 && row.keyword ==="3"' effect="dark" round>WHILE条件控制器-{{ row.id }}</el-tag>
+					<el-tag v-if='row.type ===9 && row.keyword ==="4"' effect="dark" round>事务控制器-{{ row.id }}</el-tag>
 			   </template>
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="80" align="center">
@@ -593,8 +599,6 @@ export default{
 	},
 	data() {
 		return {
-			// header_list:[],
-			// cookie_list: [],
 			tab_name: 'config',
 			name: '',
 			caseView: false,
@@ -812,25 +816,29 @@ export default{
 		controlCommand(command){
 			this.stepView = false
 			this.loading = false
-			this.editStepDetailVisible = true
 			this.one_step_obj = {...this.one_step_obj_tmp}
 			this.one_step_obj.type = this.StepType.Control
 			this.single_step_tab = 'control'
+			this.editStepDetailVisible = true
 			this.one_step_obj.step_index = this.case_info.step.length - 1
 			this.one_step_obj.plant = this.case_info.plant
 			this.one_step_obj.com_step_type = this.StepType.Control
 			if (command === '1'){
 				this.one_step_obj.keyword = '1'
-				this.one_step_obj.desc = 'IF条件控制器'
+				// this.one_step_obj.desc = 'IF条件控制器'
 				this.title = '新增IF条件控制器'
 			}else if(command === '2'){
 				this.one_step_obj.keyword = '2'
-				this.one_step_obj.desc = 'For循环控制器'
+				// this.one_step_obj.desc = 'For循环控制器'
 				this.title = '新增For循环控制器'
 			}else if(command === '3'){
 				this.one_step_obj.keyword = '3'
-				this.one_step_obj.desc = 'While条件控制器'
+				// this.one_step_obj.desc = 'While条件控制器'
 				this.title = '新增While条件控制器'
+			}else if(command === '4'){
+				this.one_step_obj.keyword = '4'
+				// this.one_step_obj.desc = '事务控制器'
+				this.title = '新增事务件控制器'
 			}
 		},
 		handleUpdateDesc(one_step_obj, newValue) {

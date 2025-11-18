@@ -191,10 +191,10 @@
 						<div class='api_request_info'>
 							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
 								<el-tab-pane label="请求头" name="headers" lazy='true'>
-									<Header :tableData='apiForm.headers' :func_list='func_list'></Header>
+									<Header :bind_case_data='[]' :tableData='apiForm.headers' :func_list='func_list'></Header>
 								</el-tab-pane>
 								<el-tab-pane label="请求参数" name="params" lazy='true'>
-									<Params :tableData='apiForm.params' :func_list='func_list'></Params>
+									<Params :bind_case_data='[]' :tableData='apiForm.params' :func_list='func_list'></Params>
 								</el-tab-pane>
 								<el-tab-pane label="请求体" name="body">
 									<el-row>
@@ -208,18 +208,18 @@
 											</el-select>
 										</el-form-item>
 									</el-row>
-									<Data :tableData='apiForm.data' :func_list='func_list' v-if='apiForm.body_type === 2'></Data>
-									<Json :tableData='apiForm.json' :func_list='func_list' v-if='apiForm.body_type === 1'></Json>
+									<Data :bind_case_data='[]' :tableData='apiForm.data' :func_list='func_list' v-if='apiForm.body_type === 2'></Data>
+									<Json :bind_case_data='[]' :tableData='apiForm.json' :func_list='func_list' v-if='apiForm.body_type === 1'></Json>
 								</el-tab-pane>
 								<el-tab-pane label="响应体" name="response" v-if='!isRunApi'>
 									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
 									    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
-									       <Response :tableData='item.response_data' :func_list='func_list'></Response>
+									       <Response :bind_case_data='[]' :tableData='item.response_data' :func_list='func_list'></Response>
 									    </el-tab-pane>
 									</el-tabs>
 								</el-tab-pane>
 								<el-tab-pane label="响应结果" name="Result" v-if='api_test_result' lazy='true'>
-									<BodyEdit v-model='this.api_test_result'></BodyEdit>
+									<BodyEdit :bind_case_data='[]' v-model='this.api_test_result'></BodyEdit>
 								</el-tab-pane>
 							</el-tabs>
 						</div>
@@ -292,10 +292,10 @@
 						<div class='api_request_info'>
 							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
 								<el-tab-pane label="请求头" name="headers" lazy='true'>
-									<Header :tableData='mockTestForm.headers' :func_list='func_list'></Header>
+									<Header :bind_case_data='[]' :tableData='mockTestForm.headers' :func_list='func_list'></Header>
 								</el-tab-pane>
 								<el-tab-pane label="请求参数" name="params" lazy='true'>
-									<Params :tableData='mockTestForm.params' :func_list='func_list'></Params>
+									<Params :bind_case_data='[]' :tableData='mockTestForm.params' :func_list='func_list'></Params>
 								</el-tab-pane>
 								<el-tab-pane label="请求体" name="body">
 									<el-row>
@@ -309,11 +309,11 @@
 											</el-select>
 										</el-form-item>
 									</el-row>
-									<Data :tableData='mockTestForm.data' :func_list='func_list' v-if='mockTestForm.body_type === 2'></Data>
-									<Json :tableData='mockTestForm.json' :func_list='func_list' v-if='mockTestForm.body_type === 1'></Json>
+									<Data :bind_case_data='[]' :tableData='mockTestForm.data' :func_list='func_list' v-if='mockTestForm.body_type === 2'></Data>
+									<Json :bind_case_data='[]' :tableData='mockTestForm.json' :func_list='func_list' v-if='mockTestForm.body_type === 1'></Json>
 								</el-tab-pane>
 								<el-tab-pane label="Result" name="Result" v-if='mock_api_test_result' lazy='true'>
-									<BodyEdit v-model='this.mock_api_test_result'></BodyEdit>
+									<BodyEdit :bind_case_data='[]' v-model='this.mock_api_test_result'></BodyEdit>
 								</el-tab-pane>
 							</el-tabs>
 						</div>
@@ -371,7 +371,7 @@
 	  				</el-col>
 	  				<el-col :span='6'>
 	  					<el-form-item label="创建人">
-	  						<el-select v-model="apiSearch.create_by" placeholder="请选择创建人" clearable filterable style='z-index: 99999;' :teleported='false'>
+	  						<el-select v-model="apiSearch.create_by" placeholder="请选择创建人" clearable filterable  :teleported='false'>
 	  							<el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
 	  						</el-select>
 	  					</el-form-item>

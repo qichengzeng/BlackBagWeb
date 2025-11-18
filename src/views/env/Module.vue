@@ -439,12 +439,12 @@ export default{
 		  return ids;
 		},
 		plantChange({ node, checked, $event }){
-			this.currentNode = {...event.node}
+			this.currentNode = node
 			this.moduleSearch.module_list = this.getAllIds(node)
 			this.getModules()
 		},
 		serviceChange({ node, checked, $event }){
-			this.currentNode = {...event.node}
+			this.serviceCurrentNode = node
 			this.serviceModuleSearch.module_list = this.getAllIds(node)
 			this.getServiceModules()
 		},
