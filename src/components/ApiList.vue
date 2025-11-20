@@ -439,6 +439,7 @@
 	  			   </el-table>
 	  			   <div style="margin: 10px;display: flex; justify-content: flex-end">
 	  			   	<el-pagination
+					  :teleported='false'
 	  			   	  v-model:current-page="page_size_params.page"
 	  			   	  v-model:page-size="page_size_params.size"
 	  			   	  :page-sizes="[10, 20, 30, 50]"

@@ -83,24 +83,24 @@
 	      </div>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="chooseApiVisible" title="请选择接口" :append-to-body='true' :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	<el-drawer v-model="chooseApiVisible" :with-header="false" direction='ttb' :append-to-body='true'  :z-index='9998'  fullscreen='true' destroy-on-close size='100%'>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
-	</el-dialog>
-	<el-dialog v-model="choosePythonFuncVisible" title="请选择函数"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	</el-drawer>
+	<el-dialog v-model="choosePythonFuncVisible"   :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <PythonFunctionList :isCanChoose='true' v-model:choosePythonFuncVisible='choosePythonFuncVisible' @setPythonFuncData='setPythonFuncData'></PythonFunctionList>
 	</el-dialog>
-	<el-dialog v-model="chooseStepVisible" title="请选择步骤" :append-to-body='true' :show-close='show_close' :z-index='9999'  fullscreen='true' destroy-on-close>
+	<el-drawer v-model="chooseStepVisible"  :with-header="false" direction='ttb' :append-to-body='true' :show-close='show_close' :z-index='9999'  fullscreen='true' destroy-on-close size='100%'>
 	    <StepList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setStepData='setStepData'></StepList>
-	</el-dialog>
-	<el-dialog v-model="chooseComStepVisible" title="请选择共用步骤"  :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	</el-drawer>
+	<el-drawer v-model="chooseComStepVisible"  :with-header="false" direction='ttb' :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close size='100%'>
 	    <StepList :isCanChoose='true' :is_com='true' v-model:chooseComStepVisible='chooseComStepVisible' @setComStepData='setComStepData'></StepList>
-	</el-dialog>
-	<el-dialog v-model="chooseSeleniumVisible" title="请选择Selenium关键字" :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	</el-drawer>
+	<el-drawer v-model="chooseSeleniumVisible" :with-header="false" direction='ttb' :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close size='100%'>
 	    <SeleniumList :isCanChoose='true' v-model:chooseSeleniumVisible='chooseSeleniumVisible' @setSeleniumData='setSeleniumData'></SeleniumList>
-	</el-dialog>
-	<el-dialog v-model="chooseAppiumVisible" title="请选择Appium关键字" :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
+	</el-drawer>
+	<el-drawer v-model="chooseAppiumVisible" :with-header="false" direction='ttb' :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close size='100%'>
 	    <AppiumList :isCanChoose='true' v-model:chooseAppiumVisible='chooseAppiumVisible' @setAppiumData='setAppiumData'></AppiumList>
-	</el-dialog>
+	</el-drawer>
 	<el-drawer v-model="lookLogVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='false' destroy-on-close>
 		<template #header="{ close, titleId, titleClass }">
 			  <h4>测试历史</h4>
@@ -224,6 +224,7 @@
 									     />
 									   </template>
 								</el-select>
+								<!-- <el-button @click='setApiVisible' :icon="Link"  ></el-button> -->
 							</el-form-item>
 						</el-col>
 						<el-col :span="4">
@@ -339,7 +340,9 @@
 							</el-form-item>
 						</el-col>
 						<el-col :span="2" >
-							<el-button type="primary" @click='setApiVisible' >从接口同步</el-button>
+							<el-tooltip content="从接口文档同步" >
+								 <el-button @click='setApiVisible' :icon="Link" type="primary" ></el-button>
+							</el-tooltip>
 						</el-col>
 					</el-row>
 					
@@ -563,7 +566,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import {Delete, Edit, CopyDocument, EditPen, View} from '@element-plus/icons-vue'
+import {Delete, Edit, CopyDocument, EditPen, View, Link} from '@element-plus/icons-vue'
 import ApiList from '../../components/ApiList.vue'
 import PythonFunctionList from '../../components/PythonFunctionList.vue'
 import FuncAndParams from '../../components/FuncAndParams.vue'
@@ -594,7 +597,8 @@ export default{
 			Delete,
 			EditPen,
 			CopyDocument,
-			View
+			View,
+			Link
 		}
 	},
 	data() {
@@ -958,7 +962,8 @@ export default{
 		},
 		actionChange(value){
 			if (value === undefined){
-				this.one_step_obj.type = this.one_step_obj.tmp_type
+				return 
+				// this.one_step_obj.type = this.one_step_obj.tmp_type
 			}else{
 				this.one_step_obj.tmp_type = value
 			}
