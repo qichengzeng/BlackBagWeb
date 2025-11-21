@@ -138,9 +138,9 @@
 		<el-tabs v-model="active_api_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
 			<el-tab-pane label="接口文档" name="doc" lazy='true'>
 				<div style="clear: both;" >
-					<el-form :model="apiForm" style='margin:0' :disabled='readView' class='body' :rules="runRules" ref='runRef'>
+					<el-form :model="apiForm" style='margin:0' :disabled='readView' class='body' :rules="saveRules" ref='saveRef'>
 						<el-row :gutter="20">
-							<el-col :span="10">
+							<el-col :span="12">
 								<el-form-item label="接口名称" prop="name">
 									<el-input v-model="apiForm.name"></el-input>
 								</el-form-item>
@@ -150,7 +150,7 @@
 									<el-cascader collapse-tags v-model='apiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
 								</el-form-item>
 							</el-col>
-							<el-col :span='7'>
+							<el-col :span='5'>
 								<el-form-item label="所属服务" prop="service">
 									<el-select v-model="apiForm.service" clearable>
 										<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
@@ -159,33 +159,24 @@
 							</el-col>
 						</el-row>
 						<el-row :gutter="20">
-							<el-col :span="6">
-								<el-form-item label="请求域名" label-width="70" prop="host">
-									<el-input v-model="apiForm.host"></el-input>
-									<!-- <el-select v-model="apiForm.env_id" class="env" placeholder="请选择环境" style="width: 100%;">
-										<el-option
-										  v-for="item in env_list.results"
-										  :key="item.id"
-										  :label="item.name"
-										  :value="item.id"
-										/>
-									</el-select> -->
-								</el-form-item>
-							</el-col>
 							<el-col :span="4">
-								<el-form-item label="请求方法" prop="method">
+								<el-form-item label="请求方法" prop="method" >
 									<el-select v-model="apiForm.method" clearable>
 										<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
 									</el-select>
 								</el-form-item>
 							</el-col>
-							<el-col :span="12">
+							<el-col :span="8">
 								<el-form-item label="接口地址" prop="url">
 									<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
 								</el-form-item>
 							</el-col>
-							<el-col :span="2">
-								<el-button type="primary" @click='testApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>发送</el-button>
+							<el-col :span="12">
+								<el-form-item label="接口状态" prop="status" label-width="80">
+									<el-radio-group v-model="apiForm.status">
+									   <el-radio-button v-for='(value, label) in api_status':value="value">{{ label }}</el-radio-button>
+									 </el-radio-group>
+								</el-form-item>
 							</el-col>
 						</el-row>
 						<div class='api_request_info'>
@@ -214,6 +205,96 @@
 								<el-tab-pane label="响应体" name="response" v-if='!isRunApi'>
 									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
 									    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
+									       <Response :bind_case_data='[]' :tableData='item.response_data' :func_list='func_list'></Response>
+									    </el-tab-pane>
+									</el-tabs>
+								</el-tab-pane>
+								<el-tab-pane label="响应结果" name="Result" v-if='api_test_result' lazy='true'>
+									<BodyEdit :bind_case_data='[]' v-model='this.api_test_result'></BodyEdit>
+								</el-tab-pane>
+							</el-tabs>
+						</div>
+					</el-form>
+				</div> 
+			</el-tab-pane>
+			<el-tab-pane label="接口测试" name="test" lazy='true' v-if='!isAdd'>
+				<div style="clear: both;" >
+					<el-form :model="testApiForm" style='margin:0' :disabled='readView' class='body' :rules="runRules" ref='runRef'>
+						<el-row :gutter="20">
+							<el-col :span="10">
+								<el-form-item label="接口名称" prop="name">
+									<el-input v-model="testApiForm.name"></el-input>
+								</el-form-item>
+							</el-col>
+							<el-col :span="7" >
+								<el-form-item label="所属模块" prop="module" label-width="80">
+									<el-cascader collapse-tags v-model='testApiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
+								</el-form-item>
+							</el-col>
+							<el-col :span='7'>
+								<el-form-item label="所属服务" prop="service">
+									<el-select v-model="testApiForm.service" clearable>
+										<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+						</el-row>
+						<el-row :gutter="20">
+							<el-col :span="6">
+								<el-form-item label="请求域名" label-width="70" prop="host">
+									<el-input v-model="testApiForm.host"></el-input>
+									<!-- <el-select v-model="apiForm.env_id" class="env" placeholder="请选择环境" style="width: 100%;">
+										<el-option
+										  v-for="item in env_list.results"
+										  :key="item.id"
+										  :label="item.name"
+										  :value="item.id"
+										/>
+									</el-select> -->
+								</el-form-item>
+							</el-col>
+							<el-col :span="4">
+								<el-form-item label="请求方法" prop="method">
+									<el-select v-model="testApiForm.method" clearable>
+										<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
+									</el-select>
+								</el-form-item>
+							</el-col>
+							<el-col :span="12">
+								<el-form-item label="接口地址" prop="url">
+									<el-input v-model="testApiForm.url" placeholder="url请以'/'开头"/>
+								</el-form-item>
+							</el-col>
+							<el-col :span="2">
+								<el-button type="primary" @click='testApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>发送</el-button>
+							</el-col>
+						</el-row>
+						<div class='api_request_info'>
+							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+								<el-tab-pane label="请求头" name="headers" lazy='true'>
+									<Header :bind_case_data='[]' :tableData='testApiForm.headers' :func_list='func_list'></Header>
+								</el-tab-pane>
+								<el-tab-pane label="请求参数" name="params" lazy='true'>
+									<Params :bind_case_data='[]' :tableData='testApiForm.params' :func_list='func_list'></Params>
+								</el-tab-pane>
+								<el-tab-pane label="请求体" name="body">
+									<el-row>
+										<el-radio-group v-model="testApiForm.body_type" style="margin-top: -10px;">
+										      <el-radio :value="1" size="large">Json</el-radio>
+										      <el-radio :value="2" size="large">Form-data</el-radio>
+										</el-radio-group>
+										<el-form-item label-width="120px" label="JSON根类型" v-if='testApiForm.body_type === 1' style="margin-bottom: 0px;">
+											<el-select v-model="testApiForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
+											   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+											</el-select>
+										</el-form-item>
+									</el-row>
+									<Data :bind_case_data='[]' :tableData='testApiForm.data' :func_list='func_list' v-if='testApiForm.body_type === 2'></Data>
+									<Json :bind_case_data='[]' :tableData='testApiForm.json' :func_list='func_list' v-if='testApiForm.body_type === 1'></Json>
+								</el-tab-pane>
+								<el-tab-pane label="响应体" name="response" v-if='!isRunApi'>
+									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
+									    <el-tab-pane v-for="(item, index) in testApiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
 									       <Response :bind_case_data='[]' :tableData='item.response_data' :func_list='func_list'></Response>
 									    </el-tab-pane>
 									</el-tabs>
@@ -322,7 +403,7 @@
 			</el-tab-pane>
 		</el-tabs>
 		<template #footer>
-			<div style="flex: auto" v-if='!readView  && active_api_tab !="mock"'>
+			<div style="flex: auto" v-if='!readView  && active_api_tab ==="doc" '>
 			  <el-button type="primary" @click="()=>{this.CreateApiVisible=false; this.isRunApi=false; this.getApis()}">取消</el-button>
 			  <el-button v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi' type="primary" @click='saveApi' style='margin-right:15px' >保存</el-button>
 			</div>
@@ -369,6 +450,13 @@
 	  						</el-select>
 	  					</el-form-item>
 	  				</el-col>
+					<el-col :span='6'>
+						<el-form-item label="接口状态">
+							<el-select v-model="apiSearch.status" placeholder="请选择接口状态" clearable filterable :teleported='false'>
+								<el-option v-for="(label, value) in api_status" :label='value' :value="label" />
+							</el-select>
+						</el-form-item>
+					</el-col>
 	  				<el-col :span='6'>
 	  					<el-form-item label="创建人">
 	  						<el-select v-model="apiSearch.create_by" placeholder="请选择创建人" clearable filterable  :teleported='false'>
@@ -399,8 +487,9 @@
 	  			   <el-table :max-height='550' :data="api_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
 	  			   		<el-table-column label="序号" width="70" type="index"/>
 	  			   		<el-table-column label="接口名称" prop="name" min-width="200" align="center"/>
+						<el-table-column label="接口状态" prop="status_name" width="80" align="center"/>
 	  			   		<el-table-column label="请求方法" prop="method" width="80" align="center"/>
-	  			   		<el-table-column label="接口地址" prop="url" min-width="200" align="center"/>
+	  			   		<el-table-column label="接口地址" prop="url" width="100" align="center"/>
 	  			   		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center" >
 	  			   			<template #default="scope">
 	  			   				 <el-tooltip  placement="bottom" effect='light'>
@@ -418,9 +507,9 @@
 	  			   		<!-- <el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/> -->
 	  			   		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 	  			   		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
-	  			   		<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-	  			   		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-	  			   		<el-table-column align="center" :width='calcMinWidth' label="操作">
+	  			   		<el-table-column label="创建时间" prop="create_time" sortable width="170" align="center"/>
+	  			   		<el-table-column label="更新时间" prop="update_time" sortable width="170" align="center"/>
+	  			   		<el-table-column align="center" :width='calcMinWidth' label="操作" >
 	  			   			<template #default="scope">
 	  			   			  <el-tooltip content="查看接口文档">
 	  			   				<el-button v-if="permission.has_read_permission && !isCanChoose" :icon="View" size="small" @click="ViewApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
@@ -539,7 +628,19 @@ export default{
 		}
 	},
 	data() {
-		return {
+		return{
+			api_status: {
+				"已发布": 1,
+				"设计中": 2,
+				"待确定": 3,
+				"开发": 4,
+				"对接": 5,
+				"测试": 6,
+				"完成": 7,
+				"异常": 8,
+				"维护": 9,
+				"废弃": 10,
+			},
 			env_id: '',
 			env_list: '',
 			api_test_result: '',
@@ -598,6 +699,28 @@ export default{
 					trigger: 'blur',
 				}],
 			},
+			saveRules: {
+				name: [{
+					required: true,
+					message: '接口名称不能为空',
+					trigger: 'blur',
+				}],
+				service: [{
+					required: true,
+					message: '请选择所属服务',
+					trigger: 'change',
+				}],
+				method: [{
+					required: true,
+					message: '请选择请求方法',
+					trigger: 'change',
+				}],
+				url: [{
+					required: true,
+					message: '请求地址不能为空',
+					trigger: 'blur',
+				}],
+			},
 			moduleProps:{
 				emitPath: false,
 				value: 'id',
@@ -624,6 +747,28 @@ export default{
 			response_status: '',
 			tmpApiForm: {},
 			apiForm:{
+				id: '',
+				module: '',
+				status: 1,
+				name: '',
+				url: '',
+				method: '',
+				service: '',
+				host: '',
+				headers: [],
+				api_json_type: 'object',
+				api_response_type: 'object',
+				json: [],
+				json_tree: [],
+				data: [],
+				body_type: 1,
+				params: [],
+				response: [{
+					'response_status': 200,
+					'response_data': [],
+				},]
+			},
+			testApiForm:{
 				id: '',
 				module: '',
 				name: '',
@@ -692,6 +837,7 @@ export default{
 			apiSearch:{
 				name: '',
 				service: '',
+				status: '',
 				method: '',
 				url: '',
 				project: '',
@@ -784,13 +930,13 @@ export default{
 			}
 		},
 		remove_vxe_table_info(){
-			this.apiForm.json_tree = JSON.parse(JSON.stringify(this.apiForm.json))
-			for (let index = this.apiForm.json.length - 1; index >= 0; index--) {
-			  if(this.apiForm.json_tree[index].parentId !== null){
-				  this.apiForm.json_tree.splice(index, 1)
+			this.testApiForm.json_tree = JSON.parse(JSON.stringify(this.testApiForm.json))
+			for (let index = this.testApiForm.json.length - 1; index >= 0; index--) {
+			  if(this.testApiForm.json_tree[index].parentId !== null){
+				  this.testApiForm.json_tree.splice(index, 1)
 			  }
 			}
-			this.delExtraInfo(this.apiForm.json_tree)
+			this.delExtraInfo(this.testApiForm.json_tree)
 		},
 		remove_vxe_table_mock_test_info(){
 			this.mockTestForm.json_tree = JSON.parse(JSON.stringify(this.mockTestForm.json))
@@ -840,16 +986,22 @@ export default{
 				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
 				return 
 			}
-			this.$refs['runRef'].validate(async (valid, fields)=>{
-				if(valid){
-					const response = await this.$api.createApi(this.apiForm)
-					if (response.status === 201){
-						this.CreateApiVisible = false
-						this.getApis()
-						ElMessage({message: "保存成功", type: 'success'})
-					}
-				}
-			})
+			const response = await this.$api.createApi(this.apiForm)
+			if (response.status === 201){
+				this.CreateApiVisible = false
+				this.getApis()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+			// this.$refs['runRef'].validate(async (valid, fields)=>{
+			// 	if(valid){
+			// 		const response = await this.$api.createApi(this.apiForm)
+			// 		if (response.status === 201){
+			// 			this.CreateApiVisible = false
+			// 			this.getApis()
+			// 			ElMessage({message: "保存成功", type: 'success'})
+			// 		}
+			// 	}
+			// })
 		},
 		async createMock(){
 			this.$refs['mockRef'].validate(async (valid, fields)=>{
@@ -869,16 +1021,22 @@ export default{
 				ElMessage({message: "所属模块不能选择根节点", type: 'error'})
 				return 
 			}
-			this.$refs['runRef'].validate(async (valid, fields)=>{
-				if(valid){
-					const response = await this.$api.updateApi(this.apiForm.id, this.apiForm)
-					if (response.status === 200){
-						this.CreateApiVisible = false
-						this.getApis()
-						ElMessage({message: "保存成功", type: 'success'})
-					}
-				}
-			})
+			const response = await this.$api.updateApi(this.apiForm.id, this.apiForm)
+			if (response.status === 200){
+				this.CreateApiVisible = false
+				this.getApis()
+				ElMessage({message: "保存成功", type: 'success'})
+			}
+			// this.$refs['runRef'].validate(async (valid, fields)=>{
+			// 	if(valid){
+			// 		const response = await this.$api.updateApi(this.apiForm.id, this.apiForm)
+			// 		if (response.status === 200){
+			// 			this.CreateApiVisible = false
+			// 			this.getApis()
+			// 			ElMessage({message: "保存成功", type: 'success'})
+			// 		}
+			// 	}
+			// })
 		},
 		async updateMock(){
 			this.$refs['mockRef'].validate(async (valid, fields)=>{
@@ -895,11 +1053,11 @@ export default{
 		testApi(){
 			this.$refs['runRef'].validate(async (valid, fields)=>{
 				if(valid){
-					if (!this.apiForm.host){
+					if (!this.testApiForm.host){
 						ElMessage({message: "请输入请求域名", type: 'warning'})
 					}else{
 						this.remove_vxe_table_info()
-						const response = await this.$api.api_run(this.apiForm)
+						const response = await this.$api.api_run(this.testApiForm)
 						if(response.status === 200){
 							this.api_test_result = response.data.result
 							ElMessage({message: "执行完成", type: 'success'})
@@ -916,39 +1074,43 @@ export default{
 				ElMessage({message: "执行完成", type: 'success'})
 			}	
 		},
-		saveApi(){
-			for (const index in this.apiForm.json){
-				delete this.apiForm.json[index].children
-				delete this.apiForm.json[index]._X_ROW_CHILD
-				delete this.apiForm.json[index]._X_ROW_KEY
-			}
-			for (const index in this.apiForm.data){
-				delete this.apiForm.data[index].children
-				delete this.apiForm.data[index]._X_ROW_CHILD
-				delete this.apiForm.data[index]._X_ROW_KEY
-			}
-			for (const index in this.apiForm.headers){
-				delete this.apiForm.headers[index].children
-				delete this.apiForm.headers[index]._X_ROW_CHILD
-				delete this.apiForm.headers[index]._X_ROW_KEY
-			}
-			for (const index in this.apiForm.params){
-				delete this.apiForm.params[index].children
-				delete this.apiForm.params[index]._X_ROW_CHILD
-				delete this.apiForm.params[index]._X_ROW_KEY
-			}
-			for (const key in this.apiForm.response) {
-				for (const index in this.apiForm.response[key].response_data){
-					delete this.apiForm.response[key].response_data[index].children
-					delete this.apiForm.response[key].response_data[index]._X_ROW_CHILD
-					delete this.apiForm.response[key].response_data[index]._X_ROW_KEY
+		async saveApi(){
+			this.$refs['saveRef'].validate(async (valid, fields)=>{
+				if(valid){
+					for (const index in this.apiForm.json){
+						delete this.apiForm.json[index].children
+						delete this.apiForm.json[index]._X_ROW_CHILD
+						delete this.apiForm.json[index]._X_ROW_KEY
+					}
+					for (const index in this.apiForm.data){
+						delete this.apiForm.data[index].children
+						delete this.apiForm.data[index]._X_ROW_CHILD
+						delete this.apiForm.data[index]._X_ROW_KEY
+					}
+					for (const index in this.apiForm.headers){
+						delete this.apiForm.headers[index].children
+						delete this.apiForm.headers[index]._X_ROW_CHILD
+						delete this.apiForm.headers[index]._X_ROW_KEY
+					}
+					for (const index in this.apiForm.params){
+						delete this.apiForm.params[index].children
+						delete this.apiForm.params[index]._X_ROW_CHILD
+						delete this.apiForm.params[index]._X_ROW_KEY
+					}
+					for (const key in this.apiForm.response) {
+						for (const index in this.apiForm.response[key].response_data){
+							delete this.apiForm.response[key].response_data[index].children
+							delete this.apiForm.response[key].response_data[index]._X_ROW_CHILD
+							delete this.apiForm.response[key].response_data[index]._X_ROW_KEY
+						}
+					}
+					if(this.apiForm.id){
+						this.updateApi()
+					}else{
+						this.createApi()
+					}
 				}
-			}
-			if(this.apiForm.id){
-				this.updateApi()
-			}else{
-				this.createApi()
-			}
+			})
 		},
 		saveMock(){
 			this.remove_vxe_table_mock_info()
@@ -1027,6 +1189,7 @@ export default{
 			this.isAdd = false
 			this.readView = false
 			this.apiForm = {...row_data}
+			this.testApiForm = {...row_data}
 			this.CreateApiVisible = true
 			this.getMocks()
 		},
