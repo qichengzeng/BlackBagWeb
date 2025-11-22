@@ -42,32 +42,26 @@
 		<el-container>
 		  <el-card style='margin-bottom: 10px;'>
 		  	<el-aside style="height: 740px; background-color: white; margin-top: 10px; margin-left: 10px;" :style="{ width: `${asideWidth}px` }">
-			   <vxe-input style='width: 280px;' v-model="treeOptions.filterValue" type="search" clearable placeholder="请输入模块名称"></vxe-input>
-			   <el-divider style='margin-top: 10px; margin-bottom: 10px;'/>
-			   <vxe-tree
-					 :height='570'
-					 ref="treeRef"
-					 :show-line="false"
-					 @current-change='moduleSelect'
-					 :node-config="{isHover: true, isCurrent: true}"
-					 transform
-					 v-bind='treeOptions'
-					 title-field="name"
-					 key-field="id"
-					 :filter-method="filterMethod"
-					 parent-field="parent_id"
-					 :data="moduleTree"
-					 >
-					 <template #title="{ node }">
-						 <vxe-icon v-if='node.hasOwnProperty("params")' status="primary" name="dot"></vxe-icon>
-						 <!-- <vxe-icon v-else status="primary" name="folder"></vxe-icon> -->
-						 <span>{{ "  " + node.name }}</span>
-					 </template>
-				</vxe-tree>
+				<el-input v-model="filterText"  placeholder="请输入模块名称" style='width: 290px;'/>
+				<el-divider style='margin-top: 10px; margin-bottom: 10px;'/>
+				<el-tree 
+				ref="treeRef"
+				:expand-on-click-node='false'
+				@node-click='moduleSelect'
+				:filter-node-method="filterNode"
+				:data='plant_module_list' 
+				:props="{label: 'name'}" 
+				style="height: 580px; overflow-y: auto">
+					<template #default="{ node, data }">
+						<div class="custom-tree-node">
+						  <span>{{ node.label }}</span>
+						</div>
+					</template>
+				</el-tree>
 				<div>
 					<el-divider />
-					<el-button @click="reset" style='width: 120px; margin-left: 17px;'>全部展开</el-button>
-					<el-button  @click="search" style='width: 120px;'>全部折叠</el-button>
+					<el-button @click="expandAllNodes" style='width: 120px; margin-left: 17px;'>全部展开</el-button>
+					<el-button  @click="collapseAllNodes" style='width: 120px;'>全部折叠</el-button>
 				</div>
 		  	</el-aside>
 		  </el-card>
@@ -132,7 +126,7 @@
 						<el-button type="primary" @click="changeMode">模式</el-button>
 						<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 					 </div>
-					 <el-table :max-height='550' :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
+					 <el-table :max-height='550'  :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					 <!-- <el-table-column label="ID" width="70" prop="id" align="center"/> -->
 					 <el-table-column label="用例名称" prop="name" min-width="100" align="center">
 						<template #default='scope'>
@@ -250,7 +244,7 @@
 				<el-button type="primary" @click="changeMode">模式</el-button>
 				<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 		   </div>
-		   <el-table :max-height='500' :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
+		   <el-table :max-height='550' :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 				<!-- <el-table-column label="ID" width="70" prop="id" align="center"/> -->
 				<el-table-column label="用例名称" prop="name" min-width="100" align="center">
 					<template #default='scope'>
@@ -315,12 +309,9 @@ import { View, Delete, Edit, Plus, EditPen, CopyDocument} from '@element-plus/ic
 
 export default{
 	watch: {
-	  'treeOptions.filterValue': function(val) {
+	  filterText(val) {
 	    if (this.$refs.treeRef) {
-	      this.$refs.treeRef.filter((node) => {
-	        if (!val) return true;
-	        return node.name.indexOf(val) > -1;
-	      });
+	      this.$refs.treeRef.filter(val)
 	    }
 	  }
 	},
@@ -344,14 +335,7 @@ export default{
 	},
 	data() {
 		return {
-			treeOptions: {
-				titleField: 'name', // 明确指定
-				keyField: 'id',
-				parentField: 'parent_id',
-				transform: true,
-				filterValue: '',
-				data: []
-			},
+			filterText: '',
 			caseView: false,
 			caseType:['API', 'WEB_UI', 'APP_UI'],
 			result_list: [
@@ -472,13 +456,21 @@ export default{
 		handleCurrentChange(){
 			this.getCases()
 		},
-		filterMethod({ option, searchValue, searchRegex }) {
-		     //如果过滤值为空，则显示所有节点
-		      if (!this.treeOptions.filterValue) {
-		        return true;
-		      }
-		      // 否则，检查节点的name是否包含过滤值
-		      return node.name.indexOf(this.treeOptions.filterValue) > -1;
+		expandAllNodes() {
+		    const allNodes = this.$refs.treeRef.store._getAllNodes();
+		        allNodes.forEach(node => {
+		        node.expanded = true;
+		    });
+		},
+		collapseAllNodes() {
+		    const allNodes = this.$refs.treeRef.store._getAllNodes();
+		            allNodes.forEach(node => {
+		              node.expanded = false;
+		            });
+		},
+		filterNode(value, data) {
+		  if (!value) return true
+		  return data?.name?.includes(value) || false
 		},
 		changeMode(){
 			if (this.case_model === 'tree'){
@@ -500,11 +492,15 @@ export default{
 			const response = await this.$api.getAllPlantModuleCase({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.moduleTree = response.data.results
-				this.treeOptions.data = [...this.moduleTree]
-				console.log(this.treeOptions, 'data')
+				if (this.case_model === 'tree'){
+					this.setTree()
+				}else{
+					this.getCases()
+				}
 			}
 		},
-		moduleSelect({ node, checked, $event }){
+		moduleSelect(node, checked, $event){
+			console.log(node, 'tet')
 			localStorage.setItem('case_node', JSON.stringify(node))
 			this.caseSearch.module_list = this.getAllIds(node)
 			this.getCases(false)
@@ -745,7 +741,7 @@ export default{
 	},
 	created() {
 		this.caseSearch.type = this.case_type
-		this.case_model = localStorage.getItem('case_model')
+		this.case_model = localStorage.getItem('case_model') || 'tree'
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
@@ -754,12 +750,6 @@ export default{
 		this.getPlantModuleCase()
 		this.getPlantModule()
 		this.getTags()
-		if (this.case_model === 'tree'){
-			this.setTree()
-		}else{
-			this.getCases()
-		}
-		
 	}
 }
 </script>

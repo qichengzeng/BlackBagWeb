@@ -704,7 +704,7 @@ export default{
 		}
 	},
 	created() {
-		this.case_model = localStorage.getItem('case_model')
+		this.case_model = localStorage.getItem('case_model') || 'tree'
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
