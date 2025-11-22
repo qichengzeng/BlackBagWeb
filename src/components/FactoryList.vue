@@ -40,7 +40,7 @@
 	<div class="common-layout" v-if='case_model==="tree"' >
 			<el-container>
 			  <el-card style='margin-bottom: 10px;'>
-				<el-aside style=" height: 780px; background-color: white; margin-top: 10px; margin-left: 10px;" :style="{ width: `${asideWidth}px` }">
+				<el-aside style=" height: 740px; background-color: white; margin-top: 10px; margin-left: 10px;" :style="{ width: `${asideWidth}px` }">
 					<vxe-tree
 						  ref="treeRef"
 						 :show-line="false"
@@ -270,7 +270,7 @@ export default{
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
 		  
-		  return Math.max(10, visibleButtons * 55);
+		  return Math.max(10, visibleButtons * 65);
 		}
 	},
 	data() {
