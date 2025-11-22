@@ -161,16 +161,16 @@ const routes = [
 			name: 'case',
 			component: () => import(/* webpackChunkName: "CaseList" */ '../views/case/CaseList.vue'),
 		},
-		{
-			path: '/test/factory',
-			name: 'FactoryList',
-			component: () => import(/* webpackChunkName: "FactoryList" */ '../views/case/FactoryList.vue'),
-		},
-		{
-			path: '/test/performance',
-			name: 'performance',
-			component: () => import(/* webpackChunkName: "PerformanceCaseList" */ '../views/case/PerformanceCaseList.vue'),
-		},
+		// {
+		// 	path: '/test/factory',
+		// 	name: 'FactoryList',
+		// 	component: () => import(/* webpackChunkName: "FactoryList" */ '../views/case/FactoryList.vue'),
+		// },
+		// {
+		// 	path: '/test/performance',
+		// 	name: 'performance',
+		// 	component: () => import(/* webpackChunkName: "PerformanceCaseList" */ '../views/case/PerformanceCaseList.vue'),
+		// },
 		{
 			path: '/test/tag',
 			name: 'tag',
