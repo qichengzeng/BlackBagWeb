@@ -14,10 +14,10 @@
 				  <CaseChilrd :case_type='activeName'></CaseChilrd>
 			  </el-tab-pane>
 			  <el-tab-pane label="造数平台" name="MOCK_DATA" lazy>
-			  		<FactoryList ></FactoryList>
+			  	  <CaseChilrd :case_type='activeName'></CaseChilrd>
 			  </el-tab-pane>
 			  <el-tab-pane label="性能测试" name="PERFORMANCE" lazy>
-			  		<PerformanceCaseList ></PerformanceCaseList>
+				 <CaseChilrd :case_type='activeName'></CaseChilrd>
 			  </el-tab-pane>
 			</el-tabs>
 		</el-card>

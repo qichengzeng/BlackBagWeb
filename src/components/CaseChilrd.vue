@@ -1,4 +1,17 @@
 <template>
+	<el-dialog v-model="editModuleVisible" :title="moduleTitle" width='600'>
+	  <el-form :model="moduleSave" label-position='top' label-width="70px"  :rules="moduleRules" ref='moduleRef'>
+		<el-form-item label="模块名称" prop='name'>
+			<el-input v-model="moduleSave.name" autocomplete="off" placeholder="请输入模块名称"/>
+		</el-form-item>
+	  </el-form>
+	  <template #footer>
+		<span class="dialog-footer" v-if='!moduleView'>
+		  <el-button @click="editModuleVisible = false">取消</el-button>
+		  <el-button type="primary" @click="save">保存</el-button>
+		</span>
+	  </template>
+	</el-dialog>
 	<el-dialog v-model="editCaseVisible" :title="title" width="600" :close-on-click-modal='false'>
 		<el-form :model="caseForm" label-position='top' :disabled='caseView' :rules="caseRules" ref='caseRef'>
 			<el-form-item label="用例名称" prop="name">
@@ -46,15 +59,31 @@
 				<el-divider style='margin-top: 10px; margin-bottom: 10px;'/>
 				<el-tree 
 				ref="treeRef"
+				highlight-current
+				node-key='id'
 				:expand-on-click-node='false'
-				@node-click='moduleSelect'
+				@current-change='moduleSelect'
+				:current-node-key='selectNode'
 				:filter-node-method="filterNode"
 				:data='plant_module_list' 
 				:props="{label: 'name'}" 
 				style="height: 580px; overflow-y: auto">
 					<template #default="{ node, data }">
 						<div class="custom-tree-node">
-						  <span>{{ node.label }}</span>
+						  <el-tooltip :content="node.label" v-if='node.label.length > 14'><span class="node-label">{{ node.label.slice(0, 14) }}...</span></el-tooltip>
+						  <span v-else class="node-label">{{ node.label }}</span>
+						  <div class="node-actions">
+							  <el-dropdown  @command="controlCommand">
+								  <el-icon><Setting /></el-icon>
+								  <template #dropdown >
+									  <el-dropdown-menu >
+										  <el-dropdown-item v-if='permission.has_add_permission' :command="{ action: 'add', node: node }">新增模块</el-dropdown-item>
+										  <el-dropdown-item v-if='permission.has_edit_permission && node.data.id > 0' divided :command="{ action: 'edit', node: node }">编辑模块</el-dropdown-item>
+										  <el-dropdown-item v-if='permission.has_delete_permission && node.data.id > 0 ' divided :command="{ action: 'delete', node: node }">删除模块</el-dropdown-item>
+									  </el-dropdown-menu>
+								  </template>
+							  </el-dropdown>
+						  </div>
 						</div>
 					</template>
 				</el-tree>
@@ -123,7 +152,9 @@
 				<el-card style='margin-bottom: 10px;'>
 					<div style="background-color: white; padding-bottom: 10px;">
 					 <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
-						<el-button type="primary" @click="changeMode">模式</el-button>
+						<el-tooltip content="切换模式">
+							<el-button  @click="changeMode" :icon="Switch"></el-button>
+						</el-tooltip>
 						<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 					 </div>
 					 <el-table :max-height='550'  :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
@@ -241,7 +272,9 @@
 	  <el-card style='margin-bottom: 10px;'>
 	  	<div style="background-color: white; padding-bottom: 10px;">
 		   <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
-				<el-button type="primary" @click="changeMode">模式</el-button>
+				<el-tooltip content="切换模式">
+					<el-button  @click="changeMode" :icon="Switch"></el-button>
+				</el-tooltip>
 				<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 		   </div>
 		   <el-table :max-height='550' :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
@@ -305,7 +338,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, CopyDocument} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, CopyDocument, Switch, Setting} from '@element-plus/icons-vue'
 
 export default{
 	watch: {
@@ -335,6 +368,22 @@ export default{
 	},
 	data() {
 		return {
+			module_node: {},
+			moduleRules: {
+				name: [{
+					required: true,
+					message: '模块名称不能为空',
+					trigger: 'blur',
+				}],
+			},
+			moduleSave:{
+				project: '',
+				name: '',
+				plant: '',
+				parent: 0,
+			},
+			editModuleVisible: false,
+			selectNode: 0,
 			filterText: '',
 			caseView: false,
 			caseType:['API', 'WEB_UI', 'APP_UI'],
@@ -354,7 +403,8 @@ export default{
 				type: '',
 				tag: '',
 				params: [],//用例局部变量
-				is_data_factory: false
+				is_data_factory: false,
+				is_performance: false,
 			},
 			caseRules: {
 				name: [{
@@ -386,7 +436,8 @@ export default{
 				type: '',
 				tag: '',
 				params: [],//用例局部变量
-				is_data_factory: false
+				is_data_factory: false,
+				is_performance: false,
 			},
 			editCaseVisible: false,
 			props: {
@@ -425,6 +476,7 @@ export default{
 			},
 			count: 1,
 			title: '新增用例',
+			moduleTitle: '',
 			case_list: [],
 			user_list: [],
 			service_list: [],
@@ -448,13 +500,92 @@ export default{
 			Plus,
 			View,
 			EditPen,
-			CopyDocument
+			CopyDocument,
+			Switch,
+			Setting
 		}
 	},
 	methods:{
 		...mapActions(['getRolePermission']),
 		handleCurrentChange(){
 			this.getCases()
+		},
+		controlCommand(command){
+			this.module_node = command
+			console.log(this.module_node)
+		   if(command.action === 'add'){
+			   this.editModuleVisible = true
+			   this.moduleTitle = '新增模块'
+		   }else if(command.action === 'edit'){
+			   this.moduleSave = {...this.module_node.node.data}
+			   this.editModuleVisible = true
+			   this.moduleTitle = '编辑模块'
+		   }else if(command.action === 'delete'){
+			   this.deleteModule(this.module_node.node.data.id)
+		   }
+		},
+		save(){
+			if (this.module_node.action === 'add'){
+				this.createModule()
+			}else if(this.module_node.action === 'edit'){
+				this.updateModule()
+			}
+		},
+		async createModule(){
+			this.$refs['moduleRef'].validate(async (valid, fields)=>{
+				if (valid){
+					//=-1代表是产品非模块
+					if (this.module_node.node.data.id < 0){
+						this.moduleSave.plant = -this.module_node.node.data.id
+						this.moduleSave.parent = null
+					}else{
+						this.moduleSave.plant = this.module_node.node.data.plant_id
+						this.moduleSave.parent = this.module_node.node.data.id
+					}
+					this.moduleSave.project = this.projectInfo.id
+					const response = await this.$api.createModule(this.moduleSave)
+					if(response.status === 201){
+						this.editModuleVisible = false
+						this.getPlantModule()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+		},
+		async updateModule(){
+			this.$refs['moduleRef'].validate(async (valid, fields)=>{
+				if (valid){
+					this.moduleSave.project = this.module_node.node.data.project_id
+					this.moduleSave.plant = this.module_node.node.data.plant_id
+					const response = await this.$api.updateModule(this.moduleSave.id, this.moduleSave)
+					if(response.status === 200){
+						this.editModuleVisible = false
+						this.getPlantModule()
+						ElMessage({message: "保存成功", type: 'success'})
+					}
+				}
+			})
+		},
+		async deleteModule(id){
+			ElMessageBox.confirm(
+			    '确定删除?',
+			    '提示',
+			    {
+			      confirmButtonText: '确认',
+			      cancelButtonText: '取消',
+			      type: 'warning',
+			    }
+			  ).then(async() => {
+				  const response = await this.$api.deleteModule(id)
+				  if (response.status === 204){
+					  this.getPlantModule()
+					  ElMessage({
+					    type: 'success',
+					    message: '删除成功',
+					  })
+				  }
+				  
+			    }).catch(() => {})
 		},
 		expandAllNodes() {
 		    const allNodes = this.$refs.treeRef.store._getAllNodes();
@@ -477,9 +608,15 @@ export default{
 				this.case_model = 'list'
 			}else{
 				this.case_model = 'tree'
-				this.setTree()
+				const node =  JSON.parse(localStorage.getItem('case_node'))
+				this.$nextTick(() => {
+				    this.$refs.treeRef.setCurrentKey(node.id);
+				  });
+				
+				this.caseSearch.module_list = this.getAllIds(node)
 			}
 			localStorage.setItem('case_model', this.case_model)
+			this.getCases()
 		},
 		headerRowStyle() {
 		    return {
@@ -499,8 +636,7 @@ export default{
 				}
 			}
 		},
-		moduleSelect(node, checked, $event){
-			console.log(node, 'tet')
+		moduleSelect(node, data, $event){
 			localStorage.setItem('case_node', JSON.stringify(node))
 			this.caseSearch.module_list = this.getAllIds(node)
 			this.getCases(false)
@@ -592,19 +728,43 @@ export default{
 			for(let key in this.caseSearch){
 				if(key === 'module_list'){
 					this.caseSearch[key] = []
+				}else if(key === 'type'){
+					continue
 				}else{
 					this.caseSearch[key] = ''
 				}
 			}
-			this.caseSearch['is_data_factory'] = false
-			this.caseSearch['is_performance'] = false
 		},
 		editCase(row_data){
 			this.editCaseVisible = true
 			this.caseView = false
 			this.title = '编辑用例'
 			this.caseForm = {...row_data}
+			this.set_case_params()
 			this.$refs.caseRef.resetFields();
+		},
+		set_case_params(){
+			if (this.case_type === 'API'){
+				this.caseForm.type = ['API']
+				this.caseForm.is_data_factory = false
+				this.caseForm.is_performance = false
+			}else if(this.case_type === 'WEB_UI'){
+				this.caseForm.type = ['WEB_UI']
+				this.caseForm.is_data_factory = false
+				this.caseForm.is_performance = false
+			}else if(this.case_type === 'APP_UI'){
+				this.caseForm.type = ['APP_UI']
+				this.caseForm.is_data_factory = false
+				this.caseForm.is_performance = false
+			}else if(this.case_type === 'MOCK_DATA'){
+				this.caseForm.type = ['API']
+				this.caseForm.is_data_factory = true
+				this.caseForm.is_performance = false
+			}else if(this.case_type === 'PERFORMANCE'){
+				this.caseForm.type = ['API']
+				this.caseForm.is_data_factory = false
+				this.caseForm.is_performance = true
+			}
 		},
 		viewCase(row_data){
 			this.editCaseVisible = true
@@ -616,9 +776,11 @@ export default{
 			this.title = '新增用例'
 			this.caseView = false
 			this.caseForm = {...this.caseFormTmp}
+			this.set_case_params()
 			this.editCaseVisible = true
-			if ( this.$refs.treeRef.getCurrentNodeId() > 0){
-				this.caseForm.module = Number(this.$refs.treeRef.getCurrentNodeId())
+			const node = this.$refs.treeRef.getCurrentNode()
+			if ( node.id > 0){
+				this.caseForm.module = node.id
 			}
 			this.$refs.caseRef.resetFields();
 		},
@@ -684,6 +846,27 @@ export default{
 		},
 		async getCases(){
 			this.caseSearch.project = this.projectInfo.id
+			if (this.case_type === 'API' ){
+				this.caseSearch.type = 'API'
+				this.caseSearch.is_data_factory = false
+				this.caseSearch.is_performance = false
+			}else if(this.case_type === 'WEB_UI'){
+				this.caseSearch.type = 'WEB_UI'
+				this.caseSearch.is_data_factory = false
+				this.caseSearch.is_performance = false
+			}else if(this.case_type === 'APP_UI'){
+				this.caseSearch.type = 'APP_UI'
+				this.caseSearch.is_data_factory  = false
+				this.caseSearch.is_performance = false
+			}else if(this.case_type === 'MOCK_DATA'){
+				this.caseSearch.type = ''
+				this.caseSearch.is_data_factory = true
+				this.caseSearch.is_performance = false
+			}else if(this.case_type === 'PERFORMANCE'){
+				this.caseSearch.type = ''
+				this.caseSearch.is_data_factory = false
+				this.caseSearch.is_performance = true
+			}
 			const data = Object.assign(this.caseSearch, this.page_size_params)
 			this.caseSearch.module = this.caseSearch.module_list.join(',')
 			const response = await this.$api.getCases(data)
@@ -705,49 +888,25 @@ export default{
 			localStorage.setItem('case_model', this.case_model)
 			this.$router.push({name: 'caseStepEdit', query: {id: row.id}})
 		},
-		async setTree() {
-		  try {
-		    await Promise.race([
-		      new Promise(resolve => {
-		        const checkRef = () => {
-		          if (this.$refs.treeRef) {
-		            resolve();
-		          } else if (Date.now() - startTime < 8000) {
-		            setTimeout(checkRef, 500);
-		          } else {
-		            throw new Error('treeRef未在3秒内加载完成');
-		          }
-		        };
-		        const startTime = Date.now();
-		        checkRef();
-		      }),
-		      new Promise((_, reject) => 
-		        setTimeout(() => reject('操作超时'), 8000)
-		      )
-		    ]);
-		
-		    // 执行树操作
-		    await this.$refs.treeRef.setAllExpandNode(true);
-		    const node =  JSON.parse(localStorage.getItem('case_node'));
-		    if (node) {
-		      this.$refs.treeRef.setCurrentNodeId(node.id);
-			  this.caseSearch.module_list = this.getAllIds(node)
-		    }
-		  } catch (error) {
-		    console.error('树操作失败:', error);
-		  }
-		  this.getCases(false)
-		}
 	},
 	created() {
 		this.caseSearch.type = this.case_type
 		this.case_model = localStorage.getItem('case_model') || 'tree'
+		if (this.case_model === 'tree'){
+			const node =  JSON.parse(localStorage.getItem('case_node'))
+			this.$nextTick(() => {
+			    this.$refs.treeRef.setCurrentKey(node.id);
+			  });
+			
+			this.caseSearch.module_list = this.getAllIds(node)
+		}
+		this.getCases()
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
 			this.permission = {...res.result}
 			localStorage.setItem('caseListPermission', JSON.stringify(this.permission))
 		})
-		this.getPlantModuleCase()
+		// this.getPlantModuleCase()
 		this.getPlantModule()
 		this.getTags()
 	}
@@ -755,6 +914,31 @@ export default{
 </script>
 
 <style scoped>
+	.custom-tree-node {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-right: 15px;
+		width: 100%;
+	}
+	.node-label {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		
+	}
+	.node-actions {
+		flex-shrink: 0;
+		margin-top: 6px;
+	}
+	.dropdown-button {
+		cursor: pointer;
+		color: #909399;
+		transition: color 0.3s;
+		padding: 10px;
+		border-radius: 4px;
+	}
 	.case{
 		width: 100%;
 		display: flex;

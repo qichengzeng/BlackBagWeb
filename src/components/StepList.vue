@@ -61,7 +61,15 @@
 					  				  <el-tag v-if='scope.row.type ===9' effect="dark" round>Control-{{ scope.row.id }}</el-tag>
 					  		      </template>
 					  		</el-table-column>
-					  		<el-table-column label="步骤关键字" prop="keyword" width="150" align="center"/>
+					  		<el-table-column label="步骤关键字" prop="keyword" width="150" align="center">
+								<template #default="scope">
+								    <el-tag v-if='scope.row.type ===9 && scope.row.keyword === "1"' effect="dark" round>IF条件控制器</el-tag>
+									<el-tag v-if='scope.row.type ===9 && scope.row.keyword === "2"' effect="dark" round>FOR循环控制器</el-tag>
+									<el-tag v-if='scope.row.type ===9 && scope.row.keyword === "3"' effect="dark" round>WHILE条件控制器</el-tag>
+									<el-tag v-if='scope.row.type ===9 && scope.row.keyword === "4"' effect="dark" round>事务控制器</el-tag>
+									<el-link type="primary" v-if='scope.row.type ===5 ' effect="dark" round @click='jumpApi(scope.row.keyword)'>{{ scope.row.keyword }}</el-link>
+								</template>
+							</el-table-column>
 					  		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center">
 					  			<template #default="scope">
 					  				 <el-tooltip  placement="bottom" effect='light'>
@@ -91,7 +99,7 @@
 					  </el-table>
 					  <div style="margin: 10px; float: right; padding-top: 10px;">
 					  	<el-pagination
-						:teleported='false'
+						 :teleported='false'
 					  	  v-model:current-page="page_size_params.page"
 					  	  v-model:page-size="page_size_params.size"
 					  	  :page-sizes="[10, 20, 30, 50]"
@@ -158,7 +166,6 @@ export default{
 			},
 			user_list: [],
 			StepType:{
-				UserCustomizeFunction: 1,     
 				Request: 5,                  
 				Selenium: 2,                  
 				UserCustomizeScript: 4,
@@ -187,6 +194,9 @@ export default{
 		...mapActions(['getRolePermission']),
 		jumpCase(case_id){
 			this.$router.push({path: '/test/caseEdit', query: {id: case_id}})
+		},
+		jumpApi(api_id){
+			this.$router.push({path: '/interface/api', query: {apiId: api_id, autoView: 'true', }})
 		},
 		headerRowStyle() {
 		    return {

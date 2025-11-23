@@ -1327,6 +1327,29 @@ export default{
 				this.api_list = {...response.data}
 			}
 		},
+		async getApi(id){
+			const response = await this.$api.getApi(id)
+			if (response.status === 200){
+				return {...response.data.result}
+			}
+		},
+	   async handleAutoView() {
+			if (this.$route.query.autoView === 'true') {
+				// 确保DOM已更新
+				
+				// 等待异步获取数据
+				const row = await this.getApi(this.$route.query.apiId)
+				
+				// 调用查看方法
+				this.ViewApi(row)
+				
+				// 清除查询参数
+				this.$router.replace({
+					path: this.$route.path,
+					query: {}
+				})
+			}
+		},
 		async getMocks(){
 			const response = await this.$api.getMocks({api: this.apiForm.id})
 			if (response.status === 200){
@@ -1367,6 +1390,7 @@ export default{
 		this.getServices()
 		this.getApis()
 		this.getEnvs()
+		this.handleAutoView()
 	}
 }
 </script>

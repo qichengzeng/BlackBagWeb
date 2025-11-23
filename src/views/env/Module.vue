@@ -8,25 +8,34 @@
 				  <div class="common-layout">
 				      <el-container>
 						  <el-card style='margin-bottom: 10px;'>
-						  	<el-aside width="300px" style="  height: 700px; background-color: white; margin-top: 10px; margin-left: 10px;">
-							   <vxe-tree
-									 ref="treeServerRef"
-									 @current-change='serviceChange'
-									 :show-line="false"
-									 :node-config="{isHover: true, isCurrent: true}"
-									 transform
-									 title-field="name"
-									 key-field="id"
-									 parent-field="parent_id"
-									 :data="serviceModuleTree">
-									 <template #title="{ node }">
-										 <vxe-icon status="primary" name="folder"></vxe-icon>
-										 <span>{{ "  " + node.name }}</span>
-									 </template>
-								</vxe-tree>
-						  	</el-aside>	  
+						  	<el-aside width="300px" style="height: 740px; background-color: white; margin-top: 10px; margin-left: 10px;">
+						  	   <el-input v-model="filterServiceText"  placeholder="请输入模块名称" style='width: 290px;'/>
+						  	   <el-divider style='margin-top: 10px; margin-bottom: 10px;'/>
+						  	   <el-tree 
+						  	   ref="treeServiceRef"
+						  	   highlight-current
+						  	   node-key='id'
+						  	   :expand-on-click-node='false'
+						  	   @current-change='moduleServiceSelect'
+						  	   :current-node-key='selectServiceNode'
+						  	   :filter-node-method="filterServiceNode"
+						  	   :data='serviceModuleTree' 
+						  	   :props="{label: 'name'}" 
+						  	   style="height: 580px; overflow-y: auto">
+						  	   	<template #default="{ node, data }">
+						  	   		<div class="custom-tree-node">
+						  	   		  <el-tooltip :content="node.label" v-if='node.label.length > 14'><span class="node-label">{{ node.label.slice(0, 14) }}...</span></el-tooltip>
+						  	   		  <span v-else class="node-label">{{ node.label }}</span>
+						  	   		</div>
+						  	   	</template>
+						  	   </el-tree>
+						  	   <div>
+						  	   	<el-divider />
+						  	   	<el-button @click="expandServiceAllNodes" style='width: 120px; margin-left: 17px;'>全部展开</el-button>
+						  	   	<el-button  @click="collapseServiceAllNodes" style='width: 120px;'>全部折叠</el-button>
+						  	   </div>
+						  	</el-aside>  
 						  </el-card>
-				        
 				        <el-main style='padding-top: 0px; padding-right: 0px;padding-left: 10px;'>
 				  		  <div class="module">
 							  <el-card style='margin-bottom: 10px;'>
@@ -131,22 +140,32 @@
 				  <div class="common-layout">
 				      <el-container>
 						  <el-card style='margin-bottom: 10px;'>
-						  		<el-aside width="300px" style="height: 700px; background-color: white; margin-top: 10px; margin-left: 10px;">
-								   <vxe-tree
-										 ref="treeRef"
-										 @current-change='plantChange'
-										 :show-line="false"
-										 :node-config="{isHover: true, isCurrent: true}"
-										 transform
-										 title-field="name"
-										 key-field="id"
-										 parent-field="parent_id"
-										 :data="moduleTree">
-										 <template #title="{ node }">
-											 <vxe-icon status="primary" name="folder"></vxe-icon>
-											 <span>{{ "  " + node.name }}</span>
-										 </template>
-									</vxe-tree>
+						  		<el-aside width="300px" style="height: 740px; background-color: white; margin-top: 10px; margin-left: 10px;">
+								   <el-input v-model="filterText"  placeholder="请输入模块名称" style='width: 290px;'/>
+								   <el-divider style='margin-top: 10px; margin-bottom: 10px;'/>
+								   <el-tree 
+								   ref="treeRef"
+								   highlight-current
+								   node-key='id'
+								   :expand-on-click-node='false'
+								   @current-change='moduleSelect'
+								   :current-node-key='selectNode'
+								   :filter-node-method="filterNode"
+								   :data='moduleTree' 
+								   :props="{label: 'name'}" 
+								   style="height: 580px; overflow-y: auto">
+								   	<template #default="{ node, data }">
+								   		<div class="custom-tree-node">
+								   		  <el-tooltip :content="node.label" v-if='node.label.length > 14'><span class="node-label">{{ node.label.slice(0, 14) }}...</span></el-tooltip>
+								   		  <span v-else class="node-label">{{ node.label }}</span>
+								   		</div>
+								   	</template>
+								   </el-tree>
+								   <div>
+								   	<el-divider />
+								   	<el-button @click="expandAllNodes" style='width: 120px; margin-left: 17px;'>全部展开</el-button>
+								   	<el-button  @click="collapseAllNodes" style='width: 120px;'>全部折叠</el-button>
+								   </div>
 						  		</el-aside>  
 						  </el-card>
 				       
@@ -243,9 +262,7 @@
 										/>
 									</div>
 								 </div>
-									  
 							</el-card>
-							
 				  		  </div>
 				  	  </el-main>
 				      </el-container>
@@ -264,6 +281,18 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 
 export default{
+	watch: {
+	  filterText(val) {
+	    if (this.$refs.treeRef) {
+	      this.$refs.treeRef.filter(val)
+	    }
+	  },
+	  filterServiceText(val) {
+	    if (this.$refs.treeServiceRef) {
+	      this.$refs.treeServiceRef.filter(val)
+	    }
+	  }
+	},
 	computed:{
 		...mapState(['pathPermission', 'projectInfo']),
 		calcMinWidth() {
@@ -276,6 +305,8 @@ export default{
 	},
 	data() {
 		return {
+			filterText: '',
+			filterServiceText: '',
 			moduleRules: {
 				name: [{
 					required: true,
@@ -357,6 +388,38 @@ export default{
 		handleCurrentChange(){
 			this.getModules()
 		},
+		filterNode(value, data) {
+		  if (!value) return true
+		  return data?.name?.includes(value) || false
+		},
+		filterServiceNode(value, data) {
+		  if (!value) return true
+		  return data?.name?.includes(value) || false
+		},
+		expandAllNodes() {
+		    const allNodes = this.$refs.treeRef.store._getAllNodes();
+		        allNodes.forEach(node => {
+		        node.expanded = true;
+		    });
+		},
+		collapseAllNodes() {
+		    const allNodes = this.$refs.treeRef.store._getAllNodes();
+		            allNodes.forEach(node => {
+		              node.expanded = false;
+		            });
+		},
+		expandServiceAllNodes() {
+		    const allNodes = this.$refs.treeServiceRef.store._getAllNodes();
+		        allNodes.forEach(node => {
+		        node.expanded = true;
+		    });
+		},
+		collapseServiceAllNodes() {
+		    const allNodes = this.$refs.treeServiceRef.store._getAllNodes();
+				allNodes.forEach(node => {
+				  node.expanded = false;
+			});
+		},
 		handleServiceCurrentChange(){
 			this.getServiceModules()
 		},
@@ -380,6 +443,7 @@ export default{
 			for(let key in this.moduleSearch){
 				this.moduleSearch[key] = ''
 			}
+			this.moduleSearch.module_list = []
 		},
 		serviceSearch(){
 			this.getServiceModules()
@@ -388,6 +452,7 @@ export default{
 			for(let key in this.serviceModuleSearch){
 				this.serviceModuleSearch[key] = ''
 			}
+			this.serviceModuleSearch.module_list = []
 		},
 		viewModule(row_data){
 			this.isAdd = false
@@ -438,21 +503,25 @@ export default{
 		  
 		  return ids;
 		},
-		plantChange({ node, checked, $event }){
-			this.currentNode = node
-			this.moduleSearch.module_list = this.getAllIds(node)
-			this.getModules()
-		},
 		serviceChange({ node, checked, $event }){
 			this.serviceCurrentNode = node
 			this.serviceModuleSearch.module_list = this.getAllIds(node)
 			this.getServiceModules()
 		},
+		moduleSelect(node, data, $event){
+			this.moduleSearch.module_list = this.getAllIds(node)
+			this.getModules(false)
+		},
+		moduleServiceSelect(node, data, $event){
+			this.serviceModuleSearch.module_list = this.getAllIds(node)
+			this.getServiceModules(false)
+		},
 		serviceCurrentChange(event){
 			this.serviceCurrentNode = {...event.node}
 		},
 		addModule(){
-			if (Object.keys(this.currentNode).length === 0){
+			const node = this.$refs.treeRef.getCurrentNode()
+			if (node === null){
 				ElMessage({
 				  type: 'error',
 				  message: '请先选择左侧树节点',
@@ -467,7 +536,8 @@ export default{
 			}
 		},
 		addServiceModule(){
-			if (Object.keys(this.serviceCurrentNode).length === 0){
+			const node = this.$refs.treeServiceRef.getCurrentNode()
+			if (node === null){
 				ElMessage({
 				  type: 'error',
 				  message: '请先选择左侧树节点',
@@ -498,42 +568,43 @@ export default{
 		async createModule(){
 			this.$refs['moduleRef'].validate(async (valid, fields)=>{
 				if (valid){
-					//=-1代表是产品非模块
-					if (this.currentNode.parent_id === 0){
-						this.moduleSave.plant = -this.currentNode.id
+					const node = this.$refs.treeRef.getCurrentNode()
+					if (node.id < 0){
+						this.moduleSave.plant = -node.id
 						this.moduleSave.parent = null
 					}else{
-						this.moduleSave.plant = this.currentNode.plant_id
-						this.moduleSave.parent = this.currentNode.id
+						this.moduleSave.plant = node.plant_id
+						this.moduleSave.parent = node.id
 					}
 					this.moduleSave.project = this.projectInfo.id
 					const response = await this.$api.createModule(this.moduleSave)
 					if(response.status === 201){
 						this.editDialogVisible = false
 						this.getModules()
-						this.getPlantModuleTwo()
+						this.getAllPlantModule()
 						ElMessage({message: "保存成功", type: 'success'})
 					}
 				}
 			})
 		},
 		async createServiceModule(){
+			console.log(this.$refs.treeServiceRef.getCurrentNode())
 			this.$refs['serviceModuleRef'].validate(async (valid, fields)=>{
 				if (valid){
-					//=-1代表是产品非模块
-					if (this.serviceCurrentNode.parent_id === 0){
-						this.serviceModuleSave.service = -this.serviceCurrentNode.id
+					const node = this.$refs.treeServiceRef.getCurrentNode()
+					if (node.id < 0){
+						this.serviceModuleSave.service = -node.id
 						this.serviceModuleSave.parent = null
 					}else{
-						this.serviceModuleSave.service = this.serviceCurrentNode.service_id
-						this.serviceModuleSave.parent = this.serviceCurrentNode.id
+						this.serviceModuleSave.service = node.service_id
+						this.serviceModuleSave.parent = node.id
 					}
 					this.serviceModuleSave.project = this.projectInfo.id
 					const response = await this.$api.createServiceModule(this.serviceModuleSave)
 					if(response.status === 201){
 						this.editDialogVisible = false
 						this.getServiceModules()
-						this.getServiceModuleTwo()
+						this.getAllServiceModule()
 						ElMessage({message: "保存成功", type: 'success'})
 					}
 				}
@@ -542,12 +613,12 @@ export default{
 		async updateModule(){
 			this.$refs['moduleRef'].validate(async (valid, fields)=>{
 				if (valid){
-					this.serviceModuleSave.project = this.projectInfo.id
-					const response = await this.$api.updateModule(this.serviceModuleSave.id, this.serviceModuleSave)
+					this.moduleSave.project = this.projectInfo.id
+					const response = await this.$api.updateModule(this.moduleSave.id, this.moduleSave)
 					if(response.status === 200){
 						this.editDialogVisible = false
 						this.getModules()
-						this.getPlantModuleTwo()
+						this.getAllPlantModule()
 						ElMessage({message: "保存成功", type: 'success'})
 					}
 				}
@@ -561,7 +632,7 @@ export default{
 					if(response.status === 200){
 						this.editDialogVisible = false
 						this.getServiceModules()
-						this.getServiceModuleTwo()
+						this.getAllServiceModule()
 						ElMessage({message: "保存成功", type: 'success'})
 					}
 				}
@@ -635,14 +706,14 @@ export default{
 				this.service_list = {...response.data}
 			}
 		},
-		async getPlantModuleTwo(){
-			const response = await this.$api.getAllPlantModuleTwo({project: this.projectInfo.id})
+		async getAllPlantModule(){
+			const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.moduleTree = response.data.results
 			}
 		},
-		async getServiceModuleTwo(){
-			const response = await this.$api.getAllServiceModuleTwo({project: this.projectInfo.id})
+		async getAllServiceModule(){
+			const response = await this.$api.getAllServiceModule({project: this.projectInfo.id})
 			if (response.status === 200){
 				this.serviceModuleTree = response.data.results
 			}
@@ -665,72 +736,6 @@ export default{
 				this.service_module_list = {...response.data}
 			}
 		},
-		async setTree() {
-		  try {
-		    await Promise.race([
-		      new Promise(resolve => {
-		        const checkRef = () => {
-		          if (this.$refs.treeRef) {
-		            resolve();
-		          } else if (Date.now() - startTime < 8000) {
-		            setTimeout(checkRef, 500);
-		          } else {
-		            throw new Error('treeRef未在3秒内加载完成');
-		          }
-		        };
-		        const startTime = Date.now();
-		        checkRef();
-		      }),
-		      new Promise((_, reject) => 
-		        setTimeout(() => reject('操作超时'), 8000)
-		      )
-		    ]);
-		
-		    // 执行树操作
-		    await this.$refs.treeRef.setAllExpandNode(true);
-		   //  const node =  JSON.parse(localStorage.getItem('case_node'));
-		   //  if (node) {
-		   //    this.$refs.treeRef.setCurrentNodeId(node.id);
-			  // this.caseSearch.module_list = this.getAllIds(node)
-		   //  }
-		  } catch (error) {
-		    console.error('树操作失败:', error);
-		  }
-		  // this.getModules(false)
-		},
-		async setServerTree() {
-		  try {
-		    await Promise.race([
-		      new Promise(resolve => {
-		        const checkRef = () => {
-		          if (this.$refs.treeServerRef) {
-		            resolve();
-		          } else if (Date.now() - startTime < 8000) {
-		            setTimeout(checkRef, 500);
-		          } else {
-		            throw new Error('treeRef未在3秒内加载完成');
-		          }
-		        };
-		        const startTime = Date.now();
-		        checkRef();
-		      }),
-		      new Promise((_, reject) => 
-		        setTimeout(() => reject('操作超时'), 8000)
-		      )
-		    ]);
-		
-		    // 执行树操作
-		    await this.$refs.treeServerRef.setAllExpandNode(true);
-		   //  const node =  JSON.parse(localStorage.getItem('case_node'));
-		   //  if (node) {
-		   //    this.$refs.treeRef.setCurrentNodeId(node.id);
-			  // this.caseSearch.module_list = this.getAllIds(node)
-		   //  }
-		  } catch (error) {
-		    console.error('树操作失败:', error);
-		  }
-		  // this.getModules(false)
-		}
 	},
 	created() {
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
@@ -741,10 +746,8 @@ export default{
 		this.getServices()
 		this.getModules()
 		this.getServiceModules()
-		this.getPlantModuleTwo()
-		this.getServiceModuleTwo()
-		this.setTree()
-		this.setServerTree()
+		this.getAllPlantModule()
+		this.getAllServiceModule()
 	}
 }
 </script>

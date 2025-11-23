@@ -117,7 +117,9 @@
 				 <el-card style='margin-bottom: 10px;'>
 				 	<div style="background-color: white; padding-bottom: 10px;">
 						 <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
-							<el-button type="primary" @click="changeMode">模式</el-button>
+							<el-tooltip content="切换模式">
+								<el-button  @click="changeMode" :icon="Switch"></el-button>
+							</el-tooltip>
 							<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 						 </div>
 						 <el-table :max-height='550' :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
@@ -235,7 +237,9 @@
 		<el-card style='margin-bottom: 10px;'>
 			<div style="background-color: white; padding-bottom: 10px;">
 					   <div style="padding-top: 10px; padding-right: 24px; padding-bottom: 10px; background-color: white; display: flex; justify-content: flex-end" class='btn_right'>
-					   		<el-button type="primary" @click="changeMode">模式</el-button>
+					   		<el-tooltip content="切换模式">
+					   			<el-button  @click="changeMode" :icon="Switch"></el-button>
+					   		</el-tooltip>
 					   	<el-button v-if='permission.has_add_permission' @click="addCase" type="primary" >新增</el-button>
 					   </div>
 					   <el-table :max-height='550' :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
@@ -302,7 +306,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Edit, Plus, EditPen, CopyDocument} from '@element-plus/icons-vue'
+import { View, Delete, Edit, Plus, EditPen, CopyDocument, Switch} from '@element-plus/icons-vue'
 
 export default{
 	computed:{
@@ -433,7 +437,8 @@ export default{
 			Plus,
 			View,
 			EditPen,
-			CopyDocument
+			CopyDocument,
+			Switch
 		}
 	},
 	methods:{

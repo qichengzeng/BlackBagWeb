@@ -42,12 +42,12 @@
 					   		<el-table-column label="执行人" prop="user_name" width="150" align="center"/>
 					   		<el-table-column label="并发用户数" prop="max_user" width="100" align="center"/>
 					   		<el-table-column label="每秒启动用户数" prop="rate" width="150" align="center"/>
-					   		<el-table-column label="压测CPU使用率(%)" prop="cpu" width="150" align="center"/>
-					   		<el-table-column label="压测占用内存(M)" prop="memory" width="150" align="center"/>
+					   		<el-table-column label="CPU使用率(%)" prop="cpu" width="120" align="center"/>
+					   		<el-table-column label="占用内存(M)" prop="memory" width="120" align="center"/>
 					   		<el-table-column label="压测持续时间" prop="duration"  width="150" align="center"/>
-					   		<el-table-column label="测试开始时间" prop="start_time"  width="180" align="center"/>
-					   		<el-table-column label="测试结束时间" prop="end_time"  width="180" align="center"/>
-					   		<el-table-column align="center" :width='calcMinWidth' label="操作" fixed='right'>
+					   		<el-table-column label="测试开始时间" prop="start_time"  width="170" align="center"/>
+					   		<el-table-column label="测试结束时间" prop="end_time"  width="170" align="center"/>
+					   		<el-table-column align="center" :width='calcMinWidth' label="操作" >
 					   			<template #default="scope">
 					   			  <el-tooltip content="查看报告">
 					   			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewLocustDetail(scope.row.id)"></el-button>
@@ -90,7 +90,7 @@ export default{
 		  if (this.permission.has_read_permission) visibleButtons += 1;
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 75);
+		  return Math.max(10, visibleButtons * 65);
 		}
 	},
 	components: {
