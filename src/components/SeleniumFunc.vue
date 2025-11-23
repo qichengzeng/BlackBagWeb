@@ -1,7 +1,7 @@
 <template>
-	<el-dialog v-model="chooseElementVisible" title="请选择元素" width='1300'  :z-index='9998' fullscreen='true'  destroy-on-close >
+	<el-drawer size='90%' v-model="chooseElementVisible"  width='1300'  :z-index='9998' fullscreen='true'  destroy-on-close :with-header="false" direction='ttb'>
 	    <ElementList :isCanChoose='isCanChoose' v-model:chooseElementVisible='chooseElementVisible' @setElementData='setElementData' :obj='func_params[index]'></ElementList>
-	</el-dialog>
+	</el-drawer>
 	<el-row style='background-color: white;'>
 	   <el-col :span="10">
 		   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">

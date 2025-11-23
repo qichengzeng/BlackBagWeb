@@ -83,22 +83,22 @@
 	      </div>
 	    </template>
 	</el-dialog>
-	<el-drawer v-model="chooseApiVisible" :with-header="false" direction='ttb' :append-to-body='true'  :z-index='9998'  fullscreen='true' destroy-on-close size='100%'>
+	<el-drawer v-model="chooseApiVisible" :with-header="false" direction='ttb' show-close :append-to-body='true'  :z-index='9998'  fullscreen='true' destroy-on-close size='90%'>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
 	</el-drawer>
 	<el-dialog v-model="choosePythonFuncVisible"   :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>
 	    <PythonFunctionList :isCanChoose='true' v-model:choosePythonFuncVisible='choosePythonFuncVisible' @setPythonFuncData='setPythonFuncData'></PythonFunctionList>
 	</el-dialog>
-	<el-drawer v-model="chooseStepVisible"  :with-header="false" direction='ttb' :append-to-body='true' :show-close='show_close' :z-index='9999'  fullscreen='true' destroy-on-close size='100%'>
+	<el-drawer v-model="chooseStepVisible"  :with-header="false" direction='ttb' :append-to-body='true' show-close :z-index='9999'  fullscreen='true' destroy-on-close size='90%'>
 	    <StepList :isCanChoose='true' v-model:chooseStepVisible='chooseStepVisible' @setStepData='setStepData'></StepList>
 	</el-drawer>
-	<el-drawer v-model="chooseComStepVisible"  :with-header="false" direction='ttb' :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close size='100%'>
+	<el-drawer v-model="chooseComStepVisible"  :with-header="false" direction='ttb' show-close :z-index='9998'  fullscreen='true' destroy-on-close size='90%'>
 	    <StepList :isCanChoose='true' :is_com='true' v-model:chooseComStepVisible='chooseComStepVisible' @setComStepData='setComStepData'></StepList>
 	</el-drawer>
-	<el-drawer v-model="chooseSeleniumVisible" :with-header="false" direction='ttb' :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close size='100%'>
+	<el-drawer v-model="chooseSeleniumVisible" :with-header="false" direction='ttb' show-close :z-index='9998'  fullscreen='true' destroy-on-close size='90%'>
 	    <SeleniumList :isCanChoose='true' v-model:chooseSeleniumVisible='chooseSeleniumVisible' @setSeleniumData='setSeleniumData'></SeleniumList>
 	</el-drawer>
-	<el-drawer v-model="chooseAppiumVisible" :with-header="false" direction='ttb' :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close size='100%'>
+	<el-drawer v-model="chooseAppiumVisible" :with-header="false" direction='ttb' show-close :z-index='9998'  fullscreen='true' destroy-on-close size='90%'>
 	    <AppiumList :isCanChoose='true' v-model:chooseAppiumVisible='chooseAppiumVisible' @setAppiumData='setAppiumData'></AppiumList>
 	</el-drawer>
 	<el-drawer v-model="lookLogVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='false' destroy-on-close>
@@ -206,15 +206,15 @@
 				</el-tab-pane>
 				<el-tab-pane label="步骤基础信息" name='step_base_info' lazy='true' v-if='one_step_obj.type !==StepType.Control'>
 					<el-row :gutter="20">
-						<el-col :span="12">
+						<el-col :span="11">
 							<el-form-item label="步骤名称" prop='desc' label-width="88px">
 								<FuncAndParams :value='one_step_obj.desc' :bind_case_data='case_info.data.name' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>
 								<!-- <el-input v-model="one_step_obj.desc"></el-input> -->
 							</el-form-item>
 						</el-col>
-						<el-col :span="4">
-							<el-form-item label="步骤关键字" prop='type'>
-								<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange' clearable>
+						<el-col :span="4"  style="padding-right: 0px;">
+							<el-form-item label="步骤类型" prop='type'>
+								<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange' >
 									<template v-for="(value, type, index) in StepType">
 									     <el-option 
 									       v-if="value != 9"
@@ -226,6 +226,11 @@
 								</el-select>
 								<!-- <el-button @click='setApiVisible' :icon="Link"  ></el-button> -->
 							</el-form-item>
+						</el-col>
+						<el-col :span='1' style="padding-left: 0px;">
+							<el-tooltip content="选择步骤关键字" >
+								 <el-button @click='actionChange' :icon="Pointer" v-if='one_step_obj.type' ></el-button>
+							</el-tooltip>
 						</el-col>
 						<el-col :span="4">
 							<el-form-item prop='plant'>
@@ -341,7 +346,7 @@
 						</el-col>
 						<el-col :span="2" >
 							<el-tooltip content="从接口文档同步" >
-								 <el-button @click='setApiVisible' :icon="Link" type="primary" ></el-button>
+								 <el-button @click='setApiVisible' :icon="Link"  ></el-button>
 							</el-tooltip>
 						</el-col>
 					</el-row>
@@ -566,7 +571,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import {Delete, Edit, CopyDocument, EditPen, View, Link} from '@element-plus/icons-vue'
+import {Delete, Edit, CopyDocument, EditPen, View, Link, Pointer} from '@element-plus/icons-vue'
 import ApiList from '../../components/ApiList.vue'
 import PythonFunctionList from '../../components/PythonFunctionList.vue'
 import FuncAndParams from '../../components/FuncAndParams.vue'
@@ -598,7 +603,8 @@ export default{
 			EditPen,
 			CopyDocument,
 			View,
-			Link
+			Link,
+			Pointer
 		}
 	},
 	data() {
@@ -1216,6 +1222,10 @@ export default{
 		  }
 		},
 		saveStep(){
+			if(!this.one_step_obj.keyword && this.one_step_obj.type != this.StepType.PythonScript ){
+				ElMessage({message: "请选择步骤关键字", type: 'error'})
+				return
+			}
 			if(this.one_step_obj.type === this.StepType.Control && this.one_step_obj.keyword === "1" && common.hasEmptyValues(this.one_step_obj.run_params, ['andOr', 'method', 'exp_value', 'act_value'])){
 				ElMessage({message: "请完善IF条件控制表格数据，所有字段必填", type: 'error'})
 				return
