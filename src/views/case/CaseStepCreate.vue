@@ -1058,6 +1058,7 @@ export default{
 			const response = await this.$api.caseRun(this.caseRunForm)
 			if (response.status === 200){
 				ElMessage({message: "【" + this.case_info.name + '】' + '用例执行中，请稍后在测试历史中查看执行结果', type: 'success'})
+				this.look_logs()
 			}
 		},
 		async locustRun(){
