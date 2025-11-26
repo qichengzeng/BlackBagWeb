@@ -222,7 +222,7 @@
 			   	</el-table-column>
 			   	<el-table-column label="参数值" prop="exp" align="center" min-width="200px">
 			   		<template #default="scope">
-						<ScriptAndParams  v-if="depth < maxDepth"  :depth="depth + 1" :zIndex='zIndex + 1' :value='scope.row.value' :row='row' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"/>
+						<ScriptAndParams  :bind_case_data='bind_case_data' v-if="depth < maxDepth"  :depth="depth + 1" :zIndex='zIndex + 1' :value='scope.row.value' :row='row' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"/>
 			   		</template>
 			   	</el-table-column>
 			   </el-table>

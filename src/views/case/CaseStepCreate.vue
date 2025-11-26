@@ -380,11 +380,16 @@
 										   <el-option label="Delete" value="Delete" ></el-option>
 										   <el-option label="Insert" value="Insert" ></el-option>
 										   <el-option label="RedisGet" value="RedisGet" ></el-option>
+										   <el-option label="RedisDelete" value="RedisDelete" ></el-option>
 										</el-select>
+									</el-tooltip>
+									<el-tooltip content='请输入表名称'>
+										<el-input style="width: 200px; margin-left: 20px;" v-if='one_step_obj.keyword === "Insert"' v-model='one_step_obj.api_uri' placeholder="请输入表名称"></el-input>
 									</el-tooltip>
 								</el-col>
 							</el-row>
 							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" v-if='one_step_obj.keyword != "Insert"'></BodyEdit>
+							<SqlInsert  :bind_case_data='case_info.data.name' v-if='one_step_obj.keyword === "Insert"' :params_columns='one_step_obj.loop' :tableData='one_step_obj.func_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SqlInsert>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="请求头" name='headers' >
 							<el-row >
@@ -584,6 +589,7 @@ import SeleniumFunc from '../../components/SeleniumFunc.vue'
 import Header from '../../components/Header.vue'
 import Params from '../../components/Params.vue'
 import CaseData from '../../components/CaseData.vue'
+import SqlInsert from '../../components/SqlInsert.vue'
 import Json from '../../components/Json.vue'
 import Data from '../../components/Data.vue'
 import CaseParams from '../../components/CaseParams.vue'
@@ -796,6 +802,7 @@ export default{
 		AppiumList,
 		StepParams,
 		CaseData,
+		SqlInsert
 	},
 	computed:{
 		...mapState(['projectInfo', 'env_id', 'user_id']),

@@ -208,7 +208,7 @@
 			</el-tab-pane>
 		</el-tabs>
 	</el-drawer>
-	<el-drawer v-model="funcVisible" title="动态数据设置" size="calc(100vw)"  :close-on-click-modal='false' :show-close='show_close' draggable >
+	<el-drawer v-model="funcVisible" title="动态数据设置" size="calc(100vw)"  :close-on-click-modal='false' :show-close='show_close' draggable :append-to-body='true'>
 		<el-row style='background-color: white;'>
 		   <el-col :span="10">
 			   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">
@@ -229,7 +229,7 @@
 			   	</el-table-column>
 			   	<el-table-column label="参数值" prop="exp" align="center" min-width="200px">
 			   		<template #default="scope">
-						<FuncAndParams  v-if="depth < maxDepth" :depth="depth + 1" :zIndex='zIndex + 1' :value='scope.row.value' :row='row' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"/>
+						<FuncAndParams  v-if="depth < maxDepth" :depth="depth + 1" :zIndex='zIndex + 1' :value='scope.row.value' :row='row' :bind_case_data='bind_case_data' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"/>
 						<!-- <el-input v-if="scope.row.type ==='Str' || scope.row.type=== 'Dict'" style="width: 100%; box-sizing: border-box;" v-model="scope.row.value" :disabled="readOnly" placeholder="请输入预期值"></el-input>
 						<el-input-number v-if="scope.row.type ==='Int'" v-model="scope.row.value" :step="1"   style="width: 100%;"/>
 						<el-input-number v-if="scope.row.type ==='Float'" v-model="scope.row.value" :precision="5" :step="1"   style="width: 100%;"/>
