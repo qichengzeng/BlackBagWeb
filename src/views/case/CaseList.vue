@@ -2,6 +2,7 @@
 	<div style="background-color: white;">
 		<el-card>
 			<el-tabs
+			  @tab-change='tabChange'
 			  v-model="activeName"
 			  type="border-card">
 			  <el-tab-pane label="接口自动化" name="API" lazy>
@@ -40,6 +41,14 @@ export default{
 		FactoryList,
 		PerformanceCaseList
 	},
+	methods:{
+		tabChange(value){
+			localStorage.setItem('activeName', value)
+		}
+	},
+	created() {
+		this.activeName = localStorage.getItem('activeName') || 'API'
+	}
 }
 </script>
 
