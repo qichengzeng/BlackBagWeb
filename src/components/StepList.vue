@@ -67,7 +67,7 @@
 									<el-tag v-if='scope.row.type ===9 && scope.row.keyword === "2"' effect="dark" round>FOR循环控制器</el-tag>
 									<el-tag v-if='scope.row.type ===9 && scope.row.keyword === "3"' effect="dark" round>WHILE条件控制器</el-tag>
 									<el-tag v-if='scope.row.type ===9 && scope.row.keyword === "4"' effect="dark" round>事务控制器</el-tag>
-									<el-link type="primary" v-if='scope.row.type ===5 ' effect="dark" round @click='jumpApi(scope.row.keyword)'>{{ scope.row.keyword }}</el-link>
+									<el-link type="primary" v-if='scope.row.type ===5 ' effect="dark" round @click='jumpApi(scope.row.keyword)'>关联接口-{{ scope.row.keyword }}</el-link>
 								</template>
 							</el-table-column>
 					  		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center">
