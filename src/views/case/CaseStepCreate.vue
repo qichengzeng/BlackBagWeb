@@ -383,13 +383,13 @@
 										   <el-option label="RedisDelete" value="RedisDelete" ></el-option>
 										</el-select>
 									</el-tooltip>
-									<el-tooltip content='请输入表名称'>
+									<!-- <el-tooltip content='请输入表名称'>
 										<el-input style="width: 200px; margin-left: 20px;" v-if='one_step_obj.keyword === "Insert"' v-model='one_step_obj.api_uri' placeholder="请输入表名称"></el-input>
-									</el-tooltip>
+									</el-tooltip> -->
 								</el-col>
 							</el-row>
-							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" v-if='one_step_obj.keyword != "Insert"'></BodyEdit>
-							<SqlInsert  :bind_case_data='case_info.data.name' v-if='one_step_obj.keyword === "Insert"' :params_columns='one_step_obj.loop' :tableData='one_step_obj.func_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SqlInsert>
+							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" ></BodyEdit>
+<!-- 							<SqlInsert  :bind_case_data='case_info.data.name' v-if='one_step_obj.keyword === "Insert"' :params_columns='one_step_obj.loop' :tableData='one_step_obj.func_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :isApi="false" :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SqlInsert> -->
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="请求头" name='headers' >
 							<el-row >
