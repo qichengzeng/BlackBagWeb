@@ -338,13 +338,13 @@
 						<el-table-column align="center" :width='calcMockWidth' label="操作">
 							<template #default="scope">
 							  <el-tooltip content="查看MockApi">
-								<el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="ViewMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
+								<el-button type="success" v-if="permission.has_read_permission" :icon="View" size="small" @click="ViewMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
 							  </el-tooltip>
 							  <el-tooltip content="编辑MockApi">
-								 <el-button v-if="permission.has_edit_permission && !readView " :icon="EditPen" size="small" @click="editMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
+								 <el-button type='warning' v-if="permission.has_edit_permission && !readView " :icon="EditPen" size="small" @click="editMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
 							  </el-tooltip>
 							  <el-tooltip content="删除MockApi">
-								  <el-button v-if="permission.has_delete_permission && !readView" @click="deleteMock(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+								  <el-button type="danger" v-if="permission.has_delete_permission && !readView" @click="deleteMock(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
 							  </el-tooltip>
 							</template>
 						</el-table-column>
@@ -487,9 +487,23 @@
 	  			   <el-table :max-height='550' :data="api_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
 	  			   		<el-table-column label="序号" width="70" type="index"/>
 	  			   		<el-table-column label="接口名称" prop="name" min-width="200" align="center"/>
-						<el-table-column label="接口状态" prop="status_name" width="80" align="center"/>
-	  			   		<el-table-column label="请求方法" prop="method" width="80" align="center"/>
-	  			   		<el-table-column label="接口地址" prop="url" width="100" align="center"/>
+						
+	  			   		<el-table-column label="请求方法" prop="method" width="100" align="center">
+							<template #default="scope">
+							  <el-tag v-if='scope.row.method ==="GET"' color='#61AFFE'   effect='dark' >GET</el-tag>
+							  <el-tag v-if='scope.row.method ==="POST"' color="#49CC90"   effect='dark'>POST</el-tag>
+							  <el-tag v-if='scope.row.method ==="DELETE"' color="#F93E3E"   effect='dark'>DELETE</el-tag>
+							  <el-tag v-if='scope.row.method ==="PUT"' color="#FCA130"  effect='dark'>PUT</el-tag>
+							  <el-tag v-if='scope.row.method ==="PATCH"' color="#50E3C2"  effect='dark'>PATCH</el-tag>
+							  <el-tag v-if='scope.row.method ==="HEAD"' color="#9012FE"  effect='dark'>HEAD</el-tag>
+							  <el-tag v-if='scope.row.method ==="OPTIONS"' color="#2B6CB0"  effect='dark'>OPTIONS</el-tag>
+							</template>
+						</el-table-column>
+	  			   		<el-table-column label="接口地址" prop="url" min-width="200" align="center">
+	  			   			<template #default="scope">
+	  			   			  <el-link type="primary">{{ scope.row.url}}</el-link>
+	  			   			</template>
+	  			   		</el-table-column>
 	  			   		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center" >
 	  			   			<template #default="scope">
 	  			   				 <el-tooltip  placement="bottom" effect='light'>
@@ -502,9 +516,10 @@
 	  			   				  </el-tooltip>
 	  			   			</template>
 	  			   		</el-table-column>
-	  			   		<el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
-	  			   		<el-table-column label="模块名称" prop="module_name" min-width="100" align="center"/>
+	  			   		<!-- <el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
+	  			   		<el-table-column label="模块名称" prop="module_name" min-width="100" align="center"/> -->
 	  			   		<!-- <el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/> -->
+						<el-table-column label="接口状态" prop="status_name" width="80" align="center"/>
 	  			   		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 	  			   		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 	  			   		<el-table-column label="创建时间" prop="create_time" sortable width="170" align="center"/>
@@ -512,16 +527,16 @@
 	  			   		<el-table-column align="center" :width='calcMinWidth' label="操作" >
 	  			   			<template #default="scope">
 	  			   			  <el-tooltip content="查看接口文档">
-	  			   				<el-button v-if="permission.has_read_permission && !isCanChoose" :icon="View" size="small" @click="ViewApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
+	  			   				<el-button type='success' v-if="permission.has_read_permission && !isCanChoose" :icon="View" size="small" @click="ViewApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
 	  			   			  </el-tooltip>
 	  			   			  <el-tooltip content="编辑接口文档">
-	  			   				 <el-button v-if="permission.has_edit_permission && !isCanChoose" :icon="EditPen" size="small" @click="editApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
+	  			   				 <el-button type='warning' v-if="permission.has_edit_permission && !isCanChoose" :icon="EditPen" size="small" @click="editApi(scope.row)" style="width: 36px; height: 24px;"></el-button>
 	  			   			  </el-tooltip>
 	  			   			  <el-tooltip content="删除接口文档">
-	  			   				  <el-button v-if="permission.has_delete_permission && !isCanChoose" @click="deleteApi(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+	  			   				  <el-button type="danger" v-if="permission.has_delete_permission && !isCanChoose" @click="deleteApi(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
 	  			   			  </el-tooltip>
 	  			   			  <el-tooltip content="选择接口" append-to=".table">
-	  			   				  <el-button v-if="isCanChoose === true" size="small" @click="chooseApiId(scope.row)" style="width: 36px; height: 24px;" :icon='Pointer'></el-button>
+	  			   				  <el-button type='primary' v-if="isCanChoose === true" size="small" @click="chooseApiId(scope.row)" style="width: 36px; height: 24px;" :icon='Pointer'></el-button>
 	  			   			  </el-tooltip>
 	  			   			</template>
 	  			   		</el-table-column>
@@ -704,6 +719,11 @@ export default{
 					required: true,
 					message: '接口名称不能为空',
 					trigger: 'blur',
+				}],
+				module: [{
+					required: true,
+					message: '请选择所属模块',
+					trigger: 'change',
 				}],
 				service: [{
 					required: true,
@@ -1440,6 +1460,9 @@ export default{
 	}
 	.el-button{
 		width: 70px;
+	}
+	.el-tag{
+		border: none
 	}
 	.el-icon{
 		margin-left: 10px;

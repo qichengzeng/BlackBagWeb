@@ -33,10 +33,10 @@
 	  			   		<el-table-column align="center" width="120" label="操作">
 	  			   			<template #default="scope">
 	  			   			  <el-tooltip content="查看">
-	  			   				<el-button v-if="permission.has_read_permission" :icon="View" size="small" @click="viewAppium(scope.row)" style="width: 36px; height: 24px;"></el-button>
+	  			   				<el-button type='success' v-if="permission.has_read_permission" :icon="View" size="small" @click="viewAppium(scope.row)" style="width: 36px; height: 24px;"></el-button>
 	  			   			  </el-tooltip>
 	  			   			  <el-tooltip content="选择" append-to=".table">
-	  			   				  <el-button v-if="isCanChoose === true" :icon="Pointer"  style="width: 36px; height: 24px;" @click="chooseSelenium(scope.row)"></el-button>
+	  			   				  <el-button type='primary' v-if="isCanChoose === true" :icon="Pointer"  style="width: 36px; height: 24px;" @click="chooseSelenium(scope.row)"></el-button>
 	  			   			  </el-tooltip>
 	  			   			</template>
 	  			   		</el-table-column>

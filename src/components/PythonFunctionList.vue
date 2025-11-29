@@ -37,13 +37,13 @@
 	  			<el-table-column align="center" :width='calcMinWidth' label="操作">
 	  				<template #default="scope">
 	  				  <el-tooltip content="查看函数">
-	  				  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewPython(scope.row)"></el-button>
+	  				  	<el-button type='success' v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewPython(scope.row)"></el-button>
 	  				  </el-tooltip>
 	  				  <el-tooltip content="编辑函数">
-	  				  	<el-button v-if="permission.has_read_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editPython(scope.row)"></el-button>
+	  				  	<el-button type='warning' v-if="permission.has_read_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editPython(scope.row)"></el-button>
 	  				  </el-tooltip>
 	  				  <el-tooltip content="删除函数">
-	  				  	<el-button v-if="permission.has_read_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deletePython(scope.row.id)"></el-button>
+	  				  	<el-button type="danger" v-if="permission.has_read_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deletePython(scope.row.id)"></el-button>
 	  				  </el-tooltip>
 	  				  <el-tooltip content="选择函数">
 	  					  <el-button v-if="isCanChoose === true" size="small" type='primary' @click="choosePythonFunc(scope.row)">选择</el-button>

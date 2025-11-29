@@ -46,7 +46,7 @@
 					<el-button :icon="Plus" size="small" @click="addJsonParams(row)"></el-button>
 				</el-tooltip>
 				<el-tooltip content="删除">
-					<el-button :icon="Delete" @click="delJsonParams(row)" size="small"></el-button>
+					<el-button type="danger" :icon="Delete" @click="delJsonParams(row)" size="small"></el-button>
 				</el-tooltip>
 			  </template>
 		  </vxe-column>

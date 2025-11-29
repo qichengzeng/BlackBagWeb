@@ -224,13 +224,13 @@
 				 <el-table-column align="center" :width='calcMinWidth' label="操作">
 					<template #default="scope">
 					  <el-tooltip content="查看请求头">
-						<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewHeader(scope.row)"></el-button>
+						<el-button type='success' v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewHeader(scope.row)"></el-button>
 					  </el-tooltip>
 					  <el-tooltip content="编辑请求头">
-						<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editHeader(scope.row)"></el-button>
+						<el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editHeader(scope.row)"></el-button>
 					  </el-tooltip>
 					  <el-tooltip content="删除请求头">
-						<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteHeader(scope.row.id)"></el-button>
+						<el-button type="danger" v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteHeader(scope.row.id)"></el-button>
 					  </el-tooltip>
 					</template>
 				 </el-table-column>
@@ -268,13 +268,13 @@
 					 <el-table-column align="center" width="180">
 						<template #default="scope">
 						  <el-tooltip content="查看Cookie">
-							<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewCookie(scope.row)"></el-button>
+							<el-button type='success' v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewCookie(scope.row)"></el-button>
 						  </el-tooltip>
 						  <el-tooltip content="编辑Cookie">
-							<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editCookie(scope.row)"></el-button>
+							<el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editCookie(scope.row)"></el-button>
 						  </el-tooltip>
 						  <el-tooltip content="删除Cookie">
-							<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteCookie(scope.row.id)"></el-button>
+							<el-button type="danger" v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteCookie(scope.row.id)"></el-button>
 						  </el-tooltip>
 						</template>
 					 </el-table-column>

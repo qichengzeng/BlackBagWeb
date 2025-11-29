@@ -112,13 +112,13 @@
 							<el-table-column align="center" :width='calcMinWidth' label="操作">
 								<template #default="scope">
 								  <el-tooltip content="查看产品">
-									<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewPlant(scope.row)"></el-button>
+									<el-button type='success' v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewPlant(scope.row)"></el-button>
 								  </el-tooltip>
 								  <el-tooltip content="编辑产品">
-									<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editPlant(scope.row)"></el-button>
+									<el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editPlant(scope.row)"></el-button>
 								  </el-tooltip>
 								  <el-tooltip content="删除产品">
-									<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deletePlant(scope.row.id)"></el-button>
+									<el-button type="danger" v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deletePlant(scope.row.id)"></el-button>
 								  </el-tooltip>
 								</template>
 							</el-table-column>
@@ -191,13 +191,13 @@
 							<el-table-column align="center" :width='calcMinWidth' label="操作">
 								<template #default="scope">
 								  <el-tooltip content="查看产品环境">
-								  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewEnvPlant(scope.row)"></el-button>
+								  	<el-button type='success' v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewEnvPlant(scope.row)"></el-button>
 								  </el-tooltip>
 								  <el-tooltip content="编辑产品环境">
-								  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editEnvPlant(scope.row)"></el-button>
+								  	<el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editEnvPlant(scope.row)"></el-button>
 								  </el-tooltip>
 								  <el-tooltip content="删除产品环境">
-								  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteEnvPlant(scope.row.id)"></el-button>
+								  	<el-button type="danger" v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteEnvPlant(scope.row.id)"></el-button>
 								  </el-tooltip>
 								</template>
 							</el-table-column>

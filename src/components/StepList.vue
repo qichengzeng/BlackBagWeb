@@ -51,23 +51,23 @@
 					  		</el-table-column>
 					  		<el-table-column label="步骤类型" width="180" align="center">
 					  		      <template #default="scope">
-					  		          <el-tag v-if='scope.row.type ===5' effect="dark" round>Request-{{ scope.row.id }}</el-tag>
-					  				  <el-tag v-if='scope.row.type ===2' effect="dark"  round>Selenium-{{ scope.row.id }}</el-tag>
-					  				  <el-tag v-if='scope.row.type ===1' effect="dark"  round>UserCustomizeFunction-{{ scope.row.id }}</el-tag>
-					  				  <el-tag v-if='scope.row.type ===4' effect="dark"  round>UserCustomizeScript-{{ scope.row.id }}</el-tag>
-					  				  <el-tag v-if='scope.row.type ===3' effect="dark" round>ComStep-{{ scope.row.id }}</el-tag>
-					  				  <el-tag v-if='scope.row.type ===7' effect="dark" round>Appium-{{ scope.row.id }}</el-tag>
-					  				  <el-tag v-if='scope.row.type ===8' effect="dark" round>SQL-{{ scope.row.id }}</el-tag>
-					  				  <el-tag v-if='scope.row.type ===9' effect="dark" round>Control-{{ scope.row.id }}</el-tag>
+					  		          <el-tag v-if='scope.row.type ===5' color='#3498DB'   effect='dark' >Request</el-tag>
+					  				  <el-tag v-if='scope.row.type ===2' color="#2ECC71"   effect='dark'>Selenium</el-tag>
+					  				  <el-tag v-if='scope.row.type ===4' color="#9B59B6"   effect='dark'>UserCustomizeScript</el-tag>
+					  				  <el-tag v-if='scope.row.type ===3' color="#E67E22"  effect='dark'>ComStep</el-tag>
+					  				  <el-tag v-if='scope.row.type ===7' color="#E74C3C"  effect='dark'>Appium</el-tag>
+					  				  <el-tag v-if='scope.row.type ===8' color="#F1C40F"  effect='dark'>SQL</el-tag>
+					  				  <el-tag v-if='scope.row.type ===9' color="#1ABC9C"  effect='dark'>Control</el-tag>
 					  		      </template>
 					  		</el-table-column>
 					  		<el-table-column label="步骤关键字" prop="keyword" width="150" align="center">
 								<template #default="scope">
-								    <el-tag v-if='scope.row.type ===9 && scope.row.keyword === "1"' effect="dark" round>IF条件控制器</el-tag>
-									<el-tag v-if='scope.row.type ===9 && scope.row.keyword === "2"' effect="dark" round>FOR循环控制器</el-tag>
-									<el-tag v-if='scope.row.type ===9 && scope.row.keyword === "3"' effect="dark" round>WHILE条件控制器</el-tag>
-									<el-tag v-if='scope.row.type ===9 && scope.row.keyword === "4"' effect="dark" round>事务控制器</el-tag>
-									<el-link type="primary" v-if='scope.row.type ===5 ' effect="dark" round @click='jumpApi(scope.row.keyword)'>关联接口-{{ scope.row.keyword }}</el-link>
+								    <el-link v-if='scope.row.type ===9 && scope.row.keyword === "1"' type="primary">IF条件控制器</el-link>
+									<el-link v-if='scope.row.type ===9 && scope.row.keyword === "2"' type="primary">FOR循环控制器</el-link>
+									<el-link v-if='scope.row.type ===9 && scope.row.keyword === "3"' type="primary">WHILE条件控制器</el-link>
+									<el-link v-if='scope.row.type ===9 && scope.row.keyword === "4"'  type="primary">事务控制器</el-link>
+									<el-link type="primary" v-if='scope.row.type ===5 '  @click='jumpApi(scope.row.keyword)'>关联接口-{{ scope.row.keyword }}</el-link>
+									<el-link type="primary" v-else  @click='jumpSelenium(scope.row.keyword)'>{{ scope.row.keyword }}</el-link>
 								</template>
 							</el-table-column>
 					  		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center">
@@ -89,10 +89,10 @@
 					  		<el-table-column align="center" width="120" v-if="isCanChoose === true" label="操作" fixed="right">
 					  			<template #default="scope">
 					  			  <el-tooltip content="选择" append-to=".table">
-					  			  	<el-button v-if="isCanChoose === true && is_com === false" :icon="Pointer" size="small" @click="chooseStepData(scope.row)" style="width: 36px; height: 24px;"></el-button>
+					  			  	<el-button type='primary' v-if="isCanChoose === true && is_com === false" :icon="Pointer" size="small" @click="chooseStepData(scope.row)" style="width: 36px; height: 24px;"></el-button>
 					  			  </el-tooltip>
 					  			  <el-tooltip content="选择" append-to=".table">
-					  			  	<el-button v-if="isCanChoose === true && is_com === true" :icon="Pointer" size="small" @click="chooseComStepData(scope.row)" style="width: 36px; height: 24px;"></el-button>
+					  			  	<el-button type='primary' v-if="isCanChoose === true && is_com === true" :icon="Pointer" size="small" @click="chooseComStepData(scope.row)" style="width: 36px; height: 24px;"></el-button>
 					  			  </el-tooltip>
 					  			</template>
 					  		</el-table-column>
@@ -276,6 +276,9 @@ export default{
 	}
 	.el-button{
 		width: 70px;
+	}
+	.el-tag{
+		border: none
 	}
 	.el-icon{
 		margin-left: 10px;

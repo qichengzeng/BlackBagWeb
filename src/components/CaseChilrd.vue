@@ -79,7 +79,7 @@
 									  <el-dropdown-menu >
 										  <el-dropdown-item v-if='permission.has_add_permission' :command="{ action: 'add', node: node }">新增模块</el-dropdown-item>
 										  <el-dropdown-item v-if='permission.has_edit_permission && node.data.id > 0' divided :command="{ action: 'edit', node: node }">编辑模块</el-dropdown-item>
-										  <el-dropdown-item v-if='permission.has_delete_permission && node.data.id > 0 ' divided :command="{ action: 'delete', node: node }">删除模块</el-dropdown-item>
+										  <el-dropdown-item type="danger" v-if='permission.has_delete_permission && node.data.id > 0 ' divided :command="{ action: 'delete', node: node }">删除模块</el-dropdown-item>
 									  </el-dropdown-menu>
 								  </template>
 							  </el-dropdown>
@@ -166,10 +166,10 @@
 					 </el-table-column>
 					 <el-table-column label="最近测试结果" prop="recent_test_result_name" width="150" align="center" >
 						<template #default="scope">
-							  <el-tag v-if='scope.row.recent_test_result_name ==="成功"' effect="dark" type="success" round>{{ scope.row.recent_test_result_name }}</el-tag>
-							  <el-tag v-if='scope.row.recent_test_result_name ==="失败"' effect="dark" type="danger" round>{{ scope.row.recent_test_result_name }}</el-tag>
-							  <el-tag v-if='scope.row.recent_test_result_name ==="错误"' effect="dark" type="danger" round>{{ scope.row.recent_test_result_name }}</el-tag>
-							  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  round>{{ scope.row.recent_test_result_name }}</el-tag>
+							  <el-tag v-if='scope.row.recent_test_result_name ==="成功"' effect="dark" type="success" >{{ scope.row.recent_test_result_name }}</el-tag>
+							  <el-tag v-if='scope.row.recent_test_result_name ==="失败"' effect="dark" type="danger" >{{ scope.row.recent_test_result_name }}</el-tag>
+							  <el-tag v-if='scope.row.recent_test_result_name ==="错误"' effect="dark" type="danger" >{{ scope.row.recent_test_result_name }}</el-tag>
+							  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  type="warning">{{ scope.row.recent_test_result_name }}</el-tag>
 						</template>
 					 </el-table-column>
 					 <el-table-column label="用例类型" prop="type" width="100" align="center" />
@@ -181,16 +181,16 @@
 					 <el-table-column align="center" :width='calcMinWidth' label="操作">
 						<template #default="scope">
 						  <el-tooltip content="查看用例" >
-							 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+							 <el-button type='success' v-if="permission.has_read_permission" :icon="View" @click="viewCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
 						  </el-tooltip>
 						  <el-tooltip content="编辑用例">
-							 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+							 <el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
 						  </el-tooltip>
 						  <el-tooltip content="复制用例">
-							 <el-button v-if="permission.has_add_permission" size='small' @click="copy(scope.row)" :icon="CopyDocument" style="width: 36px; height: 24px;"></el-button>
+							 <el-button type='primary' v-if="permission.has_add_permission" size='small' @click="copy(scope.row)" :icon="CopyDocument" style="width: 36px; height: 24px;"></el-button>
 						  </el-tooltip>
 						  <el-tooltip content="删除用例">
-							  <el-button v-if="permission.has_delete_permission" @click="deleteCase(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+							  <el-button type="danger" v-if="permission.has_delete_permission" @click="deleteCase(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
 						  </el-tooltip>
 						</template>
 					 </el-table-column>
@@ -286,10 +286,10 @@
 				</el-table-column>
 				<el-table-column label="最近测试结果" prop="recent_test_result_name" width="150" align="center" >
 					<template #default="scope">
-						  <el-tag v-if='scope.row.recent_test_result_name ==="成功"' effect="dark" type="success" round>{{ scope.row.recent_test_result_name }}</el-tag>
-						  <el-tag v-if='scope.row.recent_test_result_name ==="失败"' effect="dark" type="danger" round>{{ scope.row.recent_test_result_name }}</el-tag>
-						  <el-tag v-if='scope.row.recent_test_result_name ==="错误"' effect="dark" type="danger" round>{{ scope.row.recent_test_result_name }}</el-tag>
-						  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  round>{{ scope.row.recent_test_result_name }}</el-tag>
+						  <el-tag v-if='scope.row.recent_test_result_name ==="成功"' effect="dark" type="success" >{{ scope.row.recent_test_result_name }}</el-tag>
+						  <el-tag v-if='scope.row.recent_test_result_name ==="失败"' effect="dark" type="danger" >{{ scope.row.recent_test_result_name }}</el-tag>
+						  <el-tag v-if='scope.row.recent_test_result_name ==="错误"' effect="dark" type="danger" >{{ scope.row.recent_test_result_name }}</el-tag>
+						  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  type="warning">{{ scope.row.recent_test_result_name }}</el-tag>
 					</template>
 				</el-table-column>
 				<el-table-column label="用例类型" prop="type" width="150" align="center" />
@@ -303,16 +303,16 @@
 				<el-table-column align="center" :width='calcMinWidth' label="操作">
 					<template #default="scope">
 					  <el-tooltip content="查看用例" >
-						 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+						 <el-button type='success' v-if="permission.has_read_permission" :icon="View" @click="viewCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
 					  </el-tooltip>
 					  <el-tooltip content="编辑用例" >
-						 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
+						 <el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen" @click="editCase(scope.row)" style="width: 36px; height: 24px;"></el-button>
 					  </el-tooltip>
 					  <el-tooltip content="复制用例">
-						 <el-button v-if="permission.has_add_permission" size='small' @click="copy(scope.row)" :icon="CopyDocument" style="width: 36px; height: 24px;"></el-button>
+						 <el-button type='primary' v-if="permission.has_add_permission" size='small' @click="copy(scope.row)" :icon="CopyDocument" style="width: 36px; height: 24px;"></el-button>
 					  </el-tooltip>
 					  <el-tooltip content="删除用例">
-						  <el-button v-if="permission.has_delete_permission" @click="deleteCase(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+						  <el-button type="danger" v-if="permission.has_delete_permission" @click="deleteCase(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
 					  </el-tooltip>
 					</template>
 				</el-table-column>

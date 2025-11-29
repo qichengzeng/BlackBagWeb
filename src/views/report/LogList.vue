@@ -120,10 +120,10 @@
 					<el-table-column align="center" :width='calcMinWidth' label="操作" fixed="right">
 						<template #default="scope">
 						  <el-tooltip content="查看日志" >
-							  <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="view(scope.row)"></el-button>
+							  <el-button type="success" v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="view(scope.row)"></el-button>
 						  </el-tooltip>
 						  <el-tooltip content="删除日志">
-							<el-button v-if="permission.has_delete_permission" @click="deleteCaseLog(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+							<el-button type="danger" v-if="permission.has_delete_permission" @click="deleteCaseLog(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
 						  </el-tooltip>
 						</template>
 					</el-table-column>

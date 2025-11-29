@@ -109,13 +109,13 @@
 	  			   		<el-table-column align="center" :width='calcMinWidth' label="操作">
 	  			   			<template #default="scope">
 	  			   			  <el-tooltip content="查看权限">
-	  			   			  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewMenu(scope.row)"></el-button>
+	  			   			  	 <el-button type='success' v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewMenu(scope.row)"></el-button>
 	  			   			  </el-tooltip>
 	  			   			  <el-tooltip content="编辑权限">
-	  			   			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editMenu(scope.row)"></el-button>
+	  			   			  	<el-button type='warning' abort=""v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editMenu(scope.row)"></el-button>
 	  			   			  </el-tooltip>
 	  			   			  <el-tooltip content="删除权限">
-	  			   			  	<el-button v-if="permission.has_delete_permission" @click="deletePermission(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+	  			   			  	<el-button type="danger" v-if="permission.has_delete_permission" @click="deletePermission(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
 	  			   			  </el-tooltip>
 	  			   			</template>
 	  			   		</el-table-column>

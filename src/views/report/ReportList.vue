@@ -80,10 +80,10 @@
 				<el-table-column align="center" :width='calcMinWidth' label="操作" fixed="right">
 					<template #default="scope">
 					  <el-tooltip content="查看功能报告">
-						 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewReportDetail(scope.row.id)"></el-button>
+						 <el-button type="success" abort=""v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewReportDetail(scope.row.id)"></el-button>
 					  </el-tooltip>
 					  <el-tooltip content="删除功能报告">
-						<el-button v-if="permission.has_delete_permission" @click="deleteReport(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
+						<el-button type="danger" v-if="permission.has_delete_permission" @click="deleteReport(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
 					  </el-tooltip>
 					</template>
 				</el-table-column>

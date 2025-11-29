@@ -95,19 +95,19 @@
 		<el-table-column align="center" width="250" label="操作">
 			<template #default="scope">
 			  <el-tooltip content="申请加入">
-				<el-button v-if='scope.row.has_appeal === "未申请" && user_id !== scope.row.create_by' size="small" :icon="Message" @click="joinProject(scope.row)" style="width: 36px; height: 24px;"></el-button>
+				<el-button type='primary' v-if='scope.row.has_appeal === "未申请" && user_id !== scope.row.create_by' size="small" :icon="Message" @click="joinProject(scope.row)" style="width: 36px; height: 24px;"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="进入项目">
-			  	 <el-button v-if="scope.row.user.includes(user_id)"  :icon="Pointer" style="width: 36px; height: 24px;" @click="enterProject(scope.row)"></el-button>
+			  	 <el-button type='primary' v-if="scope.row.user.includes(user_id)"  :icon="Pointer" style="width: 36px; height: 24px;" @click="enterProject(scope.row)"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="查看项目">
-			  	 <el-button v-if="scope.row.user.includes(user_id)" :icon="View" style="width: 36px; height: 24px;" @click="viewProject(scope.row)"></el-button>
+			  	 <el-button type='success' v-if="scope.row.user.includes(user_id)" :icon="View" style="width: 36px; height: 24px;" @click="viewProject(scope.row)"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="编辑项目">
-			  	 <el-button v-if="user_id === scope.row.create_by"  :icon="EditPen" style="width: 36px; height: 24px;" @click="editProject(scope.row)"></el-button>
+			  	 <el-button type='warning' v-if="user_id === scope.row.create_by"  :icon="EditPen" style="width: 36px; height: 24px;" @click="editProject(scope.row)"></el-button>
 			  </el-tooltip>
 			  <el-tooltip content="删除项目">
-			  	<el-button v-if="user_id === scope.row.create_by"  @click="deleteProject(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+			  	<el-button type="danger" v-if="user_id === scope.row.create_by"  @click="deleteProject(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
 			  </el-tooltip>
 			</template>
 		</el-table-column>

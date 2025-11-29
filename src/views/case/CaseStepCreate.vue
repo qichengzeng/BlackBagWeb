@@ -229,7 +229,7 @@
 						</el-col>
 						<el-col :span='1' style="padding-left: 0px;">
 							<el-tooltip content="选择步骤关键字" >
-								 <el-button @click='actionChange' :icon="Pointer" v-if='one_step_obj.type' ></el-button>
+								 <el-button type='primary' @click='actionChange' :icon="Pointer" v-if='one_step_obj.type && (one_step_obj.type != 4 && one_step_obj.type != 8)' ></el-button>
 							</el-tooltip>
 						</el-col>
 						<el-col :span="4">
@@ -346,7 +346,7 @@
 						</el-col>
 						<el-col :span="2" >
 							<el-tooltip content="从接口文档同步" >
-								 <el-button @click='setApiVisible' :icon="Link"  ></el-button>
+								 <el-button type='primary' @click='setApiVisible' :icon="Link"  ></el-button>
 							</el-tooltip>
 						</el-col>
 					</el-row>
@@ -521,18 +521,19 @@
 				 	</el-tooltip>
 				 </template>
 			 </vxe-column>
-			 <vxe-column field="type_name" title="步骤类型-ID" width="200" align="center" >
+			 <vxe-column field="type_name" title="步骤类型" width="200" align="center" >
 			   <template #default="{ row }">
-					<el-tag v-if='row.type ===5' effect="dark" round>Request-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===2' effect="dark"  round>Selenium-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===7' effect="dark" round>Appium-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===4' effect="dark"  round>PythonScript-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===3' effect="dark"  round>ComStep-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===8' effect="dark" round>SQL-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===9 && row.keyword ==="1"' effect="dark" round>IF条件控制器-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===9 && row.keyword ==="2"' effect="dark" round>FOR循环控制器-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===9 && row.keyword ==="3"' effect="dark" round>WHILE条件控制器-{{ row.id }}</el-tag>
-					<el-tag v-if='row.type ===9 && row.keyword ==="4"' effect="dark" round>事务控制器-{{ row.id }}</el-tag>
+				   
+					<el-tag v-if='row.type ===5' effect="dark" color='#3498DB' >Request</el-tag>
+					<el-tag v-if='row.type ===2' effect="dark" color="#2ECC71"  >Selenium</el-tag>
+					<el-tag v-if='row.type ===7' effect="dark" color="#E74C3C" >Appium</el-tag>
+					<el-tag v-if='row.type ===4' effect="dark" color="#9B59B6"  >PythonScript</el-tag>
+					<el-tag v-if='row.type ===3' effect="dark" color="#E67E22" >ComStep</el-tag>
+					<el-tag v-if='row.type ===8' effect="dark" color="#F1C40F" >SQL</el-tag>
+					<el-tag v-if='row.type ===9 && row.keyword ==="1"' color="#1ABC9C" effect="dark" >IF条件控制器</el-tag>
+					<el-tag v-if='row.type ===9 && row.keyword ==="2"' color="#1ABC9C " effect="dark" >FOR循环控制器</el-tag>
+					<el-tag v-if='row.type ===9 && row.keyword ==="3"' color="#1ABC9C " effect="dark" >WHILE条件控制器</el-tag>
+					<el-tag v-if='row.type ===9 && row.keyword ==="4"' color="#1ABC9C " effect="dark" >事务控制器</el-tag>
 			   </template>
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="80" align="center">
@@ -555,16 +556,16 @@
 			 <vxe-column title="操作" :width='calcMinWidth'  header-align="center">
 				  <template #default="{ row, rowIndex }">
 					<el-tooltip content="查看步骤" >
-						 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewStep(row)" style="width: 36px; height: 24px;"></el-button>
-					</el-tooltip>
+						 <el-button type='success' v-if="permission.has_read_permission" :icon="View" @click="viewStep(row)" style="width: 36px; height: 24px;"></el-button>
+					</el-tooltip> 
 					<el-tooltip content="编辑步骤变量" v-if="permission.has_edit_permission">
-						 <el-button :icon="EditPen"  size="small" @click="editStepParams(row)" />
+						 <el-button type='warning' :icon="EditPen"  size="small" @click="editStepParams(row)" />
 					</el-tooltip>
 					<el-tooltip content="复制" v-if="permission.has_add_permission">
-						<el-button :icon="CopyDocument" size="small" @click="copyStep(row)" />
+						<el-button type='primary' :icon="CopyDocument" size="small" @click="copyStep(row)" />
 					</el-tooltip>
 					<el-tooltip content="删除" v-if="permission.has_delete_permission">
-						<el-button :icon="Delete" size="small" @click="confimDeleteStep(row)" />
+						<el-button type='danger' :icon="Delete" size="small" @click="confimDeleteStep(row)" />
 					</el-tooltip>
 				  </template>
 			 </vxe-column>
@@ -1548,6 +1549,9 @@ export default{
 	}
 	.step_list {
 		clear: both;
+	}
+	.el-tag{
+		border: none
 	}
 	.action_btn{
 		float: right;

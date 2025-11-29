@@ -231,13 +231,13 @@
 			  		<el-table-column align="center" :width='calcMinWidth' label="操作">
 			  			<template #default="scope">
 			  					  <el-tooltip content="查看环境">
-			  					  	 <el-button v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewEnv(scope.row)"></el-button>
+			  					  	 <el-button type='success' v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="viewEnv(scope.row)"></el-button>
 			  					  </el-tooltip>
 			  					  <el-tooltip content="编辑环境">
-			  						 <el-button v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editEnv(scope.row)"></el-button>
+			  						 <el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px;" @click="editEnv(scope.row)"></el-button>
 			  					  </el-tooltip>
 			  					  <el-tooltip content="删除环境">
-			  					  	<el-button v-if="permission.has_delete_permission" @click="deleteEnv(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
+			  					  	<el-button type="danger" v-if="permission.has_delete_permission" @click="deleteEnv(scope.row.id)" style="width: 36px; height: 24px;":icon="Delete"></el-button>
 			  					  </el-tooltip>
 			  			</template>
 			  		</el-table-column>
@@ -298,13 +298,13 @@
 				 		<el-table-column align="center" :width='calcMinWidth' label="操作">
 				 			<template #default="scope">
 				 			 <el-tooltip content="查看环境变量">
-				 			 	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewParams(scope.row)"></el-button>
+				 			 	<el-button type='success' v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewParams(scope.row)"></el-button>
 				 			 </el-tooltip>
 				 			 <el-tooltip content="编辑环境变量">
-				 				 <el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editParams(scope.row)"></el-button>
+				 				 <el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editParams(scope.row)"></el-button>
 				 			 </el-tooltip>
 				 			 <el-tooltip content="删除环境变量">
-				 			 	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteParams(scope.row.id)"></el-button>
+				 			 	<el-button type="danger" v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteParams(scope.row.id)"></el-button>
 				 			 </el-tooltip>
 				 			</template>
 				 		</el-table-column>
@@ -392,13 +392,13 @@
 				 		<el-table-column align="center" :width='calcMinWidth' label="操作">
 				 			<template #default="scope">
 				 			  <el-tooltip content="查看执行机">
-				 			  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewExecutor(scope.row)"></el-button>
+				 			  	<el-button type='success' v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewExecutor(scope.row)"></el-button>
 				 			  </el-tooltip>
 				 			  <el-tooltip content="编辑执行机">
-				 			  	<el-button v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editExecutor(scope.row)"></el-button>
+				 			  	<el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editExecutor(scope.row)"></el-button>
 				 			  </el-tooltip>
 				 			  <el-tooltip content="删除执行机">
-				 			  	<el-button v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteWebExecutor(scope.row.id)"></el-button>
+				 			  	<el-button type="danger" v-if="permission.has_delete_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteWebExecutor(scope.row.id)"></el-button>
 				 			  </el-tooltip>
 				 			</template>
 				 		</el-table-column>
@@ -489,13 +489,13 @@
 						<el-table-column align="center" :width='calcMinWidth' label="操作">
 							<template #default="scope">
 							  <el-tooltip content="查看设备">
-							  	<el-button v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewAppExecutor(scope.row)"></el-button>
+							  	<el-button type='success' v-if="permission.has_read_permission" :icon="View"  style="width: 36px; height: 24px;" @click="viewAppExecutor(scope.row)"></el-button>
 							  </el-tooltip>
 							  <el-tooltip content="编辑设备">
-							  	<el-button v-if="permission.has_read_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editAppExecutor(scope.row)"></el-button>
+							  	<el-button type='warning' v-if="permission.has_read_permission" :icon="EditPen"  style="width: 36px; height: 24px;" @click="editAppExecutor(scope.row)"></el-button>
 							  </el-tooltip>
 							  <el-tooltip content="删除设备">
-							  	<el-button v-if="permission.has_read_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteAppExecutor(scope.row.id)"></el-button>
+							  	<el-button type="danger" v-if="permission.has_read_permission" :icon="Delete"  style="width: 36px; height: 24px;" @click="deleteAppExecutor(scope.row.id)"></el-button>
 							  </el-tooltip>
 							</template>
 						</el-table-column>

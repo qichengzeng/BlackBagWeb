@@ -143,17 +143,17 @@
 	  			   		<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
 	  			   		<el-table-column align="center" :width='calcMinWidth' label="操作" fixed="right">
 	  			   			<template #default="scope">
-	  			   			  <el-tooltip content="查看用例" >
-	  			   			  	 <el-button v-if="permission.has_read_permission" :icon="View" @click="viewSuite(scope.row)" style="width: 36px; height: 24px;"></el-button>
+	  			   			  <el-tooltip content="查看套件" >
+	  			   			  	 <el-button type="success" v-if="permission.has_read_permission" :icon="View" @click="viewSuite(scope.row)" style="width: 36px; height: 24px;"></el-button>
 	  			   			  </el-tooltip>
-	  			   			  <el-tooltip content="执行用例" >
-	  			   			  	 <el-button v-if="permission.has_eidt_permission || permission.has_add_permission" :icon="VideoPlay" @click="run(scope.row)" style="width: 36px; height: 24px;"></el-button>
+	  			   			  <el-tooltip content="执行套件" >
+	  			   			  	 <el-button type='primary' v-if="permission.has_eidt_permission || permission.has_add_permission" :icon="VideoPlay" @click="run(scope.row)" style="width: 36px; height: 24px;"></el-button>
 	  			   			  </el-tooltip>
-	  			   			  <el-tooltip content="编辑用例" >
-	  			   			  	 <el-button v-if="permission.has_edit_permission" :icon="EditPen" @click="editSuite(scope.row)" style="width: 36px; height: 24px;"></el-button>
+	  			   			  <el-tooltip content="编辑套件" >
+	  			   			  	 <el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen" @click="editSuite(scope.row)" style="width: 36px; height: 24px;"></el-button>
 	  			   			  </el-tooltip>
-	  			   			  <el-tooltip content="删除用例">
-	  			   			    <el-button v-if="permission.has_delete_permission" @click="deleteSuite(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+	  			   			  <el-tooltip content="删除套件">
+	  			   			    <el-button type="danger" v-if="permission.has_delete_permission" @click="deleteSuite(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
 	  			   			  </el-tooltip>
 	  			   			</template>
 	  			   		</el-table-column>
