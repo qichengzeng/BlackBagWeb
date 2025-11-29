@@ -2,64 +2,46 @@
 	<el-dialog v-model="viewSeleniumVisiable" title='查看函数体'>
 		<BodyEdit :bind_case_data='[]' v-model='script' lang='python' height="600px"></BodyEdit>
 	</el-dialog>
-	<div class="element">
-	  <el-card style='margin-bottom: 10px;'>
-	  	<el-form  :model="elementSearch" label-width="90px"  class='searchForm'>
-	  			  <el-row :gutter='20'>
-	  			  	<el-col :span='6'>
-	  			  		<el-form-item label="关键字名称">
-	  			  			<el-input v-model="seleniumSearch.name" placeholder="请输入关键字名称" />
-	  			  		</el-form-item>
-	  			  	</el-col>
-	  			  	<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-	  			  		<el-button @click="reset">重置</el-button>
-	  			  		<el-button type="primary" @click="search">查询</el-button>
-	  			  	</div>
-	  			  </el-row>
-	  			
-	  	</el-form>	  
+	<div class="element" >
+	  <el-card style='margin-bottom: 10px; '>
+	  	<el-card style='margin: 10px;'>
+			<el-form  :model="elementSearch" label-width="90px"  class='searchForm'>
+			  <el-row :gutter='20'>
+				<el-col :span='6'>
+					<el-form-item label="关键字名称">
+						<el-input v-model="seleniumSearch.name" placeholder="请输入关键字名称" />
+					</el-form-item>
+				</el-col>
+				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					<el-button @click="reset">重置</el-button>
+					<el-button type="primary" @click="search">查询</el-button>
+				</div>
+			  </el-row>
+			</el-form>	  
+	  	</el-card>
+		<div style='max-height: 650px; overflow-y: auto'>
+			<el-card v-for='obj in selenium_results.results' style='height: 60px; margin: 10px;'>
+				<el-tag  color="#2ECC71"  effect='dark' style='margin: 20px;' size="larger">Selenium</el-tag>
+				<el-tag  color="#2ECC71"  effect='dark'  size="larger">{{ obj.name }}</el-tag>
+				<span style='margin-left: 20px;'>{{ obj.desc[0] }}</span>
+				<el-button type='primary' v-if="isCanChoose === true" :icon="Pointer" @click="chooseSelenium(obj)" style="margin: 15px; width: 100px; float: right;">选择</el-button>
+				<el-button type='success'  :icon="View"  @click="viewSelenium(obj)" style=" margin: 15px; width: 110px; float: right;">查看函数体</el-button>
+			</el-card>
+		</div>
+			<div style="margin: 10px; float: right; padding-top: 10px;">
+				<el-pagination
+				  :teleported='false'
+				  v-model:current-page="page_size_params.page"
+				  v-model:page-size="page_size_params.size"
+				  :page-sizes="[10, 20, 30, 50]"
+				  :hide-on-single-page="false"
+				  layout="total, sizes, prev, pager, next, jumper"
+				  :total="selenium_results.count"
+				  @size-change="handleSizeChange"
+				  @current-change="handleCurrentChange"
+				/>
+			</div>	  
 	  </el-card>
-	  <el-card style='margin-bottom: 10px;'>
-	  	<div style="background-color: white; padding-bottom: 10px;">
-	  			   <el-table :max-height='550' :data="selenium_results.results" class='table'  :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
-	  			   		<el-table-column label="序号" width="70" type="index" align='center'/>
-	  			   		<el-table-column label="关键字名称" prop="name" width="200" align='center'/>
-	  			   		<el-table-column label="关键字描述" prop="desc" width="400" align='center'>
-	  			   			<template #default='scope'>
-	  			   				<el-text>{{ scope.row.desc[0] }}</el-text>
-	  			   			</template>
-	  			   		</el-table-column>
-	  			   		<el-table-column label="关键字参数" prop="desc" min-width="400" align='center'>
-	  			   		</el-table-column>
-	  			   		<el-table-column align="center" width="100" label="操作">
-	  			   			<template #default="scope">
-	  			   			  <el-tooltip content="查看">
-	  			   			  	<el-button type='success' v-if="permission.has_read_permission" :icon="View" size="small" @click="viewSelenium(scope.row)" style="width: 36px; height: 24px;"></el-button>
-	  			   			  </el-tooltip>
-	  			   			  <el-tooltip content="选择" append-to=".table">
-	  			   			  	<el-button type='primary' v-if="isCanChoose === true" :icon="Pointer" size="small" @click="chooseSelenium(scope.row)" style="width: 36px; height: 24px;"></el-button>
-	  			   			  </el-tooltip>
-	  			   			</template>
-	  			   		</el-table-column>
-	  			   </el-table>
-	  			   <div style="margin: 10px; float: right; padding-top: 10px;">
-	  			   	<el-pagination
-					:teleported='false'
-	  			   	  v-model:current-page="page_size_params.page"
-	  			   	  v-model:page-size="page_size_params.size"
-	  			   	  :page-sizes="[10, 20, 30, 50]"
-	  			   	  :hide-on-single-page="false"
-	  			   	  layout="total, sizes, prev, pager, next, jumper"
-	  			   	  :total="selenium_results.count"
-	  			   	  @size-change="handleSizeChange"
-	  			   	  @current-change="handleCurrentChange"
-	  			   	/>
-	  			   </div>
-	  	</div>
-	  		  	  
-	  </el-card>
-	 
-	   
 	</div>
 </template>
 
@@ -167,12 +149,12 @@ export default{
 </script>
 
 <style scoped>
-	.element{
+	/* .element{
 		width: 100%;
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
-	}
+	} */
 	.element .searchForm{
 		/* width: 100%;
 		flex: 1; */
@@ -203,6 +185,9 @@ export default{
 	}
 	.form .el-select{
 		width: 300px;
+	}
+	.el-tag{
+		border: none
 	}
 	.el-button{
 		width: 70px;

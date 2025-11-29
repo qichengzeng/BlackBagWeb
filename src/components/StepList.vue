@@ -41,6 +41,7 @@
 		<el-card style='margin-bottom: 10px;'>
 			<div style="background-color: white; padding-bottom: 10px;">
 					  <el-table :max-height='550' :data="step_list.results" class='table'  :header-row-style="headerRowStyle">
+						  <el-table-column label="序号" width="70" type="index" align="center"/>
 					  		<el-table-column label="步骤名称" prop="desc" min-width="300" align="center">
 					  			<template #default='scope'>
 					  				<el-tooltip effect="dark" :content="scope.row.desc" placement="top-start">
@@ -49,18 +50,29 @@
 					  				</el-tooltip>
 					  			</template>
 					  		</el-table-column>
-					  		<el-table-column label="步骤类型" width="180" align="center">
+					  		<el-table-column label="步骤类型" min-width="180" align="center">
 					  		      <template #default="scope">
 					  		          <el-tag v-if='scope.row.type ===5' color='#3498DB'   effect='dark' >Request</el-tag>
+									  <el-tag v-if='scope.row.type ===5' color='#3498DB'   effect='dark' style='margin-left: 5px;'>{{ scope.row.api_method}}</el-tag>
+									  <el-tag  v-if='scope.row.type ===5 ' effect='dark'  color='#3498DB' @click='jumpApi(scope.row.keyword)' style='margin-left: 5px;'>
+										  关联接口-{{ scope.row.keyword }}
+									  </el-tag>
 					  				  <el-tag v-if='scope.row.type ===2' color="#2ECC71"   effect='dark'>Selenium</el-tag>
-					  				  <el-tag v-if='scope.row.type ===4' color="#9B59B6"   effect='dark'>UserCustomizeScript</el-tag>
+									  <el-tag v-if='scope.row.type ===2' color="#2ECC71"   effect='dark'style='margin-left: 5px;' >{{ scope.row.keyword }}</el-tag>
+					  				  <el-tag v-if='scope.row.type ===4' color="#9B59B6"   effect='dark'>PythonScript</el-tag>
 					  				  <el-tag v-if='scope.row.type ===3' color="#E67E22"  effect='dark'>ComStep</el-tag>
-					  				  <el-tag v-if='scope.row.type ===7' color="#E74C3C"  effect='dark'>Appium</el-tag>
+					  				  <el-tag v-if='scope.row.type ===7' color="#009688"  effect='dark'>Appium</el-tag>
+									  <el-tag v-if='scope.row.type ===7' color="#009688"   effect='dark'style='margin-left: 5px;' >{{ scope.row.keyword }}</el-tag>
 					  				  <el-tag v-if='scope.row.type ===8' color="#F1C40F"  effect='dark'>SQL</el-tag>
-					  				  <el-tag v-if='scope.row.type ===9' color="#1ABC9C"  effect='dark'>Control</el-tag>
+									  <el-tag v-if='scope.row.type ===8' color="#F1C40F"  effect='dark' style='margin-left: 5px;' >{{ scope.row.keyword }}</el-tag>
+					  				  <!-- <el-tag v-if='scope.row.type ===9 ' color="#1ABC9C"  effect='dark'>Control</el-tag> -->
+									  <el-tag v-if='scope.row.type ===9 && scope.row.keyword === "1"' color="#1ABC9C"  effect='dark' style='margin-left: 5px;'>IF条件控制器</el-tag>
+									  <el-tag v-if='scope.row.type ===9 && scope.row.keyword ==="2"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>FOR循环控制器</el-tag>
+									  <el-tag v-if='scope.row.type ===9 && scope.row.keyword ==="3"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>WHILE控制器</el-tag>
+									  <el-tag v-if='scope.row.type ===9 && scope.row.keyword ==="4"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>事务控制器</el-tag>
 					  		      </template>
 					  		</el-table-column>
-					  		<el-table-column label="步骤关键字" prop="keyword" width="150" align="center">
+					  		<!-- <el-table-column label="步骤关键字" prop="keyword" width="150" align="center">
 								<template #default="scope">
 								    <el-link v-if='scope.row.type ===9 && scope.row.keyword === "1"' type="primary">IF条件控制器</el-link>
 									<el-link v-if='scope.row.type ===9 && scope.row.keyword === "2"' type="primary">FOR循环控制器</el-link>
@@ -69,7 +81,7 @@
 									<el-link type="primary" v-if='scope.row.type ===5 '  @click='jumpApi(scope.row.keyword)'>关联接口-{{ scope.row.keyword }}</el-link>
 									<el-link type="primary" v-else  @click='jumpSelenium(scope.row.keyword)'>{{ scope.row.keyword }}</el-link>
 								</template>
-							</el-table-column>
+							</el-table-column> -->
 					  		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center">
 					  			<template #default="scope">
 					  				 <el-tooltip  placement="bottom" effect='light'>
@@ -170,7 +182,8 @@ export default{
 				Selenium: 2,                  
 				UserCustomizeScript: 4,
 				Appium: 7,
-				SQL: 8
+				SQL: 8,
+				Control: 9
 			},
 			page_size_params: {
 				page: 1,
@@ -264,7 +277,7 @@ export default{
 		margin-bottom: 15px;
 	}
 	.step .table{
-		 background-color: white;
+		background-color: white;
 		flex: 1;
 		margin-top: 50px;
 		margin-right: 20px;

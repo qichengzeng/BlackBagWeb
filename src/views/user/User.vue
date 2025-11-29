@@ -96,7 +96,7 @@
 		  		  		<el-table-column align="center" :width='calcMinWidth' label="操作">
 		  		  			<template #default="scope">
 		  		  			  <el-tooltip content="查看用户">
-		  		  			  	 <el-button type='success'  v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px;" @click="ViewUser(scope.row)"></el-button>
+		  		  			  	 <el-button type='success' dark v-if="permission.has_read_permission" :icon="View" style="width: 36px; height: 24px; color: white" @click="ViewUser(scope.row)"></el-button>
 		  		  			  </el-tooltip>
 		  		  			  <el-tooltip content="编辑用户">
 		  		  				<el-button type='warning' v-if="permission.has_edit_permission" :icon="EditPen" style="width: 36px; height: 24px" @click="editUser(scope.row)"></el-button>

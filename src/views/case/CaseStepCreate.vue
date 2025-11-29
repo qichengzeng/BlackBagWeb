@@ -11,6 +11,16 @@
 					/>
 				</el-select>
 			</el-form-item>
+			<el-form-item label="Web执行器" label-width="100" v-if='isWebUI'>
+				<el-select  v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" :teleported='false'  >
+					<el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
+				</el-select>
+			</el-form-item>
+			<el-form-item label="App执行器" label-width="100" v-if='isAppUI'>
+				<el-select  v-model="caseRunForm.app_executor_id" placeholder="请选择APP设备" :teleported='false' >
+					<el-option v-for="(item, index) in this.app_executor_list" :label="item.device_name" :value="item.id" />
+				</el-select>
+			</el-form-item>
 			<el-form-item label="用例执行次数" label-width="100">
 				<el-input-number v-model="caseRunForm.run_times" :min="1" style="width: 100%;"/>
 			</el-form-item>
@@ -229,7 +239,7 @@
 						</el-col>
 						<el-col :span='1' style="padding-left: 0px;">
 							<el-tooltip content="选择步骤关键字" >
-								 <el-button type='primary' @click='actionChange' :icon="Pointer" v-if='one_step_obj.type && (one_step_obj.type != 4 && one_step_obj.type != 8)' ></el-button>
+								 <el-button  @click='actionChange' :icon="Pointer" v-if='one_step_obj.type && (one_step_obj.type != 4 && one_step_obj.type != 8)' ></el-button>
 							</el-tooltip>
 						</el-col>
 						<el-col :span="4">
@@ -310,7 +320,7 @@
 								<!-- <el-input v-model="step.api_service" disabled></el-input> -->
 							</el-form-item>
 						</el-col>
-						<el-col :span="12">
+						<el-col :span="12" style="padding-right: 0px;">
 							<el-form-item>
 								<template #label>
 									<el-tooltip placement="left" effect="light">
@@ -335,18 +345,25 @@
 										</ul>
 									</template>
 								    <el-input v-model="one_step_obj.api_uri" disabled>
-								    	  <template #prepend>
-								    		<el-select v-model="one_step_obj.api_method" disabled style="width: 100px;">
+								    	  <template #prepend >
+											  <el-tag v-if='one_step_obj.api_method ==="GET"' color='#61AFFE'   size='large' effect='dark' >GET</el-tag>
+											  <el-tag v-if='one_step_obj.api_method ==="POST"' size='large' color="#49CC90"   effect='dark'>POST</el-tag>
+											  <el-tag v-if='one_step_obj.api_method ==="DELETE"' color="#F93E3E" size='large'  effect='dark'>DELETE</el-tag>
+											  <el-tag v-if='one_step_obj.api_method ==="PUT"' color="#FCA130"  size='large' effect='dark'>PUT</el-tag>
+											  <el-tag v-if='one_step_obj.api_method ==="PATCH"' color="#50E3C2"  size='large' effect='dark'>PATCH</el-tag>
+											  <el-tag v-if='one_step_obj.api_method ==="HEAD"' color="#9012FE"  size='large' effect='dark'>HEAD</el-tag>
+											  <el-tag v-if='one_step_obj.api_method ==="OPTIONS"' color="#2B6CB0" size='large' effect='dark'>OPTIONS</el-tag>
+								    		<!-- <el-select v-model="one_step_obj.api_method" disabled style="width: 100px;">
 								    			<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
-								    		</el-select>
+								    		</el-select> -->
 								    	  </template>
 								    </el-input>
 								</el-tooltip>
 							</el-form-item>
 						</el-col>
-						<el-col :span="2" >
+						<el-col :span="2" style="padding-left: 0px;">
 							<el-tooltip content="从接口文档同步" >
-								 <el-button type='primary' @click='setApiVisible' :icon="Link"  ></el-button>
+								 <el-button  @click='setApiVisible' :icon="Link"  ></el-button>
 							</el-tooltip>
 						</el-col>
 					</el-row>
@@ -488,12 +505,6 @@
 			</el-dropdown>
 			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editDataVisible= true">添加测试数据</el-button>
 			<el-button v-if="permission.has_edit_permission" class='action_btn' type="primary" @click="editParamsVisible= true">设置用例变量</el-button>
-			<el-select v-if='isWebUI' v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" :teleported='false' size="small" >
-				<el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
-			</el-select>
-			<el-select v-if='isAppUI' v-model="caseRunForm.app_executor_id" placeholder="请选择APP设备" :teleported='false' size="small" >
-				<el-option v-for="(item, index) in this.app_executor_list" :label="item.device_name" :value="item.id" />
-			</el-select>
 		</div>
 	</div>
 	<div class='step_list'>
@@ -523,17 +534,24 @@
 			 </vxe-column>
 			 <vxe-column field="type_name" title="步骤类型" width="200" align="center" >
 			   <template #default="{ row }">
-				   
-					<el-tag v-if='row.type ===5' effect="dark" color='#3498DB' >Request</el-tag>
-					<el-tag v-if='row.type ===2' effect="dark" color="#2ECC71"  >Selenium</el-tag>
-					<el-tag v-if='row.type ===7' effect="dark" color="#E74C3C" >Appium</el-tag>
-					<el-tag v-if='row.type ===4' effect="dark" color="#9B59B6"  >PythonScript</el-tag>
-					<el-tag v-if='row.type ===3' effect="dark" color="#E67E22" >ComStep</el-tag>
-					<el-tag v-if='row.type ===8' effect="dark" color="#F1C40F" >SQL</el-tag>
-					<el-tag v-if='row.type ===9 && row.keyword ==="1"' color="#1ABC9C" effect="dark" >IF条件控制器</el-tag>
-					<el-tag v-if='row.type ===9 && row.keyword ==="2"' color="#1ABC9C " effect="dark" >FOR循环控制器</el-tag>
-					<el-tag v-if='row.type ===9 && row.keyword ==="3"' color="#1ABC9C " effect="dark" >WHILE条件控制器</el-tag>
-					<el-tag v-if='row.type ===9 && row.keyword ==="4"' color="#1ABC9C " effect="dark" >事务控制器</el-tag>
+			      <el-tag v-if='row.type ===5' color='#3498DB'   effect='dark' >Request</el-tag>
+				  <el-tag v-if='row.type ===5' color='#3498DB'   effect='dark' style='margin-left: 5px;'>{{ row.api_method}}</el-tag>
+				  <!-- <el-tag  v-if='row.type ===5 ' effect='dark'  color='#3498DB' @click='jumpApi(row.keyword)' style='margin-left: 5px;'>
+					  关联接口-{{ row.keyword }}
+				  </el-tag> -->
+				  <el-tag v-if='row.type ===2' color="#2ECC71"   effect='dark'>Selenium</el-tag>
+				  <el-tag v-if='row.type ===2' color="#2ECC71"   effect='dark'style='margin-left: 5px;' >{{ row.keyword }}</el-tag>
+				  <el-tag v-if='row.type ===4' color="#9B59B6"   effect='dark'>UserCustomizeScript</el-tag>
+				  <el-tag v-if='row.type ===3' color="#E67E22"  effect='dark'>ComStep</el-tag>
+				  <el-tag v-if='row.type ===7' color="#009688"  effect='dark'>Appium</el-tag>
+				  <el-tag v-if='row.type ===7' color="#009688"   effect='dark'style='margin-left: 5px;' >{{ row.keyword }}</el-tag>
+				  <el-tag v-if='row.type ===8' color="#F1C40F"  effect='dark'>SQL</el-tag>
+				  <el-tag v-if='row.type ===8' color="#F1C40F"  effect='dark' style='margin-left: 5px;' >{{ row.keyword }}</el-tag>
+				  <!-- <el-tag v-if='row.type ===9 ' color="#1ABC9C"  effect='dark'>Control</el-tag> -->
+				  <el-tag v-if='row.type ===9 && row.keyword === "1"' color="#1ABC9C"  effect='dark' style='margin-left: 5px;'>IF条件控制器</el-tag>
+				  <el-tag v-if='row.type ===9 && row.keyword ==="2"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>FOR循环控制器</el-tag>
+				  <el-tag v-if='row.type ===9 && row.keyword ==="3"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>WHILE控制器</el-tag>
+				  <el-tag v-if='row.type ===9 && row.keyword ==="4"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>事务控制器</el-tag>
 			   </template>
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="80" align="center">
@@ -549,8 +567,8 @@
 					  <span v-if='row.fail_is_continue === false'>停止测试</span>
 				 </template>
 			 </vxe-column>
-			 <vxe-column field="create_by_name" title="创建人" width="150" align="center"/>
-			 <vxe-column field="update_by_name" title="更新人" width="150" align="center"/>
+			 <vxe-column field="create_by_name" title="创建人" width="120" align="center"/>
+			 <vxe-column field="update_by_name" title="更新人" width="120" align="center"/>
 			 <vxe-column field="create_time" title="创建时间" width="160" align="center"/>
 			 <vxe-column field="update_time" title="更新时间" width="160" align="center"/>
 			 <vxe-column title="操作" :width='calcMinWidth'  header-align="center">
@@ -1017,20 +1035,7 @@ export default{
 			}
 		},
 		run(){
-			if(this.check_case_has_web_step() && !this.case_info.type.includes('WEB_UI')){
-				ElMessage({message: '步骤类型包含Selenium类型，请修改用例类型包含WEB_UI', type: 'error'})
-			}else if(this.check_case_has_app_step() && !this.case_info.type.includes('APP_UI')){
-				ElMessage({message: '步骤类型包含Appium类型，请修改用例类型包含APP_UI', type: 'error'})
-			}else{
-				if(this.isWebUI && this.caseRunForm.web_executor_id === ''){
-					ElMessage({message: '请选择Web执行机', type: 'error'})
-				}else if(this.isAppUI && this.caseRunForm.app_executor_id === ''){
-					ElMessage({message: '请选择手机设备', type: 'error'})
-				}else{
-					this.runTimesVisible = true
-				}
-				
-			}
+			this.runTimesVisible = true
 		},
 		//判断用例步骤中是否含有web_ui 步骤类型
 		check_case_has_web_step(){
@@ -1057,9 +1062,21 @@ export default{
 			
 		},
 		async caseRun(){
-			if(!this.caseRunForm.env_id){
-				ElMessage({message: '请选择执行环境', type: 'error'})
+			if(this.check_case_has_web_step() && !this.case_info.type.includes('WEB_UI')){
+				ElMessage({message: '步骤类型包含Selenium类型，请修改用例类型包含WEB_UI', type: 'error'})
 				return
+			}else if(this.check_case_has_app_step() && !this.case_info.type.includes('APP_UI')){
+				ElMessage({message: '步骤类型包含Appium类型，请修改用例类型包含APP_UI', type: 'error'})
+				return
+			}else if(this.isWebUI && this.caseRunForm.web_executor_id === ''){
+					ElMessage({message: '请选择Web执行机', type: 'error'})
+					return
+			}else if(this.isAppUI && this.caseRunForm.app_executor_id === ''){
+					ElMessage({message: '请选择手机设备', type: 'error'})
+					return
+			}else if(!this.caseRunForm.env_id){
+					ElMessage({message: '请选择执行环境', type: 'error'})
+					return
 			}
 			this.runTimesVisible = false
 			this.caseRunForm.case_id = this.$route.query.id
@@ -1543,6 +1560,9 @@ export default{
 <style scoped>
 	:deep(.el-drawer__header){
 		margin-bottom: 0px; 
+	}
+	::v-deep .el-input-group__prepend{
+		padding: 0px;
 	}
 	.edit_step{
 		clear: both;
