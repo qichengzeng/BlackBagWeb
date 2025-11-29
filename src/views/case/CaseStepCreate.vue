@@ -376,7 +376,7 @@
 							<SeleniumFunc :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium' label="Appium关键字" name='appium_func' >
-							<SeleniumFunc :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData'></SeleniumFunc>
+							<SeleniumFunc :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript' label="PythonScript" name='python_script' >
 							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
