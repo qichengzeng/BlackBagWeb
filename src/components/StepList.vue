@@ -70,6 +70,7 @@
 									  <el-tag v-if='scope.row.type ===9 && scope.row.keyword ==="2"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>FOR循环控制器</el-tag>
 									  <el-tag v-if='scope.row.type ===9 && scope.row.keyword ==="3"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>WHILE控制器</el-tag>
 									  <el-tag v-if='scope.row.type ===9 && scope.row.keyword ==="4"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>事务控制器</el-tag>
+									  <el-tag v-if='scope.row.type ===9 && scope.row.keyword ==="5"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>等待时间控制器</el-tag>
 					  		      </template>
 					  		</el-table-column>
 					  		<!-- <el-table-column label="步骤关键字" prop="keyword" width="150" align="center">

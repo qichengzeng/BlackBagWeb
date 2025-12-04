@@ -372,11 +372,11 @@
 						<el-tab-pane  lazy='true'  label="前置步骤" name='setup' >
 							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.setup' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 						</el-tab-pane>
-						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium' label="Selenium关键字" name='selenium_func' >
-							<SeleniumFunc :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium' label="步骤详情" name='selenium_func' >
+							<SeleniumFunc tag_name='Selenium' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
 						</el-tab-pane>
-						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium' label="Appium关键字" name='appium_func' >
-							<SeleniumFunc :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
+						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium' label="步骤详情" name='appium_func' >
+							<SeleniumFunc tag_name='Appium' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
 						</el-tab-pane>
 						<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript' label="PythonScript" name='python_script' >
 							<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
@@ -466,8 +466,11 @@
 						</el-tab-pane>
 					</el-tabs>
 				</el-tab-pane>
-				<el-form-item label="步骤名称" prop='desc' label-width="88px" v-if='one_step_obj.type ===StepType.Control'>
+				<el-form-item label="步骤名称" prop='desc' label-width="120px" v-if='one_step_obj.type ===StepType.Control'>
 					<FuncAndParams :value='one_step_obj.desc' :bind_case_data='case_info.data.name' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>
+				</el-form-item>
+				<el-form-item label="等待时间(秒)" prop='timeout' label-width="120px" v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword=== "5"'>
+					<el-input-number v-model="one_step_obj.timeout" :step="1"   :min='0.1' :precision="1" style="width: 100%;"/>
 				</el-form-item>
 				<IfRun :bind_case_data='case_info.data.name' v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "1"' :tableData='one_step_obj.run_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :method='method' :case_params_data="case_info.params"></IfRun>
 				<Loop :bind_case_data='case_info.data.name' v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword === "2"' :tableData='one_step_obj.loop' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></Loop>
@@ -500,6 +503,7 @@
 					  <el-dropdown-item divided command="2">For循环控制器</el-dropdown-item>
 					  <el-dropdown-item divided command="3">While条件控制器</el-dropdown-item>
 					  <el-dropdown-item  v-if='case_info.is_performance' divided command="4">事务控制器</el-dropdown-item>
+					  <el-dropdown-item  divided command="5">等待时间控制器</el-dropdown-item>
 					</el-dropdown-menu>
 				  </template>
 			</el-dropdown>
@@ -541,7 +545,7 @@
 				  </el-tag> -->
 				  <el-tag v-if='row.type ===2' color="#2ECC71"   effect='dark'>Selenium</el-tag>
 				  <el-tag v-if='row.type ===2' color="#2ECC71"   effect='dark'style='margin-left: 5px;' >{{ row.keyword }}</el-tag>
-				  <el-tag v-if='row.type ===4' color="#9B59B6"   effect='dark'>UserCustomizeScript</el-tag>
+				  <el-tag v-if='row.type ===4' color="#9B59B6"   effect='dark'>PythonScript</el-tag>
 				  <el-tag v-if='row.type ===3' color="#E67E22"  effect='dark'>ComStep</el-tag>
 				  <el-tag v-if='row.type ===7' color="#009688"  effect='dark'>Appium</el-tag>
 				  <el-tag v-if='row.type ===7' color="#009688"   effect='dark'style='margin-left: 5px;' >{{ row.keyword }}</el-tag>
@@ -552,6 +556,7 @@
 				  <el-tag v-if='row.type ===9 && row.keyword ==="2"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>FOR循环控制器</el-tag>
 				  <el-tag v-if='row.type ===9 && row.keyword ==="3"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>WHILE控制器</el-tag>
 				  <el-tag v-if='row.type ===9 && row.keyword ==="4"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>事务控制器</el-tag>
+				  <el-tag v-if='row.type ===9 && row.keyword ==="5"' color="#1ABC9C " effect="dark" style='margin-left: 5px;'>等待时间控制器</el-tag>
 			   </template>
 			 </vxe-column>
 		     <vxe-column field="is_run" title="是否执行" width="80" align="center">
@@ -634,6 +639,7 @@ export default{
 	},
 	data() {
 		return {
+			selenium_label: '',
 			tab_name: 'config',
 			name: '',
 			caseView: false,
@@ -765,6 +771,11 @@ export default{
 					message: '请输入用例步骤名称',
 					trigger: 'blur',
 				}],
+				timeout: [{
+					required: true,
+					message: '等待时间不能为空',
+					trigger: 'blur',
+				}],
 				type: [{
 					required: true,
 					message: '请选择步骤类型',
@@ -875,6 +886,9 @@ export default{
 				this.one_step_obj.keyword = '4'
 				// this.one_step_obj.desc = '事务控制器'
 				this.title = '新增事务件控制器'
+			}else if(command === '5'){
+				this.one_step_obj.keyword = '5'
+				this.title = 新增等待时间控制器
 			}
 		},
 		handleUpdateDesc(one_step_obj, newValue) {
@@ -915,6 +929,11 @@ export default{
 			if(dragToChild){
 				if(newRow.type !== this.StepType.Control){
 					ElMessage({message: '父级必须是逻辑控制器', type: 'error'})
+					this.getCase()
+					return 
+				}
+				if(newRow.keyword === '5'){
+					ElMessage({message: '父级不能是等待时间控制器', type: 'error'})
 					this.getCase()
 					return 
 				}

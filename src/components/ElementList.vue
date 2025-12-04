@@ -162,7 +162,7 @@ export default{
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
 		  if (this.isCanChoose) visibleButtons += 1.5;
-		  return Math.max(10, visibleButtons * 75);
+		  return Math.max(10, visibleButtons * 65);
 		}
 	},
 	components: {
@@ -411,10 +411,10 @@ export default{
 	},
 	created() {
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
-		if(this.obj && !this.isCanChoose){
+		if(this.obj){
 			this.elementSearch.id = this.obj['value']
 		}
-		this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
+		this.getRolePermission(this.pathPermission['/common/element']).then(res =>{
 			this.permission = {...res.result}
 		})
 		this.getModulePage()

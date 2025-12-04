@@ -15,7 +15,7 @@
 		   </template>
 		</el-input>
 	</el-tooltip> -->
-	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur">
+	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur" :disabled='disabled'>
 	   <template #suffix>
 			 <el-dropdown @command="handleCommand">
 				<el-icon><Menu /></el-icon>
@@ -382,6 +382,10 @@ export default{
 			default: false
 		},
 		'is_case_data':{
+			type: Boolean,
+			default: false
+		},
+		'disabled':{
 			type: Boolean,
 			default: false
 		},

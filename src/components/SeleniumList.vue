@@ -1,23 +1,13 @@
 <template>
-	<el-dialog v-model="viewSeleniumVisiable" title='查看函数体'>
-		<BodyEdit :bind_case_data='[]' v-model='script' lang='python' height="600px"></BodyEdit>
+	<el-dialog v-model="viewSeleniumVisiable" title='查看函数体' style='width: 1250px;'>
+		<BodyEdit :bind_case_data='[]' v-model='script' lang='python' height="600px" ></BodyEdit>
 	</el-dialog>
 	<div class="element" >
-	  <el-card style='margin-bottom: 10px; '>
-	  	<el-card style='margin: 10px;'>
-			<el-form  :model="elementSearch" label-width="90px"  class='searchForm'>
-			  <el-row :gutter='20'>
-				<el-col :span='6'>
-					<el-form-item label="关键字名称">
-						<el-input v-model="seleniumSearch.name" placeholder="请输入关键字名称" />
-					</el-form-item>
-				</el-col>
-				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-					<el-button @click="reset">重置</el-button>
-					<el-button type="primary" @click="search">查询</el-button>
-				</div>
-			  </el-row>
-			</el-form>	  
+	  <el-card style='margin-bottom: 10px; ' >
+	  	<el-card style='margin: 10px; height: 60px;'>
+			<el-radio-group v-model="seleniumSearch.type"  fill="#2ECC71" style="margin-left: 15px; margin-top: 15px;" @change='getSeleniumKey'>
+			   <el-radio-button v-for='(value, label) in SeleniumType':value="value">{{ label }}</el-radio-button>
+			 </el-radio-group>
 	  	</el-card>
 		<div style='max-height: 650px; overflow-y: auto'>
 			<el-card v-for='obj in selenium_results.results' style='height: 60px; margin: 10px;'>
@@ -75,13 +65,27 @@ export default{
 	},
 	data() {
 		return {
+			SeleniumType: {
+				'全部操作': 0,
+				'浏览器操作': 1,
+				'元素操作': 2,
+				'鼠标操作': 3,
+				'键盘操作': 4,
+				'弹窗处理': 6,
+				'窗口切换': 7,
+				'Cookies操作': 8, 
+				'JavaScript执行': 9,
+				'屏幕截图': 10,
+				'下拉框处理': 11 
+			},
 			viewSeleniumVisiable: false,
 			script: '',
 			selenium_results: [],
 			permission: {},
 			seleniumSearch:{
 				name: '',
-				find_equal: false
+				find_equal: false,
+				type: 0
 			},
 			page_size_params: {
 				page: 1,
@@ -149,18 +153,22 @@ export default{
 </script>
 
 <style scoped>
-	/* .element{
+	.selenium-type-select {
+	  z-index: 9999 !important; /* 提高z-index */
+	  max-height: 300px; /* 设置下拉框最大高度 */
+	  overflow-y: auto;
+	}
+	.element{
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		overflow: hidden;
-	} */
+		/* overflow: auto; */
+	}
 	.element .searchForm{
 		/* width: 100%;
 		flex: 1; */
 		background-color: white;
 		padding: 15px 15px 0 15px;
-		
 	}
 	.element .el-form--inline .el-form-item{
 		margin-bottom: 15px;

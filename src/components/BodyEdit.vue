@@ -186,6 +186,9 @@ export default{
 		height:{
 			default: '400px'
 		},
+		width:{
+			default: '800px'
+		},
 		lang: {
 			default: 'json'
 		},
