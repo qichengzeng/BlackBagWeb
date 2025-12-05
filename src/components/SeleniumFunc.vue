@@ -5,7 +5,7 @@
 	<el-dialog v-model="viewSeleniumVisiable" title='查看函数体' style='width: 1250px;'>
 		<BodyEdit :bind_case_data='[]' v-model='script' lang='python' height="600px" ></BodyEdit>
 	</el-dialog>
-	<el-card  style='height: 60px; margin: 10px;'>
+	<el-card  style='height: 60px; '>
 		<el-tag   v-if="tag_name === 'Selenium'" color="#2ECC71"  effect='dark'  size="larger" style='margin-right: 15px;'>{{ tag_name }}</el-tag>
 		<el-tag  v-if="tag_name === 'Selenium'" color="#2ECC71"  effect='dark'  size="larger">{{ seleniumFuncData.name }}</el-tag>
 		<span style='margin-left: 20px;'>{{ firstDesc }}</span>
@@ -13,7 +13,7 @@
 	</el-card>
 	<el-row style='background-color: white;'>
 	   <el-col :span='24'>
-		   <el-collapse v-model="activeNames" style="margin: 15px;">
+		   <el-collapse v-model="activeNames" >
 		   	  <el-collapse-item title="函数入参" name="1">
 				<vxe-table
 					ref="tableRef"

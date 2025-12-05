@@ -142,20 +142,25 @@
 									   </template>
 									   <template v-for="(log_info, log_index) in step_log.logs" :key='log_index'>
 										   <el-collapse v-model="logActive" accordion>
-											  <el-collapse-item :title="log_info.title" :name='log_info.title'>
+											  <el-collapse-item :title="log_info.title" :name='log_info.title'  v-if='log_info.hasOwnProperty("uri")'>
 												  <template #title>
 													   <el-text truncated v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
 													   <el-text truncated v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
-													   <el-image v-if='log_info.hasOwnProperty("uri")'
-													        style="width: 30px; height: 30px; f"
-													        :src="log_info.uri"
-													        :zoom-rate="1.2"
-													        :max-scale="7"
-													        :min-scale="0.2"
-													        :preview-src-list="[log_info.uri]"
-													        :initial-index="4"
-													        fit="cover"
-													      />
+												  </template>
+												  <el-image v-if='log_info.hasOwnProperty("uri")'
+												       :src="log_info.uri"
+												       :zoom-rate="1.2"
+												       :max-scale="7"
+												       :min-scale="0.2"
+												       :preview-src-list="[log_info.uri]"
+												       :initial-index="0"
+												       fit="cover"
+												     />
+											  </el-collapse-item>
+											  <el-collapse-item :title="log_info.title" :name='log_info.title' v-else>
+												  <template #title>
+													   <el-text truncated v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
+													   <el-text truncated v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
 												  </template>
 												  <BodyEdit :bind_case_data='case_info.data.name' v-model='case_logs.results[case_index].logs[step_index].logs[log_index].value'></BodyEdit>
 											  </el-collapse-item>
@@ -210,7 +215,7 @@
 		  <el-link type="primary" style="margin-left: 10px; margin-top: 15px; position: absolute;">{{ title }}</el-link>
 		</template>
 		<el-form :disabled='stepView' :rules="stepRules" ref='stepRef' :model="one_step_obj" >
-			<el-tabs v-model='single_step_tab'>
+			<el-tabs v-model='single_step_tab' style='margin: 8px;'>
 				<el-tab-pane label="步骤局部变量" name="step_params_info" lazy='true' v-if='one_step_obj.type !==StepType.Control'>
 					<StepParams :bind_case_data='case_info.data.name' :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
 				</el-tab-pane>
@@ -536,7 +541,7 @@
 				 	</el-tooltip>
 				 </template>
 			 </vxe-column>
-			 <vxe-column field="type_name" title="步骤类型" width="200" align="center" >
+			 <vxe-column field="type_name" title="步骤类型" width="200" align="left" header-align="center">
 			   <template #default="{ row }">
 			      <el-tag v-if='row.type ===5' color='#3498DB'   effect='dark' >Request</el-tag>
 				  <el-tag v-if='row.type ===5' color='#3498DB'   effect='dark' style='margin-left: 5px;'>{{ row.api_method}}</el-tag>

@@ -50,7 +50,7 @@
 					  				</el-tooltip>
 					  			</template>
 					  		</el-table-column>
-					  		<el-table-column label="步骤类型" min-width="180" align="center">
+					  		<el-table-column label="步骤类型" min-width="180" align="left" header-align="center">
 					  		      <template #default="scope">
 					  		          <el-tag v-if='scope.row.type ===5' color='#3498DB'   effect='dark' >Request</el-tag>
 									  <el-tag v-if='scope.row.type ===5' color='#3498DB'   effect='dark' style='margin-left: 5px;'>{{ scope.row.api_method}}</el-tag>

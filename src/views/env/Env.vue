@@ -1172,7 +1172,7 @@ export default{
 		this.getPars()
 		this.getWebExecutors()
 		this.getAppExecutors()
-		 this.get_color_setting()
+		this.get_color_setting()
 	}
 }
 </script>

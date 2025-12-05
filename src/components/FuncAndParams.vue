@@ -119,6 +119,33 @@
 							</vxe-column>
 						</vxe-table>
 					</el-tab-pane>
+					<el-tab-pane key="funcParams" label="funcParams" name="funcParams" lazy='true'>
+						<vxe-table
+							ref="tableRef"
+							header-align="center"
+							height="700" 
+							:row-config="{height: 45, keyField: 'id'}"
+							:scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
+							show-overflow
+							:tree-config="treeConfig"
+						    :data="one_step_obj.func_params">
+						     <vxe-column field="name" title="参数名称" min-width="250" tree-node align="center" />
+							 <vxe-column field="type" title="参数类型" width="120" >
+							   <template #edit="{ row }">
+							     <el-select v-model="row.type" @change='typeChange(row)'>
+							       <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
+							     </el-select>
+							   </template>
+							 </vxe-column>
+							 <vxe-column field="value" title="参数值" min-width="250"  align="center" />
+							 <vxe-column field="explain" title="参数说明" min-width="220"  align="center" />
+							 <vxe-column title="操作" width="100" header-align="center" align="center">
+							    <template #default="{ row, rowIndex }">
+							 		<el-button type='success' @click="bind_func_params(row)">绑定</el-button>
+							    </template>
+							 </vxe-column>
+						</vxe-table>
+					</el-tab-pane>
 					<el-tab-pane key="funcReturn" label="funcReturn" name="funcReturn" lazy='true'/>
 					<el-tab-pane key="apiStatusCode" label="apiStatusCode" name="apiStatusCode" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request"/>
 					<el-tab-pane key="apiRequestBody" label="apiRequestBody" name="apiRequestBody" lazy='true' v-if="step.type === StepType.Request || step.com_step_type === StepType.Request">
@@ -558,6 +585,24 @@ export default{
 				this.StepParamsVisible = false
 			}
 		},
+		bind_func_params(row){
+			if (row.parentId === undefined){
+				const value = '${' + `stepResponse.${this.step_id}.funcParams.${row.name}}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else{
+				let json_path 
+				json_path = this.loop_find_name_by_parent_id(row.parentId, this.one_step_obj.func_params, row.name)
+				if (json_path.endsWith('.')){
+					json_path = json_path.slice(0, -1)
+				}
+				const value = '${' + `stepResponse.${this.step_id}.funcParams.${json_path}}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}
+		},
 		bind_response_body(row){
 			if (row.parentId === null){
 				const value = '${' + `stepResponse.${this.step_id}.apiResponseBody.${row.name}}`
@@ -660,6 +705,11 @@ export default{
 				this.StepParamsVisible = false
 			}else if(this.step_response_tab === 'funcReturn'){
 				const value =  '${' + `stepResponse.${this.step_id}.funcReturn}`
+				this.localValue = value
+				this.$emit('update:value', value)
+				this.StepParamsVisible = false
+			}else if(this.step_response_tab === 'funcParams' && this.one_step_obj.func_params.length ===0){
+				const value =  '${' + `stepResponse.${this.step_id}.funcParams}`
 				this.localValue = value
 				this.$emit('update:value', value)
 				this.StepParamsVisible = false
