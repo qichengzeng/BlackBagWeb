@@ -15,7 +15,7 @@
   <div>
      <vxe-table
 		  header-align="center"
-		  height="300"
+		  max-height="600"
 		  :row-drag-config="{trigger: 'cell', isCrossDrag: true}"
 		  :row-config="{drag: true, keyField: 'id'}"
           show-overflow

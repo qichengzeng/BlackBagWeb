@@ -36,7 +36,7 @@
      <vxe-table
 		  ref="tableRef"
 		  header-align="center"
-		  height="800"
+		  max-height="600"
 		  :loading="false"
 		  :checkbox-config="{checkField: 'is_required'}"
 		  :row-config="{height: 45, drag:true, keyField: 'id'}"

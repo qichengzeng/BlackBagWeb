@@ -213,8 +213,17 @@
 	<el-drawer class='step' v-model="editStepDetailVisible" :with-header="false"  direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 		<el-card>
 			<el-link type="primary" >{{ title }}</el-link>
-			<el-collapse v-model="activeNames" style="margin-top: 15px;" title="步骤" accordion>
+			<el-collapse v-model="activeNames" style="margin-top: 15px;" title="步骤" accordion ref="collapse">
 				<el-form :disabled='stepView' :rules="stepRules" ref='stepRef' :model="one_step_obj" >
+					<el-collapse-item title="局部变量" name="1"  v-if='one_step_obj.type !==StepType.Control'>
+						<StepParams :bind_case_data='case_info.data.name' :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
+					</el-collapse-item>
+					<el-collapse-item title="前置步骤" name="2"  v-if='one_step_obj.type !==StepType.Control'>
+						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.setup' lang='python' :is_function='false' height="300px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
+					</el-collapse-item>
+					<span style='paddding-top: 10px;font-size: 13px; line-height: 48px;'>基础信息</span>
+					<el-icon style='float: right; margin-top: 15px;margin-right: 10px; width: 13px; height: 13px'><ArrowDown /></el-icon>
+					<el-divider style='margin-top: 0px' ></el-divider>
 					<div v-if='one_step_obj.type !==StepType.Control' style="margin-top: 25px;">
 						<el-row :gutter="20" >
 							<el-col :span="11">
@@ -364,13 +373,6 @@
 							</el-col>
 						</el-row>
 					</div>
-					
-					<el-collapse-item title="局部变量" name="1"  v-if='one_step_obj.type !==StepType.Control'>
-						<StepParams :bind_case_data='case_info.data.name' :tableData='one_step_obj.step_params' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params" ></StepParams>
-					</el-collapse-item>
-					<el-collapse-item title="前置步骤" name="2"  v-if='one_step_obj.type !==StepType.Control'>
-						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.setup' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
-					</el-collapse-item>
 					<el-collapse-item title="请求参数" name="3"  v-if='one_step_obj.type ===StepType.Request|| one_step_obj.com_step_type === StepType.Request'>
 						<el-tabs v-model='one_step_obj.step_active_tab'>
 							<el-tab-pane  lazy='true' v-if='one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request' label="请求头" name='headers' >
@@ -435,7 +437,7 @@
 						<SeleniumFunc tag_name='Appium' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
 					</el-collapse-item>
 					<el-collapse-item title="步骤详情" name="7"  v-if='one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript'>
-						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
+						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='python' :is_function='false' height="300px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 					</el-collapse-item>
 					<el-collapse-item title="步骤详情" name="8"  v-if='one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL'>
 						<el-row :gutter="20" >
@@ -458,10 +460,10 @@
 								</el-tooltip>
 							</el-col>
 						</el-row>
-						<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='sql' :is_function='false' height="800px" ></BodyEdit>
+						<BodyEdit :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='sql' :is_function='false' height="300px" ></BodyEdit>
 					</el-collapse-item>
 					<el-collapse-item title="后置步骤" name="9"  v-if='one_step_obj.type !==StepType.Control'>
-						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.teardown' lang='python' :is_function='false' height="800px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
+						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.teardown' lang='python' :is_function='false' height="300px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 					</el-collapse-item>
 					<el-form-item label="步骤名称" prop='desc' label-width="120px" v-if='one_step_obj.type ===StepType.Control'>
 						<FuncAndParams :value='one_step_obj.desc' :bind_case_data='case_info.data.name' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>
@@ -603,7 +605,7 @@
 <script>
 import {mapState, mapActions, mapGetters} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import {Delete, Edit, CopyDocument, EditPen, View, Link, Pointer} from '@element-plus/icons-vue'
+import {Delete, Edit, CopyDocument, EditPen, View, Link, Pointer, ArrowDown} from '@element-plus/icons-vue'
 import ApiList from '../../components/ApiList.vue'
 import PythonFunctionList from '../../components/PythonFunctionList.vue'
 import FuncAndParams from '../../components/FuncAndParams.vue'
@@ -637,11 +639,13 @@ export default{
 			CopyDocument,
 			View,
 			Link,
-			Pointer
+			Pointer,
+			ArrowDown
 		}
 	},
 	data() {
 		return {
+			activeNames: '',
 			selenium_label: '',
 			tab_name: 'config',
 			name: '',
@@ -1024,18 +1028,22 @@ export default{
 			if (this.one_step_obj.type === this.StepType.Request){
 				this.chooseApiVisible = true
 				this.one_step_obj.step_active_tab = 'body'
+				this.$refs.collapse.setActiveNames('3')
 				this.one_step_obj.com_step_type = this.StepType.Request
 				// this.getApi(step_key, index)
 			}else if(this.one_step_obj.type === this.StepType.PythonScript){
 				this.one_step_obj.step_active_tab = 'python_script'
 				this.one_step_obj.com_step_type = this.StepType.PythonScript
+				this.$refs.collapse.setActiveNames('7')
 			}else if(this.one_step_obj.type === this.StepType.Selenium){
 				this.one_step_obj.com_step_type = this.StepType.Selenium
 				this.one_step_obj.step_active_tab = 'selenium_func'
+				this.$refs.collapse.setActiveNames('5')
 				this.chooseSeleniumVisible = true
 			}else if(this.one_step_obj.type === this.StepType.Appium){
 				this.one_step_obj.com_step_type = this.StepType.Appium
 				this.one_step_obj.step_active_tab = 'appium_func'
+				this.$refs.collapse.setActiveNames('6')
 				this.chooseAppiumVisible = true
 			}else if(this.one_step_obj.type === this.StepType.Step){
 				this.chooseStepVisible = true
@@ -1044,6 +1052,7 @@ export default{
 			}else if(this.one_step_obj.type === this.StepType.SQL){
 				this.one_step_obj.step_active_tab = 'sql'
 				this.one_step_obj.com_step_type = this.StepType.SQL
+				this.$refs.collapse.setActiveNames('8')
 			}
 		},
 		run(){
@@ -1394,8 +1403,10 @@ export default{
 				this.title = '步骤名称 -> ' + this.one_step_obj.desc + '[ ID -> ' + this.one_step_obj.id +  ']'
 				if(this.one_step_obj.type === this.StepType.Selenium){
 					this.getSeleniumKey(this.one_step_obj.keyword)
+					this.$refs.collapse.setActiveNames('5')
 				}else if(this.one_step_obj.type === this.StepType.Appium){
 					this.getAppiumKey(this.one_step_obj.keyword)
+					this.$refs.collapse.setActiveNames('6')
 				}
 				if(set_id_zero){
 					this.one_step_obj.id = 0
@@ -1407,6 +1418,7 @@ export default{
 				}
 				if (this.one_step_obj.api_service){
 					this.getEnvServices()
+					this.$refs.collapse.setActiveNames('3')
 				}
 			}
 		},
