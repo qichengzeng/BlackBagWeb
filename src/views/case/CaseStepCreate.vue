@@ -1287,10 +1287,10 @@ export default{
 			 	return
 			} 
 			if(common.hasEmptyValues(this.one_step_obj.step_params, ['name', 'value'])){
-				ElMessage({message: "请完善步骤局部变量Tab下中的参数名称和参数值", type: 'error'})
+				ElMessage({message: "请完善局部变量下中的参数名称和参数值", type: 'error'})
 				return
 			}else if(common.hasEmptyValues(this.one_step_obj.check, ['method', 'act_value', 'exp_value'])){
-				ElMessage({message: "请完善步骤断言设置Tab中的表格数据，所有字段必填", type: 'error'})
+				ElMessage({message: "请完善断言规则中的表格数据，所有字段必填", type: 'error'})
 				return
 			}
 			if (this.one_step_obj.type === this.StepType.ComStep){
