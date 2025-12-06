@@ -18,7 +18,8 @@
 				<vxe-table
 					ref="tableRef"
 					header-align="center"
-					height="800"
+					height="200"
+					empty-text="该函数没有入参"
 					:row-config="{height: 45, drag:true, keyField: 'id'}"
 					:edit-config="{trigger: 'click', mode: 'cell', showIcon: false, autoClear: false}"
 					:scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
