@@ -489,6 +489,8 @@
 	<el-card style='padding: 0px;'>
 		<div class='edit_step'>
 			<div class='action'>
+				<el-tag type='success' effect="dark" style='margin-right: 5px;' v-for='obj in case_info.type'>{{ obj }}</el-tag>
+				<el-tag type='success' effect="dark" style='margin-right: 5px;' v-for='obj in case_info.tag_name'>{{ obj['name'] }}</el-tag>
 				<el-link type="primary" style="">{{ case_info.name}}</el-link>
 				<el-button class='action_btn' type="primary" @click="()=>{this.$router.go(-1)}">返回</el-button>
 				<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
