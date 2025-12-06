@@ -110,7 +110,7 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<el-drawer v-model="CreateApiVisible"  direction="rtl" size="calc(100vw)" :show-close='true' destroy-on-close :title="apiTitle"  @close='()=>{this.isRunApi=false}'>
+	<el-drawer v-model="CreateApiVisible" :with-header='false' direction="rtl" size="calc(100vw)" :show-close='true' destroy-on-close :title="apiTitle"  @close='()=>{this.isRunApi=false}'>
 		<el-dialog v-model="responseStatusVisible" title="新增响应返回体" width="300" append-to-body='append_to_body' :show-close='show_close'>
 		    <el-select
 		        :disabled='disabled'
@@ -135,277 +135,279 @@
 		      </div>
 		    </template>
 		</el-dialog>
-		<el-tabs v-model="active_api_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-			<el-tab-pane label="接口文档" name="doc" lazy='true'>
-				<div style="clear: both;" >
-					<el-form :model="apiForm" style='margin:0' :disabled='readView' class='body' :rules="saveRules" ref='saveRef'>
-						<el-row :gutter="20">
-							<el-col :span="12">
-								<el-form-item label="接口名称" prop="name">
-									<el-input v-model="apiForm.name"></el-input>
-								</el-form-item>
-							</el-col>
-							<el-col :span="7" >
-								<el-form-item label="所属模块" prop="module" label-width="80">
-									<el-cascader collapse-tags v-model='apiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
-								</el-form-item>
-							</el-col>
-							<el-col :span='5'>
-								<el-form-item label="所属服务" prop="service">
-									<el-select v-model="apiForm.service" clearable>
-										<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-						</el-row>
-						<el-row :gutter="20">
-							<el-col :span="4">
-								<el-form-item label="请求方法" prop="method" >
-									<el-select v-model="apiForm.method" clearable>
-										<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<el-col :span="8">
-								<el-form-item label="接口地址" prop="url">
-									<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
-								</el-form-item>
-							</el-col>
-							<el-col :span="12">
-								<el-form-item label="接口状态" prop="status" label-width="80">
-									<el-radio-group v-model="apiForm.status">
-									   <el-radio-button v-for='(value, label) in api_status':value="value">{{ label }}</el-radio-button>
-									 </el-radio-group>
-								</el-form-item>
-							</el-col>
-						</el-row>
-						<div class='api_request_info'>
-							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-								<el-tab-pane label="请求头" name="headers" lazy='true'>
-									<Header :bind_case_data='[]' :tableData='apiForm.headers' :func_list='func_list'></Header>
-								</el-tab-pane>
-								<el-tab-pane label="请求参数" name="params" lazy='true'>
-									<Params :bind_case_data='[]' :tableData='apiForm.params' :func_list='func_list'></Params>
-								</el-tab-pane>
-								<el-tab-pane label="请求体" name="body">
-									<el-row>
-										<el-radio-group v-model="apiForm.body_type" style="margin-top: -10px;">
-										      <el-radio :value="1" size="large">Json</el-radio>
-										      <el-radio :value="2" size="large">Form-data</el-radio>
-										</el-radio-group>
-										<el-form-item label-width="120px" label="JSON根类型" v-if='apiForm.body_type === 1' style="margin-bottom: 0px;">
-											<el-select v-model="apiForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
-											   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
-											</el-select>
-										</el-form-item>
-									</el-row>
-									<Data :bind_case_data='[]' :tableData='apiForm.data' :func_list='func_list' v-if='apiForm.body_type === 2'></Data>
-									<Json :bind_case_data='[]' :tableData='apiForm.json' :func_list='func_list' v-if='apiForm.body_type === 1'></Json>
-								</el-tab-pane>
-								<el-tab-pane label="响应体" name="response" v-if='!isRunApi'>
-									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
-									    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
-									       <Response :bind_case_data='[]' :tableData='item.response_data' :func_list='func_list'></Response>
-									    </el-tab-pane>
-									</el-tabs>
-								</el-tab-pane>
-								<el-tab-pane label="响应结果" name="Result" v-if='api_test_result' lazy='true'>
-									<BodyEdit :bind_case_data='[]' v-model='this.api_test_result'></BodyEdit>
-								</el-tab-pane>
-							</el-tabs>
-						</div>
-					</el-form>
-				</div> 
-			</el-tab-pane>
-			<el-tab-pane label="接口测试" name="test" lazy='true' v-if='!isAdd'>
-				<div style="clear: both;" >
-					<el-form :model="testApiForm" style='margin:0' :disabled='readView' class='body' :rules="runRules" ref='runRef'>
-						<el-row :gutter="20">
-							<el-col :span="10">
-								<el-form-item label="接口名称" prop="name">
-									<el-input v-model="testApiForm.name"></el-input>
-								</el-form-item>
-							</el-col>
-							<el-col :span="7" >
-								<el-form-item label="所属模块" prop="module" label-width="80">
-									<el-cascader collapse-tags v-model='testApiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
-								</el-form-item>
-							</el-col>
-							<el-col :span='7'>
-								<el-form-item label="所属服务" prop="service">
-									<el-select v-model="testApiForm.service" clearable>
-										<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-						</el-row>
-						<el-row :gutter="20">
-							<el-col :span="6">
-								<el-form-item label="请求域名" label-width="70" prop="host">
-									<el-input v-model="testApiForm.host"></el-input>
-									<!-- <el-select v-model="apiForm.env_id" class="env" placeholder="请选择环境" style="width: 100%;">
-										<el-option
-										  v-for="item in env_list.results"
-										  :key="item.id"
-										  :label="item.name"
-										  :value="item.id"
-										/>
-									</el-select> -->
-								</el-form-item>
-							</el-col>
-							<el-col :span="4">
-								<el-form-item label="请求方法" prop="method">
-									<el-select v-model="testApiForm.method" clearable>
-										<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<el-col :span="12">
-								<el-form-item label="接口地址" prop="url">
-									<el-input v-model="testApiForm.url" placeholder="url请以'/'开头"/>
-								</el-form-item>
-							</el-col>
-							<el-col :span="2">
-								<el-button type="primary" @click='testApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>发送</el-button>
-							</el-col>
-						</el-row>
-						<div class='api_request_info'>
-							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-								<el-tab-pane label="请求头" name="headers" lazy='true'>
-									<Header :bind_case_data='[]' :tableData='testApiForm.headers' :func_list='func_list'></Header>
-								</el-tab-pane>
-								<el-tab-pane label="请求参数" name="params" lazy='true'>
-									<Params :bind_case_data='[]' :tableData='testApiForm.params' :func_list='func_list'></Params>
-								</el-tab-pane>
-								<el-tab-pane label="请求体" name="body">
-									<el-row>
-										<el-radio-group v-model="testApiForm.body_type" style="margin-top: -10px;">
-										      <el-radio :value="1" size="large">Json</el-radio>
-										      <el-radio :value="2" size="large">Form-data</el-radio>
-										</el-radio-group>
-										<el-form-item label-width="120px" label="JSON根类型" v-if='testApiForm.body_type === 1' style="margin-bottom: 0px;">
-											<el-select v-model="testApiForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
-											   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
-											</el-select>
-										</el-form-item>
-									</el-row>
-									<Data :bind_case_data='[]' :tableData='testApiForm.data' :func_list='func_list' v-if='testApiForm.body_type === 2'></Data>
-									<Json :bind_case_data='[]' :tableData='testApiForm.json' :func_list='func_list' v-if='testApiForm.body_type === 1'></Json>
-								</el-tab-pane>
-								<el-tab-pane label="响应体" name="response" v-if='!isRunApi'>
-									<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
-									    <el-tab-pane v-for="(item, index) in testApiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
-									       <Response :bind_case_data='[]' :tableData='item.response_data' :func_list='func_list'></Response>
-									    </el-tab-pane>
-									</el-tabs>
-								</el-tab-pane>
-								<el-tab-pane label="响应结果" name="Result" v-if='api_test_result' lazy='true'>
-									<BodyEdit :bind_case_data='[]' v-model='this.api_test_result'></BodyEdit>
-								</el-tab-pane>
-							</el-tabs>
-						</div>
-					</el-form>
-				</div> 
-			</el-tab-pane>
-			<el-tab-pane label="高级Mock" name="mock" v-if='!isAdd' lazy='true'>
-				<div style="padding-top: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
-					<el-button v-if='permission.has_add_permission && !readView' @click="addMockApi"  type='primary'>新增</el-button>
-					<el-tooltip content="快速测试"> 
-						<el-icon :size="size" :color="color" style="float: right;margin-bottom: 10px; margin-right: 15px;" @click="mockTestChange" v-if="(permission.has_add_permission || permission.has_edit_permission) && !readView ">
-							<Position />
-						</el-icon>
-					</el-tooltip>
-					<el-tooltip content="复制">
-						<el-icon :size="size" :color="color" style="float: right;margin-bottom: 10px; margin-right: 15px;" @click="copy">
-							<CopyDocument />
-						</el-icon>
-					</el-tooltip>
-				    <el-link type="primary" style="float: right; margin-right: 20px;" :underline="false">示例调用地址 : {{ $api.base_url }}/api_mock/{{ apiForm.id }}{{ apiForm.url }}</el-link>
-				</div>
-				<el-table :max-height='500' :data="api_mock_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
-						<el-table-column label="序号" width="70" type="index"/>
-						<el-table-column label="Mock名称" prop="name" min-width="200" align="center"/>
-						<el-table-column label="Mock描述" prop="desc" min-width="400" align="center"/>
-						<el-table-column label="启用" prop="is_enable" width="80" align="center">
-							<template #default="scope">
-							  <el-switch v-model="scope.row.is_enable" @change='isEnableChange(scope.row)' :disabled="!permission.has_edit_permission || readView"/>
-							</template>
-						</el-table-column>
-						<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
-						<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
-						<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
-						<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
-						<el-table-column align="center" :width='calcMockWidth' label="操作">
-							<template #default="scope">
-							  <el-tooltip content="查看MockApi">
-								<el-button type="success" v-if="permission.has_read_permission" :icon="View" size="small" @click="ViewMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
-							  </el-tooltip>
-							  <el-tooltip content="编辑MockApi">
-								 <el-button type='warning' v-if="permission.has_edit_permission && !readView " :icon="EditPen" size="small" @click="editMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
-							  </el-tooltip>
-							  <el-tooltip content="删除MockApi">
-								  <el-button type="danger" v-if="permission.has_delete_permission && !readView" @click="deleteMock(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
-							  </el-tooltip>
-							</template>
-						</el-table-column>
-				</el-table>
-			</el-tab-pane>
-			<el-tab-pane label="Mock测试" name="mock_test" lazy='true' v-if='mockTestVisible'>
-				<div style="clear: both;" >
-					<el-form :model="mockTestForm" style='margin:0' :disabled='readView' class='body'>
-						<el-row :gutter="20">
-							<el-col :span="6">
-								<el-form-item label="请求方法" >
-									<el-select v-model="mockTestForm.method">
-										<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
-									</el-select>
-								</el-form-item>
-							</el-col>
-							<el-col :span="16">
-								<el-form-item label="接口地址">
-									<el-input v-model="mockTestForm.url" placeholder="url请以'/'开头" disabled/>
-								</el-form-item>
-							</el-col>
-							<el-col :span="2">
-								<el-button type="primary" @click='testMockApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>测试</el-button>
-							</el-col>
-						</el-row>
-						<div class='api_request_info'>
-							<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
-								<el-tab-pane label="请求头" name="headers" lazy='true'>
-									<Header :bind_case_data='[]' :tableData='mockTestForm.headers' :func_list='func_list'></Header>
-								</el-tab-pane>
-								<el-tab-pane label="请求参数" name="params" lazy='true'>
-									<Params :bind_case_data='[]' :tableData='mockTestForm.params' :func_list='func_list'></Params>
-								</el-tab-pane>
-								<el-tab-pane label="请求体" name="body">
-									<el-row>
-										<el-radio-group v-model="mockTestForm.body_type" style="margin-top: -10px;">
-										      <el-radio :value="1" size="large">Json</el-radio>
-										      <el-radio :value="2" size="large">Form-data</el-radio>
-										</el-radio-group>
-										<el-form-item label="JSON根类型" v-if='mockTestForm.body_type === 1' label-width="120px" style='margin-bottom: 0px;' >
-											<el-select v-model="apiMockForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
-											   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
-											</el-select>
-										</el-form-item>
-									</el-row>
-									<Data :bind_case_data='[]' :tableData='mockTestForm.data' :func_list='func_list' v-if='mockTestForm.body_type === 2'></Data>
-									<Json :bind_case_data='[]' :tableData='mockTestForm.json' :func_list='func_list' v-if='mockTestForm.body_type === 1'></Json>
-								</el-tab-pane>
-								<el-tab-pane label="Result" name="Result" v-if='mock_api_test_result' lazy='true'>
-									<BodyEdit :bind_case_data='[]' v-model='this.mock_api_test_result'></BodyEdit>
-								</el-tab-pane>
-							</el-tabs>
-						</div>
-					</el-form>
-				</div> 
-			</el-tab-pane>
-		</el-tabs>
+		<el-card style="margin: 0px;">
+			<el-tabs v-model="active_api_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+				<el-tab-pane :label="apiTitle" name="doc" lazy='true'>
+					<div style="clear: both;" >
+						<el-form :model="apiForm" style='margin:20px' :disabled='readView' class='body' :rules="saveRules" ref='saveRef'>
+							<el-row :gutter="20">
+								<el-col :span="12">
+									<el-form-item label="接口名称" prop="name">
+										<el-input v-model="apiForm.name"></el-input>
+									</el-form-item>
+								</el-col>
+								<el-col :span="7" >
+									<el-form-item label="所属模块" prop="module" label-width="80">
+										<el-cascader collapse-tags v-model='apiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
+									</el-form-item>
+								</el-col>
+								<el-col :span='5'>
+									<el-form-item label="所属服务" prop="service">
+										<el-select v-model="apiForm.service" clearable>
+											<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
+										</el-select>
+									</el-form-item>
+								</el-col>
+							</el-row>
+							<el-row :gutter="20">
+								<el-col :span="4">
+									<el-form-item label="请求方法" prop="method" >
+										<el-select v-model="apiForm.method" clearable>
+											<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
+										</el-select>
+									</el-form-item>
+								</el-col>
+								<el-col :span="8">
+									<el-form-item label="接口地址" prop="url">
+										<el-input v-model="apiForm.url" placeholder="url请以'/'开头"/>
+									</el-form-item>
+								</el-col>
+								<el-col :span="12">
+									<el-form-item label="接口状态" prop="status" label-width="80">
+										<el-radio-group v-model="apiForm.status">
+										   <el-radio-button v-for='(value, label) in api_status':value="value">{{ label }}</el-radio-button>
+										 </el-radio-group>
+									</el-form-item>
+								</el-col>
+							</el-row>
+							<div class='api_request_info'>
+								<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+									<el-tab-pane label="请求头" name="headers" lazy='true'>
+										<Header :bind_case_data='[]' :tableData='apiForm.headers' :func_list='func_list'></Header>
+									</el-tab-pane>
+									<el-tab-pane label="请求参数" name="params" lazy='true'>
+										<Params :bind_case_data='[]' :tableData='apiForm.params' :func_list='func_list'></Params>
+									</el-tab-pane>
+									<el-tab-pane label="请求体" name="body">
+										<el-row>
+											<el-radio-group v-model="apiForm.body_type" style="margin-top: -10px;">
+											      <el-radio :value="1" size="large">Json</el-radio>
+											      <el-radio :value="2" size="large">Form-data</el-radio>
+											</el-radio-group>
+											<el-form-item label-width="120px" label="JSON根类型" v-if='apiForm.body_type === 1' style="margin-bottom: 0px;">
+												<el-select v-model="apiForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
+												   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+												</el-select>
+											</el-form-item>
+										</el-row>
+										<Data :bind_case_data='[]' :tableData='apiForm.data' :func_list='func_list' v-if='apiForm.body_type === 2'></Data>
+										<Json :bind_case_data='[]' :tableData='apiForm.json' :func_list='func_list' v-if='apiForm.body_type === 1'></Json>
+									</el-tab-pane>
+									<el-tab-pane label="响应体" name="response" v-if='!isRunApi'>
+										<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
+										    <el-tab-pane v-for="(item, index) in apiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
+										       <Response :bind_case_data='[]' :tableData='item.response_data' :func_list='func_list'></Response>
+										    </el-tab-pane>
+										</el-tabs>
+									</el-tab-pane>
+									<el-tab-pane label="响应结果" name="Result" v-if='api_test_result' lazy='true'>
+										<BodyEdit :bind_case_data='[]' v-model='this.api_test_result'></BodyEdit>
+									</el-tab-pane>
+								</el-tabs>
+							</div>
+						</el-form>
+					</div> 
+				</el-tab-pane>
+				<el-tab-pane label="接口测试" name="test" lazy='true' v-if='!isAdd && !readView'>
+					<div style="clear: both;" >
+						<el-form :model="testApiForm" style='margin:20px' :disabled='readView' class='body' :rules="runRules" ref='runRef'>
+							<el-row :gutter="20">
+								<el-col :span="10">
+									<el-form-item label="接口名称" prop="name">
+										<el-input v-model="testApiForm.name"></el-input>
+									</el-form-item>
+								</el-col>
+								<el-col :span="7" >
+									<el-form-item label="所属模块" prop="module" label-width="80">
+										<el-cascader collapse-tags v-model='testApiForm.module' :options="service_module_list" :props="moduleProps" clearable  style="width: 100%;"/>
+									</el-form-item>
+								</el-col>
+								<el-col :span='7'>
+									<el-form-item label="所属服务" prop="service">
+										<el-select v-model="testApiForm.service" clearable>
+											<el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
+										</el-select>
+									</el-form-item>
+								</el-col>
+							</el-row>
+							<el-row :gutter="20">
+								<el-col :span="6">
+									<el-form-item label="请求域名" label-width="70" prop="host">
+										<el-input v-model="testApiForm.host"></el-input>
+										<!-- <el-select v-model="apiForm.env_id" class="env" placeholder="请选择环境" style="width: 100%;">
+											<el-option
+											  v-for="item in env_list.results"
+											  :key="item.id"
+											  :label="item.name"
+											  :value="item.id"
+											/>
+										</el-select> -->
+									</el-form-item>
+								</el-col>
+								<el-col :span="4">
+									<el-form-item label="请求方法" prop="method">
+										<el-select v-model="testApiForm.method" clearable>
+											<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
+										</el-select>
+									</el-form-item>
+								</el-col>
+								<el-col :span="12">
+									<el-form-item label="接口地址" prop="url">
+										<el-input v-model="testApiForm.url" placeholder="url请以'/'开头"/>
+									</el-form-item>
+								</el-col>
+								<el-col :span="2">
+									<el-button type="primary" @click='testApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>发送</el-button>
+								</el-col>
+							</el-row>
+							<div class='api_request_info'>
+								<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+									<el-tab-pane label="请求头" name="headers" lazy='true'>
+										<Header :bind_case_data='[]' :tableData='testApiForm.headers' :func_list='func_list'></Header>
+									</el-tab-pane>
+									<el-tab-pane label="请求参数" name="params" lazy='true'>
+										<Params :bind_case_data='[]' :tableData='testApiForm.params' :func_list='func_list'></Params>
+									</el-tab-pane>
+									<el-tab-pane label="请求体" name="body">
+										<el-row>
+											<el-radio-group v-model="testApiForm.body_type" style="margin-top: -10px;">
+											      <el-radio :value="1" size="large">Json</el-radio>
+											      <el-radio :value="2" size="large">Form-data</el-radio>
+											</el-radio-group>
+											<el-form-item label-width="120px" label="JSON根类型" v-if='testApiForm.body_type === 1' style="margin-bottom: 0px;">
+												<el-select v-model="testApiForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
+												   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+												</el-select>
+											</el-form-item>
+										</el-row>
+										<Data :bind_case_data='[]' :tableData='testApiForm.data' :func_list='func_list' v-if='testApiForm.body_type === 2'></Data>
+										<Json :bind_case_data='[]' :tableData='testApiForm.json' :func_list='func_list' v-if='testApiForm.body_type === 1'></Json>
+									</el-tab-pane>
+									<el-tab-pane label="响应体" name="response" v-if='!isRunApi'>
+										<el-tabs v-model="response_tab_active" type="card" editable @edit="addResponseTab">
+										    <el-tab-pane v-for="(item, index) in testApiForm.response" :key="index" :label="`Response[${item.response_status}]`" :name="index">
+										       <Response :bind_case_data='[]' :tableData='item.response_data' :func_list='func_list'></Response>
+										    </el-tab-pane>
+										</el-tabs>
+									</el-tab-pane>
+									<el-tab-pane label="响应结果" name="Result" v-if='api_test_result' lazy='true'>
+										<BodyEdit :bind_case_data='[]' v-model='this.api_test_result'></BodyEdit>
+									</el-tab-pane>
+								</el-tabs>
+							</div>
+						</el-form>
+					</div> 
+				</el-tab-pane>
+				<el-tab-pane label="高级Mock" name="mock" v-if='!isAdd' lazy='true' style='margin: 20px;'>
+					<div style="padding-top: 10px; padding-bottom: 10px; background-color: white;" class='btn_right'>
+						<el-button v-if='permission.has_add_permission && !readView' @click="addMockApi"  type='primary' >新增</el-button>
+						<el-tooltip content="快速测试"> 
+							<el-icon :size="size" :color="color" style="float: right;margin-bottom: 10px; margin-right: 15px;" @click="mockTestChange" v-if="(permission.has_add_permission || permission.has_edit_permission) && !readView && api_mock_list.results.length !=0">
+								<Position />
+							</el-icon>
+						</el-tooltip>
+						<el-tooltip content="复制">
+							<el-icon :size="size" :color="color" style="float: right;margin-bottom: 10px; margin-right: 15px;" @click="copy">
+								<CopyDocument />
+							</el-icon>
+						</el-tooltip>
+					    <el-link type="primary" style="float: right; margin-right: 20px;" :underline="false">示例调用地址 : {{ $api.base_url }}/api_mock/{{ apiForm.id }}{{ apiForm.url }}</el-link>
+					</div>
+					<el-table :max-height='500' :data="api_mock_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
+							<el-table-column label="序号" width="70" type="index"/>
+							<el-table-column label="Mock名称" prop="name" min-width="200" align="center"/>
+							<el-table-column label="Mock描述" prop="desc" min-width="400" align="center"/>
+							<el-table-column label="启用" prop="is_enable" width="80" align="center">
+								<template #default="scope">
+								  <el-switch v-model="scope.row.is_enable" @change='isEnableChange(scope.row)' :disabled="!permission.has_edit_permission || readView"/>
+								</template>
+							</el-table-column>
+							<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
+							<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
+							<el-table-column label="创建时间" prop="create_time" sortable width="180" align="center"/>
+							<el-table-column label="更新时间" prop="update_time" sortable width="180" align="center"/>
+							<el-table-column align="center" :width='calcMockWidth' label="操作">
+								<template #default="scope">
+								  <el-tooltip content="查看MockApi">
+									<el-button type="success" v-if="permission.has_read_permission" :icon="View" size="small" @click="ViewMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
+								  </el-tooltip>
+								  <el-tooltip content="编辑MockApi">
+									 <el-button type='warning' v-if="permission.has_edit_permission && !readView " :icon="EditPen" size="small" @click="editMock(scope.row)" style="width: 36px; height: 24px;"></el-button>
+								  </el-tooltip>
+								  <el-tooltip content="删除MockApi">
+									  <el-button type="danger" v-if="permission.has_delete_permission && !readView" @click="deleteMock(scope.row.id)" size="small" :icon="Delete" style="width: 36px; height: 24px;"></el-button>
+								  </el-tooltip>
+								</template>
+							</el-table-column>
+					</el-table>
+				</el-tab-pane>
+				<el-tab-pane label="Mock测试" name="mock_test" lazy='true' v-if='mockTestVisible && !isAdd'>
+					<div style="clear: both;" >
+						<el-form :model="mockTestForm" style='margin:20px' :disabled='readView' class='body'>
+							<el-row :gutter="20">
+								<el-col :span="6">
+									<el-form-item label="请求方法" >
+										<el-select v-model="mockTestForm.method">
+											<el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
+										</el-select>
+									</el-form-item>
+								</el-col>
+								<el-col :span="16">
+									<el-form-item label="接口地址">
+										<el-input v-model="mockTestForm.url" placeholder="url请以'/'开头" disabled/>
+									</el-form-item>
+								</el-col>
+								<el-col :span="2">
+									<el-button type="primary" @click='testMockApi' v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi'>发送</el-button>
+								</el-col>
+							</el-row>
+							<div class='api_request_info'>
+								<el-tabs v-model="active_request_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
+									<el-tab-pane label="请求头" name="headers" lazy='true'>
+										<Header :bind_case_data='[]' :tableData='mockTestForm.headers' :func_list='func_list'></Header>
+									</el-tab-pane>
+									<el-tab-pane label="请求参数" name="params" lazy='true'>
+										<Params :bind_case_data='[]' :tableData='mockTestForm.params' :func_list='func_list'></Params>
+									</el-tab-pane>
+									<el-tab-pane label="请求体" name="body">
+										<el-row>
+											<el-radio-group v-model="mockTestForm.body_type" style="margin-top: -10px;">
+											      <el-radio :value="1" size="large">Json</el-radio>
+											      <el-radio :value="2" size="large">Form-data</el-radio>
+											</el-radio-group>
+											<el-form-item label="JSON根类型" v-if='mockTestForm.body_type === 1' label-width="120px" style='margin-bottom: 0px;' >
+												<el-select v-model="apiMockForm.api_json_type" style='width: 150px; margin-bottom: 10px;'>
+												   <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
+												</el-select>
+											</el-form-item>
+										</el-row>
+										<Data :bind_case_data='[]' :tableData='mockTestForm.data' :func_list='func_list' v-if='mockTestForm.body_type === 2'></Data>
+										<Json :bind_case_data='[]' :tableData='mockTestForm.json' :func_list='func_list' v-if='mockTestForm.body_type === 1'></Json>
+									</el-tab-pane>
+									<el-tab-pane label="响应结果" name="Result" v-if='mock_api_test_result' lazy='true'>
+										<BodyEdit :bind_case_data='[]' v-model='this.mock_api_test_result'></BodyEdit>
+									</el-tab-pane>
+								</el-tabs>
+							</div>
+						</el-form>
+					</div> 
+				</el-tab-pane>
+			</el-tabs>
+		</el-card>
 		<template #footer>
-			<div style="flex: auto" v-if='!readView  && active_api_tab ==="doc" '>
-			  <el-button type="primary" @click="()=>{this.CreateApiVisible=false; this.isRunApi=false; this.getApis()}">取消</el-button>
-			  <el-button v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi' type="primary" @click='saveApi' style='margin-right:15px' >保存</el-button>
+			<div style="flex: auto">
+			  <el-button type="primary" @click="()=>{this.CreateApiVisible=false; this.isRunApi=false; this.getApis()}">返回</el-button>
+			  <el-button v-if='(permission.has_add_permission || permission.has_edit_permission) && !isRunApi && !readView  && active_api_tab ==="doc"' type="primary" @click='saveApi' style='margin-right:15px' >保存</el-button>
 			</div>
 		</template>
 	</el-drawer>
@@ -487,10 +489,23 @@
 	  			   <el-table :max-height='550' :data="api_list.results" class='table' :show-overflow-tooltip='true' :header-row-style="headerRowStyle">
 	  			   		<el-table-column label="序号" width="70" type="index"/>
 	  			   		<el-table-column label="接口名称" prop="name" min-width="200" align="center"/>
-						
+						<el-table-column label="接口状态" prop="status_name" width="100" align="center">
+							<template #default="scope">
+							  <el-tag v-if='scope.row.status ===1' color='#67C23A'   effect='dark' >{{ scope.row.status_name }}</el-tag>
+							  <el-tag v-if='scope.row.status ===2' color="#409EFF"   effect='dark'>{{ scope.row.status_name }}</el-tag>
+							  <el-tag v-if='scope.row.status ===3' color="#909399"   effect='dark'>{{ scope.row.status_name }}</el-tag>
+							  <el-tag v-if='scope.row.status ===4' color="#409EFF"  effect='dark'>{{ scope.row.status_name }}</el-tag>
+							  <el-tag v-if='scope.row.status ===5' color="#409EFF"  effect='dark'>{{ scope.row.status_name }}</el-tag>
+							  <el-tag v-if='scope.row.status ===6' color="#E6A23C"  effect='dark'>{{ scope.row.status_name }}</el-tag>
+							  <el-tag v-if='scope.row.status ===7' color="#67C23A"  effect='dark'>{{ scope.row.status_name }}</el-tag>
+							  <el-tag v-if='scope.row.status ===8' color="#F93E3E"  effect='dark'>{{ scope.row.status_name }}</el-tag>
+							  <el-tag v-if='scope.row.status ===9' color="#E6A23C"  effect='dark'>{{ scope.row.status_name }}</el-tag>
+							  <el-tag v-if='scope.row.status ===10' color="#909399"  effect='dark'>{{ scope.row.status_name }}</el-tag>
+							</template>
+						</el-table-column>
 	  			   		<el-table-column label="请求方法" prop="method" width="100" align="center">
 							<template #default="scope">
-							  <el-tag v-if='scope.row.method ==="GET"' color='#61AFFE'   effect='dark' >GET</el-tag>
+							  <el-tag v-if='scope.row.method ==="GET"' color='#409EFF'   effect='dark' >GET</el-tag>
 							  <el-tag v-if='scope.row.method ==="POST"' color="#49CC90"   effect='dark'>POST</el-tag>
 							  <el-tag v-if='scope.row.method ==="DELETE"' color="#F93E3E"   effect='dark'>DELETE</el-tag>
 							  <el-tag v-if='scope.row.method ==="PUT"' color="#FCA130"  effect='dark'>PUT</el-tag>
@@ -502,6 +517,9 @@
 	  			   		<el-table-column label="接口地址" prop="url" min-width="200" align="center">
 	  			   			<template #default="scope">
 	  			   			  <el-link type="primary">{{ scope.row.url}}</el-link>
+							  <el-icon :size="size" :color="color"  style="margin-top: 6px; position: absolute;" @click="copyUrl(scope.row.url)">
+							  	<CopyDocument />
+							  </el-icon>
 	  			   			</template>
 	  			   		</el-table-column>
 	  			   		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center" >
@@ -519,7 +537,6 @@
 	  			   		<!-- <el-table-column label="所属服务" prop="service_name" min-width="100" align="center"/>
 	  			   		<el-table-column label="模块名称" prop="module_name" min-width="100" align="center"/> -->
 	  			   		<!-- <el-table-column label="平台名称" prop="plant_name" min-width="100" align="center"/> -->
-						<el-table-column label="接口状态" prop="status_name" width="80" align="center"/>
 	  			   		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 	  			   		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 	  			   		<el-table-column label="创建时间" prop="create_time" sortable width="170" align="center"/>
@@ -921,6 +938,11 @@ export default{
 	methods:{
 		copy() {
 		      if (VxeUI.clipboard.copy(this.$api.base_url + '/api_mock/' + this.apiForm.id + this.apiForm.url)) {
+		        ElMessage({type: 'success', message: '复制成功'})
+		      }
+		},
+		copyUrl(data) {
+		      if (VxeUI.clipboard.copy(data)) {
 		        ElMessage({type: 'success', message: '复制成功'})
 		      }
 		},

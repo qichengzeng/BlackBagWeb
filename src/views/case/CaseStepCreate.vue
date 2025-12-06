@@ -213,7 +213,7 @@
 	<el-drawer class='step' v-model="editStepDetailVisible" :with-header="false"  direction="rtl" :show-close='false' :append-to-body='true' :close-on-click-modal='false' size="calc(100vw)">
 		<el-card>
 			<el-link type="primary" >{{ title }}</el-link>
-			<el-collapse v-model="activeNames" style="margin-top: 15px;" title="步骤" >
+			<el-collapse v-model="activeNames" style="margin-top: 15px;" title="步骤" accordion>
 				<el-form :disabled='stepView' :rules="stepRules" ref='stepRef' :model="one_step_obj" >
 					<div v-if='one_step_obj.type !==StepType.Control' style="margin-top: 25px;">
 						<el-row :gutter="20" >
@@ -342,7 +342,7 @@
 										</template>
 									    <el-input v-model="one_step_obj.api_uri" disabled>
 									    	  <template #prepend >
-												  <el-tag v-if='one_step_obj.api_method ==="GET"' color='#61AFFE'   size='large' effect='dark' >GET</el-tag>
+												  <el-tag v-if='one_step_obj.api_method ==="GET"' color='#409EFF'   size='large' effect='dark' >GET</el-tag>
 												  <el-tag v-if='one_step_obj.api_method ==="POST"' size='large' color="#49CC90"   effect='dark'>POST</el-tag>
 												  <el-tag v-if='one_step_obj.api_method ==="DELETE"' color="#F93E3E" size='large'  effect='dark'>DELETE</el-tag>
 												  <el-tag v-if='one_step_obj.api_method ==="PUT"' color="#FCA130"  size='large' effect='dark'>PUT</el-tag>
