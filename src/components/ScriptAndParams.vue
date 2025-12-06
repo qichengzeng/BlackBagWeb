@@ -1,4 +1,7 @@
 <template>
+	<el-dialog v-model="viewFuncVisiable" title='查看函数体' style='width: 1250px;' z-index="99999999" :append-to-body='true'>
+		<BodyEdit :bind_case_data='[]' v-model='func_script' lang='python' height="600px" ></BodyEdit>
+	</el-dialog>
 	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur" v-if='depth>=1'>
 	   <template #suffix>
 			 <el-dropdown @command="handleCommand">
@@ -15,7 +18,7 @@
 	   </template>
 	</el-input>
 	<el-dropdown @command="handleCommand" style="margin-top: 2.2px;" v-if='depth<1'>
-		<el-icon><Menu /></el-icon>
+		<el-button type='success'>快捷变量引用</el-button>
 		<template #dropdown>
 		  <el-dropdown-menu>
 			<el-dropdown-item :command="{type: 'func_generate'}">参数构造器</el-dropdown-item>
@@ -228,67 +231,78 @@
 			</el-tab-pane>
 		</el-tabs>
 	</el-drawer>
-	<el-drawer v-model="funcVisible" title="动态数据设置" size="calc(100vw)"  :close-on-click-modal='false' :show-close='show_close' draggable>
+	<el-drawer v-model="funcVisible" title="参数构造器" size="calc(100vw)"  :close-on-click-modal='false' :show-close='show_close' draggable>
+		<el-row>
+			<el-col :span='21'>
+				<el-cascader  ref="cascaderRef" :teleported='false' @change="actionChange()" collapse-tags v-model='this.func_values' :options="func_list" :props="editProps" filterable placeholder="请选择对应函数生成数据" style="width: 100%;"/>
+			</el-col>
+			<el-col :span='3'>
+				<el-button  type='primary' @click="singleRunFunction()" style='margin-left: 20px;'>运行函数</el-button>
+				<el-button  v-if='func_script' type='primary' @click="viewFuncBody()" style='margin-left: 20px;'>查看函数体</el-button>
+			</el-col>
+		</el-row>
 		<el-row style='background-color: white;'>
-		   <el-col :span="10">
-			   <el-table :data="func_params" empty-text="选择函数自动带出参数" :span-method="spanMethod">
-			   	<el-table-column label="参数名" prop="type" align="center" min-width="150px">
-			   		<template #default="scope">
-			   			<el-input style="width: 100%; box-sizing: border-box;" v-model="scope.row.params_name" disabled></el-input>
-			   		</template>
-			   	</el-table-column>
-			   	<el-table-column label="参数类型" prop="type" align="center" width="150px">
-			   		<template #default="scope">
-			   			<el-select v-model="scope.row.type" style="width: 100%;" disabled>
-			   				<template  v-for="value in type_list">
-			   					<el-option  v-if="(step_type === StepType.Selenium && scope.$index ===0  && value === 'Obj')|| (step_type === StepType.Selenium &&scope.$index !=0)" :label="value" :value="value" ></el-option>
-			   					<el-option  v-if="(step_type != StepType.Selenium && value != 'Obj')" :label="value" :value="value" ></el-option>
-			   				</template>
-			   			</el-select>
-			   		</template>
-			   	</el-table-column>
-			   	<el-table-column label="参数值" prop="exp" align="center" min-width="200px">
-			   		<template #default="scope">
-						<ScriptAndParams  :bind_case_data='bind_case_data' v-if="depth < maxDepth"  :depth="depth + 1" :zIndex='zIndex + 1' :value='scope.row.value' :row='row' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateValue(scope.row, $event)"/>
-			   		</template>
-			   	</el-table-column>
-			   </el-table>
-		   </el-col>
-		   <el-col :span='1'></el-col>
-		   <el-col :span='13' style='margin-top: 10px;'>
-				<el-row>
-					<el-col :span='21'>
-						<el-cascader :teleported='false' @change="actionChange()" collapse-tags v-model='this.func_values' :options="func_list" :props="editProps" filterable placeholder="请选择函数类型"  style="width: calc(45vw);"/>
-					</el-col>
-					<el-col :span='3'>
-						<el-button  type='primary' @click="singleRunFunction()" style='margin-left: 20px;'>调试</el-button>
-						<el-tooltip placement="right" effect="light">
-						  <template #content>
-								<el-text type="danger">函数调试时是以页面中函数体中代码为准（调试时请注释掉系统内部变量），用例执行时以python函数列表中保存的函数为准</el-text>
-							</template>
-						     <el-icon color='red' style="margin-left: 15px;"><InfoFilled /></el-icon>
-						</el-tooltip>
-					</el-col>
-				</el-row>
-				<el-row style='background-color: white;'>
-					<el-col :span=24>
-						<el-collapse v-model="activeNames" style="margin-top: 15px;">
-							<el-collapse-item title="函数说明" name="0" v-if='func_values[0] === this.StepType.UserCustomizeFunction'>
-								<v-ace-editor v-model:value='func_desc' lang='text' theme='chrome' style="height: 100px" :options='editOption'/>
-							</el-collapse-item>
-							<el-collapse-item title="导入模块" name="3" v-if='func_values[0] === this.StepType.UserCustomizeFunction'>
-								<v-ace-editor v-model:value='func_package' lang='python' theme='chrome' style="height: 200px" :options='editOption'/>
-							</el-collapse-item>
-							<el-collapse-item title="函数体" name="1">
-								<v-ace-editor v-model:value='func_script' lang='python' theme='chrome' style="height: 200px" :options='editOption'/>
-							</el-collapse-item>
-							<el-collapse-item title="函数运行结果" name="2">
-								<v-ace-editor v-model:value='func_run_result' lang='python' theme='chrome' style="height: 100px" :options='editOption'/>
-							</el-collapse-item>
-						</el-collapse>
-					</el-col>
-				</el-row>
-		   </el-col>
+			<el-col :span='24'>
+				<el-collapse v-model="activeNames" style="margin-top: 15px;">
+					<el-collapse-item title="函数说明" name="0">
+						<v-ace-editor v-model:value='func_desc' lang='text' theme='chrome' style="height: 500px" :options='editOption'/>
+					</el-collapse-item>
+					<el-collapse-item title="函数参数" name="4">
+						<vxe-table
+							ref="tableRef"
+							header-align="center"
+							height="300"
+							empty-text="该函数无入参"
+							:row-config="{height: 45, drag:true, keyField: 'id'}"
+							:edit-config="{trigger: 'click', mode: 'cell', showIcon: false, autoClear: false}"
+							:scroll-y="{enabled: true, gt: 0, mode: 'wheel', oSize: 30, threshold: 0}"
+							:checkbox-config="{checkField: 'is_required'}"
+							show-overflow
+							:tree-config="treeConfig"
+							 :data="func_params">
+							 <vxe-column field="name" title="参数名称" width="400" tree-node align="left" :edit-render="{autofocus: true, placeholder: '参数名称'}">
+							   <template #edit="{ row, rowIndex }">
+								   <FuncAndParams  :disabled='true' :depth="depth + 1" :zIndex='zIndex + 1' :value='row.name' :row='row' :bind_case_data='bind_case_data' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_table_data' :func_list='func_list' @update:value="handleUpdateName(row, $event)"/>
+							   </template>
+							 </vxe-column>
+							 <vxe-column field="type" title="参数类型" width="130" :edit-render="{autofocus: true, placeholder: '参数类型'}">
+							   <template #edit="{ row }">
+								 <el-select  v-model="row.type" @change='typeChange(row)' disabled>
+								   <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
+								 </el-select>
+							   </template>
+							 </vxe-column>
+							  <vxe-column  field='explain' title="参数说明" min-width="400" :edit-render="{autofocus: true, placeholder: '参数说明'}">
+								  <template #default="{ row, rowIndex }">
+									  <el-tooltip :content="row.explain">
+										  <span>{{ row.explain }}</span>
+									  </el-tooltip>
+								  </template>
+								<template #edit="{ row, rowIndex }">
+								   <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明" disabled></el-input>
+								</template>
+							  </vxe-column>
+							  <vxe-column field="value" title="参数值" width="500" :edit-render="{autofocus: true, placeholder: '参数值'}">
+								<template #edit="{ row, rowIndex }">
+								   <FuncAndParams  v-if="depth < maxDepth" :depth="depth + 1" :zIndex='zIndex + 1' :bind_case_data='bind_case_data' :value='row.value' :row='row'  :step_index='step_index' :steps='steps' :index='rowIndex' :bind_env_params='bind_env_params' :case_table_data='bind_case_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+								</template>
+							  </vxe-column>
+						   </vxe-table>
+					</el-collapse-item>
+				</el-collapse>
+			</el-col>
+		</el-row>
+		<el-row style='background-color: white;'>
+			<el-col :span='24'>
+				<el-collapse v-model="activeNames" style="margin-top: 15px;">
+				  <el-collapse-item title="导入模块" name="3" v-if='func_values[0] === this.StepType.UserCustomizeFunction'>
+					 <v-ace-editor v-model:value='func_package' lang='python' theme='chrome' style="height: 200px" :options='editOption'/>
+				  </el-collapse-item>
+				  <el-collapse-item title="函数运行结果" name="2">
+					  <v-ace-editor v-model:value='func_run_result' lang='python' theme='chrome' style="height: 100px" :options='editOption'/>
+				  </el-collapse-item>
+				</el-collapse>
+			</el-col>
 		</el-row>
 	    <template #footer>
 	      <div class="dialog-footer">
@@ -306,6 +320,7 @@ import {mapState, mapActions, mapGetters} from 'vuex'
 import FuncAndParams from './FuncAndParams.vue'
 import ScriptAndParams from './ScriptAndParams.vue'
 import {VAceEditor} from 'vue3-ace-editor';
+import BodyEdit from './BodyEdit.vue'
 import 'ace-builds/src-noconflict/snippets/json';
 import 'ace-builds/src-noconflict/mode-json';
 import 'ace-builds/src-noconflict/snippets/python';
@@ -364,7 +379,8 @@ export default{
 	},
 	components:{
 		FuncAndParams,
-		VAceEditor
+		VAceEditor,
+		BodyEdit,
 	},
 	emits: ['update:value'],
 	props: {
@@ -417,6 +433,7 @@ export default{
 	},
 	data() {
 		return {
+			viewFuncVisiable: false,
 			maxDepth: 3,
 			_bind_case_data: [],
 			step_active_tab: '',
@@ -476,8 +493,14 @@ export default{
 	    }
 	},
 	methods: {
+		viewFuncBody(){
+			this.viewFuncVisiable = true
+		},
 		handleUpdateValue(row, newValue) {
 		      row.value = newValue; // 更新父组件的数据
+		},
+		handleUpdateName(row, newValue) {
+		      row.name = newValue; // 更新父组件的数据
 		},
 		handleFocus() {
 			this.localValue = this.value
@@ -769,8 +792,12 @@ export default{
 			this.func_run_result = ''
 			const step_type = this.func_values[0]
 			const keyword = this.func_values[this.func_values.length - 1]
+			const node = this.$refs.cascaderRef.getCheckedNodes()[0];
 			if (step_type === this.StepType.PlatformSystemFunction){
-				this.getSystemFunctionDoc(keyword)
+				this.func_script = node.data.script
+				this.func_desc = node.data.desc.join('\n')
+				this.func_params = node.data.params
+				// this.getSystemFunctionDoc(keyword)
 			}else{
 				this.getPython(keyword)
 			}
@@ -815,6 +842,8 @@ export default{
 					const response = await this.$api.singleRunFunction({name: keyword, params: this.func_params})
 					if (response.status === 200){
 						this.func_run_result = response.data.result.result.toString()
+					}else if(response.status === 400){
+						this.func_run_result = '函数执行报错, 请检查入参'
 					}
 				}else{
 					for (const key in this.func_params) {
@@ -830,6 +859,8 @@ export default{
 					const response = await this.$api.singleRunUserFunction({python_func_obj: python_func_data})
 					if (response.status === 200){
 						this.func_run_result = response.data.result.result.toString()
+					}else if(response.status === 400){
+						this.func_run_result = '函数执行报错, 请检查入参'
 					}
 				}
 				this.activeNames = '2'

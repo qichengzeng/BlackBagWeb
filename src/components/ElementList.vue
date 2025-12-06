@@ -9,6 +9,11 @@
 				</el-form-item>
 			</el-col>
 			<el-col :span='6'>
+				<el-form-item label="所属页面" >
+					<el-cascader collapse-tags :show-all-levels="false" v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable  style="width: 100%;"/>
+				</el-form-item>
+			</el-col>
+			<el-col :span='6'>
 				<el-form-item label="元素名称">
 					<el-input v-model="elementSearch.name" placeholder="请输入元素名称" clearable/>
 				</el-form-item>
@@ -19,11 +24,6 @@
 						<el-option label="web" value="web" ></el-option>
 						<el-option label="app" value="app" ></el-option>
 					</el-select>
-				</el-form-item>
-			</el-col>
-			<el-col :span='6'>
-				<el-form-item label="所属页面" >
-					<el-cascader collapse-tags :show-all-levels="false" v-model='elementSearch.page_list' :options="module_page_list" :props="props" clearable  style="width: 100%;"/>
 				</el-form-item>
 			</el-col>
 		  </el-row>

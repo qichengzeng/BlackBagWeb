@@ -1,35 +1,36 @@
  <template>
 	 <hr>
 	<div style="margin-left: 10px;">
-		<el-tooltip content="复制">
-			<el-icon :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="copy">
-				<CopyDocument />
-			</el-icon>
-		</el-tooltip>
+		<el-icon :size="size" :color="color"  style="margin-bottom: 10px; margin-right: 15px" @click="copy">
+			<CopyDocument />
+		</el-icon>
 		<el-tooltip content="格式化">
 			<el-icon v-if='lang === "json"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="formatJson">
 				<Switch />
 			</el-icon>
 		</el-tooltip>
-		<el-tooltip content="设置用例结果">
-			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="setResult">
-				<Printer />
-			</el-icon>
-		</el-tooltip>
-		<el-tooltip content="追加用例日志">
-			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="pushLog">
-				<Printer />
-			</el-icon>
-		</el-tooltip>
-		<el-tooltip content="执行request请求">
-			<el-icon v-if='lang === "python"' :size="size" :color="color" style="margin-bottom: 10px; margin-right: 15px;" @click="run_request">
-				<Printer />
-			</el-icon>
-		</el-tooltip>
-		<ScriptAndParams :bind_case_data='bind_case_data' :value='script_text' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue($event)"></ScriptAndParams>
 	</div>
 	<div>
-		<v-ace-editor :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' theme='chrome' :style="{height: height}"/>
+		<el-row :gutter="40" v-if="isShowBtn">
+			<el-col :span='22'>
+				<v-ace-editor :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' theme='chrome' :style="{height: height}"/>
+			</el-col>
+			<el-col :span='2' >
+				<el-row>
+					<el-button type='success' style='float: right; margin-bottom: 15px;' @click="setResult"> 设置用例结果</el-button>
+				</el-row>
+				<el-row>
+					<el-button type='success' style='float: right;margin-bottom: 15px' @click="pushLog"> 追加用例日志</el-button>
+				</el-row>
+				<el-row>
+					<el-button type='success' style='float: right;margin-bottom: 15px;' @click="run_request"> 执行接口请求</el-button>
+				</el-row>
+				<el-row>
+					<ScriptAndParams :bind_case_data='bind_case_data' :value='script_text' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue($event)"></ScriptAndParams>
+				</el-row>
+			</el-col>
+		</el-row>
+		<v-ace-editor v-else :readOnly='readOnly' :options='editOption' v-model:value='dataEdit' :lang='lang' theme='chrome' :style="{height: height}"/>
 	</div>
 </template>
  
@@ -178,6 +179,9 @@ export default{
 			default: false
 		},
 		isShowLoadBtn: {
+			default: false
+		},
+		isShowBtn: {
 			default: false
 		},
 		theme:{

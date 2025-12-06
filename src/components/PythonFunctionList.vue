@@ -79,28 +79,14 @@
 			  <el-form-item label="所属模块" prop='module'>
 			  	<el-cascader collapse-tags v-model='PythonSave.module' :options="plant_module_list" :props="editProps" clearable style="width: 100%;"/>
 			  </el-form-item>
-			  <el-form-item label="模块导入">
-			  </el-form-item>
-			  <BodyEdit :bind_case_data='bind_case_data' v-model='PythonSave.package' lang='python' height="60px"></BodyEdit>
-			  <br>
-			  <span>函数体</span>
-			  <el-tooltip placement="right" effect="light">
-			    <template #content>
-			  		<ul>
-						<li>函数入参必须标注参数类型，ps：max_value: int</li>
-						<li>函数体中的函数名必须和函数名称保持一致</li>
-						<li>设置用例执行结果->case_logs_obj.result = x 来，x=1->成功 x=2->失败 x=3->错误</li>
-						<li>追加用例INFO或ERROR执行日志->case_logs_obj.logs[-1].append({'title': formatter_log('INFO/ERROR', '这里输入日志标题'), 'value': '这里输入日志内容'})</li>
-						<li>获取用例环境变量->case_params.envParams[这里输入key]</li>
-						<li>获取用例全局变量->case_params.caseParams[这里输入key]</li>
-						<li>获取第一个测试步骤API的返回体->case_params.stepResponse[0].apiResponseBody</li>
-						<li>步骤的其他字段返回->apiUrl/apiMethod/apiRequestHeaders/apiRequestParams/apiRequestBody/apiStatusCode/apiResponseHeaders/apiResponseCookies</li>
-			  		</ul>
-			  	</template>
-			       <el-icon color='green' style="margin-bottom: 20px;"><InfoFilled /></el-icon>
-			  </el-tooltip>
-			  <br>
-			  <BodyEdit :bind_case_data='bind_case_data' v-model='PythonSave.script' lang='python' height="250px"></BodyEdit>
+			  <el-collapse v-model="activeNames" style="margin-top: 15px;">
+			  	<el-collapse-item title="导入模块" name="0">
+			  		<BodyEdit :bind_case_data='bind_case_data' v-model='PythonSave.package' lang='python' height="100px"></BodyEdit>
+			  	</el-collapse-item>
+				<el-collapse-item title="函数体" name="1">
+					<BodyEdit :bind_case_data='bind_case_data' v-model='PythonSave.script' lang='python' height="250px"></BodyEdit>
+				</el-collapse-item>
+			  </el-collapse>			  
 		  </el-form>
 		  <template #footer>
 			<span class="dialog-footer" v-if='!funcView'>
