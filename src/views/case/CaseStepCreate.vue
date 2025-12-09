@@ -235,14 +235,13 @@
 							<el-col :span="4"  style="padding-right: 0px;">
 								<el-form-item label="步骤类型" prop='type'>
 									<el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change='actionChange' >
-										<template v-for="(value, type, index) in StepType">
-										     <el-option 
-										       v-if="value != 9"
-										       :key="index"
-										       :label="type" 
-										       :value="value"
-										     />
-										   </template>
+										     <el-option label="HTTP接口请求" :value="5"/>
+											 <el-option v-if='case_info.type ===2' label="WEB自动化" :value="2"/>
+											 <el-option v-if='case_info.type ===3' label="APP自动化" :value="7"/>
+											 <el-option label="数据库操作" :value="8"/>
+											 <el-option label="Python脚本" :value="4"/>
+											 <el-option label="引用公共步骤" :value="3"/>
+											 <el-option label="引用并创建新步骤" :value="6"/>
 									</el-select>
 									<!-- <el-button @click='setApiVisible' :icon="Link"  ></el-button> -->
 								</el-form-item>
@@ -268,7 +267,7 @@
 										     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
 										</el-tooltip>
 									</template>
-									<el-select v-model="one_step_obj.plant" placeholder="请选择步骤类型" @change='getEnvServices'>
+									<el-select v-model="one_step_obj.plant"  @change='getEnvServices'>
 										<el-option v-for="plant in plant_list.results" :label='plant.name' :value="plant.id" />
 									</el-select>
 								</el-form-item>
@@ -286,7 +285,7 @@
 										     <el-icon color='green' style="margin-top:9px; margin-left: 5px;"><InfoFilled /></el-icon>
 										</el-tooltip>
 									</template>
-									<el-select v-model="one_step_obj.fail_is_continue" placeholder="请选择步骤类型" >
+									<el-select v-model="one_step_obj.fail_is_continue" >
 										<el-option label='停止测试' :value="false" />
 										<el-option label='继续执行并忽略失败' :value="true" />
 									</el-select>
@@ -494,7 +493,6 @@
 	<el-card style='padding: 0px;'>
 		<div class='edit_step'>
 			<div class='action'>
-				<el-tag type='success' effect="dark" style='margin-right: 5px;' v-for='obj in case_info.type'>{{ obj }}</el-tag>
 				<el-tag type='success' effect="dark" style='margin-right: 5px;' v-for='obj in case_info.tag_name'>{{ obj['name'] }}</el-tag>
 				<el-link type="primary" style="">{{ case_info.name}}</el-link>
 				<el-button class='action_btn' type="primary" @click="()=>{this.$router.go(-1)}">返回</el-button>

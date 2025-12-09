@@ -20,22 +20,6 @@
 			<el-form-item label="所属模块" prop='module'>
 				<el-cascader placeholder='请选择或输入模块名称' collapse-tags v-model="caseForm.module" :options="plant_module_list" :props="moduleEditProps" clearable  style="width: 100%;" filterable/>
 			</el-form-item>
-			<el-form-item label="用例类型" prop='type'>
-				<el-select v-model="caseForm.type" placeholder="请选择用例类型" clearable multiple @change='selectTypeChange' @visible-change='visible_change'>
-					<el-option :disabled='ApiSelectVisible' v-for="case_type in caseType.slice(0, 1)" :label='case_type' :value="case_type" />
-					<el-option :disabled='UiSelectVisible' v-for="case_type in caseType.slice(1)" :label='case_type' :value="case_type" />
-				</el-select>
-			</el-form-item>
-			<!-- <el-form-item label="是否设为数据工厂数据">
-				<el-switch v-model="caseForm.is_data_factory" />
-				<el-tooltip placement="right" effect="light">
-					<template #content>
-						建议需要用来测试数据构造的用例可开启开关
-					</template>
-					<el-icon color='green'><InfoFilled /></el-icon>
-				</el-tooltip>
-				<span>开启后会在造数列表显示</span>
-			</el-form-item> -->
 			<el-form-item label="用例标签:" prop="tag">
 				<el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple>
 					<el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
@@ -169,10 +153,10 @@
 							  <el-tag v-if='scope.row.recent_test_result_name ==="成功"' effect="dark" type="success" >{{ scope.row.recent_test_result_name }}</el-tag>
 							  <el-tag v-if='scope.row.recent_test_result_name ==="失败"' effect="dark" type="danger" >{{ scope.row.recent_test_result_name }}</el-tag>
 							  <el-tag v-if='scope.row.recent_test_result_name ==="错误"' effect="dark" type="danger" >{{ scope.row.recent_test_result_name }}</el-tag>
-							  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  type="warning">{{ scope.row.recent_test_result_name }}</el-tag>
+							  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  type="info">{{ scope.row.recent_test_result_name }}</el-tag>
 						</template>
 					 </el-table-column>
-					 <el-table-column label="用例类型" prop="type" width="100" align="center" />
+					 <!-- <el-table-column label="用例类型" prop="type_name" width="100" align="center" /> -->
 					 <el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
 					 <el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 					 <el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
@@ -289,10 +273,10 @@
 						  <el-tag v-if='scope.row.recent_test_result_name ==="成功"' effect="dark" type="success" >{{ scope.row.recent_test_result_name }}</el-tag>
 						  <el-tag v-if='scope.row.recent_test_result_name ==="失败"' effect="dark" type="danger" >{{ scope.row.recent_test_result_name }}</el-tag>
 						  <el-tag v-if='scope.row.recent_test_result_name ==="错误"' effect="dark" type="danger" >{{ scope.row.recent_test_result_name }}</el-tag>
-						  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  type="warning">{{ scope.row.recent_test_result_name }}</el-tag>
+						  <el-tag v-if='scope.row.recent_test_result_name ==="未执行"' effect="dark"  type="info">{{ scope.row.recent_test_result_name }}</el-tag>
 					</template>
 				</el-table-column>
-				<el-table-column label="用例类型" prop="type" width="150" align="center" />
+				<!-- <el-table-column label="用例类型" prop="type_name" width="150" align="center" /> -->
 				<el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
 				<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
 				<el-table-column label="所属模块" prop="module_name" min-width="100" align="center"/>
@@ -351,7 +335,7 @@ export default{
 	props: {
 		'case_type': {
 			type: String,
-			default: 'api'
+			default: 'API'
 		},
 	},
 	computed:{
@@ -386,7 +370,13 @@ export default{
 			selectNode: 0,
 			filterText: '',
 			caseView: false,
-			caseType:['API', 'WEB_UI', 'APP_UI'],
+			caseType:{
+				'API': 1,
+				"WEB_UI": 2,
+				"APP_UI": 3,
+				'CreateData': 4,
+				'Performace': 5,
+			},
 			result_list: [
 				{label: '成功', value: 1},
 				{label: '失败', value: 2},
@@ -403,8 +393,6 @@ export default{
 				type: '',
 				tag: '',
 				params: [],//用例局部变量
-				is_data_factory: false,
-				is_performance: false,
 			},
 			caseRules: {
 				name: [{
@@ -415,11 +403,6 @@ export default{
 				module: [{
 					required: true,
 					message: '请选择所属模块',
-					trigger: 'change',
-				}],
-				type: [{
-					required: true,
-					message: '请选择用例类型',
 					trigger: 'change',
 				}],
 				tag: [{
@@ -436,8 +419,6 @@ export default{
 				type: '',
 				tag: '',
 				params: [],//用例局部变量
-				is_data_factory: false,
-				is_performance: false,
 			},
 			editCaseVisible: false,
 			props: {
@@ -463,8 +444,6 @@ export default{
 				type: '',
 				tag: '',
 				module_list: [],
-				is_data_factory: false,
-				is_performance: false,
 				result: '',
 				create_by: '',
 				update_by: '',
@@ -512,7 +491,6 @@ export default{
 		},
 		controlCommand(command){
 			this.module_node = command
-			console.log(this.module_node)
 		   if(command.action === 'add'){
 			   this.editModuleVisible = true
 			   this.moduleTitle = '新增模块'
@@ -664,30 +642,6 @@ export default{
 		search(){
 			this.getCases()
 		},
-		selectTypeChange(value){
-			if(value.includes('API')){
-				this.UiSelectVisible = true
-				this.ApiSelectVisible = false
-			}else if(value.includes('WEB_UI') || value.includes('APP_UI')){
-				this.ApiSelectVisible = true
-				this.UiSelectVisible = false
-			}else{
-				this.ApiSelectVisible = false
-				this.UiSelectVisible = false
-			}
-		},
-		visible_change(){
-			if (this.caseForm.type.includes('API')){
-				this.UiSelectVisible = true
-				this.ApiSelectVisible = false
-			}else if(this.caseForm.type.includes('WEB_UI') || this.caseForm.type.includes('APP_UI')){
-				this.UiSelectVisible = false
-				this.ApiSelectVisible = true
-			}else{
-				this.ApiSelectVisible = false
-				this.UiSelectVisible = false
-			}
-		},
 		async copyCase(id){
 			const response = await this.$api.copyCase({case_id: id})
 			if (response.status === 200){
@@ -740,31 +694,7 @@ export default{
 			this.caseView = false
 			this.title = '编辑用例'
 			this.caseForm = {...row_data}
-			this.set_case_params()
 			this.$refs.caseRef.resetFields();
-		},
-		set_case_params(){
-			if (this.case_type === 'API'){
-				this.caseForm.type = ['API']
-				this.caseForm.is_data_factory = false
-				this.caseForm.is_performance = false
-			}else if(this.case_type === 'WEB_UI'){
-				this.caseForm.type = ['WEB_UI']
-				this.caseForm.is_data_factory = false
-				this.caseForm.is_performance = false
-			}else if(this.case_type === 'APP_UI'){
-				this.caseForm.type = ['APP_UI']
-				this.caseForm.is_data_factory = false
-				this.caseForm.is_performance = false
-			}else if(this.case_type === 'MOCK_DATA'){
-				this.caseForm.type = ['API']
-				this.caseForm.is_data_factory = true
-				this.caseForm.is_performance = false
-			}else if(this.case_type === 'PERFORMANCE'){
-				this.caseForm.type = ['API']
-				this.caseForm.is_data_factory = false
-				this.caseForm.is_performance = true
-			}
 		},
 		viewCase(row_data){
 			this.editCaseVisible = true
@@ -776,7 +706,7 @@ export default{
 			this.title = '新增用例'
 			this.caseView = false
 			this.caseForm = {...this.caseFormTmp}
-			this.set_case_params()
+			this.caseForm.type = this.case_type
 			this.editCaseVisible = true
 			const node = this.$refs.treeRef.getCurrentNode()
 			if ( node.id > 0){
@@ -846,27 +776,7 @@ export default{
 		},
 		async getCases(){
 			this.caseSearch.project = this.projectInfo.id
-			if (this.case_type === 'API' ){
-				this.caseSearch.type = 'API'
-				this.caseSearch.is_data_factory = false
-				this.caseSearch.is_performance = false
-			}else if(this.case_type === 'WEB_UI'){
-				this.caseSearch.type = 'WEB_UI'
-				this.caseSearch.is_data_factory = false
-				this.caseSearch.is_performance = false
-			}else if(this.case_type === 'APP_UI'){
-				this.caseSearch.type = 'APP_UI'
-				this.caseSearch.is_data_factory  = false
-				this.caseSearch.is_performance = false
-			}else if(this.case_type === 'MOCK_DATA'){
-				this.caseSearch.type = ''
-				this.caseSearch.is_data_factory = true
-				this.caseSearch.is_performance = false
-			}else if(this.case_type === 'PERFORMANCE'){
-				this.caseSearch.type = ''
-				this.caseSearch.is_data_factory = false
-				this.caseSearch.is_performance = true
-			}
+			this.caseForm.type = this.case_type
 			const data = Object.assign(this.caseSearch, this.page_size_params)
 			this.caseSearch.module = this.caseSearch.module_list.join(',')
 			const response = await this.$api.getCases(data)

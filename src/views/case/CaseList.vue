@@ -5,19 +5,19 @@
 			  @tab-change='tabChange'
 			  v-model="activeName"
 			  type="border-card">
-			  <el-tab-pane label="接口自动化" name="API" lazy>
+			  <el-tab-pane label="接口自动化" name="1" lazy>
 				  <CaseChilrd :case_type='activeName'></CaseChilrd>
 			  </el-tab-pane>
-			  <el-tab-pane label="WEB自动化" name="WEB_UI" lazy>
+			  <el-tab-pane label="WEB自动化" name="2" lazy>
 				  <CaseChilrd :case_type='activeName'></CaseChilrd>
 			  </el-tab-pane>
-			  <el-tab-pane label="APP自动化" name="APP_UI" lazy>
+			  <el-tab-pane label="APP自动化" name="3" lazy>
 				  <CaseChilrd :case_type='activeName'></CaseChilrd>
 			  </el-tab-pane>
-			  <el-tab-pane label="造数平台" name="MOCK_DATA" lazy>
+			  <el-tab-pane label="造数平台" name="4" lazy>
 			  	  <CaseChilrd :case_type='activeName'></CaseChilrd>
 			  </el-tab-pane>
-			  <el-tab-pane label="性能测试" name="PERFORMANCE" lazy>
+			  <el-tab-pane label="性能测试" name="5" lazy>
 				 <CaseChilrd :case_type='activeName'></CaseChilrd>
 			  </el-tab-pane>
 			</el-tabs>
@@ -33,7 +33,7 @@ import PerformanceCaseList from '../../components/PerformanceCaseList.vue'
 export default{
 	data() {
 		return {
-			activeName: 'API'
+			activeName: 1
 		}
 	},
 	components: {
@@ -47,7 +47,7 @@ export default{
 		}
 	},
 	created() {
-		this.activeName = localStorage.getItem('activeName') || 'API'
+		this.activeName = localStorage.getItem('activeName') || 1
 	}
 }
 </script>
