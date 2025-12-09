@@ -221,9 +221,9 @@
 					<el-collapse-item title="前置步骤" name="2"  v-if='one_step_obj.type !==StepType.Control'>
 						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.setup' lang='python' :is_function='false' height="300px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 					</el-collapse-item>
-					<span style='paddding-top: 10px;font-size: 13px; line-height: 48px;'>基础信息</span>
-					<el-icon style='float: right; margin-top: 15px;margin-right: 10px; width: 13px; height: 13px'><ArrowDown /></el-icon>
-					<el-divider style='margin-top: 0px' ></el-divider>
+					<span v-if='one_step_obj.type !==StepType.Control' style='paddding-top: 10px;font-size: 13px; line-height: 48px;'>基础信息</span>
+					<el-icon v-if='one_step_obj.type !==StepType.Control' style='float: right; margin-top: 15px;margin-right: 10px; width: 13px; height: 13px'><ArrowDown /></el-icon>
+					<el-divider v-if='one_step_obj.type !==StepType.Control' style='margin-top: 0px' ></el-divider>
 					<div v-if='one_step_obj.type !==StepType.Control' style="margin-top: 25px;">
 						<el-row :gutter="20" >
 							<el-col :span="11">
@@ -433,8 +433,11 @@
 					<el-collapse-item title="步骤详情" name="5"  v-if='one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium'>
 						<SeleniumFunc tag_name='Selenium' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
 					</el-collapse-item>
+					<el-collapse-item title="步骤详情" name="0"  v-if='one_step_obj.type === StepType.Playwright || one_step_obj.com_step_type === StepType.Playwright'>
+						<SeleniumFunc tag_name='Playwright' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='playwrightFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
+					</el-collapse-item>
 					<el-collapse-item title="步骤详情" name="6"  v-if='one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium'>
-						<SeleniumFunc tag_name='Appium' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
+						<SeleniumFunc tag_name='Appium' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
 					</el-collapse-item>
 					<el-collapse-item title="步骤详情" name="7"  v-if='one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript'>
 						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='python' :is_function='false' height="300px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
@@ -465,7 +468,7 @@
 					<el-collapse-item title="后置步骤" name="9"  v-if='one_step_obj.type !==StepType.Control'>
 						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.teardown' lang='python' :is_function='false' height="300px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
 					</el-collapse-item>
-					<el-form-item label="步骤名称" prop='desc' label-width="120px" v-if='one_step_obj.type ===StepType.Control'>
+					<el-form-item label="步骤名称" prop='desc' label-width="120px" v-if='one_step_obj.type ===StepType.Control' style='margin-top: 20px'>
 						<FuncAndParams :value='one_step_obj.desc' :bind_case_data='case_info.data.name' :row='row' :step_index='one_step_obj.step_index' :steps='case_info.step' :bind_env_params='bind_env_params' :case_table_data='case_info.params' :func_list='func_list' @update:value="handleUpdateDesc(one_step_obj, $event)"></FuncAndParams>
 					</el-form-item>
 					<el-form-item label="等待时间(秒)" prop='timeout' label-width="120px" v-if='one_step_obj.type ===StepType.Control && one_step_obj.keyword=== "5"'>

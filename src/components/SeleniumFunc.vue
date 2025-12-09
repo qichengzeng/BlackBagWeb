@@ -103,12 +103,6 @@ export default{
 		firstDesc() {
 		    return (this.seleniumFuncData.desc && this.seleniumFuncData.desc[0]) || ''
 		},
-		 funcDesc() {
-		    return (row, rowIndex) => {
-		      const value = this.seleniumFuncData?.desc?.[rowIndex + 1] || ''
-			  return value.slice(row.params_name.length + 1)
-		    }
-		  }
 	},
 	components:{
 		BodyEdit,

@@ -144,17 +144,17 @@ const routes = [
 		{
 			path: '/common/appium',
 			name: 'appium',
-			component: () => import(/* webpackChunkName: "selenium" */ '../views/script/Appium.vue'),
+			component: () => import(/* webpackChunkName: "appium" */ '../views/script/Appium.vue'),
 		},
 		{
 			path: '/common/enum',
 			name: 'enum',
-			component: () => import(/* webpackChunkName: "selenium" */ '../views/script/Enum.vue'),
+			component: () => import(/* webpackChunkName: "enum" */ '../views/script/Enum.vue'),
 		},
 		{
 			path: '/common/file',
 			name: 'file',
-			component: () => import(/* webpackChunkName: "selenium" */ '../views/script/File.vue'),
+			component: () => import(/* webpackChunkName: "file" */ '../views/script/File.vue'),
 		},
 		{
 			path: '/test/case',
