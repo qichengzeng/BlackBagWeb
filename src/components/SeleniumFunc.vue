@@ -8,6 +8,8 @@
 	<el-card  style='height: 60px; '>
 		<el-tag   v-if="tag_name === 'Selenium'" color="#2ECC71"  effect='dark'  size="larger" style='margin-right: 15px;'>{{ tag_name }}</el-tag>
 		<el-tag  v-if="tag_name === 'Selenium'" color="#2ECC71"  effect='dark'  size="larger">{{ seleniumFuncData.name }}</el-tag>
+		<el-tag   v-if="tag_name === 'Appium'" color="#009688"  effect='dark'  size="larger" style='margin-right: 15px;'>{{ tag_name }}</el-tag>
+		<el-tag  v-if="tag_name === 'Appium'" color="#009688"  effect='dark'  size="larger">{{ seleniumFuncData.name }}</el-tag>
 		<span style='margin-left: 20px;'>{{ firstDesc }}</span>
 		<el-button type='success'  :icon="View"  @click="viewSelenium(seleniumFuncData)" style="margin-top: -5px; width: 110px; float: right;">查看函数体</el-button>
 	</el-card>

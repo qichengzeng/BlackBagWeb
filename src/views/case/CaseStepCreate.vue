@@ -436,7 +436,7 @@
 						<SeleniumFunc tag_name='Playwright' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='playwrightFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
 					</el-collapse-item>
 					<el-collapse-item title="步骤详情" name="6"  v-if='one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium'>
-						<SeleniumFunc tag_name='Appium' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='seleniumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
+						<SeleniumFunc tag_name='Appium' :bind_case_data='case_info.data.name' :func_params='one_step_obj.func_params' :seleniumFuncData='appiumFuncData' :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></SeleniumFunc>
 					</el-collapse-item>
 					<el-collapse-item title="步骤详情" name="7"  v-if='one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript'>
 						<BodyEdit :isShowBtn="true" :bind_case_data='case_info.data.name' v-model='one_step_obj.script' lang='python' :is_function='false' height="300px" :step_index="one_step_obj.step_index"  :steps='case_info.step' :func_list='func_list' :bind_env_params='bind_env_params' :case_params_data="case_info.params"></BodyEdit>
