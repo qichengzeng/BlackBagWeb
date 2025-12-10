@@ -516,10 +516,11 @@
 						</el-table-column>
 	  			   		<el-table-column label="接口地址" prop="url" min-width="200" align="center">
 	  			   			<template #default="scope">
-	  			   			  <el-link type="primary">{{ scope.row.url}}</el-link>
-							  <el-icon :size="size" :color="color"  style="margin-top: 6px; position: absolute;" @click="copyUrl(scope.row.url)">
-							  	<CopyDocument />
-							  </el-icon>
+	  			   			  <el-link type="primary">
+								  <el-icon :size="size" :color="color"  style="margin-right: 8px;" @click="copyUrl(scope.row.url)">
+								  	<CopyDocument />
+								  </el-icon>
+							  {{ scope.row.url}}</el-link>
 	  			   			</template>
 	  			   		</el-table-column>
 	  			   		<el-table-column label="关联用例个数" prop="case_num" width="110" align="center" >

@@ -77,20 +77,20 @@
 					</el-col>
 					<el-col :span='12'>
 						<el-form-item label="套件类型" prop='type'>
-							<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable @change='change' multiple>
-								<el-option v-for="case_type in caseType" :label='case_type' :value="case_type" />
+							<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable @change='change'>
+								<el-option v-for="(value, label) in caseType" :label='label' :value="value" />
 							</el-select>
 						</el-form-item>
 					</el-col>
-					<el-col :span='12'>
-						<el-form-item label="是否需要Web执行器" >
+					<el-col :span='12'  v-if='SuiteSave.type===2'>
+						<el-form-item label="是否需要Web执行器">
 							<el-select  v-model="SuiteSave.web_executor" placeholder="请选择WEB执行器" clearable>
 								<el-option v-for="obj in web_executor_list" :label='obj.name' :value="obj.id" />
 							</el-select>
 						</el-form-item>
 					</el-col>
-					<el-col :span='12'>
-						<el-form-item label="是否需要App执行器">
+					<el-col :span='12' v-if='SuiteSave.type===3'>
+						<el-form-item label="是否需要App执行器" >
 							<el-select  v-model="SuiteSave.app_executor" placeholder="请选择APP执行器" clearable>
 								<el-option v-for="obj in android_executor_list" :label='obj.device_name' :value="obj.id" />
 							</el-select>
@@ -135,7 +135,7 @@
 	  			   <el-table :max-height='550' :data="suite_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 	  			   		<el-table-column label="序号" width="70" type="index" align="center"/>
 	  			   		<el-table-column label="套件名称" prop="name" min-width="100" align="center"/>
-	  			   		<el-table-column label="套件类型" prop="type" width="180" align="center"/>
+	  			   		<el-table-column label="套件类型" prop="type_name" width="180" align="center"/>
 	  			   		<el-table-column label="用例失败重试" prop="rerun_times" width="150" align="center"/>
 	  			   		<el-table-column label="创建人" prop="create_by_name"  width="150" align="center"/>
 	  			   		<el-table-column label="更新人" prop="update_by_name"  width="150" align="center"/>
@@ -227,7 +227,7 @@ export default{
 			plant_module_list: [],
 			module_list: [],
 			ViewVisible: false,
-			caseType:['API','WEB_UI', 'APP_UI'],
+			caseType:{'API': 1,'WEB_UI': 2, 'APP_UI': 3},
 			runSuiteForm: {
 				env_id: '',
 				is_async: false,
