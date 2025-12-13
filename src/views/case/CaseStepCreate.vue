@@ -18,7 +18,7 @@
 			</el-form-item>
 			<el-form-item label="App执行器" label-width="100" v-if='case_info.type === 3'>
 				<el-select  v-model="caseRunForm.app_executor_id" placeholder="请选择APP设备" :teleported='false' >
-					<el-option v-for="(item, index) in this.app_executor_list" :label="item.device_name" :value="item.id" />
+					<el-option v-for="(item, index) in this.app_executor_list" :label="item.device_desc" :value="item.id" />
 				</el-select>
 			</el-form-item>
 			<el-form-item label="用例执行次数" label-width="100">
@@ -541,7 +541,7 @@
 					 	</el-tooltip>
 					 </template>
 				 </vxe-column>
-				 <vxe-column field="type_name" title="步骤类型" width="200" align="left" header-align="center">
+				 <vxe-column field="type_name" title="步骤类型" width="230" align="left" header-align="center">
 				   <template #default="{ row }">
 				      <el-tag v-if='row.type ===5' color='#3498DB'   effect='dark' >Request</el-tag>
 					  <el-tag v-if='row.type ===5' color='#3498DB'   effect='dark' style='margin-left: 5px;'>{{ row.api_method}}</el-tag>
@@ -552,6 +552,10 @@
 					  <el-tag v-if='row.type ===2' color="#2ECC71"   effect='dark'style='margin-left: 5px;' >{{ row.keyword }}</el-tag>
 					  <el-tag v-if='row.type ===4' color="#9B59B6"   effect='dark'>PythonScript</el-tag>
 					  <el-tag v-if='row.type ===3' color="#E67E22"  effect='dark'>ComStep</el-tag>
+					  <el-tag v-if='row.type ===3 && row.com_step_type === 7' color="#E67E22"  effect='dark' style='margin-left: 5px;'>Appium</el-tag>
+					  <el-tag v-if='row.type ===3 && row.com_step_type === 7' color="#E67E22"  effect='dark'style='margin-left: 5px;'>{{ row.keyword }}</el-tag>
+					  <el-tag v-if='row.type ===3 && row.com_step_type === 2' color="#E67E22"  effect='dark' style='margin-left: 5px;'>Selenium</el-tag>
+					  <el-tag v-if='row.type ===3 && row.com_step_type === 2' color="#E67E22"  effect='dark'style='margin-left: 5px;'>{{ row.keyword }}</el-tag>
 					  <el-tag v-if='row.type ===7' color="#009688"  effect='dark'>Appium</el-tag>
 					  <el-tag v-if='row.type ===7' color="#009688"   effect='dark'style='margin-left: 5px;' >{{ row.keyword }}</el-tag>
 					  <el-tag v-if='row.type ===8' color="#F1C40F"  effect='dark'>SQL</el-tag>
@@ -1014,6 +1018,7 @@ export default{
 			this.chooseStepVisible = false
 		},
 		setComStepData(data){
+			console.log(data, 'data')
 			const case_id = data.case_info[0].id
 			this.getStep(case_id, data.id, false, true)
 			this.chooseComStepVisible = false

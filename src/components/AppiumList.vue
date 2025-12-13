@@ -67,16 +67,12 @@ export default{
 		return {
 			SeleniumType: {
 				'全部操作': 0,
-				'浏览器操作': 1,
-				'元素操作': 2,
-				'鼠标操作': 3,
+				'手机操作': 2,
+				'元素操作': 1,
+				'弹窗操作': 3,
 				'键盘操作': 4,
-				'弹窗处理': 6,
-				'窗口切换': 7,
-				'Cookies操作': 8, 
-				'JavaScript执行': 9,
+				'上下文切换': 6,
 				'屏幕截图': 10,
-				'下拉框处理': 11 
 			},
 			viewSeleniumVisiable: false,
 			script: '',

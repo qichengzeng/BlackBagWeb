@@ -437,10 +437,13 @@
 					</el-select>
 				</el-form-item>
 				<el-form-item label="设备名称" prop="device_name">
-					<el-input v-model="appExecutorSave.device_name" autocomplete="off" placeholder="请输入设备名称"/>
+					<el-input v-model="appExecutorSave.device_name" autocomplete="off" placeholder="请输入设备名称(通过adb devices命令查看,比如:996a611f)"/>
+				</el-form-item>
+				<el-form-item label="设备描述" prop="device_desc">
+					<el-input v-model="appExecutorSave.device_desc" autocomplete="off" :autosize="{ minRows: 2, maxRows: 4 }" type="textarea" placeholder="请输入设备描述"/>
 				</el-form-item>
 				<el-form-item label="设备版本号" prop="platform_version">
-					<el-input v-model="appExecutorSave.platform_version" autocomplete="off" placeholder="请输入设备版本号"/>
+					<el-input v-model="appExecutorSave.platform_version" autocomplete="off" placeholder="请输入设备系统版本号(比如:15)"/>
 				</el-form-item>
 				<el-form-item label="所属Hub地址" prop="hub_url">
 					<el-input v-model="appExecutorSave.hub_url" autocomplete="off" placeholder="请输入所属Hub地址"/>
@@ -686,6 +689,11 @@ export default{
 				device_name: [{
 					required: true,
 					message: '设备名称不能为空',
+					trigger: 'blur',
+				}],
+				device_desc: [{
+					required: true,
+					message: '设备描述不能为空',
 					trigger: 'blur',
 				}],
 				hub_url: [{
