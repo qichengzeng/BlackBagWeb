@@ -47,7 +47,7 @@
 						<el-link :href="`/#/report/listView?id=${scope.row.id}`" type='primary'>{{ scope.row.name }}</el-link>
 					</template> -->
 				</el-table-column>
-				<el-table-column label="所属套件" prop="suite_name" width="100" align="center"/>
+				<el-table-column label="所属套件" prop="suite_name" min-width="100" align="center"/>
 				<el-table-column label="执行环境" prop="env_name" width="100" align="center"/>
 				<el-table-column label="用例总数" prop="all_case_number" width="80" align="center"/>
 				<el-table-column label="成功数" prop="success_case_number" width="80" align="center"/>
@@ -56,7 +56,7 @@
 						<el-text type='primary'>{{ scope.row.success_percent }}%</el-text>
 					</template>
 				</el-table-column>
-				<el-table-column label="失败数" prop="fail_case_number" width="80" align="center"/>
+				<!-- <el-table-column label="失败数" prop="fail_case_number" width="80" align="center"/>
 				<el-table-column label="失败率" prop="success_percent" width="80" align="center">
 					<template #default="scope">
 						<el-text type='danger'>{{ scope.row.fail_percent }}%</el-text>
@@ -67,11 +67,11 @@
 					<template #default="scope">
 						<el-text type='danger'>{{ scope.row.error_percent }}%</el-text>
 					</template>
-				</el-table-column>
+				</el-table-column> -->
 				<el-table-column label="执行人" prop="create_by_name"  width="100" align="center"/>
-				<el-table-column label="用例开始时间" prop="create_time" sortable width="160" align="center"/>
-				<el-table-column label="用例结束时间" prop="update_time" sortable width="160" align="center"/>
-				<el-table-column label="执行进度"  width="100" prop="status" align="center">
+				<el-table-column label="用例开始时间" prop="create_time" sortable width="180" align="center"/>
+				<el-table-column label="用例结束时间" prop="update_time" sortable width="180" align="center"/>
+				<el-table-column label="执行进度"  width="120" prop="status" align="center">
 					<template #default="scope">
 						  <el-tag v-if='(scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number === 1' effect="dark">已完成</el-tag>
 						  <el-progress v-else :percentage="((scope.row.success_case_number + scope.row.fail_case_number + scope.row.error_case_number)/scope.row.all_case_number * 100).toFixed(2)"  :stroke-width="10" striped striped-flow/>

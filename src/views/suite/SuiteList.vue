@@ -309,6 +309,7 @@ export default{
 			this.runTimesVisible = false
 			const response = await this.$api.runSuite(this.runSuiteForm)
 			ElMessage({message: '套件执行中，可在报告模块查看进度', type: 'success'})
+			this.$router.push({path: '/report/list'})
 		},
 		handleCurrentChange(){
 			this.getSuites()
