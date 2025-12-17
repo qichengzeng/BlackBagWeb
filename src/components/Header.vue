@@ -23,8 +23,8 @@
   <div>
      <vxe-table
 		  ref="tableRef"
-		  max-height="400"
 		  header-align="center"
+		  max-height="600"
 		  :row-config="{height: 45, drag:true, keyField: 'id'}"
 		  :checkbox-config="{checkField: 'is_required'}"
           show-overflow

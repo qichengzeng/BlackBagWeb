@@ -34,6 +34,7 @@
   <div>
      <vxe-table
 		  header-align="center"
+		  max-height="600"
 		  :row-config="{height: 45, drag:true, keyField: 'id'}"
 		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false, autoClear: false}"
 		  :checkbox-config="{checkField: 'is_required'}"

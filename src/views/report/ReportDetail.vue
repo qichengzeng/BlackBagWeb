@@ -134,7 +134,7 @@
 								<el-link :href="`/#/test/caseEdit?id=${scope.row.case}`" type='primary' target="_blank">{{ scope.row.case_name }}</el-link>
 							</template>
 					</el-table-column>
-					<el-table-column label="用例类型" prop="case_type" min-width="80"  align="center"/>
+					<el-table-column label="用例类型" prop="type_name" min-width="80"  align="center"/>
 					<el-table-column column-key='tag' label="用例标签" prop="tag_name" min-width="100" :formatter="formatter_tag" :filters='tag_filter'  align="center">
 						<template #default="scope">
 						  <el-tag v-for="item in scope.row.tag_name"  effect="dark" round>{{ item.name }}</el-tag>

@@ -135,7 +135,7 @@
 		      </div>
 		    </template>
 		</el-dialog>
-		<el-card style="margin: 0px;">
+		<el-card style="margin: 0px; min-height: 800px;">
 			<el-tabs v-model="active_api_tab" type="card" @tab-click="handleClick" style='background-color: white, margin: 0'>
 				<el-tab-pane :label="apiTitle" name="doc" lazy='true'>
 					<div style="clear: both;" >
@@ -412,7 +412,7 @@
 		</template>
 	</el-drawer>
 	<div class="api">
-	  <el-card style='margin-bottom: 10px;overflow: visible;'>
+	  <el-card style='margin-bottom: 10px;overflow: visible'>
 	  	<el-form  :model="apiSearch"  class='searchForm' label-width="100px">
 	  			<el-row :gutter="20">
 	  			  	<el-col :span="6">
@@ -480,7 +480,7 @@
 	  			</el-row>
 	  	</el-form>	  
 	  </el-card>
-	  <el-card style='margin-bottom: 10px;'>
+	  <el-card style='margin-bottom: 10px; '>
 	  	<div style="background-color: white; padding-bottom: 10px;">
 	  			   <div style="padding-top: 10px; padding-right: 25px; padding-bottom: 10px; background-color: white;display: flex; justify-content: flex-end" class='btn_right'>
 	  			   	<el-button v-if='permission.has_add_permission' @click="addApi"  type='primary'>新增</el-button>
