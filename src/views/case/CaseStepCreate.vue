@@ -498,7 +498,7 @@
 				<el-button class='action_btn' type="primary" @click="()=>{this.$router.go(-1)}">返回</el-button>
 				<el-button class='action_btn' type="primary" @click="look_logs">测试历史</el-button>
 				<el-button class='action_btn' type="primary" @click="run" v-if='!caseView'>执行用例</el-button>
-				<el-button class='action_btn' type="primary" @click="()=>{this.locustRunVisible = true}" v-if='!caseView && case_info.is_performance'>性能压测</el-button>
+				<el-button class='action_btn' type="primary" @click="()=>{this.locustRunVisible = true}" v-if='!caseView && case_info.type === 5'>性能压测</el-button>
 				<el-button class='action_btn' type="primary" @click='addStep' v-if='permission.has_add_permission'>添加测试步骤</el-button>
 				<el-dropdown @command="controlCommand" class='action_btn' v-if='permission.has_add_permission' style="margin-top: 0px;">
 					  <el-button  type="primary" v-if='permission.has_add_permission'>添加逻辑控制器</el-button>
