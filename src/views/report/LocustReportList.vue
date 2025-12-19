@@ -33,18 +33,24 @@
 			<div style="background-color: white; padding-bottom: 10px;">
 					   <el-table :max-height='550' :data="report_list.results" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					   		<el-table-column label="序号" width="60" type="index" align="center"/>
-					   		<el-table-column label="用例名称" prop="name" min-width="100" align="center">
+					   		<el-table-column label="用例名称" prop="name" min-width="200" align="center">
 					   			<template #default="scope">
 					   				<el-link :href="`/#/test/caseEdit?id=${scope.row.case}`" type='primary'>{{ scope.row.case_name }}</el-link>
 					   			</template>
 					   		</el-table-column>
-					   		<el-table-column label="执行环境" prop="env_name" width="150" align="center"/>
+							<el-table-column label="压测状态" prop="test_process_name" width="100" align="center">
+								<template #default="scope">
+									<el-tag v-if='scope.row.test_process === 2' type='primary'  effect='dark'>{{ scope.row.test_process_name }}</el-tag>
+									<el-tag v-else type='success'  effect='dark'>{{ scope.row.test_process_name }}</el-tag>
+								</template>
+							</el-table-column>
+					   		<el-table-column label="执行环境" prop="env_name" width="120" align="center"/>
 					   		<el-table-column label="执行人" prop="user_name" width="150" align="center"/>
 					   		<el-table-column label="并发用户数" prop="max_user" width="100" align="center"/>
 					   		<el-table-column label="每秒启动用户数" prop="rate" width="150" align="center"/>
-					   		<el-table-column label="CPU使用率(%)" prop="cpu" width="120" align="center"/>
-					   		<el-table-column label="占用内存(M)" prop="memory" width="120" align="center"/>
-					   		<el-table-column label="压测持续时间" prop="duration"  width="150" align="center"/>
+					   		<!-- <el-table-column label="CPU使用率(%)" prop="cpu" width="120" align="center"/>
+					   		<el-table-column label="占用内存(M)" prop="memory" width="120" align="center"/> -->
+					   		<el-table-column label="压测持续时间" prop="duration"  min-width="150" align="center"/>
 					   		<el-table-column label="测试开始时间" prop="start_time"  width="170" align="center"/>
 					   		<el-table-column label="测试结束时间" prop="end_time"  width="170" align="center"/>
 					   		<el-table-column align="center" :width='calcMinWidth' label="操作" >

@@ -5,7 +5,7 @@
 				<h2 style="margin-top: 0px;">{{ report_detail.case_name }}性能测试报告</h2>
 				<el-row>
 					 <el-col :span="24">
-						   <el-descriptions :column="3" border>
+						   <el-descriptions :column="4" border>
 							 <el-descriptions-item min-width="200px" label="执行人员" label-align='center'>{{ report_detail.user_name }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="执行环境" label-align='center'>{{ report_detail.env_name }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="并发用户数" label-align='center'>{{ report_detail.max_user }}</el-descriptions-item>
@@ -15,6 +15,13 @@
 							 <el-descriptions-item min-width="200px" label="压测开始时间" label-align='center'>{{ report_detail.start_time }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="压测结束时间" label-align='center'>{{ report_detail.end_time }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="压测持续时间" label-align='center'>{{ report_detail.duration }}</el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="压测状态" label-align='center'>
+								<el-tag  type='primary'>{{ report_detail.test_process_name }}</el-tag>
+							 </el-descriptions-item>
+							 <el-descriptions-item min-width="200px" label="关联用例" label-align='center'>
+								 <el-link type="primary" @click='jumpCase(report_detail.case)'>{{ report_detail.case_name }}</el-link>
+							 </el-descriptions-item>
+							 
 						   </el-descriptions>
 					 </el-col>
 				</el-row>
@@ -124,6 +131,7 @@ export default{
 	},
 	data() {
 		return {
+			pollTimer: null,
 			requestOption: {
 				color: ['#228B22', '#f5222d'], 
 				title: {
@@ -264,6 +272,9 @@ export default{
 		toCase(row){
 			this.$router.push({name: 'caseStepEdit', query: {id: row.case}})
 		},
+		jumpCase(case_id){
+			this.$router.push({path: '/test/caseEdit', query: {id: case_id}})
+		},
 		filterResult(value, row){
 			  // this.getLogs({result: value})
 			  return row.result_value === value
@@ -314,19 +325,60 @@ export default{
 				this.reportSearch[key] = ''
 			}
 		},
+		startProgressPoll(reportId) {
+			if (this.pollTimer) {
+				clearInterval(this.pollTimer);
+			}
+			console.log(`开始轮询压测进度，报告ID: ${reportId}`);
+			this.pollTimer = setInterval(async () => {
+				try {
+					const response = await this.$api.getLocustReport(reportId);
+					
+					if (response.status === 200) {
+						this.report_detail = { ...response.data.result };
+						this.updateChartData(response);
+						
+						// 检查状态是否变化
+						if (this.report_detail.test_process !== 2) {
+							this.stopProgressPoll();
+							this.$message.success('压测完成！');
+						}
+					}
+				} catch (error) {
+					console.error('轮询失败:', error);
+					// 继续轮询
+				}
+			}, 500);
+		},
+		stopProgressPoll() {
+			if (this.pollTimer) {
+				clearInterval(this.pollTimer);
+				this.pollTimer = null;
+				console.log('停止进度轮询');
+			}
+		},
+		updateChartData(response){
+			this.report_detail = {...response.data.result}
+			this.requestOption.xAxis.data =  [...this.report_detail.history.x_time]
+			this.requestOption.series[0].data =  [...this.report_detail.history.y_rps]
+			this.requestOption.series[1].data =  [...this.report_detail.history.y_f_rps]
+			this.responseOption.xAxis.data =  [...this.report_detail.history.x_time]
+			this.responseOption.series[0].data =  [...this.report_detail.history.half_res_time]
+			this.responseOption.series[1].data =  [...this.report_detail.history.nine_five_res_time]
+			this.responseOption.series[2].data =  [...this.report_detail.history.avg_res_time]
+			this.userOption.xAxis.data =  [...this.report_detail.history.x_time]
+			this.userOption.series[0].data =  [...this.report_detail.history.user_count]
+		},
 		async getLocustReport(){
 			const response = await this.$api.getLocustReport(this.$route.query.id)
 			if (response.status === 200){
-				this.report_detail = {...response.data.result}
-				this.requestOption.xAxis.data =  [...this.report_detail.history.x_time]
-				this.requestOption.series[0].data =  [...this.report_detail.history.y_rps]
-				this.requestOption.series[1].data =  [...this.report_detail.history.y_f_rps]
-				this.responseOption.xAxis.data =  [...this.report_detail.history.x_time]
-				this.responseOption.series[0].data =  [...this.report_detail.history.half_res_time]
-				this.responseOption.series[1].data =  [...this.report_detail.history.nine_five_res_time]
-				this.responseOption.series[2].data =  [...this.report_detail.history.avg_res_time]
-				this.userOption.xAxis.data =  [...this.report_detail.history.x_time]
-				this.userOption.series[0].data =  [...this.report_detail.history.user_count]
+				this.updateChartData(response)
+				if (this.report_detail.test_process === 2) {
+				    this.startProgressPoll(this.$route.query.id);
+				} else {
+					// 如果不是进行中状态，确保轮询已停止
+				    this.stopProgressPoll();
+				}
 			}
 		},
 		handleCurrentChange(){

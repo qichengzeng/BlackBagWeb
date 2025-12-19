@@ -1090,9 +1090,11 @@ export default{
 			}
 			this.locustRunVisible = false
 			this.locustRunForm.case_id = this.$route.query.id
+			this.locustRunForm.project_id = this.projectInfo.id
 			const response = await this.$api.locustRun(this.locustRunForm)
 			if (response.status === 200){
 				ElMessage({message: "【" + this.case_info.name + '】' + '用例压测中，请在报告管理中查看性能测试报告', type: 'success'})
+				this.$router.push({path: '/report/locust/detail', query: {id: response.data.result.report_id}})
 			}
 		},
 		downloadWindows(){
