@@ -51,7 +51,7 @@
 				<h2 style="margin-top: 0px;">{{ report_base_detail.name }}</h2>
 				<el-row>
 					 <el-col :span="24">
-						   <el-descriptions :column="3" border>
+						   <el-descriptions :column="4" border>
 							 <el-descriptions-item min-width="200px" label="执行人员" label-align='center'>{{ report_base_detail.create_by_name }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="开始时间" label-align='center'>{{ report_base_detail.create_time }}</el-descriptions-item>
 							 <el-descriptions-item min-width="200px" label="结束时间" label-align='center'>{{ report_base_detail.update_time }}</el-descriptions-item>
@@ -68,8 +68,11 @@
 				</el-row>
 			</el-card>
 			<el-card style="margin-bottom: 10px;">
+				<v-chart :option="historyResultOption" autoresize  style="height: 300px; "/>
+			</el-card>
+			<el-card style="margin-bottom: 10px;">
 				<h2 style="margin-top: 0px;">用例标签执行结果统计</h2>
-				<el-table :data="tags" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
+				<el-table :max-height='200' :data="tags" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					<el-table-column label="用例标签"  min-width="100" align="center">
 						<template #default="scope">
 						  <span>{{ scope.row.name }}</span>
@@ -98,7 +101,7 @@
 			</el-card>
 			<el-card style="margin-bottom: 10px;">
 				<h2 style="margin-top: 0px;">用例模块执行结果统计</h2>
-				<el-table :data="modules" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
+				<el-table max-height="200" :data="modules" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					<el-table-column label="模块名称"  min-width="150" align="center">
 						<template #default="scope">
 						  <span>{{ scope.row.plant_name }}_{{ scope.row.module_name }}</span>
@@ -154,11 +157,11 @@
 						  <span v-if="scope.row.result_value === '成功'" style="color: #00FF00;">{{ scope.row.result_value}}</span>
 						</template>
 					</el-table-column>
-					<el-table-column align="center" width="100">
+					<el-table-column align="center" width="100" label="操作">
 						<template #default="scope">
-											  <el-tooltip content="查看日志" >
-											  	 <el-button :icon="View" @click="view(scope.row)" style="width: 36px; height: 24px;"></el-button>
-											  </el-tooltip>
+						  <el-tooltip content="查看日志" >
+							 <el-button :icon="View" @click="view(scope.row)" style="width: 36px; height: 24px;"></el-button>
+						  </el-tooltip>
 						  <!-- <el-button :icon="View" size="small" type='primary' @click="view(scope.row)">查看日志</el-button> -->
 						</template>
 					</el-table-column>
@@ -175,21 +178,6 @@
 					  @current-change="handleCurrentChange"
 					/>
 				</div>
-				<!-- <el-tabs
-				  v-model="activeName"
-				  type="card"
-				  class="demo-tabs"
-				  @tab-click="handleClick">
-				  <el-tab-pane label="用例执行日志" name="log" lazy>
-					  
-				  </el-tab-pane>
-				  <el-tab-pane label="用例模块统计信息" name="module" lazy>
-					  
-				  </el-tab-pane>
-				  <el-tab-pane label="用例标签统计信息" name="tag" lazy>
-					  
-				  </el-tab-pane>
-				</el-tabs> -->
 			</el-card>
 		</div>
 	</el-container>
@@ -201,6 +189,26 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import BodyEdit from '../../components/BodyEdit.vue'
 import { View, Delete, Edit, Plus, EditPen} from '@element-plus/icons-vue'
 import SuiteCondition from '../../components/SuiteCondition.vue'
+import VChart from 'vue-echarts'
+import { use } from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
+import { PieChart, LineChart, BarChart } from 'echarts/charts' // 例如引入折线图
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent
+} from 'echarts/components'
+use([
+  CanvasRenderer,
+  PieChart, // 注册折线图
+  LineChart,
+  BarChart,
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent
+])
 
 export default{
 	computed:{
@@ -208,13 +216,59 @@ export default{
 	},
 	components: {
 		SuiteCondition,
-		BodyEdit
+		BodyEdit,
+		'v-chart': VChart
 	},
 	data() {
 		return {
 			page_size_params: {
 				page: 1,
 				size: 10,
+			},
+			historyResultOption: {
+				color: ['#52c41a', '#f5222d', '#a8071a'],
+				title: {
+				  text: '测试结果趋势图'
+				},
+				tooltip: {
+				  trigger: 'axis'
+				},
+				xAxis: {
+				  type: 'category',
+				  boundaryGap : false,
+				  data: ['1', '2', '3']
+				},
+				yAxis: {
+				  type: 'value',
+				   name: '百分比(%)'
+				},
+				legend: {
+				    show: true, 
+				    data: ['成功率', '失败率', '错误率']
+				},
+				series: [
+				  {
+					name: '成功率',
+					type: 'line', // 类型需与上面引入注册的图表类型一致
+					data: [],
+					smooth: true,
+					areaStyle:{}
+				  },
+				  {
+					name: '失败率',
+					type: 'line', // 类型需与上面引入注册的图表类型一致
+					data: [],
+					smooth: true,
+					areaStyle:{}
+				  },
+				  {
+					name: '错误率',
+					type: 'line', // 类型需与上面引入注册的图表类型一致
+					data: [],
+					areaStyle:{},
+					smooth: true,
+				  },
+				]
 			},
 			tmpFilters: {},
 			bind_case_data: [],
@@ -301,6 +355,10 @@ export default{
 				this.module_filter = this.report_base_detail.detail.module_filter
 				this.modules = this.report_base_detail.modules
 				this.tags = this.report_base_detail.tags
+				this.historyResultOption.xAxis.data =  [...this.report_base_detail.history.x_data]
+				this.historyResultOption.series[0].data = [...this.report_base_detail.history.s_data]
+				this.historyResultOption.series[1].data = [...this.report_base_detail.history.f_data]
+				this.historyResultOption.series[2].data = [...this.report_base_detail.history.e_data]
 			}
 		},
 		async getLogs(params){

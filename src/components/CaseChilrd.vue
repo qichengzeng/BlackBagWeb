@@ -157,7 +157,11 @@
 						</template>
 					 </el-table-column>
 					 <!-- <el-table-column label="用例类型" prop="type_name" width="100" align="center" /> -->
-					 <el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
+					 <el-table-column label="用例标签" prop="tag_name" width="150" :formatter="formatter_tag" align="center">
+						 <template #default="scope">
+							<el-tag v-for='obj in scope.row.tag_name'>{{ obj.name }}</el-tag>
+						 </template>
+					 </el-table-column>
 					 <el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 					 <el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
 					 <el-table-column label="创建时间" prop="create_time" sortable width="170" align="center"/>
@@ -277,7 +281,11 @@
 					</template>
 				</el-table-column>
 				<!-- <el-table-column label="用例类型" prop="type_name" width="150" align="center" /> -->
-				<el-table-column label="用例标签" prop="tag_name" width="100" :formatter="formatter_tag" align="center"/>
+				<el-table-column label="用例标签" prop="tag_name" width="150" :formatter="formatter_tag" align="center">
+					<template #default="scope">
+						<el-tag v-for='obj in scope.row.tag_name'>{{ obj.name }}</el-tag>
+					</template>
+				</el-table-column>
 				<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>
 				<el-table-column label="所属模块" prop="module_name" min-width="100" align="center"/>
 				<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>

@@ -1419,6 +1419,7 @@ export default{
 		}
 	},
 	created() {
+		this.getApis()
 		this.user_list =  JSON.parse(localStorage.getItem('user_list'))
 		this.tmpApiForm = {...this.apiForm}
 		this.tmpApiMockForm = {...this.apiMockForm}
@@ -1431,7 +1432,6 @@ export default{
 		}
 		this.getServiceModule()
 		this.getServices()
-		this.getApis()
 		this.getEnvs()
 		this.handleAutoView()
 	}

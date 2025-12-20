@@ -69,7 +69,12 @@
 				</el-col>
 			</el-row>
 		</el-card>
-		<div class='data interface_info'>
+		<div class='data caes_info' style="margin-bottom: 10px;">
+			<el-card>
+				<v-chart :option="suiteResultOption" autoresize  style="height: 300px; "/>
+			</el-card>
+		</div>
+		<div class='data interface_info' >
 			<el-row :gutter="10">
 				<el-col :span="16">
 					<el-card style="margin-bottom: 10px;">
@@ -112,12 +117,6 @@
 				</el-col>
 			</el-row>
 		</div>
-		<div class='data caes_info'>
-			<el-card>
-				<v-chart :option="suiteResultOption" autoresize  style="height: 300px; "/>
-			</el-card>
-			
-		</div>
 	</div>
 </template>
 
@@ -152,17 +151,19 @@ export default {
 			suiteResultOption: {
 				color: ['#52c41a', '#f5222d', '#a8071a'],
 				title: {
-				  text: '最新执行套件测试结果趋势图'
+				  text: '测试报告历史趋势图'
 				},
 				tooltip: {
 				  trigger: 'axis'
 				},
 				xAxis: {
-				  type: 'time',
-				  data: []
+				  type: 'category',
+				  boundaryGap : false,
+				  data: ['1', '2', '3']
 				},
 				yAxis: {
-				  type: 'value'
+				  type: 'value',
+				   name: '百分比(%)'
 				},
 				legend: {
 				    show: true, 
@@ -173,19 +174,22 @@ export default {
 					name: '成功率',
 					type: 'line', // 类型需与上面引入注册的图表类型一致
 					data: [],
-					smooth: true
+					smooth: true,
+					areaStyle:{}
 				  },
 				  {
 					name: '失败率',
 					type: 'line', // 类型需与上面引入注册的图表类型一致
 					data: [],
-					smooth: true
+					smooth: true,
+					areaStyle:{}
 				  },
 				  {
 					name: '错误率',
 					type: 'line', // 类型需与上面引入注册的图表类型一致
 					data: [],
-					smooth: true
+					areaStyle:{},
+					smooth: true,
 				  },
 				]
 			},
