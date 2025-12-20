@@ -38,7 +38,10 @@
 			</span>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="locustRunVisible" title="性能压测" width="420">
+	<el-dialog v-model="locustRunVisible"  width="480">
+		<template #header>
+			性能压测<el-tag style="margin-bottom: 5px; margin-left: 10px;">高并发用户数下优先下载压测工具利用分布式模式压测</el-tag>
+		</template>
 		<el-tabs type="card" v-model="tab_name">
 			<el-tab-pane label="压测配置" name='config'>
 				<el-form :model="caseForm" label-position='left'>
@@ -507,7 +510,7 @@
 						  <el-dropdown-item divided command="1">IF条件控制器</el-dropdown-item>
 						  <el-dropdown-item divided command="2">For循环控制器</el-dropdown-item>
 						  <el-dropdown-item divided command="3">While条件控制器</el-dropdown-item>
-						  <el-dropdown-item  v-if='case_info.is_performance' divided command="4">事务控制器</el-dropdown-item>
+						  <el-dropdown-item  v-if='case_info.type === 5' divided command="4">事务控制器</el-dropdown-item>
 						  <el-dropdown-item  divided command="5">等待时间控制器</el-dropdown-item>
 						</el-dropdown-menu>
 					  </template>
