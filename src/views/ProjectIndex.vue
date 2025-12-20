@@ -39,6 +39,10 @@
 				  <span class="info-label">更新时间</span>
 				  <div class="info-content">{{ projectDetail.update_time }}</div>
 				</div>
+				<div class="info-item">
+				  <span class="info-label">消息类型</span>
+				  <div class="info-content">{{ projectDetail.msg_push_type_name }}</div>
+				</div>
 				<div class="info-item full-width">
 				  <span class="info-label">项目描述</span>
 				  <div class="info-content url-content">{{ projectDetail.desc }}</div>
@@ -542,9 +546,7 @@ export default {
 	
 	.card-header h2 {
 	  margin: 0;
-	  font-size: 16px;
-	  font-weight: 500;
-	  color: #303133;
+	  
 	}
 	
 	.member-count {

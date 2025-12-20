@@ -47,7 +47,49 @@
 	</el-drawer>
 	<el-container style="background-color: white;">
 		<div class='report_detail'>
-			<el-card style="margin-bottom: 10px;">
+			<div class="project-info-container">
+			    <!-- 基本信息卡片 -->
+			    <el-card shadow="never" class="info-card">
+			      <div class="card-header">
+			        <h2>{{ report_base_detail.name }}</h2>
+			      </div>
+			      <div class="info-grid">
+			        <div class="info-item">
+			          <span class="info-label">执行人员</span>
+			          <div class="info-content">{{ report_base_detail.create_by_name }}</div>
+			        </div>
+			        <div class="info-item">
+			          <span class="info-label">执行环境</span>
+			          <div class="info-content">{{ report_base_detail.env_name }}</div>
+			        </div>
+					<div class="info-item">
+					  <span class="info-label">测试开始时间</span>
+					  <div class="info-content">{{ report_base_detail.create_time }}</div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">测试结束时间</span>
+					  <div class="info-content">{{ report_base_detail.update_time }}</div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">用例总数</span>
+					  <div class="info-content" >{{ report_base_detail.all_case_number }}</div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">成功用例数</span>
+					  <div class="info-content" >{{ report_base_detail.success_case_number }}</div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">失败用例数</span>
+					  <div class="info-content" >{{ report_base_detail.fail_case_number }}</div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">错误用例数</span>
+					  <div class="info-content" >{{ report_base_detail.error_case_number }}</div>
+					</div>
+			      </div>
+			    </el-card>
+			  </div>
+			<!-- <el-card style="margin-bottom: 10px;">
 				<h2 style="margin-top: 0px;">{{ report_base_detail.name }}</h2>
 				<el-row>
 					 <el-col :span="24">
@@ -66,10 +108,21 @@
 						   </el-descriptions>
 					 </el-col>
 				</el-row>
-			</el-card>
-			<el-card style="margin-bottom: 10px;">
-				<v-chart :option="historyResultOption" autoresize  style="height: 300px; "/>
-			</el-card>
+			</el-card> -->
+			
+			<el-row :gutter="10">
+				<el-col :span='6'>
+					<el-card style="margin-bottom: 10px; margin-top: 10px;">
+						<v-chart :option="testResultOption" autoresize  style="height: 300px; "/>
+					</el-card>
+				</el-col>
+				<el-col :span='18'>
+					<el-card style="margin-bottom: 10px; margin-top: 10px;">
+						<v-chart :option="historyResultOption" autoresize  style="height: 300px; "/>
+					</el-card>
+				</el-col>
+			</el-row>
+			
 			<el-card style="margin-bottom: 10px;">
 				<h2 style="margin-top: 0px;">用例标签执行结果统计</h2>
 				<el-table :max-height='200' :data="tags" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
@@ -225,6 +278,38 @@ export default{
 				page: 1,
 				size: 10,
 			},
+			testResultOption: {
+				color: ['#52c41a', '#f5222d', '#a8071a'], 
+				 title: {
+					text: '测试结果分布图',
+					left: 'center',
+				  },
+				  tooltip: {
+					trigger: 'item',
+					formatter: '{a} <br/>{b} : {c} ({d}%)',
+				  },
+				  legend: {
+					orient: 'vertical',
+					left: 'left',
+					data: ['成功', '失败', '错误'],
+				  },
+				  series: [
+					{
+					  name: '最近测试结果分布图',
+					  type: 'pie',
+					  radius: '55%',
+					  center: ['50%', '60%'],
+					  data: [],
+					  emphasis: {
+						itemStyle: {
+						  shadowBlur: 10,
+						  shadowOffsetX: 0,
+						  shadowColor: 'rgba(0, 0, 0, 0.5)',
+						},
+					  },
+					},
+				  ],
+			},
 			historyResultOption: {
 				color: ['#52c41a', '#f5222d', '#a8071a'],
 				title: {
@@ -355,6 +440,11 @@ export default{
 				this.module_filter = this.report_base_detail.detail.module_filter
 				this.modules = this.report_base_detail.modules
 				this.tags = this.report_base_detail.tags
+				this.testResultOption.series[0].data = [
+					{value: this.report_base_detail.success_case_number, name: '成功'},
+					{value: this.report_base_detail.fail_case_number, name: '失败'},
+					{value: this.report_base_detail.error_case_number, name: '错误'},
+					]
 				this.historyResultOption.xAxis.data =  [...this.report_base_detail.history.x_data]
 				this.historyResultOption.series[0].data = [...this.report_base_detail.history.s_data]
 				this.historyResultOption.series[1].data = [...this.report_base_detail.history.f_data]
@@ -420,5 +510,69 @@ export default{
 	}
 	.card span{
 		font-size: 12px;
+	}
+	.project-info-container {
+	  display: flex;
+	  flex-direction: column;
+	  gap: 10px;
+	}
+	
+	.info-card {
+	  border-radius: 8px;
+	  border: 1px solid #ebeef5;
+	}
+	
+	.card-header {
+	  display: flex;
+	  justify-content: space-between;
+	  align-items: center;
+	  margin-bottom: 20px;
+	  padding-bottom: 12px;
+	  border-bottom: 1px solid #f0f0f0;
+	}
+	
+	.card-header h2 {
+	  margin: 0;
+	}
+	
+	.member-count {
+	  font-size: 14px;
+	  color: #909399;
+	}
+	
+	.info-grid {
+	  display: grid;
+	  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	  gap: 10px;
+	}
+	
+	.info-item {
+	  display: flex;
+	  flex-direction: column;
+	  margin-bottom: 10px;
+	}
+	
+	.info-item.full-width {
+	  grid-column: 1 / -1;
+	}
+	
+	.info-label {
+	  font-size: 14px;
+	  color: #909399;
+	  margin-bottom: 8px;
+	}
+	
+	.info-content {
+	  font-size: 15px;
+	  color: #303133;
+	  line-height: 1.5;
+	}
+	
+	.url-content {
+	  word-break: break-all;
+	  background: #f8f9fa;
+	  padding: 8px 12px;
+	  border-radius: 4px;
+	  border-left: 3px solid #409eff;
 	}
 </style>

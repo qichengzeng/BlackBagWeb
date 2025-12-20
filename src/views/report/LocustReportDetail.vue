@@ -50,8 +50,8 @@
 					<div class="info-item">
 					  <span class="info-label">压测占用内存</span>
 					  <div class="info-content">
-						  <el-tag  v-if='report_detail.cpu > 80' type='error'>{{ report_detail.memory }}%</el-tag>
-						  <el-tag  v-else type='success'>{{ report_detail.memory }}%</el-tag>
+						  <el-tag  v-if='report_detail.cpu > 80' type='error'>{{ report_detail.memory }}M</el-tag>
+						  <el-tag  v-else type='success'>{{ report_detail.memory }}M</el-tag>
 						</div>
 					</div>
 			        <div class="info-item full-width">
