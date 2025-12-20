@@ -1,6 +1,6 @@
 <template>
 	<div class='projectIndex'>
-		<el-card style="margin-bottom: 10px;">
+		<!-- <el-card style="margin-bottom: 10px;">
 			<h2 style="margin-top: 0px;">项目基本信息</h2>
 			<div class='data base_info'>
 				<el-descriptions :column="3" border >
@@ -15,9 +15,63 @@
 					 </el-descriptions-item>
 				</el-descriptions>
 			</div>
-		</el-card>
-		<el-card style="margin-bottom: 10px;">
-			<h2 style="margin-top: 0px;">数据看板</h2>
+		</el-card> -->
+		<div class="project-info-container">
+		    <!-- 基本信息卡片 -->
+		    <el-card shadow="never" class="info-card">
+		      <div class="card-header">
+		        <h2>项目基本信息</h2>
+		      </div>
+		      <div class="info-grid">
+		        <div class="info-item">
+		          <span class="info-label">项目名称</span>
+		          <div class="info-content">{{ projectDetail.name }}</div>
+		        </div>
+		        <div class="info-item">
+		          <span class="info-label">创建人</span>
+		          <div class="info-content">{{ projectDetail.create_by_name }}</div>
+		        </div>
+				<div class="info-item">
+				  <span class="info-label">创建时间</span>
+				  <div class="info-content">{{ projectDetail.create_time }}</div>
+				</div>
+				<div class="info-item">
+				  <span class="info-label">更新时间</span>
+				  <div class="info-content">{{ projectDetail.update_time }}</div>
+				</div>
+				<div class="info-item full-width">
+				  <span class="info-label">项目描述</span>
+				  <div class="info-content url-content">{{ projectDetail.desc }}</div>
+				</div>
+		        <div class="info-item full-width">
+		          <span class="info-label">消息推送地址</span>
+		          <div class="info-content url-content">{{ projectDetail.url }}</div>
+		        </div>
+		      </div>
+		    </el-card>
+		    <!-- 项目成员卡片 -->
+		    <el-card shadow="never" class="info-card">
+		      <div class="card-header">
+		        <h2>项目成员</h2>
+		        <span class="member-count">{{ projectDetail.user_names?.length || 0 }}人</span>
+		      </div>
+		      <div class="member-list">
+		        <div v-for="item in projectDetail.user_names" :key="item.id" class="member-item">
+		          <el-avatar :size="36" :src="item.avatar" class="member-avatar">
+		            {{ item.username?.charAt(0) }}
+		          </el-avatar>
+		          <div class="member-info">
+		            <span class="member-name">{{ item.username }}</span>
+		            <span v-if="item.role" class="member-role">{{ item.role }}</span>
+		          </div>
+		        </div>
+		      </div>
+		    </el-card>
+		  </div>
+		<el-card style="margin-bottom: 10px; margin-top: 10px;">
+			<div class="card-header">
+			  <h2>数据看板</h2>
+			</div>
 			<el-row style='margin: 15px;'>
 				<el-col :span='2'>
 					<el-statistic :value="projectDetail.env_number" :value-style="{ color: '#61a0a8',  paddingLeft: '17px'}"></el-statistic>
@@ -466,6 +520,111 @@ export default {
 	.table {
 		height: calc(100vh - 520px);
 	}
-
+	.project-info-container {
+	  display: flex;
+	  flex-direction: column;
+	  gap: 10px;
+	}
+	
+	.info-card {
+	  border-radius: 8px;
+	  border: 1px solid #ebeef5;
+	}
+	
+	.card-header {
+	  display: flex;
+	  justify-content: space-between;
+	  align-items: center;
+	  margin-bottom: 20px;
+	  padding-bottom: 12px;
+	  border-bottom: 1px solid #f0f0f0;
+	}
+	
+	.card-header h2 {
+	  margin: 0;
+	  font-size: 16px;
+	  font-weight: 500;
+	  color: #303133;
+	}
+	
+	.member-count {
+	  font-size: 14px;
+	  color: #909399;
+	}
+	
+	.info-grid {
+	  display: grid;
+	  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	  gap: 10px;
+	}
+	
+	.info-item {
+	  display: flex;
+	  flex-direction: column;
+	  margin-bottom: 10px;
+	}
+	
+	.info-item.full-width {
+	  grid-column: 1 / -1;
+	}
+	
+	.info-label {
+	  font-size: 14px;
+	  color: #909399;
+	  margin-bottom: 8px;
+	}
+	
+	.info-content {
+	  font-size: 15px;
+	  color: #303133;
+	  line-height: 1.5;
+	}
+	
+	.url-content {
+	  word-break: break-all;
+	  background: #f8f9fa;
+	  padding: 8px 12px;
+	  border-radius: 4px;
+	  border-left: 3px solid #409eff;
+	}
+	
+	.member-list {
+	  display: flex;
+	  flex-wrap: wrap;
+	  gap: 16px;
+	}
+	
+	.member-item {
+	  display: flex;
+	  align-items: center;
+	  gap: 12px;
+	  padding: 12px;
+	  background: #f8f9fa;
+	  border-radius: 8px;
+	  width: 196px;
+	  transition: all 0.3s;
+	}
+	
+	.member-item:hover {
+	  background: #f0f7ff;
+	  transform: translateY(-2px);
+	}
+	
+	.member-info {
+	  display: flex;
+	  flex-direction: column;
+	}
+	
+	.member-name {
+	  font-size: 14px;
+	  font-weight: 500;
+	  color: #303133;
+	}
+	
+	.member-role {
+	  font-size: 12px;
+	  color: #909399;
+	  margin-top: 2px;
+	}
 		
 </style>

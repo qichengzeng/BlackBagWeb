@@ -1,7 +1,67 @@
 <template>
 	<el-container style="background-color: white;">
 		<div class='report_detail'>
-			<el-card style='margin-bottom: 10px;'>
+			<div class="project-info-container">
+			    <!-- 基本信息卡片 -->
+			    <el-card shadow="never" class="info-card">
+			      <div class="card-header">
+			        <h2>{{ report_detail.case_name }}性能测试报告</h2>
+			      </div>
+			      <div class="info-grid">
+			        <div class="info-item">
+			          <span class="info-label">执行人员</span>
+			          <div class="info-content">{{ report_detail.user_name }}</div>
+			        </div>
+			        <div class="info-item">
+			          <span class="info-label">执行环境</span>
+			          <div class="info-content">{{ report_detail.env_name }}</div>
+			        </div>
+					<div class="info-item">
+					  <span class="info-label">压测开始时间</span>
+					  <div class="info-content">{{ report_detail.start_time }}</div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">压测结束时间</span>
+					  <div class="info-content">{{ report_detail.end_time }}</div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">压测持续时间</span>
+					  <div class="info-content">{{ report_detail.duration }}</div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">压测状态</span>
+					  <div class="info-content"><el-tag  type='success'>{{ report_detail.test_process_name }}</el-tag></div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">并发用户数</span>
+					  <div class="info-content"><el-tag  type='success'>{{ report_detail.max_user }}</el-tag></div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">每秒启动用户数</span>
+					  <div class="info-content"><el-tag  type='success'>{{ report_detail.rate }}</el-tag></div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">压测CPU使用率</span>
+					  <div class="info-content">
+						  <el-tag  v-if='report_detail.cpu > 80' type='error'>{{ report_detail.cpu }}%</el-tag>
+						  <el-tag  v-else type='success'>{{ report_detail.cpu }}%</el-tag>
+					  </div>
+					</div>
+					<div class="info-item">
+					  <span class="info-label">压测占用内存</span>
+					  <div class="info-content">
+						  <el-tag  v-if='report_detail.cpu > 80' type='error'>{{ report_detail.memory }}%</el-tag>
+						  <el-tag  v-else type='success'>{{ report_detail.memory }}%</el-tag>
+						</div>
+					</div>
+			        <div class="info-item full-width">
+			          <span class="info-label">关联测试用例</span>
+			          <div class="info-content url-content"><el-link type="primary" @click='jumpCase(report_detail.case)'>{{ report_detail.case_name }}</el-link></div>
+			        </div>
+			      </div>
+			    </el-card>
+			  </div>
+			<!-- <el-card style='margin-bottom: 10px;'>
 				<h2 style="margin-top: 0px;">{{ report_detail.case_name }}性能测试报告</h2>
 				<el-row>
 					 <el-col :span="24">
@@ -25,8 +85,8 @@
 						   </el-descriptions>
 					 </el-col>
 				</el-row>
-			</el-card>
-			<el-card style='margin-bottom: 10px;'>
+			</el-card> -->
+			<el-card style='margin-bottom: 10px; margin-top: 10px;'>
 				<h2 style="margin-top: 0px;">Request Statistics</h2>
 				<el-table :data="report_detail.requests_statistics" class='table' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					<el-table-column label="Type" prop="method" min-width="150" align="center"/>
@@ -435,5 +495,69 @@ export default{
 	}
 	.card span{
 		font-size: 12px;
+	}
+	.project-info-container {
+	  display: flex;
+	  flex-direction: column;
+	  gap: 10px;
+	}
+	
+	.info-card {
+	  border-radius: 8px;
+	  border: 1px solid #ebeef5;
+	}
+	
+	.card-header {
+	  display: flex;
+	  justify-content: space-between;
+	  align-items: center;
+	  margin-bottom: 20px;
+	  padding-bottom: 12px;
+	  border-bottom: 1px solid #f0f0f0;
+	}
+
+	.card-header h2 {
+	  margin: 0;
+	}
+	
+	.member-count {
+	  font-size: 14px;
+	  color: #909399;
+	}
+	
+	.info-grid {
+	  display: grid;
+	  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	  gap: 10px;
+	}
+	
+	.info-item {
+	  display: flex;
+	  flex-direction: column;
+	  margin-bottom: 10px;
+	}
+	
+	.info-item.full-width {
+	  grid-column: 1 / -1;
+	}
+	
+	.info-label {
+	  font-size: 14px;
+	  color: #909399;
+	  margin-bottom: 8px;
+	}
+	
+	.info-content {
+	  font-size: 15px;
+	  color: #303133;
+	  line-height: 1.5;
+	}
+	
+	.url-content {
+	  word-break: break-all;
+	  background: #f8f9fa;
+	  padding: 8px 12px;
+	  border-radius: 4px;
+	  border-left: 3px solid #409eff;
 	}
 </style>
