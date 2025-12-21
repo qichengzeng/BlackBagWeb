@@ -603,7 +603,7 @@ export default {
 	  padding: 12px;
 	  background: #f8f9fa;
 	  border-radius: 8px;
-	  width: 196px;
+	  width: 191px;
 	  transition: all 0.3s;
 	}
 	

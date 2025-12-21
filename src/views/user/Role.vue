@@ -30,7 +30,7 @@
 		  </el-form>
 	  </el-card>
 	  
-	  <el-drawer v-model="CreateRoleVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='true' destroy-on-close :title="roleTitle" >
+	  <el-drawer v-model="CreateRoleVisible"  direction="rtl" size="calc(100vw)" :show-close='true' destroy-on-close :title="roleTitle" >
 		  <div class='create_role'>
 		  	<el-form class='role_form' :disabled='roleView'>
 		  		<el-form-item label="角色名">

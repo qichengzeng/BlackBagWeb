@@ -1,17 +1,12 @@
 <template>
-	<div class="all" :style="{backgroundColor: userColor.body_background_color}">
-		<el-container direction="horizontal">
-			<el-aside :width="aside_width">
-				<Menu :userColor='userColor' :width='aside_width' @collapse-change="handleCollapseChange"></Menu>
-			</el-aside>
-			<el-container direction="vertical" class='right'>
-				<el-header height="50px" :style="{'padding': '0', 'z-index': '1000', 'white-space': 'nowrap', 'position': 'fixed', width: `calc(100% - ${aside_width})`}">
-					<Tags :userColor='userColor'></Tags>
-				</el-header>
-				<el-main class='body' :style="{backgroundColor: userColor.body_background_color}" >
-					<router-view :key="$route.path" :style="{backgroundColor: userColor.body_background_color}"></router-view>
-				</el-main>
-			</el-container>
+	<div class="user_projects" :style="{backgroundColor: userColor.body_background_color}">
+		<el-container>
+			<el-header style="position: fixed; width: 100%; z-index: 1000; padding-left: 10px; padding-right: 10px;">
+				<Menu :userColor='userColor'  @collapse-change="handleCollapseChange"></Menu>
+			</el-header>
+			<el-main style='padding: 10px; margin-top: 60px;'>
+				<router-view :key="$route.path" :style="{backgroundColor: userColor.body_background_color}"></router-view>
+			</el-main>
 		</el-container>
 	</div>
 	
@@ -55,16 +50,24 @@ export default {
 </script>
 
 <style scoped>
-	.all{
-		height: 100vh;
-		background-color: #f7f8fa;
+	.flex-grow {
+	  flex-grow: 1;
 	}
-	.body{
-		background-color: #f7f8fa;
-		padding: 10px;
-		margin-top: 50px
+	.header .header_user:hover {
+	  cursor: pointer;
 	}
-	.right{
-		/* max-width: 1200px; */
+	.user_projects .header_user{
+		height: 30px;
+		outline: none;
+		position: relative;
+		top: 13px;
+		right: 10px;
+	}
+	.header_user :focus-visible {
+		outline: none;
+	}
+	/deep/ .el-scrollbar__bar.is-horizontal .el-scrollbar__thumb{
+	    width: 0px !important;
+		left: 500px !important;
 	}
 </style>

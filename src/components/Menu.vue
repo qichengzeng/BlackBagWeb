@@ -1,10 +1,60 @@
 <template>
+	<el-dialog v-model="modifyPwdVisible" title="修改密码" width="600" append-to-body='append_to_body' :show-close='show_close'>
+	    <el-form :model="userSave" label-position='top' label-width="70px">
+			<el-form-item label="新密码">
+				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入密码" type="password" show-password/>
+			</el-form-item>
+			<el-form-item label="确认密码">
+				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请输入确认密码" type="password" show-password/>
+			</el-form-item>
+	    </el-form>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="modifyPwdVisible = false">取消</el-button>
+	        <el-button @click="modify_pwd">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
+	<el-dialog v-model="colorSettingVisible" title="美化设置" width="450" append-to-body='append_to_body' :show-close='show_close'>
+	    <el-form :model="userSave" label-position='left' label-width="140px" inline>
+			<el-form-item label="菜单背景颜色:">
+				<el-color-picker v-model="userSave.menu_background_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="菜单文字颜色:">
+				<el-color-picker v-model="userSave.menu_text_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="菜单高亮颜色:">
+				<el-color-picker v-model="userSave.active_text_color" show-alpha />
+			</el-form-item>
+			<!-- <el-form-item label="顶部背景颜色:">
+				<el-color-picker v-model="userSave.tag_background_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="顶部标签背景颜色:">
+				<el-color-picker v-model="userSave.el_tag_background_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="顶部标签高亮颜色:">
+				<el-color-picker v-model="userSave.height_tag_background_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="顶部文字颜色:">
+				<el-color-picker v-model="userSave.tag_text_color" show-alpha />
+			</el-form-item>
+			<el-form-item label="主背景颜色:">
+				<el-color-picker v-model="userSave.body_background_color" show-alpha />
+			</el-form-item> -->
+	    </el-form>
+	    <template #footer>
+	      <div class="dialog-footer">
+	        <el-button @click="colorSettingVisible = false">取消</el-button>
+	        <el-button @click="color_setting">确定</el-button>
+	      </div>
+	    </template>
+	</el-dialog>
     <el-menu
 		  ref="menu"
 		  :default-active="$route.path"
 		  :background-color='userColor.menu_background_color'
 		  :collapse-transition='false'
-		  :style="{height: '100vh', position: 'fixed', 'overflow-y': 'auto', width: width }"
+		  mode="horizontal"
 		  :active-text-color="userColor.active_text_color"
 		  class="menu"
 		  :default-openeds="openedMenus"
@@ -12,18 +62,14 @@
 		  :collapse="isCollapse"
 		  router
 		>
-		  <div class='title'>
-			<el-tooltip :content="isCollapse ? '展开菜单' : '折叠菜单'"  placement="right">
-				<el-icon v-if='!isCollapse' @click="handleClose" :style="{'margin-top': '20px', 'margin-left': '24px', color: userColor.menu_text_color}"><Fold/></el-icon>
-				<el-icon v-if='isCollapse' @click="handleClose" :style="{'margin-top': '20px', 'margin-left': '24px', color: userColor.menu_text_color}"><Expand/></el-icon>
-			</el-tooltip>
-			<!-- <img src="../assets/images/logo_black.png" v-if='!isCollapse' :style="{color: userColor.menu_text_color}"> -->
-			<label :style="{color: userColor.menu_text_color}" v-if='!isCollapse'>测试平台</label>
-			<el-tooltip :content="isExpand ? '全部收起' : '全部展开'"  placement="right" v-if='!isCollapse'>
-				<el-icon v-if='isExpand' @click="handleExpand" :style="{'margin-top': '20px', 'padding-left': '30px', color: userColor.menu_text_color}"><ArrowUp/></el-icon>
-				<el-icon v-if='!isExpand'  @click="handleExpand" :style="{'margin-top': '20px', 'padding-left': '30px', color: userColor.menu_text_color}"><ArrowDown/></el-icon>
-			</el-tooltip>
-		 </div>
+		  <el-menu-item index="0" style="background-color: skyblue; width: 200px;">
+		    <div class='logo' >
+		    	<img src="../assets/images/logo_B.png" >
+		    	<label style="color: white;"><i>测试平台</i></label>
+		    </div>
+		  </el-menu-item>
+		  
+		  <el-menu-item index="/project/index" @click='toNavagation'>项目首页</el-menu-item>
 		  <template v-for="menu_obj in menus">
 			  <el-sub-menu :index="menu_obj.id"  :key='menu_obj.id' v-if="menu_obj.has_permission === true" >
 					<template #title>
@@ -40,12 +86,30 @@
 					</template>
 			  </el-sub-menu>
 		  </template>
+		 <el-menu-item index='/myProjects' @click='toMyProject'>我的项目</el-menu-item>
+		  <el-dropdown @command="handleCommand" class='header_user' >
+			  <span :style="{'color': userColor.menu_text_color, 'display': 'inline-block', 'vertical-align': 'middle','font-size': '16px', 'line-height': '28px'}">{{ user_name }}
+				<el-icon size="16" style="position: relative; top: 3px;"><arrow-down /></el-icon>
+			  </span>
+			  <template #dropdown>
+				<el-dropdown-menu>
+				  <el-dropdown-item command="0">全屏显示</el-dropdown-item>
+				  <!-- <el-dropdown-item divided command="5">导航跳转</el-dropdown-item> -->
+				  <el-dropdown-item divided command="6">美化设置</el-dropdown-item>
+				  <el-dropdown-item divided command="4">帮助文档</el-dropdown-item>
+				  <!-- <el-dropdown-item command="1" divided>选择项目</el-dropdown-item> -->
+				  <el-dropdown-item command="3" divided>修改密码</el-dropdown-item>
+				  <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
+				</el-dropdown-menu>
+			  </template>
+		  </el-dropdown>
 	</el-menu>
 </template>
 
 <script>
 import {mapState, mapActions, mapMutations} from 'vuex'
 import { Menu, Fold, Expand, ArrowDown, ArrowUp} from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 export default {
   setup() {
   	return {
@@ -60,8 +124,23 @@ export default {
   	return {
 		menus: '',
 		isCollapse: false,
+		colorSettingVisible: false,
 		isExpand: false,
 		openedMenus: [],
+		modifyPwdVisible: false,
+		userSave: {
+			id: '',
+			password: '',
+			password_confirm: '',
+			menu_background_color: '',
+			menu_text_color: '',
+			active_text_color: '',
+			tag_background_color: '',
+			el_tag_background_color: '', 
+			tag_text_color: '',
+			height_tag_background_color: '',
+			body_background_color: ''
+		}
   	}
   },
   props: {
@@ -73,18 +152,73 @@ export default {
 	}
   },
   computed: {
-  	...mapState(['role_id', 'pathPermission'])
+  	...mapState(['role_id', 'pathPermission', 'user_name', 'user_id'])
   },
   methods: {
 	  ...mapMutations(['addTags', 'setPathPermission']),
-	  addTag(path, name, role_permission_id){
-		  const newPathPermission = {}
-		  newPathPermission[path] = role_permission_id
-		  this.setPathPermission(Object.assign(this.pathPermission, newPathPermission))
-		  this.addTags({path: path, name: name})
+	  toMyProject(){
+	  	this.$router.push({name: 'myProject'})
+	  	this.defaultPath = '/myProjects'
 	  },
-	  handleClose() {
-	        this.isCollapse = !this.isCollapse; // 切换折叠状态
+	  play_menu(){
+	  	document.getElementById('home_menu').style='display:block;'
+	  },
+	  async color_setting(){
+	  	this.userSave.id = this.user_id
+	  	const response = await this.$api.color_setting(this.userSave)
+	  	if(response.status === 200){
+	  		ElMessage({message: '修改成功', type: 'success'})
+	  		this.colorSettingVisible = false
+	  		window.location.reload()
+	  		
+	  	}
+	  },
+	  async get_color_setting(){
+	  	const response = await this.$api.get_color_setting({id: this.user_id})
+	  	if(response.status === 200){
+	  		this.userSave = {...response.data.result}
+	  		
+	  	}
+	  },
+	  toProjects(){
+	  	this.$router.push({name: 'myProject'})
+	  },
+	  exitLogin(){
+	  	this.$router.push({name: 'login'})
+	  },
+	  fullScreen(){
+	  	let full = document.fullscreenElement  
+		   if(!full){
+				document.documentElement.requestFullscreen()
+			}else{
+				document.exitFullscreen()        
+			}
+	  },
+	  handleCommand(command){
+	  	if (command === '1'){
+	  		this.toProjects()
+	  	}else if(command === '2'){
+	  		this.exitLogin()
+	  	}else if(command === '0'){
+	  		this.fullScreen()
+	  	}else if(command === '3'){
+	  		this.modifyPwdVisible = true
+	  	}else if(command ==='4'){
+	  		window.open('https://gitee.com/zengqicheng/black-bag-test/wikis/pages', '_blank');
+	  	}else if(command === '5'){
+	  		this.$router.push({name: 'navigation'})
+	  	}else if(command === '6'){
+	  		this.colorSettingVisible = true
+	  		this.get_color_setting()
+	  	}
+	  },
+	  async modify_pwd(){
+	  	this.userSave.id = this.user_id
+	  	const response = await this.$api.modify_pwd(this.userSave)
+	  	if(response.status === 200){
+	  		ElMessage({message: '修改成功', type: 'success'})
+	  		this.modifyPwdVisible = false
+	  	}
 	  },
 	  handleExpand(){
 		if (this.isExpand){
@@ -124,7 +258,7 @@ export default {
 </script>
 
 <style scoped>
-	.title {
+	/* .title {
 		margin: unset;
 		height: 60px;
 	}
@@ -143,5 +277,18 @@ export default {
 		font-size: 20px;
 		font-style: italic;
 		vertical-align: 11px;
+	} */
+	.header_user :hover {
+		cursor: pointer;
+	}
+	.header_user{
+		height: 30px;
+		outline: none;
+		position: absolute;
+		top: 13px;
+		right: 10px;
+	}
+	.header_user :focus-visible {
+		outline: none;
 	}
 </style>

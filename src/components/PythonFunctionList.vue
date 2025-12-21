@@ -68,7 +68,7 @@
 	  	</div>	  
 	  </el-card>
 	 
-	  <el-drawer v-model="editDrawerVisible"  direction="rtl" :title="title" size="calc(100vw - 200px)" :show-close='false' destroy-on-close>
+	  <el-drawer v-model="editDrawerVisible"  direction="rtl" :title="title" size="calc(100vw)" :show-close='false' destroy-on-close>
 		  <el-form :model="PythonSave" label-position='top' :disabled='funcView' :rules="pythonRules" ref='pythonRef'>
 			  <el-form-item label="函数名称" prop="name">
 			  	<el-input v-model="PythonSave.name" autocomplete="off" placeholder="请输入函数名称(函数名称请和函数体函数名保持一致)"/>
@@ -79,12 +79,12 @@
 			  <el-form-item label="所属模块" prop='module'>
 			  	<el-cascader collapse-tags v-model='PythonSave.module' :options="plant_module_list" :props="editProps" clearable style="width: 100%;"/>
 			  </el-form-item>
-			  <el-collapse v-model="activeNames" style="margin-top: 15px;">
+			  <el-collapse v-model="activeNames" style="margin-top: 15px;" >
 			  	<el-collapse-item title="导入模块" name="0">
 			  		<BodyEdit :bind_case_data='bind_case_data' v-model='PythonSave.package' lang='python' height="100px"></BodyEdit>
 			  	</el-collapse-item>
 				<el-collapse-item title="函数体" name="1">
-					<BodyEdit :bind_case_data='bind_case_data' v-model='PythonSave.script' lang='python' height="250px"></BodyEdit>
+					<BodyEdit :bind_case_data='bind_case_data' v-model='PythonSave.script' lang='python' height="300px"></BodyEdit>
 				</el-collapse-item>
 			  </el-collapse>			  
 		  </el-form>
@@ -137,6 +137,7 @@ export default{
 	data() {
 		return {
 			bind_case_data: [],
+			activeNames: '1',
 			title: '',
 			funView: false,
 			props: {
@@ -212,6 +213,9 @@ export default{
 		...mapActions(['getRolePermission']),
 		change(value){
 			console.log(value, 'value')
+		},
+		beforeCollapse (){
+			return false
 		},
 		headerRowStyle() {
 		    return {

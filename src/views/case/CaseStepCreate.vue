@@ -114,7 +114,7 @@
 	<el-drawer v-model="chooseAppiumVisible" :with-header="false" direction='ttb' show-close :z-index='9998'  fullscreen='true' destroy-on-close size='90%'>
 	    <AppiumList :isCanChoose='true' v-model:chooseAppiumVisible='chooseAppiumVisible' @setAppiumData='setAppiumData'></AppiumList>
 	</el-drawer>
-	<el-drawer v-model="lookLogVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='false' destroy-on-close>
+	<el-drawer v-model="lookLogVisible"  direction="ttb"  :show-close='true' destroy-on-close size='100%'>
 		<template #header="{ close, titleId, titleClass }">
 			  <h4>测试历史</h4>
 		      <el-text style="margin-left: 50px;">总执行次数 : {{ case_info.all_run_times }}</el-text>
@@ -189,7 +189,7 @@
 			</div>
 		</div>
 	</el-drawer>
-	<el-drawer v-model="editDataVisible"  direction="rtl" size="calc(100vw - 200px)" :show-close='false' :before-close="handleBeforeClose" destroy-on-close >
+	<el-drawer v-model="editDataVisible"  direction="ttb" size='90%' :show-close='false' :before-close="handleBeforeClose" destroy-on-close >
 		<template #header="{ close, titleId, titleClass }">
 			  <h4>添加数据集</h4>
 		</template>
@@ -544,7 +544,7 @@
 					 	</el-tooltip>
 					 </template>
 				 </vxe-column>
-				 <vxe-column field="type_name" title="步骤类型" width="230" align="left" header-align="center">
+				 <vxe-column field="type_name" title="步骤类型" width="260" align="left" header-align="center">
 				   <template #default="{ row }">
 				      <el-tag v-if='row.type ===5' color='#3498DB'   effect='dark' >Request</el-tag>
 					  <el-tag v-if='row.type ===5' color='#3498DB'   effect='dark' style='margin-left: 5px;'>{{ row.api_method}}</el-tag>

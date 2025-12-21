@@ -26,7 +26,7 @@
      <vxe-table
 		  border
 		  header-align="center"
-		  height="800"
+		  height="600"
 		  :column-config="{resizable: true}"
 		  :row-config="{height: 45, drag:true, keyField: 'id'}"
 		  :edit-config="{trigger: 'click', mode: 'cell', showIcon: false, autoClear: false}"
