@@ -1,58 +1,63 @@
 <template>
 	<div class="appeal_list">
-	  <el-form :inline="true" :model="appealSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
-		  <el-row :gutter='20'>
-		  	<el-col :span='6'>
-		  		<el-form-item label="项目名称">
-		  			<el-input v-model="appealSearch.project_name" placeholder="请输入项目名称" clearable/>
-		  		</el-form-item>
-		  	</el-col>
-		  	<el-col :span='6'>
-		  		<el-form-item label="项目创建人" label-width="100px">
-		  			<el-input v-model="appealSearch.project_create_by" placeholder="请输入项目创建人" clearable/>
-		  		</el-form-item>
-		  	</el-col>
-		  	<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-		  		<el-button @click="reset">重置</el-button>
-		  		<el-button type="primary" @click="search">查询</el-button>
-		  	</div>
-		  </el-row>
-	  </el-form>
-	  <el-table :data="appeal_list.results" class='table' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
-		<el-table-column label="序号" width="70" type="index" align="center"/>
-		<el-table-column label="项目名称" min-width="150" align="center">
-			<template #default="scope">
-				<span style="margin-right: 10px;">{{ scope.row.project_name }}</span>
-			    <el-tag v-if="scope.row.status === true"  effect="dark" round size="small">已加入</el-tag>
-				<el-tag v-else  effect="dark" round size="small"  type="info">未加入</el-tag>
-			</template>
-		</el-table-column>
-		<el-table-column label="项目创建人" min-width="150" prop="project_create_by" align="center"></el-table-column>
-		<el-table-column label="申请人" prop="create_by_name" min-width="200" align="center"></el-table-column>
-		<el-table-column label="状态" prop="status" min-width="200" align="center">
-			<template #default="scope">
-			    <el-tag v-if="scope.row.status"  effect="dark" round size="small">已同意</el-tag>
-				<el-tag v-if="!scope.row.status"  effect="dark" round size="small" type="success">待审批</el-tag>
-			</template>
-		</el-table-column>
-		<el-table-column label="申请时间" prop="create_time" sortable min-width="150" align="center"/>
-		<el-table-column label="加入时间" prop="update_time" sortable min-width="150" align="center"/>
-	  </el-table>
-	  <div style="margin: 10px;display: flex; justify-content: flex-end">
-	  	<el-pagination
-	  	  v-model:current-page="page_size_params.page"
-	  	  v-model:page-size="page_size_params.size"
-	  	  :page-sizes="[10, 20, 30, 50]"
-	  	  :small="small"
-	  	  :disabled="disabled"
-	  	  :background="background"
-	  	  :hide-on-single-page="false"
-	  	  layout="total, sizes, prev, pager, next, jumper"
-	  	  :total="appeal_list.count"
-	  	  @size-change="handleSizeChange"
-	  	  @current-change="handleCurrentChange"
-	  	/>
-	  </div>
+	  <el-card style='margin:5px'>
+		  <el-form :inline="true" :model="appealSearch" label-width="70px" style="min-width: 1200px;" class='searchForm'>
+			  <el-row :gutter='20'>
+				<el-col :span='6'>
+					<el-form-item label="项目名称">
+						<el-input v-model="appealSearch.project_name" placeholder="请输入项目名称" clearable/>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="项目创建人" label-width="100px">
+						<el-input v-model="appealSearch.project_create_by" placeholder="请输入项目创建人" clearable/>
+					</el-form-item>
+				</el-col>
+				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					<el-button @click="reset">重置</el-button>
+					<el-button type="primary" @click="search">查询</el-button>
+				</div>
+			  </el-row>
+		  </el-form>
+	  </el-card>
+	  <el-card style='margin: 5px'>
+		  <el-table :data="appeal_list.results" class='table' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+		  		<el-table-column label="序号" width="70" type="index" align="center"/>
+		  		<el-table-column label="项目名称" min-width="150" align="center">
+		  			<template #default="scope">
+		  				<span style="margin-right: 10px;">{{ scope.row.project_name }}</span>
+		  			    <el-tag v-if="scope.row.status === true"  effect="dark" round size="small">已加入</el-tag>
+		  				<el-tag v-else  effect="dark" round size="small"  type="info">未加入</el-tag>
+		  			</template>
+		  		</el-table-column>
+		  		<el-table-column label="项目创建人" min-width="150" prop="project_create_by" align="center"></el-table-column>
+		  		<el-table-column label="申请人" prop="create_by_name" min-width="200" align="center"></el-table-column>
+		  		<el-table-column label="状态" prop="status" min-width="200" align="center">
+		  			<template #default="scope">
+		  			    <el-tag v-if="scope.row.status"  effect="dark" round size="small">已同意</el-tag>
+		  				<el-tag v-if="!scope.row.status"  effect="dark" round size="small" type="success">待审批</el-tag>
+		  			</template>
+		  		</el-table-column>
+		  		<el-table-column label="申请时间" prop="create_time" sortable min-width="150" align="center"/>
+		  		<el-table-column label="加入时间" prop="update_time" sortable min-width="150" align="center"/>
+		  </el-table>
+		  <div style="margin: 10px;display: flex; justify-content: flex-end">
+		  	<el-pagination
+		  	  v-model:current-page="page_size_params.page"
+		  	  v-model:page-size="page_size_params.size"
+		  	  :page-sizes="[10, 20, 30, 50]"
+		  	  :small="small"
+		  	  :disabled="disabled"
+		  	  :background="background"
+		  	  :hide-on-single-page="false"
+		  	  layout="total, sizes, prev, pager, next, jumper"
+		  	  :total="appeal_list.count"
+		  	  @size-change="handleSizeChange"
+		  	  @current-change="handleCurrentChange"
+		  	/>
+		  </div>
+	  </el-card>
+	 
 	</div>
 </template>
 

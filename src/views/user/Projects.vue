@@ -25,6 +25,7 @@
 					      <template #title>工具管理</template>
 					      <el-menu-item index='/tools/idCard' @click='toCard'>银行卡/身份证/社会信用代码</el-menu-item>
 					</el-sub-menu>
+					<el-menu-item index="/user/navigation" @click='toNavagation'>导航页</el-menu-item>
 				  	<div class="flex-grow" />
 				  	<el-dropdown @command="handleCommand" class='header_user' >
 				  		  <span style="color: #409eff; display: inline-block; vertical-align: middle; font-size: 16px; line-height: 28px;">{{ user_name }}
@@ -38,7 +39,7 @@
 				  	</el-dropdown>
 				  </el-menu>
 			  </el-header>
-		      <el-main>
+		      <el-main style='padding: 10px;'>
 				  <router-view></router-view>
 			  </el-main>
 		    </el-container>
@@ -88,6 +89,11 @@ export default {
 		toCard(){
 			const uri = this.$api.base_url + '/tools/id_card'
 			window.open(uri, '_blank');
+		},
+		toNavagation(){
+			this.$router.push({name: 'navigation'})
+			this.defaultPath = '/user/navigation'
+			// window.open(uri, '_blank');
 		}
 	},
 	created(){

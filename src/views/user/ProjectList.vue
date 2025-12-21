@@ -1,23 +1,25 @@
 <template>
 	<div class="project_list">
-	  <el-form  :model="projectSearch" label-width="80px"  class='searchForm'>
-		  <el-row :gutter='20'>
-		  	<el-col :span='6'>
-		  		<el-form-item label="项目名称">
-		  			<el-input v-model="projectSearch.name" placeholder="请输入项目名称" clearable/>
-		  		</el-form-item>
-		  	</el-col>
-		  	<el-col :span='6'>
-		  		<el-form-item label="项目描述">
-		  			<el-input v-model="projectSearch.desc" placeholder="请输入项目描述" clearable/>
-		  		</el-form-item>
-		  	</el-col>
-		  	<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
-		  		<el-button @click="reset">重置</el-button>
-		  		<el-button type="primary" @click="search">查询</el-button>
-		  	</div>
-		  </el-row>
-	  </el-form>
+	  <el-card style="margin: 5px;">
+		  <el-form  :model="projectSearch" label-width="80px"  class='searchForm'>
+			  <el-row :gutter='20'>
+				<el-col :span='6'>
+					<el-form-item label="项目名称">
+						<el-input v-model="projectSearch.name" placeholder="请输入项目名称" clearable/>
+					</el-form-item>
+				</el-col>
+				<el-col :span='6'>
+					<el-form-item label="项目描述">
+						<el-input v-model="projectSearch.desc" placeholder="请输入项目描述" clearable/>
+					</el-form-item>
+				</el-col>
+				<div style="margin-left: auto; margin-right: 20px; margin-bottom: 20px;">
+					<el-button @click="reset">重置</el-button>
+					<el-button type="primary" @click="search">查询</el-button>
+				</div>
+			  </el-row>
+		  </el-form>
+	  </el-card>
 	  <el-dialog v-model="editDialogVisible" :title="title"  width='600'>
 		  <el-form :model="projectSave" label-position='top' :disabled='projectView'>
 			<el-form-item label="项目名称">
@@ -68,62 +70,64 @@
 			</span>
 		  </template>
 	  </el-dialog>
-	  <div style="padding-top: 10px;  padding-bottom: 10px; background-color: white;display: flex; justify-content: flex-end" >
-	  	<el-button @click="addProject"  type='primary'>新增</el-button>
-	  </div>
-	  <el-table :data="project_list.results" class='table' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
-		<el-table-column label="序号" width="70" type="index" align="center"/>
-		<el-table-column label="项目名称" min-width="150" align="center">
-			<template #default="scope">
-				<span style="margin-right: 10px;">{{ scope.row.name }}</span>
-			    <el-tag v-if="scope.row.create_by === user_id"  effect="dark" round size="small">我的</el-tag>
-				<el-tag v-else-if="scope.row.user.includes(user_id)"  effect="dark" round size="small" type="success">已加入</el-tag>
-				<el-tag v-else-if="scope.row.has_appeal === false"  effect="dark" round size="small" type="success">已申请</el-tag>
-				<el-tag v-else  effect="dark" round size="small" type="info">未加入</el-tag>
-			</template>
-		</el-table-column>
-		<el-table-column label="项目描述" prop="desc" min-width="200" align="center"></el-table-column>
-		<el-table-column label="项目成员" min-width="150" align="center">
-			<template #default="scope">
-			  <el-tag v-for="item in scope.row.user_names"  effect="dark" round style="margin-right: 3px;">{{ item.username }}</el-tag>
-			</template>
-		</el-table-column>
-		<el-table-column label="创建人" prop="create_by_name"  min-width="80" align="center"/>
-		<el-table-column label="更新人" prop="update_by_name"  min-width="80" align="center"/>
-		<el-table-column label="创建时间" prop="create_time" sortable min-width="150" align="center"/>
-		<el-table-column label="更新时间" prop="update_time" sortable min-width="150" align="center"/>
-		<el-table-column align="center" width="250" label="操作">
-			<template #default="scope">
-			  <el-tooltip content="申请加入">
-				<el-button type='primary' v-if='scope.row.has_appeal === "未申请" && user_id !== scope.row.create_by' size="small" :icon="Message" @click="joinProject(scope.row)" style="width: 36px; height: 24px;"></el-button>
-			  </el-tooltip>
-			  <el-tooltip content="进入项目">
-			  	 <el-button type='primary' v-if="scope.row.user.includes(user_id)"  :icon="Pointer" style="width: 36px; height: 24px;" @click="enterProject(scope.row)"></el-button>
-			  </el-tooltip>
-			  <el-tooltip content="查看项目">
-			  	 <el-button type='success' v-if="scope.row.user.includes(user_id)" :icon="View" style="width: 36px; height: 24px;" @click="viewProject(scope.row)"></el-button>
-			  </el-tooltip>
-			  <el-tooltip content="编辑项目">
-			  	 <el-button type='warning' v-if="user_id === scope.row.create_by"  :icon="EditPen" style="width: 36px; height: 24px;" @click="editProject(scope.row)"></el-button>
-			  </el-tooltip>
-			  <el-tooltip content="删除项目">
-			  	<el-button type="danger" v-if="user_id === scope.row.create_by"  @click="deleteProject(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
-			  </el-tooltip>
-			</template>
-		</el-table-column>
-	  </el-table>
-	  <div style="margin: 10px ; display: flex; justify-content: flex-end; padding-top: 10px;">
-	  	<el-pagination
-	  	  v-model:current-page="page_size_params.page"
-	  	  v-model:page-size="page_size_params.size"
-	  	  :page-sizes="[10, 20, 30, 50]"
-	  	  :hide-on-single-page="false"
-	  	  layout="total, sizes, prev, pager, next, jumper"
-	  	  :total="project_list.count"
-	  	  @size-change="handleSizeChange"
-	  	  @current-change="handleCurrentChange"
-	  	/>
-	  </div>
+	  <el-card style='margin:5px'>
+		  <div style="padding-top: 10px;  padding-bottom: 10px; background-color: white;display: flex; justify-content: flex-end" >
+		  	<el-button @click="addProject"  type='primary'>新增</el-button>
+		  </div>
+		  <el-table :data="project_list.results" class='table' :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
+		  		<el-table-column label="序号" width="70" type="index" align="center"/>
+		  		<el-table-column label="项目名称" min-width="150" align="center">
+		  			<template #default="scope">
+		  				<span style="margin-right: 10px;">{{ scope.row.name }}</span>
+		  			    <el-tag v-if="scope.row.create_by === user_id"  effect="dark" round size="small">我的</el-tag>
+		  				<el-tag v-else-if="scope.row.user.includes(user_id)"  effect="dark" round size="small" type="success">已加入</el-tag>
+		  				<el-tag v-else-if="scope.row.has_appeal === false"  effect="dark" round size="small" type="success">已申请</el-tag>
+		  				<el-tag v-else  effect="dark" round size="small" type="info">未加入</el-tag>
+		  			</template>
+		  		</el-table-column>
+		  		<el-table-column label="项目描述" prop="desc" min-width="200" align="center"></el-table-column>
+		  		<el-table-column label="项目成员" min-width="150" align="center">
+		  			<template #default="scope">
+		  			  <el-tag v-for="item in scope.row.user_names"  effect="dark" round style="margin-right: 3px;">{{ item.username }}</el-tag>
+		  			</template>
+		  		</el-table-column>
+		  		<el-table-column label="创建人" prop="create_by_name"  min-width="80" align="center"/>
+		  		<el-table-column label="更新人" prop="update_by_name"  min-width="80" align="center"/>
+		  		<el-table-column label="创建时间" prop="create_time" sortable min-width="150" align="center"/>
+		  		<el-table-column label="更新时间" prop="update_time" sortable min-width="150" align="center"/>
+		  		<el-table-column align="center" width="250" label="操作">
+		  			<template #default="scope">
+		  			  <el-tooltip content="申请加入">
+		  				<el-button type='primary' v-if='scope.row.has_appeal === "未申请" && user_id !== scope.row.create_by' size="small" :icon="Message" @click="joinProject(scope.row)" style="width: 36px; height: 24px;"></el-button>
+		  			  </el-tooltip>
+		  			  <el-tooltip content="进入项目">
+		  			  	 <el-button type='primary' v-if="scope.row.user.includes(user_id)"  :icon="Pointer" style="width: 36px; height: 24px;" @click="enterProject(scope.row)"></el-button>
+		  			  </el-tooltip>
+		  			  <el-tooltip content="查看项目">
+		  			  	 <el-button type='success' v-if="scope.row.user.includes(user_id)" :icon="View" style="width: 36px; height: 24px;" @click="viewProject(scope.row)"></el-button>
+		  			  </el-tooltip>
+		  			  <el-tooltip content="编辑项目">
+		  			  	 <el-button type='warning' v-if="user_id === scope.row.create_by"  :icon="EditPen" style="width: 36px; height: 24px;" @click="editProject(scope.row)"></el-button>
+		  			  </el-tooltip>
+		  			  <el-tooltip content="删除项目">
+		  			  	<el-button type="danger" v-if="user_id === scope.row.create_by"  @click="deleteProject(scope.row.id)" style="width: 36px; height: 24px;" :icon="Delete"></el-button>
+		  			  </el-tooltip>
+		  			</template>
+		  		</el-table-column>
+		  </el-table>
+		  <div style="margin: 10px ; display: flex; justify-content: flex-end; padding-top: 10px;">
+		  	<el-pagination
+		  	  v-model:current-page="page_size_params.page"
+		  	  v-model:page-size="page_size_params.size"
+		  	  :page-sizes="[10, 20, 30, 50]"
+		  	  :hide-on-single-page="false"
+		  	  layout="total, sizes, prev, pager, next, jumper"
+		  	  :total="project_list.count"
+		  	  @size-change="handleSizeChange"
+		  	  @current-change="handleCurrentChange"
+		  	/>
+		  </div>
+	  </el-card>
 	</div>
 </template>
 
