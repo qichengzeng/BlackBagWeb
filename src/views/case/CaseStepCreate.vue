@@ -114,10 +114,16 @@
 	<el-drawer v-model="chooseAppiumVisible" :with-header="false" direction='ttb' show-close :z-index='9998'  fullscreen='true' destroy-on-close size='90%'>
 	    <AppiumList :isCanChoose='true' v-model:chooseAppiumVisible='chooseAppiumVisible' @setAppiumData='setAppiumData'></AppiumList>
 	</el-drawer>
-	<el-drawer v-model="lookLogVisible"  direction="ttb"  :show-close='true' destroy-on-close size='100%'>
+	<el-drawer v-model="lookLogVisible"  direction="ttb"  :show-close='false' destroy-on-close size='95%'>
 		<template #header="{ close, titleId, titleClass }">
 			  <h4>测试历史</h4>
-		      <el-text style="margin-left: 50px;">总执行次数 : {{ case_info.all_run_times }}</el-text>
+			  <el-radio-group v-model="run_result" @change='resultChange' fill="green">
+			     <el-radio-button :value="0" >全部({{ case_info.all_run_times }})</el-radio-button>
+				 <el-radio-button :value="1" >成功({{ case_info.all_success_times }})</el-radio-button>
+				 <el-radio-button :value="2">失败({{ case_info.all_fail_times }})</el-radio-button>
+				 <el-radio-button :value="3">错误({{ case_info.all_error_times }})</el-radio-button>
+			   </el-radio-group>
+		      <!-- <el-text style="margin-left: 50px;">总执行次数 : {{ case_info.all_run_times }}</el-text>
 		      <el-text style="margin-left: 20px;" type="success">执行成功次数 : {{ case_info.all_success_times }}</el-text>
 		      <el-text style="margin-left: 20px;" type="danger">执行失败数 : {{ case_info.all_fail_times }}</el-text>
 		      <el-text style="margin-right: 20px; margin-left: 20px;" type="danger">执行错误数 : {{ case_info.all_error_times }}</el-text>
@@ -125,7 +131,7 @@
 			  	<el-option label='成功' :value="1" />
 				<el-option label='失败' :value="2" />
 				<el-option label='错误' :value="3" />
-			  </el-select>
+			  </el-select> -->
 		</template>
 		<div>
 			<el-timeline v-for="(case_log, case_index) in case_logs.results" :key='case_log.id'>
@@ -698,7 +704,7 @@ export default{
 			locustRunVisible: false,
 			web_executor_list: [],
 			app_executor_list: [],
-			run_result: '',
+			run_result: 0,
 			apiData: '',
 			josn_root_type: ['object', 'array'],
 			//用来存放系统函数
@@ -1126,7 +1132,10 @@ export default{
 			this.getCaseLogs()
 		},
 		async getCaseLogs(){
-			const query_data  = {case: this.$route.query.id, result: this.run_result}
+			const query_data  = {case: this.$route.query.id}
+			if (this.run_result != 0){
+				query_data.result = this.run_result
+			}
 			const response = await this.$api.getCaseLogs(Object.assign(query_data, this.page_size_params))
 			if (response.status === 200){
 				this.case_logs = {...response.data}
