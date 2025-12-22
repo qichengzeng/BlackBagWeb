@@ -143,7 +143,7 @@
 					 </div>
 					 <el-table :max-height='550'  :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 					 <!-- <el-table-column label="ID" width="70" prop="id" align="center"/> -->
-					 <el-table-column label="用例名称" prop="name" min-width="100" align="center">
+					 <el-table-column label="用例名称" prop="name" min-width="150" align="center">
 						<template #default='scope'>
 							<el-link type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
 						</template>
@@ -157,9 +157,9 @@
 						</template>
 					 </el-table-column>
 					 <!-- <el-table-column label="用例类型" prop="type_name" width="100" align="center" /> -->
-					 <el-table-column label="用例标签" prop="tag_name" width="150" :formatter="formatter_tag" align="center">
+					 <el-table-column label="用例标签" prop="tag_name" min-width="150" :formatter="formatter_tag" align="center">
 						 <template #default="scope">
-							<el-tag v-for='obj in scope.row.tag_name'>{{ obj.name }}</el-tag>
+							<el-tag v-for='obj in scope.row.tag_name' style="margin-right: 3px;">{{ obj.name }}</el-tag>
 						 </template>
 					 </el-table-column>
 					 <el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
@@ -267,7 +267,7 @@
 		   </div>
 		   <el-table :max-height='550' :data="case_list.results" class='table' @row-dblclick='editStep' :show-overflow-tooltip='true'  :header-row-style="headerRowStyle">
 				<!-- <el-table-column label="ID" width="70" prop="id" align="center"/> -->
-				<el-table-column label="用例名称" prop="name" min-width="100" align="center">
+				<el-table-column label="用例名称" prop="name" min-width="150" align="center">
 					<template #default='scope'>
 						<el-link type="primary" @click='editStepTwo(scope.row)'>{{ scope.row.name }}</el-link>
 					</template>
@@ -281,9 +281,9 @@
 					</template>
 				</el-table-column>
 				<!-- <el-table-column label="用例类型" prop="type_name" width="150" align="center" /> -->
-				<el-table-column label="用例标签" prop="tag_name" width="150" :formatter="formatter_tag" align="center">
+				<el-table-column label="用例标签" prop="tag_name" min-width="150" :formatter="formatter_tag" align="center">
 					<template #default="scope">
-						<el-tag v-for='obj in scope.row.tag_name'>{{ obj.name }}</el-tag>
+						<el-tag v-for='obj in scope.row.tag_name' style="margin-right: 3px;">{{ obj.name }}</el-tag>
 					</template>
 				</el-table-column>
 				<el-table-column label="所属平台" prop="plant_name" min-width="100" align="center"/>

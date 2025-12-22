@@ -51,7 +51,7 @@
 	</el-dialog>
     <el-menu
 		  ref="menu"
-		  :default-active="$route.path"
+		  :default-active="defaultPath"
 		  :background-color='userColor.menu_background_color'
 		  :collapse-transition='false'
 		  mode="horizontal"
@@ -68,7 +68,6 @@
 		    	<label style="color: white;"><i>测试平台</i></label>
 		    </div>
 		  </el-menu-item>
-		  
 		  <el-menu-item index="/project/index" @click='toNavagation'>项目首页</el-menu-item>
 		  <template v-for="menu_obj in menus">
 			  <el-sub-menu :index="menu_obj.id"  :key='menu_obj.id' v-if="menu_obj.has_permission === true" >
@@ -77,7 +76,7 @@
 						<span>{{ menu_obj.name }}</span>
 					</template>
 					<template v-for="menu_child_obj in menu_obj.children" :key='menu_child_obj.path'>
-						<el-menu-item v-if='menu_child_obj.has_permission' :index="menu_child_obj.path" @click='addTag(menu_child_obj.path, menu_child_obj.name, menu_child_obj.role_permission_id)'>
+						<el-menu-item v-if='menu_child_obj.has_permission' :index="menu_child_obj.path" @click='addHomePage(menu_obj.name, menu_child_obj.name)'>
 							<template #title>
 								<el-icon><component :is="menu_child_obj.icon"></component></el-icon>
 								<span>{{ menu_child_obj.name }}</span>
@@ -88,12 +87,17 @@
 		  </template>
 		 <el-menu-item index='/myProjects' @click='toMyProject'>我的项目</el-menu-item>
 		  <el-dropdown @command="handleCommand" class='header_user' >
-			  <span :style="{'color': userColor.menu_text_color, 'display': 'inline-block', 'vertical-align': 'middle','font-size': '16px', 'line-height': '28px'}">{{ user_name }}
-				<el-icon size="16" style="position: relative; top: 3px;"><arrow-down /></el-icon>
+			  <span :style="{'color': userColor.menu_text_color, 'display': 'inline-block', 'vertical-align': 'middle','font-size': '16px', 'line-height': '28px'}">
+				<el-avatar :size="36" :style="{'color': userColor.menu_text_color, 'margin-top': '10px', backgroundColor: userSave.menu_background_color}">
+				  {{ user_name?.charAt(0) }}
+				</el-avatar>
+			    {{ user_name }}
+				<el-icon size="16" style="position: relative; top: 3px;" ><arrow-down />
+				</el-icon>
 			  </span>
 			  <template #dropdown>
 				<el-dropdown-menu>
-				  <el-dropdown-item command="0">全屏显示</el-dropdown-item>
+				  <!-- <el-dropdown-item command="0">全屏显示</el-dropdown-item> -->
 				  <!-- <el-dropdown-item divided command="5">导航跳转</el-dropdown-item> -->
 				  <el-dropdown-item divided command="6">美化设置</el-dropdown-item>
 				  <el-dropdown-item divided command="4">帮助文档</el-dropdown-item>
@@ -103,7 +107,14 @@
 				</el-dropdown-menu>
 			  </template>
 		  </el-dropdown>
+		  <el-icon class='header_user' style='margin-top: 13px; margin-right: 200px;' @click='fullScreen'><FullScreen /></el-icon>
 	</el-menu>
+	<!-- <el-card class='home_page'  v-if='first_menu_name != "项目首页"'>
+		<el-breadcrumb separator="/">
+		    <el-breadcrumb-item>{{ first_menu_name }}</el-breadcrumb-item>
+		    <el-breadcrumb-item><a href="/">{{ second_menu_name }}</a></el-breadcrumb-item>
+		  </el-breadcrumb>
+	</el-card> -->
 </template>
 
 <script>
@@ -123,6 +134,10 @@ export default {
   data() {
   	return {
 		menus: '',
+		loading: true,
+		defaultPath: '',
+		first_menu_name: '项目首页',
+		second_menu_name: '',
 		isCollapse: false,
 		colorSettingVisible: false,
 		isExpand: false,
@@ -159,6 +174,10 @@ export default {
 	  toMyProject(){
 	  	this.$router.push({name: 'myProject'})
 	  	this.defaultPath = '/myProjects'
+	  },
+	  addHomePage(first_name, second_name){
+	  	this.first_menu_name = first_name
+		this.second_menu_name = second_name
 	  },
 	  play_menu(){
 	  	document.getElementById('home_menu').style='display:block;'
@@ -237,6 +256,7 @@ export default {
 		  const response = await this.$api.getRole(this.role_id, {is_add: false})
 		  if (response.status === 200){
 			  this.menus = [...response.data.result.role_permissions]
+			  this.defaultPath = this.$route.path	  
 		  }
 	  },
   },
@@ -285,10 +305,13 @@ export default {
 		height: 30px;
 		outline: none;
 		position: absolute;
-		top: 13px;
+		top: 0px;
 		right: 10px;
 	}
 	.header_user :focus-visible {
 		outline: none;
+	}
+	:deep .el-card__body{
+		padding: 10px;
 	}
 </style>

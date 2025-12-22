@@ -512,9 +512,9 @@ export default {
 
 <style scoped>
 	.projectIndex{
-			background-color: white;
-		}
-	
+		background-color: white;
+		
+	}
 	.projectIndex .card{
 		width: 120px;
 		height: 120px;

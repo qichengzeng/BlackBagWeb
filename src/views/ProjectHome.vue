@@ -4,8 +4,10 @@
 			<el-header style="position: fixed; width: 100%; z-index: 1000; padding-left: 10px; padding-right: 10px;">
 				<Menu :userColor='userColor'  @collapse-change="handleCollapseChange"></Menu>
 			</el-header>
-			<el-main style='padding: 10px; margin-top: 60px;'>
-				<router-view :key="$route.path" :style="{backgroundColor: userColor.body_background_color}"></router-view>
+			<el-main style='padding: 10px; margin-top: 54px;'>
+				<el-card>
+					<router-view :key="$route.path" :style="{backgroundColor: userColor.body_background_color}"></router-view>
+				</el-card>
 			</el-main>
 		</el-container>
 	</div>
