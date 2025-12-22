@@ -5,9 +5,7 @@
 				<Menu :userColor='userColor'  @collapse-change="handleCollapseChange"></Menu>
 			</el-header>
 			<el-main style='padding: 10px; margin-top: 54px;'>
-				<el-card>
-					<router-view :key="$route.path" :style="{backgroundColor: userColor.body_background_color}"></router-view>
-				</el-card>
+				<router-view :key="$route.path" :style="{backgroundColor: userColor.body_background_color}"></router-view>
 			</el-main>
 		</el-container>
 	</div>
