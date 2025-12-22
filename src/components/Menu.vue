@@ -68,7 +68,12 @@
 		    	<label style="color: white;"><i>测试平台</i></label>
 		    </div>
 		  </el-menu-item>
-		  <el-menu-item index="/project/index" @click='toNavagation'>项目首页</el-menu-item>
+		  <el-menu-item index="/project/index" @click='toNavagation'>
+			  <template #title>
+			  	<el-icon><component is="House"></component></el-icon>
+			  	<span>项目首页</span>
+			  </template>
+		  </el-menu-item>
 		  <template v-for="menu_obj in menus">
 			  <el-sub-menu :index="menu_obj.id"  :key='menu_obj.id' v-if="menu_obj.has_permission === true" >
 					<template #title>
@@ -85,7 +90,12 @@
 					</template>
 			  </el-sub-menu>
 		  </template>
-		 <el-menu-item index='/myProjects' @click='toMyProject'>我的项目</el-menu-item>
+		 <el-menu-item index='/myProjects' @click='toMyProject'>
+			 <template #title>
+			 	<el-icon><component is="StarFilled"></component></el-icon>
+			 	<span>我的项目</span>
+			 </template>
+		 </el-menu-item>
 		  <el-dropdown @command="handleCommand" class='header_user' >
 			  <span :style="{'color': userColor.menu_text_color, 'display': 'inline-block', 'vertical-align': 'middle','font-size': '16px', 'line-height': '28px'}">
 				<el-avatar :size="36" :style="{'color': userColor.menu_text_color, 'margin-top': '10px', backgroundColor: userSave.menu_background_color}">
