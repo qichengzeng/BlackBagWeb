@@ -32,6 +32,10 @@
 		          <div class="info-content">{{ projectDetail.create_by_name }}</div>
 		        </div>
 				<div class="info-item">
+				  <span class="info-label">更新人</span>
+				  <div class="info-content">{{ projectDetail.update_by_name }}</div>
+				</div>
+				<div class="info-item">
 				  <span class="info-label">创建时间</span>
 				  <div class="info-content">{{ projectDetail.create_time }}</div>
 				</div>

@@ -79,6 +79,10 @@
 					  <div class="info-content" >{{ report_base_detail.success_case_number }}</div>
 					</div>
 					<div class="info-item">
+					  <span class="info-label">成功率</span>
+					  <div class="info-content" >{{ report_base_detail.success_percent }}%</div>
+					</div>
+					<div class="info-item">
 					  <span class="info-label">失败用例数</span>
 					  <div class="info-content" >{{ report_base_detail.fail_case_number }}</div>
 					</div>
