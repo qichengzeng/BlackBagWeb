@@ -96,28 +96,31 @@
 			 	<span>我的项目</span>
 			 </template>
 		 </el-menu-item>
-		  <el-dropdown @command="handleCommand" class='header_user' >
-			  <span :style="{'color': userColor.menu_text_color, 'display': 'inline-block', 'vertical-align': 'middle','font-size': '16px', 'line-height': '28px'}">
-				<el-avatar :size="36" :style="{'color': userColor.menu_text_color, 'margin-top': '10px', backgroundColor: userSave.menu_background_color}">
-				  {{ user_name?.charAt(0) }}
-				</el-avatar>
-			    {{ user_name }}
-				<el-icon size="16" style="position: relative; top: 3px;" ><arrow-down />
-				</el-icon>
-			  </span>
-			  <template #dropdown>
-				<el-dropdown-menu>
-				  <!-- <el-dropdown-item command="0">全屏显示</el-dropdown-item> -->
-				  <!-- <el-dropdown-item divided command="5">导航跳转</el-dropdown-item> -->
-				  <el-dropdown-item divided command="6">美化设置</el-dropdown-item>
-				  <el-dropdown-item divided command="4">帮助文档</el-dropdown-item>
-				  <!-- <el-dropdown-item command="1" divided>选择项目</el-dropdown-item> -->
-				  <el-dropdown-item command="3" divided>修改密码</el-dropdown-item>
-				  <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
-				</el-dropdown-menu>
-			  </template>
-		  </el-dropdown>
-		  <el-icon class='header_user' style='margin-top: 13px; margin-right: 200px;' @click='fullScreen'><FullScreen /></el-icon>
+		 <div>
+			 <el-icon class='header_user' style='margin-top: 13px; margin-right: 200px;' @click='fullScreen'><FullScreen /></el-icon>
+			 <el-dropdown @command="handleCommand" class='header_user' >
+				  <span :style="{'color': userColor.menu_text_color, 'display': 'inline-block', 'vertical-align': 'middle','font-size': '16px', 'line-height': '28px'}">
+					<el-avatar :size="36" :style="{'color': userColor.menu_text_color, 'margin-top': '10px', backgroundColor: userSave.menu_background_color}">
+					  {{ user_name?.charAt(0) }}
+					</el-avatar>
+					{{ user_name }}
+					<el-icon size="16" style="position: relative; top: 3px;" ><arrow-down />
+					</el-icon>
+				  </span>
+				  <template #dropdown>
+					<el-dropdown-menu>
+					  <!-- <el-dropdown-item command="0">全屏显示</el-dropdown-item> -->
+					  <!-- <el-dropdown-item divided command="5">导航跳转</el-dropdown-item> -->
+					  <el-dropdown-item divided command="6">美化设置</el-dropdown-item>
+					  <el-dropdown-item divided command="4">帮助文档</el-dropdown-item>
+					  <!-- <el-dropdown-item command="1" divided>选择项目</el-dropdown-item> -->
+					  <el-dropdown-item command="3" divided>修改密码</el-dropdown-item>
+					  <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
+					</el-dropdown-menu>
+				  </template>
+			 </el-dropdown>
+		 </div>
+		 
 	</el-menu>
 	<!-- <el-card class='home_page'  v-if='first_menu_name != "项目首页"'>
 		<el-breadcrumb separator="/">
