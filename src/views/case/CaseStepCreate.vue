@@ -117,11 +117,19 @@
 	<el-drawer v-model="lookLogVisible"  direction="ttb"  :show-close='false' destroy-on-close size='95%'>
 		<template #header="{ close, titleId, titleClass }">
 			  <h4>测试历史</h4>
-			  <el-radio-group v-model="run_result" @change='resultChange' fill="green">
-			     <el-radio-button :value="0" >全部({{ case_info.all_run_times }})</el-radio-button>
-				 <el-radio-button :value="1" >成功({{ case_info.all_success_times }})</el-radio-button>
-				 <el-radio-button :value="2">失败({{ case_info.all_fail_times }})</el-radio-button>
-				 <el-radio-button :value="3">错误({{ case_info.all_error_times }})</el-radio-button>
+			  <el-radio-group v-model="run_result" @change='resultChange' :fill="fill_color" style="margin-right: 30px;">
+				<el-badge :value="case_info.all_run_times" class="item" color='green'>
+				    <el-radio-button :value="0" >全部</el-radio-button>
+				</el-badge>
+				<el-badge :value="case_info.all_success_times" class="item" color='green'>
+					<el-radio-button :value="1" >成功</el-radio-button>
+				</el-badge>
+				<el-badge :value="case_info.all_fail_times" class="item" >
+					<el-radio-button :value="2">失败</el-radio-button>
+				</el-badge>
+				<el-badge :value="case_info.all_error_times" class="item" >
+					<el-radio-button :value="3">错误</el-radio-button>
+				</el-badge>
 			   </el-radio-group>
 		      <!-- <el-text style="margin-left: 50px;">总执行次数 : {{ case_info.all_run_times }}</el-text>
 		      <el-text style="margin-left: 20px;" type="success">执行成功次数 : {{ case_info.all_success_times }}</el-text>
@@ -659,6 +667,7 @@ export default{
 	},
 	data() {
 		return {
+			fill_color: 'green',
 			activeNames: '',
 			selenium_label: '',
 			tab_name: 'config',
@@ -925,6 +934,11 @@ export default{
 		      one_step_obj.response_body_deal = newValue; // 更新父组件的数据
 		},
 		resultChange(){
+			if (this.run_result ===0 || this.run_result === 1){
+				this.fill_color = 'green'
+			}else{
+				this.fill_color = 'rgb(245, 108, 108)'
+			}
 			this.getCaseLogs()
 		},
 		handleCurrentChange(){
