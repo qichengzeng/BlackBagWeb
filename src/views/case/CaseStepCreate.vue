@@ -131,65 +131,58 @@
 					<el-radio-button :value="3">错误</el-radio-button>
 				</el-badge>
 			   </el-radio-group>
-		      <!-- <el-text style="margin-left: 50px;">总执行次数 : {{ case_info.all_run_times }}</el-text>
-		      <el-text style="margin-left: 20px;" type="success">执行成功次数 : {{ case_info.all_success_times }}</el-text>
-		      <el-text style="margin-left: 20px;" type="danger">执行失败数 : {{ case_info.all_fail_times }}</el-text>
-		      <el-text style="margin-right: 20px; margin-left: 20px;" type="danger">执行错误数 : {{ case_info.all_error_times }}</el-text>
-			  <el-select v-model="run_result" placeholder="请选择执行结果" @change='resultChange' clearable style="width: 160px;">
-			  	<el-option label='成功' :value="1" />
-				<el-option label='失败' :value="2" />
-				<el-option label='错误' :value="3" />
-			  </el-select> -->
 		</template>
 		<div>
-			<el-timeline v-for="(case_log, case_index) in case_logs.results" :key='case_log.id'>
-			    <el-timeline-item center :timestamp="case_log.create_time" placement="top">
-					<el-collapse v-model="caseActive" accordion>
-			           <el-collapse-item :name='case_index'>
-						   <template #title>
-						       <el-text v-if="case_log.result_value === '成功'" type="success">【用例名称: {{ case_log.case_name }}】【用例执行人: {{ case_log.create_by_name }}】【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
-						       <el-text v-if="case_log.result_value === '失败'" type="danger">【用例名称: {{ case_log.case_name }}】【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
-						       <el-text v-if="case_log.result_value === '错误'" type="danger">【用例名称: {{ case_log.case_name }}】【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
-						   </template>
-						   <template v-for="(step_log, step_index) in case_log.logs" :key='step_index'>
-							   <el-collapse v-model="stepActive" accordion>
-							        <el-collapse-item :name='step_index'>
-									   <template #title>
-										   <el-text type="success">【{{ step_log.step_desc }}】</el-text>
-									   </template>
-									   <template v-for="(log_info, log_index) in step_log.logs" :key='log_index'>
-										   <el-collapse v-model="logActive" accordion>
-											  <el-collapse-item :title="log_info.title" :name='log_info.title'  v-if='log_info.hasOwnProperty("uri")'>
-												  <template #title>
-													   <el-text truncated v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
-													   <el-text truncated v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
-												  </template>
-												  <el-image v-if='log_info.hasOwnProperty("uri")'
-												       :src="log_info.uri"
-												       :zoom-rate="1.2"
-												       :max-scale="7"
-												       :min-scale="0.2"
-												       :preview-src-list="[log_info.uri]"
-												       :initial-index="0"
-												       fit="cover"
-												     />
-											  </el-collapse-item>
-											  <el-collapse-item :title="log_info.title" :name='log_info.title' v-else>
-												  <template #title>
-													   <el-text truncated v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
-													   <el-text truncated v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
-												  </template>
-												  <BodyEdit :bind_case_data='case_info.data.name' v-model='case_logs.results[case_index].logs[step_index].logs[log_index].value'></BodyEdit>
-											  </el-collapse-item>
-										   </el-collapse>
-									   </template>
-									</el-collapse-item>
-								</el-collapse>
-							</template>
-			           </el-collapse-item>
-					</el-collapse>
-			    </el-timeline-item>
-			</el-timeline>
+			<el-scrollbar :height="'calc(100vh - 250px)'"> 
+				<el-timeline v-for="(case_log, case_index) in case_logs.results" :key='case_log.id' >
+				    <el-timeline-item center :timestamp="case_log.create_time" placement="top">
+						<el-collapse v-model="caseActive" accordion>
+				           <el-collapse-item :name='case_index'>
+							   <template #title>
+							       <el-text v-if="case_log.result_value === '成功'" type="success">【用例名称: {{ case_log.case_name }}】【用例执行人: {{ case_log.create_by_name }}】【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+							       <el-text v-if="case_log.result_value === '失败'" type="danger">【用例名称: {{ case_log.case_name }}】【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+							       <el-text v-if="case_log.result_value === '错误'" type="danger">【用例名称: {{ case_log.case_name }}】【用例执行人: {{ case_log.create_by_name }}】 【用例执行环境: {{ case_log.env_name }}】【用例花费时间: {{case_log.time.toFixed(2)}}秒】【用例执行结果: {{case_log.result_value}}】</el-text>
+							   </template>
+							   <template v-for="(step_log, step_index) in case_log.logs" :key='step_index'>
+								   <el-collapse v-model="stepActive" accordion>
+								        <el-collapse-item :name='step_index'>
+										   <template #title>
+											   <el-text type="success">【{{ step_log.step_desc }}】</el-text>
+										   </template>
+										   <template v-for="(log_info, log_index) in step_log.logs" :key='log_index'>
+											   <el-collapse v-model="logActive" accordion>
+												  <el-collapse-item :title="log_info.title" :name='log_info.title'  v-if='log_info.hasOwnProperty("uri")' class='item'>
+													  <template #title>
+														   <el-text truncated v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
+														   <el-text truncated v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
+													  </template>
+													  <el-image v-if='log_info.hasOwnProperty("uri")'
+													       :src="log_info.uri"
+													       :zoom-rate="1.2"
+													       :max-scale="7"
+													       :min-scale="0.2"
+													       :preview-src-list="[log_info.uri]"
+													       :initial-index="0"
+													       fit="cover"
+													     />
+												  </el-collapse-item>
+												  <el-collapse-item :title="log_info.title" :name='log_info.title' v-else class='item'>
+													  <template #title>
+														   <el-text truncated v-if="log_info.title.includes('【INFO】')" type="success">{{ log_info.title }}</el-text>
+														   <el-text truncated v-if="log_info.title.includes('【ERROR】')" type="danger">{{ log_info.title }}</el-text>
+													  </template>
+													  <BodyEdit :bind_case_data='case_info.data.name' v-model='case_logs.results[case_index].logs[step_index].logs[log_index].value'></BodyEdit>
+												  </el-collapse-item>
+											   </el-collapse>
+										   </template>
+										</el-collapse-item>
+									</el-collapse>
+								</template>
+				           </el-collapse-item>
+						</el-collapse>
+				    </el-timeline-item>
+				</el-timeline>
+			</el-scrollbar>
 			<div style="margin-left: 45px; margin-bottom: 25px; float: right;">
 				<el-pagination
 				  v-model:current-page="page_size_params.page"
@@ -1591,6 +1584,9 @@ export default{
 	}
 	::v-deep .el-input-group__prepend{
 		padding: 0px;
+	}
+	:deep .item .el-collapse-item__title{
+		height: 48px
 	}
 	.edit_step{
 		clear: both;

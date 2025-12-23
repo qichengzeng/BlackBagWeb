@@ -61,7 +61,7 @@
 	  			   </div>
 	  			   <el-table :max-height='550' :data="file_list.results" class='table'  :header-row-style="headerRowStyle" :show-overflow-tooltip='true'>
 	  			   		<el-table-column label="序号" width="70" type="index" align="center"/>
-	  			   		<el-table-column label="文件名称" prop="name" width="200" align="center"/>
+	  			   		<el-table-column label="文件名称" prop="name" min-width="100" align="center"/>
 	  			   		<el-table-column label="文件描述" prop="desc" min-width="200" align="center"/>
 	  			   		<el-table-column label="创建人" prop="create_by_name"  width="100" align="center"/>
 	  			   		<el-table-column label="更新人" prop="update_by_name"  width="100" align="center"/>
