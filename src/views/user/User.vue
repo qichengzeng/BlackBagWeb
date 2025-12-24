@@ -743,7 +743,7 @@ export default {
   flex-direction: column;
   gap: 20px;
   /* 关键：精确计算高度，防止滚动条 */
-  height: calc(100vh - 60px); /* 减去顶部菜单高度 */
+  height: calc(100vh - 75px); /* 减去顶部菜单高度 */
   min-height: calc(100vh - 75px);
   max-height: calc(100vh - 75px);
   overflow: hidden;
