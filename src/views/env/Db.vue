@@ -380,22 +380,6 @@
                   </el-table-column>
                 </el-table>
               </div>
-
-              <!-- 分页 -->
-              <div class="pagination-wrapper">
-                <el-pagination
-                  v-model:current-page="page_size_params.page"
-                  v-model:page-size="page_size_params.size"
-                  :page-sizes="[10, 20, 30, 50]"
-                  :hide-on-single-page="false"
-                  layout="total, sizes, prev, pager, next, jumper"
-                  :total="db_list.count"
-                  @size-change="handleSizeChange"
-                  @current-change="handleCurrentChange"
-                  class="elegant-pagination"
-                  :background="true"
-                />
-              </div>
             </div>
           </el-tab-pane>
 
@@ -594,25 +578,39 @@
                   </el-table-column>
                 </el-table>
               </div>
-
-              <!-- 分页 -->
-              <div class="pagination-wrapper">
-                <el-pagination
-                  v-model:current-page="page_size_params.page"
-                  v-model:page-size="page_size_params.size"
-                  :page-sizes="[10, 20, 30, 50]"
-                  :hide-on-single-page="false"
-                  layout="total, sizes, prev, pager, next, jumper"
-                  :total="envDbList.count"
-                  @size-change="handleSizeChange"
-                  @current-change="handleCurrentChange"
-                  class="elegant-pagination"
-                  :background="true"
-                />
-              </div>
             </div>
           </el-tab-pane>
         </el-tabs>
+      </div>
+      
+      <!-- 分页组件移到标签页外部 -->
+      <div class="pagination-wrapper">
+        <el-pagination
+          v-if="activeName === 'first'"
+          v-model:current-page="page_size_params.page"
+          v-model:page-size="page_size_params.size"
+          :page-sizes="[10, 20, 30, 50]"
+          :hide-on-single-page="false"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="db_list.count"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          class="elegant-pagination"
+          :background="true"
+        />
+        <el-pagination
+          v-else
+          v-model:current-page="page_size_params.page"
+          v-model:page-size="page_size_params.size"
+          :page-sizes="[10, 20, 30, 50]"
+          :hide-on-single-page="false"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="envDbList.count"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          class="elegant-pagination"
+          :background="true"
+        />
       </div>
     </el-card>
 

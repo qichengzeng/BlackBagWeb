@@ -241,7 +241,7 @@
 					<el-table-column 
 						label="创建人" 
 						prop="create_by_name"  
-						width="100" 
+						width="150" 
 						align="center"
 						class-name="creator-column"
 					/>
@@ -249,7 +249,7 @@
 					<el-table-column 
 						label="更新人" 
 						prop="update_by_name"  
-						width="100" 
+						width="150" 
 						align="center"
 						class-name="updater-column"
 					/>
