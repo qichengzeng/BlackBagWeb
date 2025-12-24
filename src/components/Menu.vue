@@ -1,138 +1,148 @@
 <template>
-	<el-dialog v-model="modifyPwdVisible" title="修改密码" width="600" append-to-body='append_to_body' :show-close='show_close'>
+	<!-- 修改密码对话框 -->
+	<el-dialog v-model="modifyPwdVisible" title="修改密码" width="500" append-to-body :show-close='true'>
 	    <el-form :model="userSave" label-position='top' label-width="70px">
 			<el-form-item label="新密码">
-				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入密码" type="password" show-password/>
+				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入新密码" type="password" show-password/>
 			</el-form-item>
 			<el-form-item label="确认密码">
-				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请输入确认密码" type="password" show-password/>
+				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请再次输入新密码" type="password" show-password/>
 			</el-form-item>
 	    </el-form>
 	    <template #footer>
 	      <div class="dialog-footer">
 	        <el-button @click="modifyPwdVisible = false">取消</el-button>
-	        <el-button @click="modify_pwd">确定</el-button>
+	        <el-button type="primary" @click="modify_pwd">确定</el-button>
 	      </div>
 	    </template>
 	</el-dialog>
-	<el-dialog v-model="colorSettingVisible" title="美化设置" width="450" append-to-body='append_to_body' :show-close='show_close'>
-	    <el-form :model="userSave" label-position='left' label-width="140px" inline>
-			<el-form-item label="菜单背景颜色:">
-				<el-color-picker v-model="userSave.menu_background_color" show-alpha />
-			</el-form-item>
-			<el-form-item label="菜单文字颜色:">
-				<el-color-picker v-model="userSave.menu_text_color" show-alpha />
-			</el-form-item>
-			<el-form-item label="菜单高亮颜色:">
-				<el-color-picker v-model="userSave.active_text_color" show-alpha />
-			</el-form-item>
-			<!-- <el-form-item label="顶部背景颜色:">
-				<el-color-picker v-model="userSave.tag_background_color" show-alpha />
-			</el-form-item>
-			<el-form-item label="顶部标签背景颜色:">
-				<el-color-picker v-model="userSave.el_tag_background_color" show-alpha />
-			</el-form-item>
-			<el-form-item label="顶部标签高亮颜色:">
-				<el-color-picker v-model="userSave.height_tag_background_color" show-alpha />
-			</el-form-item>
-			<el-form-item label="顶部文字颜色:">
-				<el-color-picker v-model="userSave.tag_text_color" show-alpha />
-			</el-form-item>
-			<el-form-item label="主背景颜色:">
-				<el-color-picker v-model="userSave.body_background_color" show-alpha />
-			</el-form-item> -->
-	    </el-form>
-	    <template #footer>
-	      <div class="dialog-footer">
-	        <el-button @click="colorSettingVisible = false">取消</el-button>
-	        <el-button @click="color_setting">确定</el-button>
-	      </div>
-	    </template>
-	</el-dialog>
-    <el-menu
+	
+	<!-- 主菜单区域 -->
+	<div class="menu-container">
+		<el-menu
 		  ref="menu"
 		  :default-active="defaultPath"
-		  :background-color='userColor.menu_background_color'
+		  background-color='#2c3e50'
 		  :collapse-transition='false'
 		  mode="horizontal"
-		  :active-text-color="userColor.active_text_color"
-		  class="menu"
+		  active-text-color="#409EFF"
+		  class="main-menu"
 		  :default-openeds="openedMenus"
-		  :text-color="userColor.menu_text_color"
+		  text-color="#ecf0f1"
 		  :collapse="isCollapse"
 		  router
 		>
-		  <el-menu-item index="0" style="background-color: skyblue; width: 200px;">
-		    <div class='logo' >
-		    	<img src="../assets/images/logo_B.png" >
-		    	<label style="color: white;"><i>测试平台</i></label>
+		  <!-- Logo区域 -->
+		  <el-menu-item index="0" class="logo-area">
+		    <div class='logo-container'>
+		    	<img src="../assets/images/logo_B.png" class="logo-image" alt="测试平台">
+		    	<div class="logo-text">
+		    		<h3 class="logo-title">测试平台</h3>
+		    	</div>
 		    </div>
 		  </el-menu-item>
-		  <el-menu-item index="/project/index" @click='toNavagation'>
+		  
+		  <!-- 项目首页 -->
+		  <el-menu-item index="/project/index" class="menu-item" @click='toNavagation'>
 			  <template #title>
-			  	<el-icon><component is="House"></component></el-icon>
-			  	<span>项目首页</span>
+			  	<el-icon class="menu-icon"><component is="House"></component></el-icon>
+			  	<span class="menu-text">项目首页</span>
 			  </template>
 		  </el-menu-item>
+		  
+		  <!-- 动态菜单 -->
 		  <template v-for="menu_obj in menus">
-			  <el-sub-menu :index="menu_obj.id"  :key='menu_obj.id' v-if="menu_obj.has_permission === true" >
+			  <el-sub-menu 
+				:index="menu_obj.id"  
+				:key='menu_obj.id' 
+				v-if="menu_obj.has_permission === true"
+				class="sub-menu"
+			  >
 					<template #title>
-						<el-icon><component :is="menu_obj.icon"></component></el-icon>
-						<span>{{ menu_obj.name }}</span>
+						<el-icon class="menu-icon"><component :is="menu_obj.icon"></component></el-icon>
+						<span class="menu-text">{{ menu_obj.name }}</span>
 					</template>
 					<template v-for="menu_child_obj in menu_obj.children" :key='menu_child_obj.path'>
-						<el-menu-item v-if='menu_child_obj.has_permission' :index="menu_child_obj.path" @click='addHomePage(menu_obj.name, menu_child_obj.name)'>
+						<el-menu-item 
+							v-if='menu_child_obj.has_permission' 
+							:index="menu_child_obj.path" 
+							class="sub-menu-item"
+							@click='addHomePage(menu_obj.name, menu_child_obj.name)'
+						>
 							<template #title>
-								<el-icon><component :is="menu_child_obj.icon"></component></el-icon>
-								<span>{{ menu_child_obj.name }}</span>
+								<el-icon class="sub-menu-icon"><component :is="menu_child_obj.icon"></component></el-icon>
+								<span class="sub-menu-text">{{ menu_child_obj.name }}</span>
 							</template>
 						</el-menu-item>
 					</template>
 			  </el-sub-menu>
 		  </template>
-		 <el-menu-item index='/myProjects' @click='toMyProject'>
+		 
+		 <!-- 我的项目 -->
+		 <el-menu-item index='/myProjects' class="menu-item my-project-item" @click='toMyProject'>
 			 <template #title>
-			 	<el-icon><component is="StarFilled"></component></el-icon>
-			 	<span>我的项目</span>
+			 	<el-icon class="menu-icon"><component is="StarFilled"></component></el-icon>
+			 	<span class="menu-text">我的项目</span>
 			 </template>
 		 </el-menu-item>
-		 <div>
-			 <el-icon class='header_user' style='margin-top: 13px; margin-right: 200px;' @click='fullScreen'><FullScreen /></el-icon>
-			 <el-dropdown @command="handleCommand" class='header_user' >
-				  <span :style="{'color': userColor.menu_text_color, 'display': 'inline-block', 'vertical-align': 'middle','font-size': '16px', 'line-height': '28px'}">
-					<el-avatar :size="36" :style="{'color': userColor.menu_text_color, 'margin-top': '10px', backgroundColor: userSave.menu_background_color}">
+		 
+		 <!-- 右侧功能区 -->
+		 <div class="right-toolbar">
+			 <!-- 全屏按钮 -->
+			 <div class="toolbar-item" @click='fullScreen'>
+				 <el-tooltip content="全屏显示" placement="bottom">
+				 	<el-icon class="toolbar-icon"><FullScreen /></el-icon>
+				 </el-tooltip>
+			 </div>
+			 
+			 <!-- 帮助文档 -->
+			<div class="toolbar-item" @click="openHelp">
+				 <el-tooltip content="帮助文档" placement="bottom">
+				 	<el-icon class="toolbar-icon"><QuestionFilled /></el-icon>
+				 </el-tooltip>
+			 </div>
+			 
+			 <!-- 用户菜单 -->
+			 <el-dropdown @command="handleCommand" class="user-dropdown">
+				  <div class="user-info">
+					<el-avatar 
+						:size="36" 
+						class="user-avatar"
+						:src="userAvatar"
+					>
 					  {{ user_name?.charAt(0) }}
 					</el-avatar>
-					{{ user_name }}
-					<el-icon size="16" style="position: relative; top: 3px;" ><arrow-down />
-					</el-icon>
-				  </span>
+					<div class="user-details">
+						<span class="user-name">{{ user_name }}</span>
+						<el-icon class="dropdown-arrow"><arrow-down /></el-icon>
+					</div>
+				  </div>
 				  <template #dropdown>
-					<el-dropdown-menu>
-					  <!-- <el-dropdown-item command="0">全屏显示</el-dropdown-item> -->
-					  <!-- <el-dropdown-item divided command="5">导航跳转</el-dropdown-item> -->
-					  <el-dropdown-item divided command="6">美化设置</el-dropdown-item>
-					  <el-dropdown-item divided command="4">帮助文档</el-dropdown-item>
-					  <!-- <el-dropdown-item command="1" divided>选择项目</el-dropdown-item> -->
-					  <el-dropdown-item command="3" divided>修改密码</el-dropdown-item>
-					  <el-dropdown-item command="2" divided>退出登录</el-dropdown-item>
+					<el-dropdown-menu class="user-dropdown-menu">
+					  <el-dropdown-item command="modifyPwd" class="dropdown-item">
+					  	<el-icon><Key /></el-icon>
+					  	<span>修改密码</span>
+					  </el-dropdown-item>
+					  <!-- <el-dropdown-item divided command="help" class="dropdown-item">
+					  	<el-icon><Document /></el-icon>
+					  	<span>帮助文档</span>
+					  </el-dropdown-item> -->
+					  <el-dropdown-item divided command="logout" class="dropdown-item logout">
+					  	<el-icon><SwitchButton /></el-icon>
+					  	<span>退出登录</span>
+					  </el-dropdown-item>
 					</el-dropdown-menu>
 				  </template>
 			 </el-dropdown>
 		 </div>
 		 
-	</el-menu>
-	<!-- <el-card class='home_page'  v-if='first_menu_name != "项目首页"'>
-		<el-breadcrumb separator="/">
-		    <el-breadcrumb-item>{{ first_menu_name }}</el-breadcrumb-item>
-		    <el-breadcrumb-item><a href="/">{{ second_menu_name }}</a></el-breadcrumb-item>
-		  </el-breadcrumb>
-	</el-card> -->
+		</el-menu>
+	</div>
 </template>
 
 <script>
 import {mapState, mapActions, mapMutations} from 'vuex'
-import { Menu, Fold, Expand, ArrowDown, ArrowUp} from '@element-plus/icons-vue'
+import { Menu, Fold, Expand, ArrowDown, ArrowUp, Key, Document, SwitchButton, QuestionFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 export default {
   setup() {
@@ -141,7 +151,11 @@ export default {
 		Menu,
 		Expand,
 		ArrowDown,
-		ArrowUp
+		ArrowUp,
+		Key,
+		Document,
+		SwitchButton,
+		QuestionFilled
   	}
   },
   data() {
@@ -152,29 +166,19 @@ export default {
 		first_menu_name: '项目首页',
 		second_menu_name: '',
 		isCollapse: false,
-		colorSettingVisible: false,
 		isExpand: false,
 		openedMenus: [],
 		modifyPwdVisible: false,
 		userSave: {
 			id: '',
 			password: '',
-			password_confirm: '',
-			menu_background_color: '',
-			menu_text_color: '',
-			active_text_color: '',
-			tag_background_color: '',
-			el_tag_background_color: '', 
-			tag_text_color: '',
-			height_tag_background_color: '',
-			body_background_color: ''
-		}
+			password_confirm: ''
+		},
+		// 用户头像URL（如果有的话）
+		userAvatar: ''
   	}
   },
   props: {
-  	'userColor': {
-  		type: Object
-  	},
 	'width':{
 		type: String,
 	}
@@ -195,28 +199,28 @@ export default {
 	  play_menu(){
 	  	document.getElementById('home_menu').style='display:block;'
 	  },
-	  async color_setting(){
-	  	this.userSave.id = this.user_id
-	  	const response = await this.$api.color_setting(this.userSave)
-	  	if(response.status === 200){
-	  		ElMessage({message: '修改成功', type: 'success'})
-	  		this.colorSettingVisible = false
-	  		window.location.reload()
-	  		
-	  	}
-	  },
-	  async get_color_setting(){
-	  	const response = await this.$api.get_color_setting({id: this.user_id})
-	  	if(response.status === 200){
-	  		this.userSave = {...response.data.result}
-	  		
-	  	}
-	  },
 	  toProjects(){
 	  	this.$router.push({name: 'myProject'})
 	  },
 	  exitLogin(){
-	  	this.$router.push({name: 'login'})
+	  	ElMessageBox.confirm(
+	      '确定要退出登录吗？',
+	      '退出确认',
+	      {
+	        confirmButtonText: '确定',
+	        cancelButtonText: '取消',
+	        type: 'warning',
+	      }
+	    ).then(() => {
+	      // 这里可以添加退出登录的逻辑，比如清除token等
+	      this.$router.push({name: 'login'})
+	      ElMessage({
+	        type: 'success',
+	        message: '已退出登录',
+	      })
+	    }).catch(() => {
+	      // 取消退出
+	    })
 	  },
 	  fullScreen(){
 	  	let full = document.fullscreenElement  
@@ -226,30 +230,37 @@ export default {
 				document.exitFullscreen()        
 			}
 	  },
+	  openHelp(){
+	  	window.open('https://gitee.com/zengqicheng/black-bag-test/wikis/pages', '_blank');
+	  },
 	  handleCommand(command){
-	  	if (command === '1'){
-	  		this.toProjects()
-	  	}else if(command === '2'){
-	  		this.exitLogin()
-	  	}else if(command === '0'){
-	  		this.fullScreen()
-	  	}else if(command === '3'){
+	  	if (command === 'modifyPwd'){
 	  		this.modifyPwdVisible = true
-	  	}else if(command ==='4'){
-	  		window.open('https://gitee.com/zengqicheng/black-bag-test/wikis/pages', '_blank');
-	  	}else if(command === '5'){
-	  		this.$router.push({name: 'navigation'})
-	  	}else if(command === '6'){
-	  		this.colorSettingVisible = true
-	  		this.get_color_setting()
+	  	}else if(command === 'help'){
+	  		this.openHelp()
+	  	}else if(command === 'logout'){
+	  		this.exitLogin()
 	  	}
 	  },
 	  async modify_pwd(){
+	  	if (!this.userSave.password) {
+	  		ElMessage({message: '请输入新密码', type: 'error'})
+	  		return
+	  	}
+	  	
+	  	if (this.userSave.password !== this.userSave.password_confirm) {
+	  		ElMessage({message: '两次输入的密码不一致', type: 'error'})
+	  		return
+	  	}
+	  	
 	  	this.userSave.id = this.user_id
 	  	const response = await this.$api.modify_pwd(this.userSave)
 	  	if(response.status === 200){
 	  		ElMessage({message: '修改成功', type: 'success'})
 	  		this.modifyPwdVisible = false
+	  		// 清空密码字段
+	  		this.userSave.password = ''
+	  		this.userSave.password_confirm = ''
 	  	}
 	  },
 	  handleExpand(){
@@ -272,8 +283,21 @@ export default {
 			  this.defaultPath = this.$route.path	  
 		  }
 	  },
+	  // 生成用户头像背景色
+	  generateAvatarColor(name) {
+	    if (!name) return '#409EFF'
+	    
+	    const colors = [
+	      '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
+	      '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9'
+	    ]
+	    
+	    // 根据用户名首字母生成颜色
+	    const charCode = name.charCodeAt(0)
+	    return colors[charCode % colors.length]
+	  }
   },
-   watch: {
+  watch: {
       // 监听 isCollapse 的变化
       isCollapse(newVal) {
         // 触发事件，通知父组件
@@ -291,40 +315,415 @@ export default {
 </script>
 
 <style scoped>
-	/* .title {
-		margin: unset;
-		height: 60px;
-	}
-	.title img{
+	/* 主容器 */
+	.menu-container {
 		position: relative;
-		top: 10px;
-		left: 23px;
-		width: 50px;
-		height: 32px;
+		width: 100%;
+		height: 64px;
+		background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+		box-shadow: 0 2px 20px rgba(0, 0, 0, 0.15);
+		z-index: 1000;
 	}
-	.title label {
+	
+	/* 主菜单 */
+	.main-menu {
+		height: 64px;
+		display: flex;
+		align-items: center;
+		padding: 0 20px;
+		border-bottom: none;
+		background: transparent !important;
+	}
+	
+	/* Logo区域 */
+	.logo-area {
+		width: 120px;
+		height: 64px;
+		padding: 0 !important;
+		margin-right: 30px;
+		background: transparent !important;
+		/* border-right: 1px solid rgba(255, 255, 255, 0.1); */
+	}
+	
+	.logo-area:hover {
+		background: transparent !important;
+	}
+	
+	.logo-container {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+	}
+	
+	.logo-image {
+		width: 36px;
+		height: 36px;
+		margin-right: 12px;
+		border-radius: 8px;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	}
+	
+	.logo-text {
+		display: flex;
+		flex-direction: column;
+	}
+	
+	.logo-title {
+		font-size: 18px;
+		font-weight: 700;
+		color: white;
+		margin: 0;
+		line-height: 1.2;
+		letter-spacing: 0.5px;
+	}
+	
+	.logo-subtitle {
+		font-size: 11px;
+		color: rgba(255, 255, 255, 0.7);
+		margin: 0;
+		letter-spacing: 1px;
+		font-weight: 300;
+	}
+	
+	/* 菜单项 */
+	.menu-item {
+		height: 64px;
+		display: flex;
+		align-items: center;
+		padding: 0 22px;
+		margin: 0 2px;
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		border-bottom: 3px solid transparent;
+		background: transparent !important;
+	}
+	
+	.menu-item:hover {
+		background: rgba(255, 255, 255, 0.08) !important;
+		border-bottom-color: rgba(64, 158, 255, 0.5);
+		transform: translateY(-1px);
+	}
+	
+	.menu-item.is-active {
+		border-bottom-color: #409EFF;
+		background: rgba(64, 158, 255, 0.1) !important;
+	}
+	
+	.menu-icon {
+		margin-right: 10px;
+		font-size: 18px;
+	}
+	
+	.menu-text {
+		font-size: 15px;
+		font-weight: 500;
+		letter-spacing: 0.3px;
+	}
+	
+	/* 我的项目特殊样式 */
+	.my-project-item {
 		position: relative;
-		left: 13px;
-		top: 8px;
-		display: inline-block;
+		overflow: hidden;
+	}
+	
+	.my-project-item::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: -100%;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent);
+		transition: left 0.6s;
+	}
+	
+	.my-project-item:hover::before {
+		left: 100%;
+	}
+	
+	.my-project-item .menu-icon {
+		color: #FFD700;
+	}
+	
+	/* 子菜单 */
+	.sub-menu {
+		height: 64px;
+		width: 145px;
+		display: flex;
+		align-items: center;
+		background: transparent !important;
+	}
+	
+	:deep(.el-sub-menu__title) {
+		height: 64px !important;
+		background: transparent !important;
+	}
+	
+	.sub-menu-item {
+		max-width: 180px;
+		transition: all 0.3s ease;
+	}
+	
+	.sub-menu-item:hover {
+		background-color: rgba(64, 158, 255, 0.1) !important;
+		transform: translateX(5px);
+	}
+	
+	.sub-menu-icon {
+		margin-right: 10px;
+		font-size: 16px;
+	}
+	
+	.sub-menu-text {
+		font-size: 14px;
+	}
+	
+	/* 右侧工具栏 */
+	.right-toolbar {
+		position: absolute;
+		right: 24px;
+		top: 0;
+		height: 64px;
+		display: flex;
+		align-items: center;
+		gap: 18px;
+	}
+	
+	.toolbar-item {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.08);
+		cursor: pointer;
+		transition: all 0.3s ease;
+	}
+	
+	.toolbar-item:hover {
+		background: rgba(255, 255, 255, 0.15);
+		transform: translateY(-2px);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+	}
+	
+	.toolbar-icon {
 		font-size: 20px;
-		font-style: italic;
-		vertical-align: 11px;
-	} */
-	.header_user :hover {
+		color: #ecf0f1;
+	}
+	
+	/* 用户下拉菜单 */
+	.user-dropdown {
 		cursor: pointer;
 	}
-	.header_user{
-		height: 30px;
-		outline: none;
-		position: absolute;
-		top: 0px;
-		right: 10px;
+	
+	.user-info {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 8px 14px;
+		border-radius: 12px;
+		transition: all 0.3s ease;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		background: rgba(255, 255, 255, 0.05);
 	}
-	.header_user :focus-visible {
-		outline: none;
+	
+	.user-info:hover {
+		background: rgba(255, 255, 255, 0.1);
+		border-color: rgba(255, 255, 255, 0.2);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 	}
-	:deep .el-card__body{
-		padding: 10px;
+	
+	.user-avatar {
+		flex-shrink: 0;
+		font-weight: 700;
+		color: white;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		transition: transform 0.3s ease;
+	}
+	
+	.user-info:hover .user-avatar {
+		transform: scale(1.05);
+	}
+	
+	.user-details {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	
+	.user-name {
+		font-size: 15px;
+		font-weight: 600;
+		max-width: 120px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: white;
+	}
+	
+	.dropdown-arrow {
+		font-size: 14px;
+		color: rgba(255, 255, 255, 0.7);
+		transition: transform 0.3s ease;
+	}
+	
+	.user-dropdown:hover .dropdown-arrow {
+		transform: rotate(180deg);
+		color: white;
+	}
+	
+	/* 下拉菜单 */
+	.user-dropdown-menu {
+		margin-top: 8px;
+		min-width: 200px;
+		border-radius: 12px;
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		background: #2c3e50;
+		overflow: hidden;
+	}
+	.user-dropdown-menu span {
+		color: white
+	}
+	
+	.dropdown-item {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 14px 18px;
+		font-size: 14px;
+		color: #ecf0f1;
+		transition: all 0.3s ease;
+	}
+	
+	.dropdown-item:hover {
+		background: rgba(64, 158, 255, 0.15);
+		color: #409EFF;
+		padding-left: 22px;
+	}
+	
+	.dropdown-item.logout:hover {
+		background: rgba(245, 108, 108, 0.15);
+		color: #f56c6c;
+	}
+	
+	.dropdown-item .el-icon {
+		font-size: 16px;
+	}
+	
+	/* 对话框样式优化 */
+	.dialog-footer {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 12px;
+		padding-top: 20px;
+		border-top: 1px solid #e4e7ed;
+	}
+	
+	/* 响应式调整 */
+	@media (max-width: 1200px) {
+		.user-name {
+			max-width: 100px;
+		}
+		
+		.logo-area {
+			width: 200px;
+			margin-right: 20px;
+		}
+	}
+	
+	@media (max-width: 992px) {
+		.menu-item {
+			padding: 0 16px;
+		}
+		
+		.logo-area {
+			width: 180px;
+		}
+		
+		.logo-subtitle {
+			display: none;
+		}
+		
+		.right-toolbar {
+			right: 15px;
+			gap: 12px;
+		}
+		
+		.user-info {
+			padding: 6px 10px;
+		}
+		
+		.user-name {
+			max-width: 80px;
+		}
+	}
+	
+	@media (max-width: 768px) {
+		.menu-container {
+			height: 60px;
+		}
+		
+		.main-menu {
+			height: 60px;
+			padding: 0 10px;
+		}
+		
+		.menu-item {
+			height: 60px;
+			padding: 0 12px;
+		}
+		
+		.logo-area {
+			width: 160px;
+			margin-right: 10px;
+		}
+		
+		.logo-title {
+			font-size: 16px;
+		}
+		
+		.menu-text {
+			font-size: 14px;
+		}
+		
+		.user-name {
+			display: none;
+		}
+		
+		.user-info {
+			padding: 5px;
+		}
+		
+		.toolbar-item {
+			width: 36px;
+			height: 36px;
+		}
+	}
+	
+	/* 深色模式适配 */
+	:deep(.el-menu--horizontal) .el-sub-menu .el-sub-menu__title:hover {
+		background: rgba(255, 255, 255, 0.08) !important;
+	}
+	
+	:deep(.el-menu--horizontal) .el-menu-item:not(.is-disabled):hover {
+		background: rgba(255, 255, 255, 0.08) !important;
+	}
+	
+	:deep(.el-dropdown-menu__item) {
+		padding: 14px 18px;
+	}
+	
+	:deep(.el-dialog__header) {
+		padding: 20px 20px 10px;
+		border-bottom: 1px solid #e4e7ed;
+	}
+	
+	:deep(.el-dialog__body) {
+		padding: 20px;
 	}
 </style>

@@ -429,7 +429,7 @@
           :disabled="permissionView"
           class="dialog-form"
         >
-          <el-form-item label="菜单名称" class="dialog-form-item">
+          <el-form-item  class="dialog-form-item">
             <label class="dialog-label">
               <i class="icon-menu-dialog"></i>
               菜单名称
@@ -442,7 +442,7 @@
             />
           </el-form-item>
           
-          <el-form-item label="菜单等级" class="dialog-form-item">
+          <el-form-item  class="dialog-form-item">
             <label class="dialog-label">
               <i class="icon-level-dialog"></i>
               菜单等级
@@ -464,7 +464,7 @@
             </el-select>
           </el-form-item>
           
-          <el-form-item label="菜单图标" class="dialog-form-item">
+          <el-form-item  class="dialog-form-item">
             <label class="dialog-label">
               <i class="icon-icon-dialog"></i>
               菜单图标
@@ -477,7 +477,7 @@
             />
           </el-form-item>
           
-          <el-form-item label="菜单路径" class="dialog-form-item">
+          <el-form-item  class="dialog-form-item">
             <label class="dialog-label">
               <i class="icon-path-dialog"></i>
               菜单路径
@@ -491,7 +491,6 @@
           </el-form-item>
           
           <el-form-item 
-            label="父菜单" 
             class="dialog-form-item" 
             v-if="menuSave.level && menuSave.level != 1"
           >
@@ -923,6 +922,7 @@ export default {
   font-size: 16px;
 }
 
+/* 修改筛选区域的表单样式 */
 .filter-form-wrapper {
   padding: 15px 24px 20px 24px;
 }
@@ -933,16 +933,22 @@ export default {
 
 .form-item-enhanced {
   margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  min-height: 56px;
 }
 
 .label-with-icon {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-right: 12px;
   font-size: 14px;
   font-weight: 500;
   color: #475569;
+  min-width: 80px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .icon-menu,
@@ -987,6 +993,12 @@ export default {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E");
 }
 
+/* 调整输入框和选择框样式 */
+.input-elegant,
+.select-elegant {
+  flex: 1;
+}
+
 .input-elegant >>> .el-input__inner,
 .select-elegant >>> .el-input__inner {
   border-radius: 10px;
@@ -995,6 +1007,8 @@ export default {
   padding: 0 15px;
   box-shadow: none;
   transition: all 0.3s ease;
+  height: 40px;
+  line-height: 40px;
 }
 
 .input-elegant >>> .el-input__inner:hover,
@@ -1007,6 +1021,13 @@ export default {
 .select-elegant >>> .el-input__inner:focus {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* 调整 el-form-item 的内部布局 */
+.filter-form >>> .el-form-item__content {
+  display: flex;
+  align-items: center;
+  flex: 1;
 }
 
 /* 内容卡片 */
@@ -1655,6 +1676,29 @@ export default {
   .filter-form .el-row .el-col {
     width: 100%;
     margin-bottom: 16px;
+  }
+  
+  .form-item-enhanced {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    min-height: auto;
+  }
+  
+  .label-with-icon {
+    margin-right: 0;
+    margin-bottom: 8px;
+    min-width: auto;
+    width: 100%;
+  }
+  
+  .input-elegant,
+  .select-elegant {
+    width: 100%;
+  }
+  
+  .filter-form >>> .el-form-item__content {
+    width: 100%;
   }
   
   .content-card .content-header .content-title-section {

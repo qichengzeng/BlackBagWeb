@@ -19,13 +19,13 @@
       </div>
       
       <div class="filter-form-wrapper">
-        <el-form :model="userSearch" class="filter-form">
+        <el-form :model="userSearch" class="filter-form inline-form">
           <el-row :gutter="24">
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-user"></i>
-                  <span>用户名称</span>
+                  <span class="label-text">用户名称</span>
                 </div>
                 <el-input 
                   v-model="userSearch.username" 
@@ -37,10 +37,10 @@
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-role"></i>
-                  <span>角色名称</span>
+                  <span class="label-text">角色名称</span>
                 </div>
                 <el-input 
                   v-model="userSearch.role" 
@@ -52,10 +52,10 @@
             </el-col>
             
             <!-- <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-email"></i>
-                  <span>邮箱</span>
+                  <span class="label-text">邮箱</span>
                 </div>
                 <el-input 
                   v-model="userSearch.email" 
@@ -67,10 +67,10 @@
             </el-col> -->
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-creator"></i>
-                  <span>创建人</span>
+                  <span class="label-text">创建人</span>
                 </div>
                 <el-select 
                   v-model="userSearch.create_by" 
@@ -90,10 +90,10 @@
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-updater"></i>
-                  <span>更新人</span>
+                  <span class="label-text">更新人</span>
                 </div>
                 <el-select 
                   v-model="userSearch.update_by" 
@@ -881,22 +881,42 @@ export default {
   padding: 15px 24px 20px 24px;
 }
 
-.filter-form {
+.inline-form {
   margin-bottom: 0;
 }
 
-.form-item-enhanced {
+/* 关键修改：标签和输入框在一行显示 */
+.form-item-inline {
   margin-bottom: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 40px;
+}
+
+.form-item-inline :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
 }
 
 .label-with-icon {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 6px;
   font-size: 14px;
   font-weight: 500;
   color: #475569;
+  min-width: 80px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.label-text {
+  white-space: nowrap;
 }
 
 .icon-user,
@@ -907,35 +927,66 @@ export default {
   width: 16px;
   height: 16px;
   display: inline-block;
-  background-size: contain;
-  background-repeat: no-repeat;
+  flex-shrink: 0;
 }
 
-/* 图标样式保持不变... */
+/* 为图标添加背景颜色 */
+.icon-user {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 4px;
+}
 
-.input-elegant >>> .el-input__inner,
-.select-elegant >>> .el-input__inner {
-  border-radius: 10px;
+.icon-role {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  border-radius: 4px;
+}
+
+.icon-email {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-radius: 4px;
+}
+
+.icon-creator {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-radius: 4px;
+}
+
+.icon-updater {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-radius: 4px;
+}
+
+/* 调整输入框和选择框的样式 */
+.input-elegant,
+.select-elegant {
+  flex: 1;
+  margin-left: 10px;
+}
+
+.input-elegant :deep(.el-input__inner),
+.select-elegant :deep(.el-input__inner) {
+  border-radius: 8px;
   border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  padding: 0 15px;
+  background: white;
+  padding: 0 12px;
+  height: 36px;
+  line-height: 36px;
   box-shadow: none;
   transition: all 0.3s ease;
 }
 
-.input-elegant >>> .el-input__inner:hover,
-.select-elegant >>> .el-input__inner:hover {
+.input-elegant :deep(.el-input__inner:hover),
+.select-elegant :deep(.el-input__inner:hover) {
   border-color: #cbd5e1;
-  background: white;
 }
 
-.input-elegant >>> .el-input__inner:focus,
-.select-elegant >>> .el-input__inner:focus {
+.input-elegant :deep(.el-input__inner:focus),
+.select-elegant :deep(.el-input__inner:focus) {
   border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
 }
 
-/* 内容卡片 - 关键修改 */
+/* 内容卡片 */
 .content-card {
   flex: 1;
   background: white;
@@ -943,7 +994,6 @@ export default {
   border-radius: 16px;
   display: flex;
   flex-direction: column;
-  /* 关键：防止内容卡片溢出 */
   min-height: 0;
   max-height: 100%;
   overflow: hidden;
@@ -1037,11 +1087,10 @@ export default {
   font-size: 16px;
 }
 
-/* 表格区域 - 关键修改 */
+/* 表格区域 */
 .table-wrapper {
   flex: 1;
   padding: 0 24px;
-  /* 关键：让表格区域可以滚动，但容器不滚动 */
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
@@ -1056,7 +1105,7 @@ export default {
   overflow: hidden;
 }
 
-.elegant-table >>> .el-table__header-wrapper th {
+.elegant-table :deep(.el-table__header-wrapper th) {
   background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
   font-weight: 600;
   color: #1a1a1a;
@@ -1064,29 +1113,29 @@ export default {
   padding: 16px 0;
 }
 
-.elegant-table >>> .el-table__header-wrapper .cell {
+.elegant-table :deep(.el-table__header-wrapper .cell) {
   padding: 0 16px;
 }
 
-.elegant-table >>> .el-table__body-wrapper .el-table__row {
+.elegant-table :deep(.el-table__body-wrapper .el-table__row) {
   transition: all 0.3s ease;
 }
 
-.elegant-table >>> .el-table__body-wrapper .el-table__row:nth-child(even) {
+.elegant-table :deep(.el-table__body-wrapper .el-table__row:nth-child(even)) {
   background: #f8fafc;
 }
 
-.elegant-table >>> .el-table__body-wrapper .el-table__row:hover {
+.elegant-table :deep(.el-table__body-wrapper .el-table__row:hover) {
   background: #f1f8ff;
   transform: translateX(4px);
 }
 
-.elegant-table >>> .el-table__body-wrapper .el-table__row.active-row {
+.elegant-table :deep(.el-table__body-wrapper .el-table__row.active-row) {
   background: #ebf5ff;
   position: relative;
 }
 
-.elegant-table >>> .el-table__body-wrapper .el-table__row.active-row::before {
+.elegant-table :deep(.el-table__body-wrapper .el-table__row.active-row::before) {
   content: '';
   position: absolute;
   left: 0;
@@ -1096,13 +1145,13 @@ export default {
   background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
 }
 
-.elegant-table >>> .el-table__body-wrapper td {
+.elegant-table :deep(.el-table__body-wrapper td) {
   border-bottom: 1px solid #f1f5f9;
   padding: 16px 0;
   transition: all 0.3s ease;
 }
 
-.elegant-table >>> .el-table__body-wrapper .cell {
+.elegant-table :deep(.el-table__body-wrapper .cell) {
   padding: 0 16px;
 }
 
@@ -1314,12 +1363,11 @@ export default {
   justify-content: center;
 }
 
-/* 分页组件样式 - 关键修改 */
+/* 分页组件样式 */
 .pagination-wrapper {
   padding: 20px 24px;
   border-top: 1px solid #f1f5f9;
   flex-shrink: 0;
-  /* 确保分页始终可见 */
   display: block !important;
   min-height: 60px;
   background: white;
@@ -1329,27 +1377,26 @@ export default {
 .elegant-pagination {
   display: flex;
   justify-content: flex-end;
-  /* 确保分页组件不被隐藏 */
   visibility: visible !important;
   opacity: 1 !important;
 }
 
-.elegant-pagination >>> .el-pagination {
+.elegant-pagination :deep(.el-pagination) {
   display: flex;
   align-items: center;
 }
 
-.elegant-pagination >>> .el-pagination__total {
+.elegant-pagination :deep(.el-pagination__total) {
   color: #64748b;
   font-weight: 500;
   margin-right: 20px;
 }
 
-.elegant-pagination >>> .el-pagination__sizes {
+.elegant-pagination :deep(.el-pagination__sizes) {
   margin-right: 20px;
 }
 
-.elegant-pagination >>> .el-pagination__sizes .el-input .el-input__inner {
+.elegant-pagination :deep(.el-pagination__sizes .el-input .el-input__inner) {
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   background: white;
@@ -1358,11 +1405,11 @@ export default {
   line-height: 32px;
 }
 
-.elegant-pagination >>> .el-pagination__sizes .el-input .el-input__inner:hover {
+.elegant-pagination :deep(.el-pagination__sizes .el-input .el-input__inner:hover) {
   border-color: #cbd5e1;
 }
 
-.elegant-pagination >>> .el-pager li {
+.elegant-pagination :deep(.el-pager li) {
   border-radius: 8px;
   margin: 0 4px;
   border: 1px solid transparent;
@@ -1373,20 +1420,20 @@ export default {
   line-height: 36px;
 }
 
-.elegant-pagination >>> .el-pager li:not(.disabled):hover {
+.elegant-pagination :deep(.el-pager li:not(.disabled):hover) {
   color: #3b82f6;
   border-color: #3b82f6;
   background: white;
 }
 
-.elegant-pagination >>> .el-pager li.active {
+.elegant-pagination :deep(.el-pager li.active) {
   background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
   color: white;
   border-color: transparent;
 }
 
-.elegant-pagination >>> .btn-prev,
-.elegant-pagination >>> .btn-next {
+.elegant-pagination :deep(.btn-prev),
+.elegant-pagination :deep(.btn-next) {
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   background: white;
@@ -1396,17 +1443,17 @@ export default {
   line-height: 36px;
 }
 
-.elegant-pagination >>> .btn-prev:hover:not(.disabled),
-.elegant-pagination >>> .btn-next:hover:not(.disabled) {
+.elegant-pagination :deep(.btn-prev:hover:not(.disabled)),
+.elegant-pagination :deep(.btn-next:hover:not(.disabled)) {
   border-color: #3b82f6;
   color: #3b82f6;
 }
 
-.elegant-pagination >>> .el-pagination__jump {
+.elegant-pagination :deep(.el-pagination__jump) {
   margin-left: 20px;
 }
 
-.elegant-pagination >>> .el-pagination__jump .el-input .el-input__inner {
+.elegant-pagination :deep(.el-pagination__jump .el-input .el-input__inner) {
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   box-shadow: none;
@@ -1414,24 +1461,24 @@ export default {
   line-height: 32px;
 }
 
-.elegant-pagination >>> .el-pagination__jump .el-input .el-input__inner:hover {
+.elegant-pagination :deep(.el-pagination__jump .el-input .el-input__inner:hover) {
   border-color: #cbd5e1;
 }
 
 /* 对话框样式 */
-.elegant-dialog >>> .el-dialog {
+.elegant-dialog :deep(.el-dialog) {
   border-radius: 20px;
   overflow: hidden;
   background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
 }
 
-.elegant-dialog >>> .el-dialog__header {
+.elegant-dialog :deep(.el-dialog__header) {
   padding: 24px 24px 0;
   margin: 0;
 }
 
-.elegant-dialog >>> .el-dialog__title {
+.elegant-dialog :deep(.el-dialog__title) {
   font-size: 20px;
   font-weight: 700;
   color: #1a1a1a;
@@ -1440,7 +1487,7 @@ export default {
   gap: 12px;
 }
 
-.elegant-dialog >>> .el-dialog__title::before {
+.elegant-dialog :deep(.el-dialog__title::before) {
   content: '';
   width: 4px;
   height: 24px;
@@ -1448,7 +1495,7 @@ export default {
   border-radius: 2px;
 }
 
-.elegant-dialog >>> .el-dialog__body {
+.elegant-dialog :deep(.el-dialog__body) {
   padding: 24px;
 }
 
@@ -1474,10 +1521,8 @@ export default {
   color: #334155;
 }
 
-/* 对话框图标样式保持不变... */
-
-.dialog-input >>> .el-input__inner,
-.dialog-select >>> .el-input__inner {
+.dialog-input :deep(.el-input__inner),
+.dialog-select :deep(.el-input__inner) {
   border-radius: 12px;
   border: 1px solid #e2e8f0;
   background: white;
@@ -1486,14 +1531,14 @@ export default {
   transition: all 0.3s ease;
 }
 
-.dialog-input >>> .el-input__inner:hover,
-.dialog-select >>> .el-input__inner:hover {
+.dialog-input :deep(.el-input__inner:hover),
+.dialog-select :deep(.el-input__inner:hover) {
   border-color: #cbd5e1;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.dialog-input >>> .el-input__inner:focus,
-.dialog-select >>> .el-input__inner:focus {
+.dialog-input :deep(.el-input__inner:focus),
+.dialog-select :deep(.el-input__inner:focus) {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
@@ -1502,7 +1547,7 @@ export default {
   width: 100%;
 }
 
-.elegant-dialog >>> .el-dialog__footer {
+.elegant-dialog :deep(.el-dialog__footer) {
   padding: 16px 24px 24px;
   border-top: 1px solid #f1f5f9;
 }
@@ -1558,6 +1603,11 @@ export default {
   .content-card .table-wrapper {
     padding: 16px 20px;
   }
+  
+  .label-with-icon {
+    min-width: 70px;
+    font-size: 13px;
+  }
 }
 
 @media screen and (max-width: 768px) {
@@ -1583,6 +1633,29 @@ export default {
   .filter-form .el-row .el-col {
     width: 100%;
     margin-bottom: 16px;
+  }
+  
+  .form-item-inline {
+    flex-direction: column;
+    align-items: flex-start;
+    height: auto;
+  }
+  
+  .form-item-inline :deep(.el-form-item__content) {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .label-with-icon {
+    margin-bottom: 8px;
+    margin-right: 0;
+    min-width: auto;
+  }
+  
+  .input-elegant,
+  .select-elegant {
+    margin-left: 0;
+    width: 100%;
   }
   
   .content-card .content-header .content-title-section {
