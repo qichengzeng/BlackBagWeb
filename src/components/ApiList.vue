@@ -1,645 +1,737 @@
 <template>
   <div class="api-management-container">
-    <!-- 搜索筛选区域 -->
-    <el-card class="filter-card elegant-shadow">
-      <div class="filter-header">
-        <div class="header-title-section">
-          <i class="icon-search"></i>
-          <h3 class="filter-title">接口筛选</h3>
-          <el-tag size="small" type="info" effect="plain">精准查询</el-tag>
-        </div>
-        <div class="header-action-section">
-          <el-button class="reset-btn" @click="reset">
-            <el-icon><Refresh /></el-icon>重置
-          </el-button>
-          <el-button type="primary" @click="search" class="search-btn">
-            <el-icon><Search /></el-icon>查询
-          </el-button>
-        </div>
-      </div>
-      
-      <div class="filter-form-wrapper">
-        <el-form :model="apiSearch" class="filter-form inline-form">
-          <el-row :gutter="24">
-            <!-- 第一行 -->
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-service"></i>
-                  <span class="inline-label-text">所属服务</span>
-                </div>
-                <el-select 
-                  v-model="apiSearch.service" 
-                  placeholder="请选择所属服务" 
-                  clearable
-                  filterable
-                  class="select-inline"
-                  :teleported='false'
-                >
-                  <el-option 
-                    v-for="service_obj in service_list.results" 
-                    :key="service_obj.id"
-                    :label="service_obj.name" 
-                    :value="service_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-module"></i>
-                  <span class="inline-label-text">所属模块</span>
-                </div>
-                <el-cascader 
-                  :teleported='false'
-                  collapse-tags 
-                  v-model='apiSearch.module_list' 
-                  :options="service_module_list" 
-                  :props="props" 
-                  clearable 
-                  style="width: 100%;"
-                  class="cascader-inline"
-                />
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-name"></i>
-                  <span class="inline-label-text">接口名称</span>
-                </div>
-                <el-input 
-                  v-model="apiSearch.name" 
-                  placeholder="请输入接口名称" 
-                  clearable
-                  class="input-inline"
-                />
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-url"></i>
-                  <span class="inline-label-text">接口地址</span>
-                </div>
-                <el-input 
-                  v-model="apiSearch.url" 
-                  placeholder="请输入接口地址" 
-                  clearable
-                  class="input-inline"
-                />
-              </el-form-item>
-            </el-col>
-            
-            <!-- 第二行 -->
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-method"></i>
-                  <span class="inline-label-text">请求方法</span>
-                </div>
-                <el-select 
-                  v-model="apiSearch.method" 
-                  placeholder="请选择请求方法" 
-                  clearable
-                  class="select-inline"
-                  :teleported='false'
-                >
-                  <el-option 
-                    v-for="http_method in methods" 
-                    :key="http_method"
-                    :label="http_method" 
-                    :value="http_method" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-case"></i>
-                  <span class="inline-label-text">关联用例</span>
-                </div>
-                <el-select 
-                  v-model="apiSearch.is_autoed" 
-                  placeholder="请选择" 
-                  clearable
-                  class="select-inline"
-                  :teleported='false'
-                >
-                  <el-option label="是" :value="true" />
-                  <el-option label="否" :value="false" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-status"></i>
-                  <span class="inline-label-text">接口状态</span>
-                </div>
-                <el-select 
-                  v-model="apiSearch.status" 
-                  placeholder="请选择接口状态" 
-                  clearable
-                  filterable
-                  class="select-inline"
-                  :teleported='false'
-                >
-                  <el-option 
-                    v-for="(label, value) in api_status" 
-                    :key="value"
-                    :label="label" 
-                    :value="value" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-creator"></i>
-                  <span class="inline-label-text">创建人</span>
-                </div>
-                <el-select 
-                  v-model="apiSearch.create_by" 
-                  placeholder="请选择创建人" 
-                  clearable
-                  filterable
-                  class="select-inline"
-                  :teleported='false'
-                >
-                  <el-option 
-                    v-for="user_obj in user_list" 
-                    :key="user_obj.id"
-                    :label="user_obj.username" 
-                    :value="user_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <!-- 第三行 -->
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-updater"></i>
-                  <span class="inline-label-text">更新人</span>
-                </div>
-                <el-select 
-                  v-model="apiSearch.update_by" 
-                  placeholder="请选择更新人" 
-                  clearable
-                  filterable
-                  class="select-inline"
-                  :teleported='false'
-                >
-                  <el-option 
-                    v-for="user_obj in user_list" 
-                    :key="user_obj.id"
-                    :label="user_obj.username" 
-                    :value="user_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-form>
-      </div>
-    </el-card>
-
-    <!-- 主内容区域 -->
-    <el-card class="content-card elegant-shadow">
-      <div class="content-header">
-        <div class="content-title-section">
-          <div class="title-with-stats">
-            <h3 class="content-title">接口列表</h3>
-            <div class="stats-info">
-              <div class="stat-item">
-                <span class="stat-label">总计</span>
-                <span class="stat-value">{{ api_list.count || 0 }}</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-label">当前页</span>
-                <span class="stat-value">{{ api_list.results ? api_list.results.length : 0 }}</span>
-              </div>
-            </div>
-          </div>
-          <div class="content-actions">
-            <el-button 
-              v-if='permission.has_add_permission' 
-              @click="addApi" 
-              type='primary'
-              class="add-btn"
-            >
-              <el-icon><Plus /></el-icon>新增
-            </el-button>
-            <el-button 
-              v-if='permission.has_add_permission' 
-              @click="apiExportVisible = true" 
-              type='primary'
-              class="import-btn"
-            >
-              <el-icon><UploadFilled /></el-icon>导入
-            </el-button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 数据表格 -->
-      <div class="table-wrapper">
-        <el-table 
-          :data="api_list.results" 
-          :max-height="480"
-          class="elegant-table"
-          :header-row-style="headerRowStyle"
-          @row-click="handleRowClick"
-        >
-          <el-table-column 
-            label="序号" 
-            width="70" 
-            type="index" 
-            align="center"
-            class-name="index-column"
-          >
-            <template #default="scope">
-              <div class="index-cell">
-                {{ scope.$index + 1 + (page_size_params.page - 1) * page_size_params.size }}
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="接口名称" 
-            prop="name" 
-            min-width="200" 
-            align="center"
-            class-name="name-column"
-          />
-          
-          <el-table-column 
-            label="接口状态" 
-            prop="status_name" 
-            width="110" 
-            align="center"
-            class-name="status-column"
-          >
-            <template #default="scope">
-              <el-tag 
-                v-if='scope.row.status ===1' 
-                color='#67C23A' 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.status ===2' 
-                color="#409EFF" 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.status ===3' 
-                color="#909399" 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.status ===4' 
-                color="#409EFF" 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.status ===5' 
-                color="#409EFF" 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.status ===6' 
-                color="#E6A23C" 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.status ===7' 
-                color="#67C23A" 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.status ===8' 
-                color="#F93E3E" 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.status ===9' 
-                color="#E6A23C" 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.status ===10' 
-                color="#909399" 
-                effect='dark'
-                class="status-tag"
-              >
-                {{ scope.row.status_name }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="请求方法" 
-            prop="method" 
-            width="110" 
-            align="center"
-            class-name="method-column"
-          >
-            <template #default="scope">
-              <el-tag 
-                v-if='scope.row.method ==="GET"' 
-                color='#409EFF' 
-                effect='dark'
-                class="method-tag"
-              >
-                GET
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.method ==="POST"' 
-                color="#49CC90" 
-                effect='dark'
-                class="method-tag"
-              >
-                POST
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.method ==="DELETE"' 
-                color="#F93E3E" 
-                effect='dark'
-                class="method-tag"
-              >
-                DELETE
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.method ==="PUT"' 
-                color="#FCA130" 
-                effect='dark'
-                class="method-tag"
-              >
-                PUT
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.method ==="PATCH"' 
-                color="#50E3C2" 
-                effect='dark'
-                class="method-tag"
-              >
-                PATCH
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.method ==="HEAD"' 
-                color="#9012FE" 
-                effect='dark'
-                class="method-tag"
-              >
-                HEAD
-              </el-tag>
-              <el-tag 
-                v-if='scope.row.method ==="OPTIONS"' 
-                color="#2B6CB0" 
-                effect='dark'
-                class="method-tag"
-              >
-                OPTIONS
-              </el-tag>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="接口地址" 
-            prop="url" 
-            min-width="200" 
-            align="center"
-            class-name="url-column"
-          >
-            <template #default="scope">
-              <div class="url-cell">
-                <el-link type="primary" @click="copyUrl(scope.row.url)" class="url-link">
-                  <el-icon class="copy-icon">
-                    <CopyDocument />
-                  </el-icon>
-                  {{ scope.row.url }}
-                </el-link>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="关联用例" 
-            prop="case_num" 
-            width="120" 
-            align="center"
-            class-name="case-column"
-          >
-            <template #default="scope">
-              <el-popover
-                placement="bottom"
-                trigger="hover"
-                width="300"
-                v-if="scope.row.case_info && scope.row.case_info.length > 0"
-              >
-                <template #reference>
-                  <span class="case-count">
-                    <el-tag type="primary" effect="plain">
-                      {{ scope.row.case_info.length }}
-                    </el-tag>
-                  </span>
-                </template>
-                <div class="case-popover">
-                  <div 
-                    v-for="(case_obj, index) in scope.row.case_info" 
-                    :key="case_obj.id"
-                    class="case-item"
-                    @click="jumpCase(case_obj.id)"
-                  >
-                    <span class="case-index">{{ index + 1 }}.</span>
-                    <span class="case-name">{{ case_obj.name }}</span>
-                  </div>
-                </div>
-              </el-popover>
-              <span v-else class="case-empty">-</span>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="创建人" 
-            prop="create_by_name" 
-            width="120" 
-            align="center"
-            class-name="creator-column"
-          />
-          
-          <el-table-column 
-            label="更新人" 
-            prop="update_by_name" 
-            width="120" 
-            align="center"
-            class-name="updater-column"
-          />
-          
-          <el-table-column 
-            label="创建时间" 
-            prop="create_time" 
-            sortable 
-            width="170" 
-            align="center"
-            class-name="time-column"
-          >
-            <template #default="scope">
-              <div class="time-cell">
-                <i class="icon-time"></i>
-                <span>{{ formatTime(scope.row.create_time) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="更新时间" 
-            prop="update_time" 
-            sortable 
-            width="170" 
-            align="center"
-            class-name="time-column"
-          >
-            <template #default="scope">
-              <div class="time-cell">
-                <i class="icon-time"></i>
-                <span>{{ formatTime(scope.row.update_time) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            align="center" 
-            :width="calcMinWidth" 
-            label="操作"
-            class-name="action-column"
-            fixed="right"
-          >
-            <template #default="scope">
-              <div class="action-buttons">
-                <el-tooltip 
-                  content="查看接口文档" 
-                  placement="top" 
-                  effect="dark"
-                  v-if="permission.has_read_permission && !isCanChoose"
-                >
-                  <el-button 
-                    type="success" 
-                    class="action-btn view-btn"
-                    @click.stop="ViewApi(scope.row)"
-                    circle
-                  >
-                    <el-icon><View /></el-icon>
-                  </el-button>
-                </el-tooltip>
-                
-                <el-tooltip 
-                  content="编辑接口文档" 
-                  placement="top" 
-                  effect="dark"
-                  v-if="permission.has_edit_permission && !isCanChoose"
-                >
-                  <el-button 
-                    type="warning" 
-                    class="action-btn edit-btn"
-                    @click.stop="editApi(scope.row)"
-                    circle
-                  >
-                    <el-icon><EditPen /></el-icon>
-                  </el-button>
-                </el-tooltip>
-                
-                <el-tooltip 
-                  content="删除接口文档" 
-                  placement="top" 
-                  effect="dark"
-                  v-if="permission.has_delete_permission && !isCanChoose"
-                >
-                  <el-button 
-                    type="danger" 
-                    @click.stop="deleteApi(scope.row.id)" 
-                    class="action-btn delete-btn"
-                    circle
-                  >
-                    <el-icon><Delete /></el-icon>
-                  </el-button>
-                </el-tooltip>
-                
-                <el-tooltip 
-                  content="选择接口" 
-                  placement="top" 
-                  effect="dark"
-                  v-if="isCanChoose"
-                >
-                  <el-button 
-                    type="primary" 
-                    class="action-btn choose-btn"
-                    @click.stop="chooseApiId(scope.row)"
-                    circle
-                  >
-                    <el-icon><Pointer /></el-icon>
-                  </el-button>
-                </el-tooltip>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-
-      <!-- 分页组件 -->
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page_size_params.page"
-          v-model:page-size="page_size_params.size"
-          :page-sizes="[10, 20, 30, 50]"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="api_list.count"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          class="elegant-pagination"
-          :background="true"
-          :teleported='false'
-        />
-      </div>
-    </el-card>
+    
+	<div class="tab-content-wrapper">
+	    <el-container class="tab-container">
+			  <!-- 左侧树形结构 -->
+			  <el-aside width="320px" class="tree-aside">
+				  <el-card class="tree-card elegant-shadow">
+					  <div class="tree-card-content">
+						  <div class="tree-header">
+							  <h3 class="tree-title">服务模块树</h3>
+							  <el-tag size="small" type="info" effect="plain">层级导航</el-tag>
+						  </div>
+						  <el-input 
+							style='width: 240px;'
+							v-model="filterServiceText" 
+							placeholder="请输入模块名称" 
+							class="tree-search-input"
+							clearable
+						  >
+							<template #prefix>
+								<el-icon><Search /></el-icon>
+							</template>
+						  </el-input>
+						  
+						  <div class="tree-wrapper">
+							  <el-tree 
+								ref="treeServiceRef"
+								highlight-current
+								node-key='id'
+								:expand-on-click-node='false'
+								@current-change='moduleServiceSelect'
+								:current-node-key='selectServiceNode'
+								:filter-node-method="filterServiceNode"
+								:data='serviceModuleTree' 
+								:props="treeProps" 
+								class="custom-tree"
+							  >
+								<template #default="{ node, data }">
+									<div class="custom-tree-node">
+									  <el-tooltip 
+										:content="node.label" 
+										placement="right" 
+										effect="dark"
+										v-if='node.label.length > 16'
+									  >
+										<span class="node-label">
+										  <i :class="getNodeIcon(data)" class="node-icon"></i>
+										  {{ node.label.slice(0, 16) }}...
+										</span>
+									  </el-tooltip>
+									  <span v-else class="node-label">
+										<i :class="getNodeIcon(data)" class="node-icon"></i>
+										{{ node.label }}
+									  </span>
+									</div>
+								</template>
+							  </el-tree>
+						  </div>
+					  </div>
+					  <el-divider style='margin: 15px'></el-divider>
+					  <div class="tree-footer">
+						<div class="tree-actions">
+							<el-button 
+							  @click="expandServiceAllNodes" 
+							  type="primary" 
+							  plain
+							  size="small"
+							  class="tree-action-btn"
+							>
+								<el-icon><Expand /></el-icon>全部展开
+							</el-button>
+							<el-button 
+							  @click="collapseServiceAllNodes" 
+							  type="info" 
+							  plain
+							  size="small"
+							  class="tree-action-btn"
+							>
+								<el-icon><Fold /></el-icon>全部折叠
+							</el-button>
+						</div>
+					  </div>
+				  </el-card>
+			  </el-aside>
+	      
+		  <!-- 右侧内容区域 -->
+	      <el-main class="content-main">
+			  
+			  <!-- 搜索筛选区域 -->
+			  <el-card class="filter-card elegant-shadow">
+			    <div class="filter-header">
+			      <div class="header-title-section">
+			        <i class="icon-search"></i>
+			        <h3 class="filter-title">接口筛选</h3>
+			        <el-tag size="small" type="info" effect="plain">精准查询</el-tag>
+			      </div>
+			      <div class="header-action-section">
+			        <el-button class="reset-btn" @click="reset">
+			          <el-icon><Refresh /></el-icon>重置
+			        </el-button>
+			        <el-button type="primary" @click="search" class="search-btn">
+			          <el-icon><Search /></el-icon>查询
+			        </el-button>
+			      </div>
+			    </div>
+			    
+			    <div class="filter-form-wrapper">
+			      <el-form :model="apiSearch" class="filter-form inline-form">
+			        <el-row :gutter="24">
+			          <!-- 第一行 -->
+			          <!-- <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			            <el-form-item class="inline-form-item">
+			              <div class="inline-label-wrapper">
+			                <i class="icon-service"></i>
+			                <span class="inline-label-text">所属服务</span>
+			              </div>
+			              <el-select 
+			                v-model="apiSearch.service" 
+			                placeholder="请选择所属服务" 
+			                clearable
+			                filterable
+			                class="select-inline"
+			                :teleported='false'
+			              >
+			                <el-option 
+			                  v-for="service_obj in service_list.results" 
+			                  :key="service_obj.id"
+			                  :label="service_obj.name" 
+			                  :value="service_obj.id" 
+			                />
+			              </el-select>
+			            </el-form-item>
+			          </el-col> -->
+			          
+			          <!-- <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			            <el-form-item class="inline-form-item">
+			              <div class="inline-label-wrapper">
+			                <i class="icon-module"></i>
+			                <span class="inline-label-text">所属模块</span>
+			              </div>
+			              <el-cascader 
+			  			  style='widht:100%'
+			                :teleported='false'
+			                collapse-tags 
+			                v-model='apiSearch.module_list' 
+			                :options="service_module_list" 
+			                :props="props" 
+			                clearable 
+			                class="select-inline"
+			              />
+			            </el-form-item>
+			          </el-col> -->
+			          
+			          <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			            <el-form-item class="inline-form-item">
+			              <div class="inline-label-wrapper">
+			                <i class="icon-name"></i>
+			                <span class="inline-label-text">接口名称</span>
+			              </div>
+			              <el-input 
+			                v-model="apiSearch.name" 
+			                placeholder="请输入接口名称" 
+			                clearable
+			                class="select-inline"
+			              />
+			            </el-form-item>
+			          </el-col>
+			          
+			          <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			            <el-form-item class="inline-form-item">
+			              <div class="inline-label-wrapper">
+			                <i class="icon-url"></i>
+			                <span class="inline-label-text">接口地址</span>
+			              </div>
+			              <el-input 
+			                v-model="apiSearch.url" 
+			                placeholder="请输入接口地址" 
+			                clearable
+			                class="select-inline"
+			              />
+			            </el-form-item>
+			          </el-col>
+			          
+			          <!-- 第二行 -->
+			          <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			            <el-form-item class="inline-form-item">
+			              <div class="inline-label-wrapper">
+			                <i class="icon-method"></i>
+			                <span class="inline-label-text">请求方法</span>
+			              </div>
+			              <el-select 
+			                v-model="apiSearch.method" 
+			                placeholder="请选择请求方法" 
+			                clearable
+			                class="select-inline"
+			                :teleported='false'
+			              >
+			                <el-option 
+			                  v-for="http_method in methods" 
+			                  :key="http_method"
+			                  :label="http_method" 
+			                  :value="http_method" 
+			                />
+			              </el-select>
+			            </el-form-item>
+			          </el-col>
+			          
+			          <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			            <el-form-item class="inline-form-item">
+			              <div class="inline-label-wrapper">
+			                <i class="icon-case"></i>
+			                <span class="inline-label-text">关联用例</span>
+			              </div>
+			              <el-select 
+			                v-model="apiSearch.is_autoed" 
+			                placeholder="请选择" 
+			                clearable
+			                class="select-inline"
+			                :teleported='false'
+			  			  
+			              >
+			                <el-option label="是" :value="true" />
+			                <el-option label="否" :value="false" />
+			              </el-select>
+			            </el-form-item>
+			          </el-col>
+			          
+			          <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			            <el-form-item class="inline-form-item">
+			              <div class="inline-label-wrapper">
+			                <i class="icon-status"></i>
+			                <span class="inline-label-text">接口状态</span>
+			              </div>
+			              <el-select 
+			                v-model="apiSearch.status" 
+			                placeholder="请选择接口状态" 
+			                clearable
+			                filterable
+			                class="select-inline"
+			                :teleported='false'
+			              >
+			                <el-option 
+			                  v-for="(label, value) in api_status" 
+			                  :key="value"
+			                  :label="label" 
+			                  :value="value" 
+			                />
+			              </el-select>
+			            </el-form-item>
+			          </el-col>
+			          
+			          <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			            <el-form-item class="inline-form-item">
+			              <div class="inline-label-wrapper">
+			                <i class="icon-creator"></i>
+			                <span class="inline-label-text">创建人</span>
+			              </div>
+			              <el-select 
+			                v-model="apiSearch.create_by" 
+			                placeholder="请选择创建人" 
+			                clearable
+			                filterable
+			                class="select-inline"
+			                :teleported='false'
+			              >
+			                <el-option 
+			                  v-for="user_obj in user_list" 
+			                  :key="user_obj.id"
+			                  :label="user_obj.username" 
+			                  :value="user_obj.id" 
+			                />
+			              </el-select>
+			            </el-form-item>
+			          </el-col>
+			          
+			          <!-- 第三行 -->
+			          <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			            <el-form-item class="inline-form-item">
+			              <div class="inline-label-wrapper">
+			                <i class="icon-updater"></i>
+			                <span class="inline-label-text">更新人</span>
+			              </div>
+			              <el-select 
+			                v-model="apiSearch.update_by" 
+			                placeholder="请选择更新人" 
+			                clearable
+			                filterable
+			                class="select-inline"
+			                :teleported='false'
+			              >
+			                <el-option 
+			                  v-for="user_obj in user_list" 
+			                  :key="user_obj.id"
+			                  :label="user_obj.username" 
+			                  :value="user_obj.id" 
+			                />
+			              </el-select>
+			            </el-form-item>
+			          </el-col>
+			        </el-row>
+			      </el-form>
+			    </div>
+			  </el-card>
+			  
+			  <!-- 主内容区域 -->
+			  <el-card class="content-card elegant-shadow">
+			    <div class="content-header">
+			      <div class="content-title-section">
+			        <div class="title-with-stats">
+			          <h3 class="content-title">接口列表</h3>
+			          <div class="stats-info">
+			            <div class="stat-item">
+			              <span class="stat-label">总计</span>
+			              <span class="stat-value">{{ api_list.count || 0 }}</span>
+			            </div>
+			            <div class="stat-item">
+			              <span class="stat-label">当前页</span>
+			              <span class="stat-value">{{ api_list.results ? api_list.results.length : 0 }}</span>
+			            </div>
+			          </div>
+			        </div>
+			        <div class="content-actions">
+			          <el-button 
+			            v-if='permission.has_add_permission' 
+			            @click="addApi" 
+			            type='primary'
+			            class="add-btn"
+			          >
+			            <el-icon><Plus /></el-icon>新增
+			          </el-button>
+			          <el-button 
+			            v-if='permission.has_add_permission' 
+			            @click="apiExportVisible = true" 
+			            type='primary'
+			            class="import-btn"
+			          >
+			            <el-icon><UploadFilled /></el-icon>导入
+			          </el-button>
+			        </div>
+			      </div>
+			    </div>
+			  
+			    <!-- 数据表格 -->
+			    <div class="table-wrapper">
+			      <el-table 
+			        :data="api_list.results" 
+					:max-height="'calc(100vh - 510px)'" 
+			        class="elegant-table"
+			        :header-row-style="headerRowStyle"
+			        @row-click="handleRowClick"
+			      >
+			        <el-table-column 
+			          label="序号" 
+			          width="70" 
+			          type="index" 
+			          align="center"
+			          class-name="index-column"
+			        >
+			          <template #default="scope">
+			            <div class="index-cell">
+			              {{ scope.$index + 1 + (page_size_params.page - 1) * page_size_params.size }}
+			            </div>
+			          </template>
+			        </el-table-column>
+			        
+			        <el-table-column 
+			          label="接口名称" 
+			          prop="name" 
+			          min-width="200" 
+			          align="center"
+			          class-name="name-column"
+			        />
+			        
+			        <el-table-column 
+			          label="接口状态" 
+			          prop="status_name" 
+			          width="110" 
+			          align="center"
+			          class-name="status-column"
+			        >
+			          <template #default="scope">
+			            <el-tag 
+			              v-if='scope.row.status ===1' 
+			              color='#67C23A' 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.status ===2' 
+			              color="#409EFF" 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.status ===3' 
+			              color="#909399" 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.status ===4' 
+			              color="#409EFF" 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.status ===5' 
+			              color="#409EFF" 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.status ===6' 
+			              color="#E6A23C" 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.status ===7' 
+			              color="#67C23A" 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.status ===8' 
+			              color="#F93E3E" 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.status ===9' 
+			              color="#E6A23C" 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.status ===10' 
+			              color="#909399" 
+			              effect='dark'
+			              class="status-tag"
+			            >
+			              {{ scope.row.status_name }}
+			            </el-tag>
+			          </template>
+			        </el-table-column>
+			        
+			        <el-table-column 
+			          label="请求方法" 
+			          prop="method" 
+			          width="130" 
+			          align="center"
+			          class-name="method-column"
+			        >
+			          <template #default="scope">
+			            <el-tag 
+			              v-if='scope.row.method ==="GET"' 
+			              color='#409EFF' 
+			              effect='dark'
+			              class="method-tag"
+			            >
+			              GET
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.method ==="POST"' 
+			              color="#49CC90" 
+			              effect='dark'
+			              class="method-tag"
+			            >
+			              POST
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.method ==="DELETE"' 
+			              color="#F93E3E" 
+			              effect='dark'
+			              class="method-tag"
+			            >
+			              DELETE
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.method ==="PUT"' 
+			              color="#FCA130" 
+			              effect='dark'
+			              class="method-tag"
+			            >
+			              PUT
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.method ==="PATCH"' 
+			              color="#50E3C2" 
+			              effect='dark'
+			              class="method-tag"
+			            >
+			              PATCH
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.method ==="HEAD"' 
+			              color="#9012FE" 
+			              effect='dark'
+			              class="method-tag"
+			            >
+			              HEAD
+			            </el-tag>
+			            <el-tag 
+			              v-if='scope.row.method ==="OPTIONS"' 
+			              color="#2B6CB0" 
+			              effect='dark'
+			              class="method-tag"
+			            >
+			              OPTIONS
+			            </el-tag>
+			          </template>
+			        </el-table-column>
+			        
+			        <el-table-column 
+			          label="接口地址" 
+			          prop="url" 
+			          min-width="200" 
+			          align="center"
+			          class-name="url-column"
+			        >
+			          <template #default="scope">
+			            <div class="url-cell">
+			              <el-link type="primary" @click="copyUrl(scope.row.url)" class="url-link">
+			                <el-icon class="copy-icon">
+			                  <CopyDocument />
+			                </el-icon>
+			                {{ scope.row.url }}
+			              </el-link>
+			            </div>
+			          </template>
+			        </el-table-column>
+			        
+			        <el-table-column 
+			          label="关联用例" 
+			          prop="case_num" 
+			          width="120" 
+			          align="center"
+			          class-name="case-column"
+			        >
+			          <template #default="scope">
+			            <el-popover
+			              placement="bottom"
+			              trigger="hover"
+			              width="300"
+			              v-if="scope.row.case_info && scope.row.case_info.length > 0"
+			            >
+			              <template #reference>
+			                <span class="case-count">
+			                  <el-tag type="primary" effect="plain">
+			                    {{ scope.row.case_info.length }}
+			                  </el-tag>
+			                </span>
+			              </template>
+			              <div class="case-popover">
+			                <div 
+			                  v-for="(case_obj, index) in scope.row.case_info" 
+			                  :key="case_obj.id"
+			                  class="case-item"
+			                  @click="jumpCase(case_obj.id)"
+			                >
+			                  <span class="case-index">{{ index + 1 }}.</span>
+			                  <span class="case-name">{{ case_obj.name }}</span>
+			                </div>
+			              </div>
+			            </el-popover>
+			            <span v-else class="case-empty">-</span>
+			          </template>
+			        </el-table-column>
+			        
+			        <el-table-column 
+			          label="创建人" 
+			          prop="create_by_name" 
+			          width="120" 
+			          align="center"
+			          class-name="creator-column"
+			        />
+			        
+			        <el-table-column 
+			          label="更新人" 
+			          prop="update_by_name" 
+			          width="120" 
+			          align="center"
+			          class-name="updater-column"
+			        />
+			        
+			        <el-table-column 
+			          label="创建时间" 
+			          prop="create_time" 
+			          sortable 
+			          width="170" 
+			          align="center"
+			          class-name="time-column"
+			        >
+			          <template #default="scope">
+			            <div class="time-cell">
+			              <i class="icon-time"></i>
+			              <span>{{ formatTime(scope.row.create_time) }}</span>
+			            </div>
+			          </template>
+			        </el-table-column>
+			        
+			        <el-table-column 
+			          label="更新时间" 
+			          prop="update_time" 
+			          sortable 
+			          width="170" 
+			          align="center"
+			          class-name="time-column"
+			        >
+			          <template #default="scope">
+			            <div class="time-cell">
+			              <i class="icon-time"></i>
+			              <span>{{ formatTime(scope.row.update_time) }}</span>
+			            </div>
+			          </template>
+			        </el-table-column>
+			        
+			        <el-table-column 
+			          align="center" 
+			          :width="calcMinWidth" 
+			          label="操作"
+			          class-name="action-column"
+			          fixed="right"
+			        >
+			          <template #default="scope">
+			            <div class="action-buttons">
+			              <el-tooltip 
+			                content="查看接口文档" 
+			                placement="top" 
+			                effect="dark"
+			                v-if="permission.has_read_permission && !isCanChoose"
+			              >
+			                <el-button 
+			                  type="success" 
+			                  class="action-btn view-btn"
+			                  @click.stop="ViewApi(scope.row)"
+			                  circle
+			                >
+			                  <el-icon><View /></el-icon>
+			                </el-button>
+			              </el-tooltip>
+			              
+			              <el-tooltip 
+			                content="编辑接口文档" 
+			                placement="top" 
+			                effect="dark"
+			                v-if="permission.has_edit_permission && !isCanChoose"
+			              >
+			                <el-button 
+			                  type="warning" 
+			                  class="action-btn edit-btn"
+			                  @click.stop="editApi(scope.row)"
+			                  circle
+			                >
+			                  <el-icon><EditPen /></el-icon>
+			                </el-button>
+			              </el-tooltip>
+			              
+			              <el-tooltip 
+			                content="删除接口文档" 
+			                placement="top" 
+			                effect="dark"
+			                v-if="permission.has_delete_permission && !isCanChoose"
+			              >
+			                <el-button 
+			                  type="danger" 
+			                  @click.stop="deleteApi(scope.row.id)" 
+			                  class="action-btn delete-btn"
+			                  circle
+			                >
+			                  <el-icon><Delete /></el-icon>
+			                </el-button>
+			              </el-tooltip>
+			              
+			              <el-tooltip 
+			                content="选择接口" 
+			                placement="top" 
+			                effect="dark"
+			                v-if="isCanChoose"
+			              >
+			                <el-button 
+			                  type="primary" 
+			                  class="action-btn choose-btn"
+			                  @click.stop="chooseApiId(scope.row)"
+			                  circle
+			                >
+			                  <el-icon><Pointer /></el-icon>
+			                </el-button>
+			              </el-tooltip>
+			            </div>
+			          </template>
+			        </el-table-column>
+			      </el-table>
+			    </div>
+			  
+			    <!-- 分页组件 -->
+			    <div class="pagination-wrapper">
+			      <el-pagination
+			        v-model:current-page="page_size_params.page"
+			        v-model:page-size="page_size_params.size"
+			        :page-sizes="[10, 20, 30, 50]"
+			        layout="total, sizes, prev, pager, next, jumper"
+			        :total="api_list.count"
+			        @size-change="handleSizeChange"
+			        @current-change="handleCurrentChange"
+			        class="elegant-pagination"
+			        :background="true"
+			        :teleported='false'
+			      />
+			    </div>
+			  </el-card>
+			
+		  </el-main>
+	    </el-container>
+	</div>
 
     <!-- 导入接口对话框 -->
     <el-dialog v-model="apiExportVisible" title="导入接口文档" width="800" draggable class="elegant-dialog">
@@ -873,17 +965,17 @@
                 <el-row :gutter="20">
                   <el-col :span="10">
                     <el-form-item label="接口名称" prop="name">
-                      <el-input v-model="testApiForm.name" class="dialog-input"></el-input>
+                      <el-input v-model="testApiForm.name" class="dialog-input" size='large'></el-input>
                     </el-form-item>
                   </el-col>
                   <el-col :span="7" >
                     <el-form-item label="所属模块" prop="module" label-width="80">
-                      <el-cascader collapse-tags v-model='testApiForm.module' :options="service_module_list" :props="moduleProps" clearable style="width: 100%;" class="dialog-select"/>
+                      <el-cascader size='large' collapse-tags v-model='testApiForm.module' :options="service_module_list" :props="moduleProps" clearable style="width: 100%;" class="dialog-select"/>
                     </el-form-item>
                   </el-col>
                   <el-col :span='7'>
                     <el-form-item label="所属服务" prop="service">
-                      <el-select v-model="testApiForm.service" clearable class="dialog-select">
+                      <el-select v-model="testApiForm.service" clearable class="dialog-select" size='large'>
                         <el-option v-for="service in service_list.results" :label='service.name' :value="service.id" />
                       </el-select>
                     </el-form-item>
@@ -897,7 +989,7 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="请求方法" prop="method">
-                      <el-select v-model="testApiForm.method" clearable class="dialog-select">
+                      <el-select v-model="testApiForm.method" clearable class="dialog-select" size='large'>
                         <el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
                       </el-select>
                     </el-form-item>
@@ -1192,9 +1284,15 @@ export default{
         "废弃": 10,
       },
       env_id: '',
+	  treeProps: {
+	  	label: 'name',
+	  	children: 'children'
+	  },
       env_list: '',
       api_test_result: '',
+	  filterServiceText: '',
       mock_api_test_result: '',
+	  serviceModuleTree: [],
       func_list: [],
       active_request_collapse: 'request',
       mock_active_request_tab: 'Body',
@@ -1451,6 +1549,18 @@ export default{
     Search,
     CopyDocument
   },
+  watch: {
+    filterText(val) {
+      if (this.$refs.treeRef) {
+        this.$refs.treeRef.filter(val)
+      }
+    },
+    filterServiceText(val) {
+      if (this.$refs.treeServiceRef) {
+        this.$refs.treeServiceRef.filter(val)
+      }
+    }
+  },
   methods:{
     formatTime(time) {
       if (!time) return '-'
@@ -1473,6 +1583,58 @@ export default{
       }
     },
     
+	async getAllServiceModule(){
+		try {
+			const response = await this.$api.getAllServiceModule({project: this.projectInfo.id})
+			if (response.status === 200){
+				this.serviceModuleTree = response.data.results
+			}
+		} catch (error) {
+			console.error('获取服务模块树失败:', error)
+		}
+	},
+	
+	
+	filterServiceNode(value, data) {
+	  if (!value) return true
+	  return data?.name?.includes(value) || false
+	},
+	handleTreeSearch() {
+		if (this.$refs.treeRef) {
+			this.$refs.treeRef.filter(this.filterText)
+		}
+	},
+	handleServiceTreeSearch() {
+		if (this.$refs.treeServiceRef) {
+			this.$refs.treeServiceRef.filter(this.filterServiceText)
+		}
+	},
+	
+	expandServiceAllNodes() {
+		if (this.$refs.treeServiceRef) {
+			const allNodes = this.$refs.treeServiceRef.store._getAllNodes();
+			allNodes.forEach(node => {
+				node.expanded = true;
+			});
+		}
+	},
+	collapseServiceAllNodes() {
+		if (this.$refs.treeServiceRef) {
+			const allNodes = this.$refs.treeServiceRef.store._getAllNodes();
+			allNodes.forEach(node => {
+				node.expanded = false;
+			});
+		}
+	},
+	
+	getNodeIcon(data) {
+		// 根据节点类型返回不同的图标
+		if (data.id < 0) {
+			return 'icon-folder'
+		}
+		return 'icon-module'
+	},
+	
     handleRowClick(row, column, event) {
       const rows = document.querySelectorAll('.elegant-table .el-table__row')
       rows.forEach(r => r.classList.remove('active-row'))
@@ -1950,6 +2112,7 @@ export default{
     }
   },
   created() {
+    this.getAllServiceModule()
     this.getApis()
     this.user_list =  JSON.parse(localStorage.getItem('user_list'))
     this.tmpApiForm = {...this.apiForm}
@@ -2200,16 +2363,15 @@ export default{
 .input-inline >>> .el-input__inner,
 .select-inline >>> .el-input__inner,
 .cascader-inline >>> .el-input__inner {
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
+ /* border-radius: 10px;
+  border: 1px solid #e2e8f0; */
+  /* background: #f8fafc; */
   padding: 0 15px;
   box-shadow: none;
   transition: all 0.3s ease;
   flex: 1; /* 占据剩余空间 */
-  margin-left: 12px; /* 标签和输入框之间的间距 */
-  height: 40px;
-  line-height: 40px;
+  margin-left: 0px; /* 标签和输入框之间的间距 */
+  
 }
 
 .input-inline >>> .el-input__inner:hover,
@@ -2223,7 +2385,7 @@ export default{
 .select-inline >>> .el-input__inner:focus,
 .cascader-inline >>> .el-input__inner:focus {
   border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  /* box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); */
 }
 
 /* 确保el-select也正确显示 */
@@ -2237,11 +2399,13 @@ export default{
 .content-card {
   flex: 1;
   background: white;
+  margin-top: 15px;
   border: none;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  height: 300px
 }
 
 .content-header {
@@ -3022,5 +3186,239 @@ export default{
 
 .el-link {
   margin-top: 10px;
+}
+
+/* 右侧内容区域 */
+.content-main {
+	padding: 0px;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	flex: 1;
+	width: calc(100% - 320px);
+	box-sizing: border-box;
+	min-height: calc(100vh - 100px);
+	height: calc(100vh - 100px);
+	max-height: calc(100vh - 100px);
+}
+
+.tab-content-wrapper {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.tab-container {
+	flex: 1;
+	display: flex;
+	min-height: 0;
+	width: 100%;
+	height: 100%;
+	
+	box-sizing: border-box;
+	align-items: stretch;
+}
+
+/* 左侧树形结构 */
+.tree-aside {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	width: 320px;
+	flex-shrink: 0;
+	padding-right: 16px;
+	box-sizing: border-box;
+	height: calc(100vh - 100px);
+}
+
+.tree-card {
+	background: white;
+	border: none;
+	border-radius: 16px;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	width: 100%;
+	height: calc(100vh - 100px);
+	box-sizing: border-box;
+	position: relative;
+}
+
+.tree-card-content {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow-y: auto;
+	overflow-x: hidden;
+	height: calc(100vh - 220px);
+}
+
+.tree-header {
+	padding: 20px 20px 16px;
+	border-bottom: 1px solid #f1f5f9;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+.tree-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	color: #1a1a1a;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tree-title::before {
+	content: '';
+	width: 4px;
+	height: 20px;
+	background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+	border-radius: 2px;
+}
+
+.tree-search-input {
+	margin: 16px 20px;
+	flex-shrink: 0;
+}
+
+:deep(.tree-search-input .el-input__inner) {
+	border-radius: 10px;
+	border: 1px solid #e2e8f0;
+	background: #f8fafc;
+	padding: 0 16px 0 40px;
+	height: 36px;
+	line-height: 36px;
+	transition: all 0.3s ease;
+}
+
+:deep(.tree-search-input .el-input__inner:hover) {
+	border-color: #cbd5e1;
+	background: white;
+}
+
+:deep(.tree-search-input .el-input__inner:focus) {
+	border-color: #10b981;
+	box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+:deep(.tree-search-input .el-input__prefix) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	left: 12px;
+	color: #94a3b8;
+}
+
+.tree-wrapper {
+	flex: 1;
+	padding: 0 16px 16px;
+	overflow-y: auto;
+	min-height: 0;
+	box-sizing: border-box;
+}
+
+.custom-tree {
+	background: transparent;
+	width: 100%;
+}
+
+:deep(.custom-tree .el-tree-node__content) {
+	height: 40px;
+	border-radius: 8px;
+	margin-bottom: 4px;
+	transition: all 0.3s ease;
+}
+
+:deep(.custom-tree .el-tree-node__content:hover) {
+	background-color: #f1f8ff;
+}
+
+:deep(.custom-tree .el-tree-node:focus > .el-tree-node__content) {
+	background-color: #ebf5ff;
+}
+
+:deep(.custom-tree .el-tree-node.is-current > .el-tree-node__content) {
+	background: linear-gradient(135deg, #ebf5ff 0%, #dbeafe 100%);
+	border: 1px solid #3b82f6;
+}
+
+.custom-tree-node {
+	display: flex;
+	align-items: center;
+	width: 100%;
+}
+
+.node-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	color: #334155;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.node-icon {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+}
+
+.icon-folder {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f59e0b' d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/%3E%3C/svg%3E");
+	background-size: contain;
+	background-repeat: no-repeat;
+}
+
+.icon-module {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233b82f6' d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E");
+	background-size: contain;
+	background-repeat: no-repeat;
+}
+
+.tree-footer {
+	padding: 16px 35px;
+	/* border-top: 1px solid #f1f5f9; */
+	flex-shrink: 0;
+	background: white;
+	position: relative;
+	z-index: 2;
+}
+
+.tree-divider {
+	margin: 0;
+}
+
+.tree-actions {
+	display: flex;
+	justify-content: space-between;
+	position: fixed;
+	gap: 12px;
+}
+
+.tree-action-btn {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	border-radius: 8px;
+	font-weight: 500;
+}
+
+.tree-action-btn .el-icon {
+	font-size: 14px;
 }
 </style>

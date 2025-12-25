@@ -96,7 +96,7 @@
 	      </div>
 	    </template>
 	</el-dialog>
-	<el-drawer v-model="chooseApiVisible" :with-header="false" direction='ttb' show-close :append-to-body='true'  :z-index='9998'  fullscreen='true' destroy-on-close size='90%'>
+	<el-drawer v-model="chooseApiVisible" :with-header="false" direction='ttb' show-close :append-to-body='true'  :z-index='9998'  fullscreen='true' destroy-on-close size='97%'>
 	    <ApiList :isCanChoose='true' v-model:chooseApiVisible='chooseApiVisible' @setApiData='setApiData'></ApiList>
 	</el-drawer>
 	<el-dialog v-model="choosePythonFuncVisible"   :show-close='show_close' :z-index='9998'  fullscreen='true' destroy-on-close>

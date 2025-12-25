@@ -264,7 +264,7 @@
           
           <el-table-column 
             align="center" 
-            :width="calcMinWidth" 
+			width='220'
             label="操作"
             class-name="action-column"
             fixed="right"
