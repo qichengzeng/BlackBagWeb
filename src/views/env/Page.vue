@@ -268,6 +268,7 @@
 										:icon="View" 
 										@click="viewPage(scope.row)" 
 										class="action-btn view-btn"
+										circle
 									></el-button>
 								</el-tooltip>
 								
@@ -282,6 +283,7 @@
 										:icon="EditPen" 
 										@click="editPage(scope.row)" 
 										class="action-btn edit-btn"
+										circle
 									></el-button>
 								</el-tooltip>
 								
@@ -296,6 +298,7 @@
 										:icon="Delete" 
 										@click="deletePage(scope.row.id)" 
 										class="action-btn delete-btn"
+										circle
 									></el-button>
 								</el-tooltip>
 							</div>
@@ -1125,20 +1128,6 @@ export default{
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
-}
-
-.action-btn {
-	width: 36px;
-	height: 36px;
-	border: none;
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-	position: relative;
-	overflow: hidden;
-	padding: 0;
 }
 
 .action-btn::before {

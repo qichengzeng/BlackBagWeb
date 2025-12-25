@@ -409,6 +409,7 @@
 										:icon="View" 
 										@click="viewSuite(scope.row)" 
 										class="action-btn view-btn"
+										circle
 									></el-button>
 								</el-tooltip>
 								
@@ -423,6 +424,7 @@
 										:icon="VideoPlay" 
 										@click="run(scope.row)" 
 										class="action-btn run-btn"
+										circle
 									></el-button>
 								</el-tooltip>
 								
@@ -437,6 +439,7 @@
 										:icon="EditPen" 
 										@click="editSuite(scope.row)" 
 										class="action-btn edit-btn"
+										circle
 									></el-button>
 								</el-tooltip>
 								
@@ -450,6 +453,7 @@
 										v-if="permission.has_delete_permission" 
 										@click="deleteSuite(scope.row.id)" 
 										class="action-btn delete-btn"
+										circle
 									>
 										<el-icon><Delete /></el-icon>
 									</el-button>
@@ -1247,20 +1251,6 @@ export default{
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
-}
-
-.action-btn {
-	width: 36px;
-	height: 36px;
-	border: none;
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-	position: relative;
-	overflow: hidden;
-	padding: 0;
 }
 
 .action-btn::before {

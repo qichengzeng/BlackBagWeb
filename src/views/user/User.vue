@@ -148,7 +148,7 @@
       <div class="table-wrapper">
         <el-table 
           :data="user_list.results" 
-          :max-height="440"
+          :max-height="'calc(100vh - 480px)'" 
           class="elegant-table"
           :header-row-style="headerRowStyle"
           @row-click="handleRowClick"
@@ -1289,7 +1289,7 @@ export default {
   gap: 8px;
 }
 
-.action-btn {
+/* .action-btn {
   width: 36px;
   height: 36px;
   border: none;
@@ -1301,7 +1301,7 @@ export default {
   position: relative;
   overflow: hidden;
   padding: 0;
-}
+} */
 
 .action-btn::before {
   content: '';

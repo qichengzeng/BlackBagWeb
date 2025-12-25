@@ -118,7 +118,7 @@
       <div class="table-wrapper">
         <el-table 
           :data="roles_list.results" 
-          :max-height="450"
+          :max-height="'calc(100vh - 470px)'" 
           class="elegant-table"
           :header-row-style="headerRowStyle"
           @row-click="handleRowClick"
@@ -1178,20 +1178,6 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 8px;
-}
-
-.action-btn {
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  padding: 0;
 }
 
 .action-btn::before {

@@ -1133,20 +1133,6 @@ export default{
 	justify-content: center;
 }
 
-.action-btn {
-	width: 36px;
-	height: 36px;
-	border: none;
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-	position: relative;
-	overflow: hidden;
-	padding: 0;
-}
-
 .action-btn::before {
 	content: '';
 	position: absolute;

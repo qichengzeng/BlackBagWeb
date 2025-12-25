@@ -475,7 +475,7 @@
           <div v-if="activeName === 'first'">
             <el-table 
               :data="env_list.results" 
-              :max-height="400"
+              :max-height="'calc(100vh - 550px)'" 
               class="elegant-table"
               :header-row-style="headerRowStyle"
               @row-click="handleRowClick"

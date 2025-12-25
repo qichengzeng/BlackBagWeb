@@ -3,7 +3,7 @@
 		<el-card class="main-card elegant-shadow">
 			<el-tabs
 			  v-model="activeName"
-			  type="border-card"
+			  
 			  class="elegant-tabs"
 			  @tab-change="handleTabChange"
 			>
@@ -1618,7 +1618,7 @@ export default{
 	min-height: 0;
 	overflow-y: auto;
 	overflow-x: hidden;
-	max-height: calc(100vh - 290px)
+	height: calc(100vh - 290px)
 }
 
 .tree-header {
@@ -2269,20 +2269,6 @@ export default{
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
-}
-
-.action-btn {
-	width: 36px;
-	height: 36px;
-	border: none;
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-	position: relative;
-	overflow: hidden;
-	padding: 0;
 }
 
 .action-btn::before {
