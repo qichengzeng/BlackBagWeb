@@ -257,6 +257,17 @@
     <div class="charts-container">
       <!-- 第一行：2个图表（各占50%） -->
       <div class="chart-row two-col">
+		  
+		<el-card class="chart-card elegant-shadow">
+		  <div class="chart-header">
+		    <div class="chart-title-section">
+		      <i class="icon-api"></i>
+		      <h3 class="chart-title">接口类型分布</h3>
+		    </div>
+		  </div>
+		  <v-chart :option="apiOption" autoresize class="chart-content" />
+		</el-card>
+		
         <el-card class="chart-card elegant-shadow">
           <div class="chart-header">
             <div class="chart-title-section">
@@ -267,15 +278,6 @@
           <v-chart :option="serverOption" autoresize class="chart-content" />
         </el-card>
         
-        <el-card class="chart-card elegant-shadow">
-          <div class="chart-header">
-            <div class="chart-title-section">
-              <i class="icon-api"></i>
-              <h3 class="chart-title">接口类型分布</h3>
-            </div>
-          </div>
-          <v-chart :option="apiOption" autoresize class="chart-content" />
-        </el-card>
       </div>
       
       <!-- 第二行：3个图表 -->
@@ -371,7 +373,7 @@ export default {
       suiteResultOption: {
         color: ['#52c41a', '#f5222d', '#a8071a'],
         title: {
-          text: '测试报告历史趋势图',
+          text: '',
           left: 'center',
           textStyle: {
             color: '#1a1a1a',
@@ -470,7 +472,7 @@ export default {
       },
       caseTagOption: {
         title: {
-          text: '用例各标签数量统计图',
+          text: '',
           left: 'center',
           textStyle: {
             color: '#1a1a1a',
@@ -531,7 +533,7 @@ export default {
       },
       serverOption: {
         title: {
-          text: '接口各服务数量统计图',
+          text: '',
           left: 'center',
           textStyle: {
             color: '#1a1a1a',
@@ -592,7 +594,7 @@ export default {
       },
       testCountOption: {
         title: {
-          text: '测试用例数量统计图',
+          text: '',
           left: 'center',
           textStyle: {
             color: '#1a1a1a',
@@ -642,7 +644,7 @@ export default {
       },
       apiOption: {
         title: {
-          text: '接口类型分布图',
+          text: '',
           left: 'center',
           textStyle: {
             color: '#1a1a1a',
@@ -666,7 +668,7 @@ export default {
         },
         series: [
           {
-            name: '接口类型分布图',
+            name: '',
             type: 'pie',
             radius: ['40%', '70%'],
             center: ['60%', '50%'],
@@ -693,7 +695,7 @@ export default {
       testOption: {
         color: ['#3b82f6', '#f59e0b'],
         title: {
-          text: '测试用例类型分布图',
+          text: '',
           left: 'center',
           textStyle: {
             color: '#1a1a1a',
@@ -717,7 +719,7 @@ export default {
         },
         series: [
           {
-            name: '测试用例类型分布图',
+            name: '',
             type: 'pie',
             radius: ['40%', '70%'],
             center: ['60%', '50%'],
@@ -743,7 +745,7 @@ export default {
       },
       testTypeOption: {
         title: {
-          text: '功能测试类型分布图',
+          text: '',
           left: 'center',
           textStyle: {
             color: '#1a1a1a',
@@ -767,7 +769,7 @@ export default {
         },
         series: [
           {
-            name: '功能测试类型分布图',
+            name: '',
             type: 'pie',
             radius: ['40%', '70%'],
             center: ['60%', '50%'],
@@ -818,7 +820,7 @@ export default {
         },
         series: [
           {
-            name: '最近测试结果分布图',
+            name: '',
             type: 'pie',
             radius: ['40%', '70%'],
             center: ['60%', '50%'],
@@ -1140,7 +1142,7 @@ export default {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 12px;
-  max-height: 240px;
+  max-height: 320px;
   overflow-y: auto;
   padding-right: 8px;
 }
@@ -1364,7 +1366,7 @@ export default {
 
 /* 图表区域 */
 .chart-card {
-  width: 100%;
+  /* width: 100%; */
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -1432,7 +1434,7 @@ export default {
 
 /* 两列布局 */
 .chart-row.two-col {
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr 2fr;
 }
 
 /* 三列布局 */
