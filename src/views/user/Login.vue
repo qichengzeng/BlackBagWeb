@@ -8,12 +8,51 @@
 			
 			<!-- 数据流动线 -->
 			<canvas ref="flowCanvas" class="flow-canvas"></canvas>
-			
-			<!-- 浮动元素 -->
-			<div class="float-element api"></div>
-			<div class="float-element ui"></div>
-			<div class="float-element performance"></div>
-			<div class="float-element mock"></div>
+		</div>
+		
+		<!-- 浮动元素 - 移动到主容器同级，调整z-index -->
+		<div class="float-elements-container">
+			<div class="float-element api">
+				<div class="float-content">
+					<svg viewBox="0 0 24 24">
+						<path d="M4.5,19.5l15-15M9,6l6,6M6,9l6,6M3,21h18"></path>
+					</svg>
+					<span>API</span>
+				</div>
+				<div class="float-tooltip">接口测试</div>
+			</div>
+			<div class="float-element ui">
+				<div class="float-content">
+					<svg viewBox="0 0 24 24">
+						<rect x="3" y="3" width="18" height="18" rx="2"></rect>
+						<line x1="3" y1="9" x2="21" y2="9"></line>
+						<line x1="9" y1="21" x2="9" y2="9"></line>
+					</svg>
+					<span>UI</span>
+				</div>
+				<div class="float-tooltip">UI测试</div>
+			</div>
+			<div class="float-element performance">
+				<div class="float-content">
+					<svg viewBox="0 0 24 24">
+						<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+						<polyline points="17 6 23 6 23 12"></polyline>
+					</svg>
+					<span>Perf</span>
+				</div>
+				<div class="float-tooltip">性能测试</div>
+			</div>
+			<div class="float-element mock">
+				<div class="float-content">
+					<svg viewBox="0 0 24 24">
+						<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+						<polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+						<line x1="12" y1="22.08" x2="12" y2="12"></line>
+					</svg>
+					<span>Mock</span>
+				</div>
+				<div class="float-tooltip">Mock服务</div>
+			</div>
 		</div>
 		
 		<!-- 主内容 -->
@@ -195,7 +234,7 @@
 						<div class="login-footer">
 							<p>首次使用？请联系管理员获取账号</p>
 							<router-link 
-								:to="{ name: 'navigation' }" 
+								:to="{ name: 'navigation' }"
 								class="nav-link">
 								平台导航页
 								<el-icon><ArrowRight /></el-icon>
@@ -226,7 +265,7 @@
 			<div class="footer-content">
 				<p>© 2025 BlackBagTest 智能测试平台 | 版本 3.0.0</p>
 				<div class="footer-links">
-					<a href="#">帮助文档</a>
+					<a href="#" @click="openHelp">帮助文档</a>
 					<a href="#">API文档</a>
 					<a href="#">服务状态</a>
 					<a href="#">联系我们</a>
@@ -281,18 +320,20 @@ export default {
 				}],
 				password: [{
 					required: true,
-					message: '请输入密码',
+					message: '',
 					trigger: 'blur',
 				}],
 			},
 			flowLines: [],
-			particles: []
+			particles: [],
+			floatElements: []
 		}
 	},
 	mounted() {
 		this.initCanvasEffects();
 		this.startAnimations();
 		this.updateOnlineUsers();
+		this.initFloatElements();
 	},
 	methods: {
 		...mapMutations(['saveRoleId', 'saveUserId', 'saveUserName']),
@@ -301,6 +342,12 @@ export default {
 			if(response.status === 200){
 				this.role_permissions = response.data.result.role_info.role_permissions
 			}
+		},
+		toNavagation(){
+			this.$router.push({name: 'navigation'})
+		},
+		openHelp(){
+			window.open('https://gitee.com/zengqicheng/black-bag-test/wikis/pages', '_blank');
 		},
 		async login(){
 			// 清除之前的错误提示
@@ -426,6 +473,15 @@ export default {
 				this.clearError();
 			}
 		},
+		// 初始化浮动元素
+		initFloatElements() {
+			this.floatElements = [
+				{ type: 'api', x: 10, y: 20, dx: 0.3, dy: 0.2 },
+				{ type: 'ui', x: 15, y: 60, dx: -0.2, dy: 0.3 },
+				{ type: 'performance', x: 85, y: 30, dx: -0.3, dy: -0.1 },
+				{ type: 'mock', x: 90, y: 70, dx: 0.1, dy: -0.2 }
+			];
+		},
 		initCanvasEffects() {
 			this.initFlowLines();
 			this.initParticles();
@@ -520,13 +576,23 @@ export default {
 			});
 		},
 		startAnimations() {
+			// 浮动元素动画
+			this.floatAnimation();
+			
+			// 随机移动动画
 			setInterval(() => {
 				document.querySelectorAll('.float-element').forEach(el => {
-					const randomX = Math.random() * 20 - 10;
-					const randomY = Math.random() * 20 - 10;
-					el.style.transform = `translate(${randomX}px, ${randomY}px)`;
+					const randomX = Math.random() * 10 - 5;
+					const randomY = Math.random() * 10 - 5;
+					el.style.transform = `translate(${randomX}px, ${randomY}px) scale(1.05)`;
 				});
-			}, 3000);
+			}, 4000);
+		},
+		floatAnimation() {
+			const elements = document.querySelectorAll('.float-element');
+			elements.forEach((el, index) => {
+				el.style.animationDelay = `${index * 0.5}s`;
+			});
 		},
 		updateOnlineUsers() {
 			setInterval(() => {
@@ -551,6 +617,7 @@ export default {
 	beforeUnmount() {
 		this.flowLines = [];
 		this.particles = [];
+		this.floatElements = [];
 		if (this.loginError.timer) {
 			clearInterval(this.loginError.timer);
 		}
@@ -618,26 +685,40 @@ export default {
 	position: absolute;
 	width: 100%;
 	height: 100%;
-	z-index: 2;
+	z-index: 1;
+}
+
+/* 浮动元素容器 */
+.float-elements-container {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	z-index: 3; /* 调整z-index，位于背景之上，主内容之下 */
+	pointer-events: none; /* 确保不干扰交互 */
 }
 
 /* 浮动元素 */
 .float-element {
 	position: absolute;
-	width: 60px;
-	height: 60px;
-	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.05);
-	backdrop-filter: blur(10px);
-	border: 1px solid rgba(255, 255, 255, 0.1);
-	transition: all 0.5s ease;
+	width: 70px;
+	height: 70px;
+	border-radius: 18px;
+	background: rgba(255, 255, 255, 0.08);
+	backdrop-filter: blur(15px);
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+	transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-weight: bold;
+	font-weight: 600;
 	color: white;
-	font-size: 12px;
+	font-size: 14px;
 	z-index: 3;
+	pointer-events: auto;
+	cursor: pointer;
+	animation: float-element 6s ease-in-out infinite;
+	overflow: hidden;
 }
 
 .float-element::before {
@@ -647,19 +728,120 @@ export default {
 	height: 100%;
 	border-radius: inherit;
 	background: conic-gradient(from 0deg, transparent, rgba(99, 102, 241, 0.3), transparent);
-	animation: rotate 3s linear infinite;
+	animation: rotate 4s linear infinite;
 	z-index: -1;
+	opacity: 0.5;
 }
 
-.float-element.api { top: 20%; left: 10%; }
-.float-element.ui { top: 60%; left: 15%; }
-.float-element.performance { top: 30%; right: 15%; }
-.float-element.mock { top: 70%; right: 10%; }
+.float-element::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: -100%;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+	transition: left 0.7s ease;
+}
 
-.float-element.api::after { content: 'API'; }
-.float-element.ui::after { content: 'UI'; }
-.float-element.performance::after { content: 'Perf'; }
-.float-element.mock::after { content: 'Mock'; }
+.float-element:hover::after {
+	left: 100%;
+}
+
+.float-element:hover {
+	transform: translateY(-10px) scale(1.1);
+	box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+	background: rgba(255, 255, 255, 0.12);
+	border-color: rgba(99, 102, 241, 0.4);
+}
+
+.float-content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	z-index: 2;
+}
+
+.float-element svg {
+	width: 24px;
+	height: 24px;
+	stroke: white;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	fill: none;
+	transition: all 0.3s ease;
+}
+
+.float-element:hover svg {
+	transform: scale(1.2);
+}
+
+.float-tooltip {
+	position: absolute;
+	bottom: -35px;
+	left: 50%;
+	transform: translateX(-50%);
+	background: rgba(0, 0, 0, 0.8);
+	color: white;
+	padding: 6px 12px;
+	border-radius: 6px;
+	font-size: 12px;
+	white-space: nowrap;
+	opacity: 0;
+	visibility: hidden;
+	transition: all 0.3s ease;
+	backdrop-filter: blur(10px);
+	z-index: 100;
+}
+
+.float-element:hover .float-tooltip {
+	opacity: 1;
+	visibility: visible;
+	bottom: -40px;
+}
+
+/* 浮动元素位置 */
+.float-element.api { 
+	top: 20%; 
+	left: 5%; 
+	animation-delay: 0s;
+}
+
+.float-element.ui { 
+	top: 65%; 
+	left: 8%; 
+	animation-delay: 0.5s;
+}
+
+.float-element.performance { 
+	top: 25%; 
+	right: 5%; 
+	animation-delay: 1s;
+}
+
+.float-element.mock { 
+	top: 70%; 
+	right: 8%; 
+	animation-delay: 1.5s;
+}
+
+/* 浮动动画 */
+@keyframes float-element {
+	0%, 100% { 
+		transform: translateY(0) rotate(0deg); 
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+	}
+	25% { 
+		transform: translateY(-15px) rotate(3deg);
+		box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+	}
+	75% { 
+		transform: translateY(10px) rotate(-3deg);
+		box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+	}
+}
 
 @keyframes rotate {
 	from { transform: rotate(0deg); }
@@ -671,7 +853,7 @@ export default {
 	display: flex;
 	flex: 1;
 	position: relative;
-	z-index: 4;
+	z-index: 4; /* 主内容位于浮动元素之上 */
 	padding: 20px;
 	max-width: 1400px;
 	margin: 0 auto;
@@ -684,6 +866,8 @@ export default {
 	display: flex;
 	align-items: center;
 	padding-right: 40px;
+	position: relative;
+	z-index: 5; /* 确保介绍区域内容在浮动元素之上 */
 }
 
 .intro-content {
@@ -768,6 +952,8 @@ export default {
 
 .features-showcase {
 	margin-top: 40px;
+	position: relative;
+	z-index: 5;
 }
 
 .features-title h2 {
@@ -884,16 +1070,18 @@ export default {
 	width: 420px;
 	display: flex;
 	align-items: center;
+	position: relative;
+	z-index: 5; /* 确保登录区域在浮动元素之上 */
 }
 
 .login-card {
-	background: rgba(255, 255, 255, 0.95);
+	background: rgba(255, 255, 255, 0.97);
 	backdrop-filter: blur(20px);
 	border-radius: 24px;
 	padding: 40px;
 	width: 100%;
-	box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
-	border: 1px solid rgba(255, 255, 255, 0.2);
+	box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(255, 255, 255, 0.25);
 	animation: slideInRight 0.8s ease-out;
 	position: relative;
 	overflow: hidden;
@@ -1049,6 +1237,7 @@ export default {
 
 .form-input.focused .input-icon {
 	color: #8b5cf6;
+	margin-bottom: 10px;
 	transform: translateY(-50%) scale(1.2);
 }
 
@@ -1063,7 +1252,7 @@ export default {
 
 :deep(.el-input__wrapper) {
 	width: 100%;
-	background: rgba(255, 255, 255, 0.9);
+	background: rgba(255, 255, 255, 0.95);
 	border: 2px solid #e2e8f0;
 	border-radius: 12px;
 	padding: 16px 16px 16px 48px;
@@ -1303,17 +1492,17 @@ export default {
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
-	z-index: 2;
+	z-index: 0; /* 调整到最底层 */
 }
 
 /* 底部信息 */
 .footer {
 	position: relative;
-	z-index: 4;
+	z-index: 6; /* 底部在最上层 */
 	padding: 20px;
-	background: rgba(0, 0, 0, 0.2);
-	backdrop-filter: blur(10px);
-	border-top: 1px solid rgba(255, 255, 255, 0.1);
+	background: rgba(0, 0, 0, 0.3);
+	backdrop-filter: blur(15px);
+	border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .footer-content {
@@ -1325,7 +1514,7 @@ export default {
 }
 
 .footer-content p {
-	color: rgba(255, 255, 255, 0.6);
+	color: rgba(255, 255, 255, 0.7);
 	font-size: 14px;
 	margin: 0;
 }
@@ -1336,7 +1525,7 @@ export default {
 }
 
 .footer-links a {
-	color: rgba(255, 255, 255, 0.6);
+	color: rgba(255, 255, 255, 0.7);
 	text-decoration: none;
 	font-size: 14px;
 	transition: color 0.3s ease;
@@ -1428,6 +1617,36 @@ export default {
 		max-width: 500px;
 		margin: 0 auto;
 	}
+	
+	/* 调整浮动元素位置 */
+	.float-element.api { left: 2%; }
+	.float-element.ui { left: 3%; }
+	.float-element.performance { right: 2%; }
+	.float-element.mock { right: 3%; }
+}
+
+@media (max-width: 992px) {
+	.float-element {
+		width: 60px;
+		height: 60px;
+		font-size: 12px;
+	}
+	
+	.float-element svg {
+		width: 20px;
+		height: 20px;
+	}
+	
+	.float-tooltip {
+		font-size: 10px;
+		padding: 4px 8px;
+		bottom: -30px;
+	}
+	
+	.float-element.api { top: 15%; }
+	.float-element.ui { top: 70%; }
+	.float-element.performance { top: 20%; }
+	.float-element.mock { top: 75%; }
 }
 
 @media (max-width: 768px) {
@@ -1463,6 +1682,7 @@ export default {
 		text-align: center;
 	}
 	
+	/* 在小屏幕上隐藏浮动元素 */
 	.float-element {
 		display: none;
 	}

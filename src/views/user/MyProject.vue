@@ -263,7 +263,7 @@
           
           <el-table-column 
             align="center" 
-            width="210" 
+            width="200" 
             label="操作"
             class-name="action-column"
             fixed="right"

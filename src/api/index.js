@@ -2,7 +2,7 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '../router/index.js'
 
-const base_url = 'http://192.168.2.127:8000'
+const base_url = 'http://192.168.2.15:18000'
 const http_request = axios.create({
 	baseURL: base_url,
 	validateStatus: function(status){

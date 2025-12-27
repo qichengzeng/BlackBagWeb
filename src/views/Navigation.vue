@@ -6,8 +6,19 @@
         <!-- Logo区域 -->
         <div class="logo-section">
           <div class="logo-wrapper">
-            <!-- <img src="../assets/images/logo_B.png" alt="平台Logo" class="logo-image" /> -->
-            <span class="platform-name">测试平台导航页</span>
+            <!-- 平台Logo -->
+            <div class="logo-circle">
+              <svg class="logo-icon" viewBox="0 0 100 100">
+                <path d="M50,10 L90,30 L90,70 L50,90 L10,70 L10,30 Z" class="logo-hexagon"></path>
+                <circle cx="50" cy="50" r="20" class="logo-center"></circle>
+                <path d="M35,35 L65,35 L65,65 L35,65 Z" class="logo-square"></path>
+              </svg>
+              <div class="logo-glow"></div>
+            </div>
+            <div class="platform-info">
+              <h1 class="platform-name">BlackBagTest</h1>
+              <p class="platform-slogan">智能测试解决方案</p>
+            </div>
           </div>
         </div>
 
@@ -762,11 +773,12 @@ export default {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   padding: 0 24px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .header-content {
@@ -779,7 +791,7 @@ export default {
   gap: 24px;
 }
 
-/* Logo区域 */
+/* Logo区域 - 重新设计 */
 .logo-section {
   flex-shrink: 0;
 }
@@ -787,25 +799,105 @@ export default {
 .logo-wrapper {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  transition: all 0.3s ease;
 }
 
-.logo-image {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  object-fit: contain;
-  background: white;
-  padding: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.logo-wrapper:hover {
+  transform: translateX(-2px);
+}
+
+/* Logo样式 - 与登录页保持一致 */
+.logo-circle {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+.logo-icon {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.5));
+  animation: logoFloat 6s ease-in-out infinite;
+}
+
+.logo-hexagon {
+  fill: none;
+  stroke: #6366f1;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: hexagonPulse 3s ease-in-out infinite;
+}
+
+.logo-center {
+  fill: #6366f1;
+  opacity: 0.8;
+  animation: centerPulse 2s ease-in-out infinite;
+}
+
+.logo-square {
+  fill: rgba(255, 255, 255, 0.9);
+}
+
+.logo-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%);
+  animation: glowPulse 4s ease-in-out infinite;
+}
+
+.platform-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .platform-name {
-  font-size: 24px;
-  font-weight: 700;
-  color: white;
+  font-size: 22px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0;
   letter-spacing: -0.5px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  line-height: 1;
+}
+
+.platform-slogan {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+/* Logo动画 */
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-5px) rotate(3deg); }
+  75% { transform: translateY(3px) rotate(-3deg); }
+}
+
+@keyframes hexagonPulse {
+  0%, 100% { stroke-width: 4; }
+  50% { stroke-width: 5; }
+}
+
+@keyframes centerPulse {
+  0%, 100% { opacity: 0.8; r: 20; }
+  50% { opacity: 1; r: 21; }
+}
+
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
 }
 
 /* 搜索区域 */
@@ -817,8 +909,9 @@ export default {
 .search-card {
   background: rgba(255, 255, 255, 0.95);
   border: none;
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .search-wrapper {
@@ -842,8 +935,8 @@ export default {
 
 .search-action-btn {
   padding: 10px 20px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
   border: none;
   font-weight: 500;
   transition: all 0.3s ease;
@@ -851,7 +944,7 @@ export default {
 
 .search-action-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
 }
 
 /* 操作按钮区域 */
@@ -861,7 +954,7 @@ export default {
 
 .add-group-btn {
   padding: 12px 24px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   border: none;
   font-weight: 500;
@@ -898,7 +991,7 @@ export default {
 }
 
 .group-card {
-  border-radius: 16px;
+  border-radius: 20px;
   border: 1px solid #e2e8f0;
   background: white;
   overflow: hidden;
@@ -934,7 +1027,7 @@ export default {
 .group-indicator {
   width: 4px;
   height: 24px;
-  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  background: linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%);
   border-radius: 2px;
 }
 
@@ -943,6 +1036,18 @@ export default {
   font-size: 18px;
   font-weight: 700;
   color: #1a1a1a;
+  position: relative;
+}
+
+.group-title::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, #6366f1, transparent);
+  border-radius: 1px;
 }
 
 .group-actions {
@@ -953,26 +1058,34 @@ export default {
 
 .add-navigation-btn {
   padding: 8px 16px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
   border: none;
   font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.add-navigation-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
 }
 
 .group-dropdown-btn {
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: white;
   border: 1px solid #e2e8f0;
   color: #475569;
   display: flex;
   align-items: center;
   gap: 4px;
+  transition: all 0.3s ease;
 }
 
 .group-dropdown-btn:hover {
   border-color: #cbd5e1;
   background: #f8fafc;
+  transform: translateY(-1px);
 }
 
 /* 导航网格 */
@@ -993,14 +1106,14 @@ export default {
 }
 
 .navigation-card {
-  border-radius: 12px;
+  border-radius: 16px;
   border: none;
   background-color: var(--card-bg-color);
   height: 100%;
   min-height: 120px;
   position: relative;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .navigation-card::before {
@@ -1016,6 +1129,7 @@ export default {
 .navigation-card:hover {
   background-color: var(--card-hover-bg-color);
   transform: translateY(-4px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
 }
 
 .navigation-content {
@@ -1125,6 +1239,10 @@ export default {
   justify-content: center;
   align-items: center;
   min-height: 400px;
+  background: white;
+  border-radius: 20px;
+  border: 2px dashed #e2e8f0;
+  margin-top: 24px;
 }
 
 .empty-state-content {
@@ -1155,25 +1273,34 @@ export default {
 .empty-state-btn {
   padding: 12px 32px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
   border: none;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  transition: all 0.3s ease;
 }
 
-/* 对话框样式 - 复用标签管理组件的样式 */
+.empty-state-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+/* 对话框样式 - 优化为与登录页一致的设计语言 */
 .elegant-dialog >>> .el-dialog {
-  border-radius: 20px;
+  border-radius: 24px;
   overflow: hidden;
   background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .elegant-dialog >>> .el-dialog__header {
   padding: 24px 24px 0;
   margin: 0;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .elegant-dialog >>> .el-dialog__title {
@@ -1183,13 +1310,19 @@ export default {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding-left: 12px;
+  position: relative;
 }
 
 .elegant-dialog >>> .el-dialog__title::before {
   content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
   width: 4px;
-  height: 24px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  height: 20px;
+  background: linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%);
   border-radius: 2px;
 }
 
@@ -1219,13 +1352,21 @@ export default {
   gap: 8px;
 }
 
+.dialog-form-item >>> .el-form-item__label::before {
+  content: '•';
+  color: #6366f1;
+  font-size: 18px;
+}
+
 .dialog-input >>> .el-input__inner {
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  border: 2px solid #e2e8f0;
   background: white;
   padding: 0 16px;
+  height: 48px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   transition: all 0.3s ease;
+  font-size: 14px;
 }
 
 .dialog-input >>> .el-input__inner:hover {
@@ -1234,15 +1375,16 @@ export default {
 }
 
 .dialog-input >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 
 .dialog-select >>> .el-input__inner {
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  border: 2px solid #e2e8f0;
   background: white;
   padding: 0 16px;
+  height: 48px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   transition: all 0.3s ease;
 }
@@ -1255,12 +1397,19 @@ export default {
 .sort-input >>> .el-input-number__decrease {
   background: #f8fafc;
   border-color: #e2e8f0;
+  color: #64748b;
+}
+
+.sort-input >>> .el-input-number__increase:hover,
+.sort-input >>> .el-input-number__decrease:hover {
+  background: #e2e8f0;
 }
 
 .sort-tip {
   font-size: 12px;
   color: #94a3b8;
-  margin-top: 4px;
+  margin-top: 8px;
+  font-style: italic;
 }
 
 .color-picker-wrapper {
@@ -1270,14 +1419,20 @@ export default {
 }
 
 .color-picker-wrapper >>> .el-color-picker__trigger {
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  width: 40px;
+  height: 40px;
 }
 
 .color-value {
   font-size: 14px;
   color: #64748b;
-  font-family: monospace;
+  font-family: 'Consolas', monospace;
+  background: #f8fafc;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
 }
 
 .icon-preview {
@@ -1290,16 +1445,22 @@ export default {
 .preview-label {
   font-size: 14px;
   color: #64748b;
+  font-weight: 500;
 }
 
 .preview-icon {
   border: 2px solid #e2e8f0;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
 }
 
 .dialog-cancel-btn {
@@ -1316,12 +1477,13 @@ export default {
   background: #f8fafc;
   border-color: #cbd5e1;
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .dialog-confirm-btn {
   padding: 10px 24px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
   border: none;
   font-weight: 500;
   transition: all 0.3s ease;
@@ -1329,12 +1491,13 @@ export default {
 
 .dialog-confirm-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
 }
 
 /* 删除项样式 */
 .delete-item >>> .el-dropdown-menu__item {
   color: #f56c6c;
+  font-weight: 500;
 }
 
 .delete-item >>> .el-dropdown-menu__item:hover {
@@ -1381,6 +1544,19 @@ export default {
     gap: 16px;
     padding: 20px;
   }
+  
+  .logo-circle {
+    width: 50px;
+    height: 50px;
+  }
+  
+  .platform-name {
+    font-size: 20px;
+  }
+  
+  .platform-slogan {
+    font-size: 11px;
+  }
 }
 
 @media screen and (max-width: 768px) {
@@ -1398,7 +1574,14 @@ export default {
     gap: 12px;
   }
   
-  .logo-section,
+  .logo-section {
+    text-align: center;
+  }
+  
+  .logo-wrapper {
+    justify-content: center;
+  }
+  
   .action-section {
     text-align: center;
   }
@@ -1411,6 +1594,7 @@ export default {
   
   .group-actions {
     justify-content: center;
+    flex-wrap: wrap;
   }
   
   .navigation-grid {
@@ -1426,17 +1610,31 @@ export default {
   .elegant-dialog >>> .el-dialog {
     width: 90% !important;
     max-width: 400px;
+    margin-top: 5vh !important;
+  }
+  
+  .logo-circle {
+    width: 45px;
+    height: 45px;
+  }
+  
+  .platform-name {
+    font-size: 18px;
   }
 }
 
 @media screen and (max-width: 480px) {
   .platform-name {
-    font-size: 20px;
+    font-size: 16px;
   }
   
-  .logo-image {
-    width: 32px;
-    height: 32px;
+  .platform-slogan {
+    font-size: 10px;
+  }
+  
+  .logo-circle {
+    width: 40px;
+    height: 40px;
   }
   
   .navigation-grid {
@@ -1446,5 +1644,52 @@ export default {
   .group-card >>> .el-card__header {
     padding: 16px;
   }
+  
+  .add-group-btn,
+  .search-action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .group-dropdown-btn,
+  .add-navigation-btn {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+}
+
+/* 自定义滚动条 - 与登录页保持一致 */
+.navigation-management-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.navigation-management-container::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.navigation-management-container::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.5);
+  border-radius: 4px;
+}
+
+.navigation-management-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.7);
+}
+
+/* 页面加载动画 */
+@keyframes pageLoad {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.navigation-management-container {
+  animation: pageLoad 0.5s ease-out;
 }
 </style>

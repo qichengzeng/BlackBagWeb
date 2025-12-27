@@ -1,12 +1,26 @@
 <template>
 	<!-- 修改密码对话框 -->
-	<el-dialog v-model="modifyPwdVisible" title="修改密码" width="500" append-to-body :show-close='true'>
-	    <el-form :model="userSave" label-position='top' label-width="70px">
-			<el-form-item label="新密码">
-				<el-input v-model="userSave.password" autocomplete="off" placeholder="请输入新密码" type="password" show-password/>
+	<el-dialog v-model="modifyPwdVisible" title="修改密码" width="500" append-to-body :show-close='true' class="password-dialog">
+	    <el-form :model="userSave" label-position='top' :rules="passwordRules" ref="passwordFormRef">
+			<el-form-item label="新密码" prop="password">
+				<el-input 
+					v-model="userSave.password" 
+					autocomplete="off" 
+					placeholder="请输入新密码" 
+					type="password" 
+					show-password
+					class="password-input"
+				/>
 			</el-form-item>
-			<el-form-item label="确认密码">
-				<el-input v-model="userSave.password_confirm" autocomplete="off" placeholder="请再次输入新密码" type="password" show-password/>
+			<el-form-item label="确认密码" prop="password_confirm">
+				<el-input 
+					v-model="userSave.password_confirm" 
+					autocomplete="off" 
+					placeholder="请再次输入新密码" 
+					type="password" 
+					show-password
+					class="password-input"
+				/>
 			</el-form-item>
 	    </el-form>
 	    <template #footer>
@@ -22,22 +36,34 @@
 		<el-menu
 		  ref="menu"
 		  :default-active="defaultPath"
-		  background-color='#2c3e50'
+		  background-color='#0f172a'
 		  :collapse-transition='false'
 		  mode="horizontal"
-		  active-text-color="#409EFF"
+		  active-text-color="#6366f1"
 		  class="main-menu"
 		  :default-openeds="openedMenus"
 		  text-color="#ecf0f1"
 		  :collapse="isCollapse"
 		  router
-		>
-		  <!-- Logo区域 -->
+		> 
+			
+		  <!-- Logo区域 - 已替换为新的SVG Logo和BlackBagTest -->
 		  <el-menu-item index="0" class="logo-area">
 		    <div class='logo-container'>
-		    	<img src="../assets/images/logo_B.png" class="logo-image" alt="测试平台">
-		    	<div class="logo-text">
-		    		<h3 class="logo-title">测试平台</h3>
+		    	<!-- 新的SVG Logo -->
+				<div class="logo-circle">
+					<svg class="logo-icon" viewBox="0 0 100 100">
+						<path d="M50,10 L90,30 L90,70 L50,90 L10,70 L10,30 Z" class="logo-hexagon"></path>
+						<circle cx="50" cy="50" r="20" class="logo-center"></circle>
+						<path d="M35,35 L65,35 L65,65 L35,65 Z" class="logo-square"></path>
+					</svg>
+					<div class="logo-glow"></div>
+				</div>
+		    	<div class="platform-info">
+		    		<h1 class="platform-name">BlackBagTest</h1>
+					<div class="platform-slogan-container">
+						<p class="platform-slogan">智能测试解决方案</p>
+					</div>
 		    	</div>
 		    </div>
 		  </el-menu-item>
@@ -77,14 +103,16 @@
 					</template>
 			  </el-sub-menu>
 		  </template>
-		 
-		 <!-- 我的项目 -->
-		 <el-menu-item index='/myProjects' class="menu-item my-project-item" @click='toMyProject'>
-			 <template #title>
-			 	<el-icon class="menu-icon"><component is="StarFilled"></component></el-icon>
-			 	<span class="menu-text">我的项目</span>
-			 </template>
-		 </el-menu-item>
+		  
+		  
+		  <!-- 我的项目 -->
+		  <el-menu-item index='/myProjects' class="menu-item my-project-item" @click='toMyProject'>
+		  			 <template #title>
+		  				<el-icon class="menu-icon"><component is="StarFilled"></component></el-icon>
+		  				<span class="menu-text">我的项目</span>
+		  			 </template>
+		  </el-menu-item>
+		  
 		 
 		 <!-- 右侧功能区 -->
 		 <div class="right-toolbar">
@@ -123,10 +151,6 @@
 					  	<el-icon><Key /></el-icon>
 					  	<span>修改密码</span>
 					  </el-dropdown-item>
-					  <!-- <el-dropdown-item divided command="help" class="dropdown-item">
-					  	<el-icon><Document /></el-icon>
-					  	<span>帮助文档</span>
-					  </el-dropdown-item> -->
 					  <el-dropdown-item divided command="logout" class="dropdown-item logout">
 					  	<el-icon><SwitchButton /></el-icon>
 					  	<span>退出登录</span>
@@ -142,8 +166,9 @@
 
 <script>
 import {mapState, mapActions, mapMutations} from 'vuex'
-import { Menu, Fold, Expand, ArrowDown, ArrowUp, Key, Document, SwitchButton, QuestionFilled } from '@element-plus/icons-vue'
+import { Menu, Fold, Expand, ArrowDown, ArrowUp, Key, Document, SwitchButton, QuestionFilled, FullScreen, StarFilled, House } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+
 export default {
   setup() {
   	return {
@@ -155,10 +180,36 @@ export default {
 		Key,
 		Document,
 		SwitchButton,
-		QuestionFilled
+		QuestionFilled,
+		FullScreen,
+		StarFilled,
+		House
   	}
   },
   data() {
+	const validatePassword = (rule, value, callback) => {
+		if (value === '') {
+			callback(new Error('请输入密码'));
+		} else if (value.length < 6) {
+			callback(new Error('密码长度不能少于6位'));
+		} else {
+			if (this.userSave.password_confirm !== '') {
+				this.$refs.passwordFormRef.validateField('password_confirm');
+			}
+			callback();
+		}
+	};
+	
+	const validatePasswordConfirm = (rule, value, callback) => {
+		if (value === '') {
+			callback(new Error('请再次输入密码'));
+		} else if (value !== this.userSave.password) {
+			callback(new Error('两次输入密码不一致'));
+		} else {
+			callback();
+		}
+	};
+	
   	return {
 		menus: '',
 		loading: true,
@@ -173,6 +224,14 @@ export default {
 			id: '',
 			password: '',
 			password_confirm: ''
+		},
+		passwordRules: {
+			password: [
+				{ required: true, validator: validatePassword, trigger: 'blur' }
+			],
+			password_confirm: [
+				{ required: true, validator: validatePasswordConfirm, trigger: 'blur' }
+			]
 		},
 		// 用户头像URL（如果有的话）
 		userAvatar: ''
@@ -210,6 +269,7 @@ export default {
 	        confirmButtonText: '确定',
 	        cancelButtonText: '取消',
 	        type: 'warning',
+	        customClass: 'logout-confirm'
 	      }
 	    ).then(() => {
 	      // 这里可以添加退出登录的逻辑，比如清除token等
@@ -236,6 +296,12 @@ export default {
 	  handleCommand(command){
 	  	if (command === 'modifyPwd'){
 	  		this.modifyPwdVisible = true
+			// 重置表单
+			this.$nextTick(() => {
+				if (this.$refs.passwordFormRef) {
+					this.$refs.passwordFormRef.resetFields();
+				}
+			});
 	  	}else if(command === 'help'){
 	  		this.openHelp()
 	  	}else if(command === 'logout'){
@@ -243,25 +309,35 @@ export default {
 	  	}
 	  },
 	  async modify_pwd(){
-	  	if (!this.userSave.password) {
-	  		ElMessage({message: '请输入新密码', type: 'error'})
-	  		return
-	  	}
-	  	
-	  	if (this.userSave.password !== this.userSave.password_confirm) {
-	  		ElMessage({message: '两次输入的密码不一致', type: 'error'})
-	  		return
-	  	}
-	  	
-	  	this.userSave.id = this.user_id
-	  	const response = await this.$api.modify_pwd(this.userSave)
-	  	if(response.status === 200){
-	  		ElMessage({message: '修改成功', type: 'success'})
-	  		this.modifyPwdVisible = false
-	  		// 清空密码字段
-	  		this.userSave.password = ''
-	  		this.userSave.password_confirm = ''
-	  	}
+		try {
+			await this.$refs.passwordFormRef.validate();
+			this.userSave.id = this.user_id;
+			const response = await this.$api.modify_pwd(this.userSave);
+			if(response.status === 200){
+				ElMessage({
+					message: '密码修改成功',
+					type: 'success'
+				});
+				this.modifyPwdVisible = false;
+				// 清空密码字段
+				this.userSave.password = '';
+				this.userSave.password_confirm = '';
+			}
+		} catch (error) {
+			if (error.errors) {
+				// 表单验证失败
+				ElMessage({
+					message: '请正确填写密码信息',
+					type: 'error'
+				});
+			} else {
+				console.error('修改密码失败:', error);
+				ElMessage({
+					message: '密码修改失败，请稍后重试',
+					type: 'error'
+				});
+			}
+		}
 	  },
 	  handleExpand(){
 		if (this.isExpand){
@@ -320,8 +396,9 @@ export default {
 		position: relative;
 		width: 100%;
 		height: 64px;
-		background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-		box-shadow: 0 2px 20px rgba(0, 0, 0, 0.15);
+		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 		z-index: 1000;
 	}
 	
@@ -335,14 +412,13 @@ export default {
 		background: transparent !important;
 	}
 	
-	/* Logo区域 */
+	/* Logo区域 - 更新为新Logo样式 */
 	.logo-area {
-		width: 120px;
+		width: 180px;
 		height: 64px;
 		padding: 0 !important;
-		margin-right: 30px;
+		margin-right: 0px;
 		background: transparent !important;
-		/* border-right: 1px solid rgba(255, 255, 255, 0.1); */
 	}
 	
 	.logo-area:hover {
@@ -355,36 +431,126 @@ export default {
 		width: 100%;
 		height: 100%;
 		padding: 0;
+		gap: 12px;
 	}
 	
-	.logo-image {
-		width: 36px;
-		height: 36px;
-		margin-right: 12px;
-		border-radius: 8px;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	/* 新的Logo样式 */
+	.logo-circle {
+		position: relative;
+		width: 40px;
+		height: 40px;
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 	
-	.logo-text {
+	.logo-icon {
+		width: 100%;
+		height: 100%;
+		filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.5));
+		animation: logoFloat 6s ease-in-out infinite;
+	}
+	
+	.logo-hexagon {
+		fill: none;
+		stroke: #6366f1;
+		stroke-width: 4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		animation: hexagonPulse 3s ease-in-out infinite;
+	}
+	
+	.logo-center {
+		fill: #6366f1;
+		opacity: 0.8;
+		animation: centerPulse 2s ease-in-out infinite;
+	}
+	
+	.logo-square {
+		fill: rgba(255, 255, 255, 0.9);
+	}
+	
+	.logo-glow {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%);
+		animation: glowPulse 4s ease-in-out infinite;
+		z-index: -1;
+	}
+	
+	/* 平台信息 - 优化垂直布局 */
+	.platform-info {
 		display: flex;
 		flex-direction: column;
+		justify-content: center;
+		gap: 2px;
+		max-width: 120px;
+		height: 100%;
 	}
 	
-	.logo-title {
+	.platform-name {
 		font-size: 18px;
-		font-weight: 700;
-		color: white;
+		font-weight: 800;
+		background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
 		margin: 0;
-		line-height: 1.2;
-		letter-spacing: 0.5px;
+		letter-spacing: -0.5px;
+		line-height: 1.1;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 140px;
+		text-align: left;
+		padding-bottom: 2px;
 	}
 	
-	.logo-subtitle {
-		font-size: 11px;
+	.platform-slogan-container {
+		display: flex;
+		align-items: flex-start;
+		height: 16px;
+	}
+	
+	.platform-slogan {
 		color: rgba(255, 255, 255, 0.7);
+		font-size: 11px;
 		margin: 0;
-		letter-spacing: 1px;
-		font-weight: 300;
+		font-weight: 400;
+		letter-spacing: 0.5px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 140px;
+		text-align: left;
+		line-height: 1;
+	}
+	
+	/* Logo动画 */
+	@keyframes logoFloat {
+		0%, 100% { transform: translateY(0) rotate(0deg); }
+		25% { transform: translateY(-3px) rotate(2deg); }
+		75% { transform: translateY(2px) rotate(-2deg); }
+	}
+	
+	@keyframes hexagonPulse {
+		0%, 100% { stroke-width: 4; }
+		50% { stroke-width: 5; }
+	}
+	
+	@keyframes centerPulse {
+		0%, 100% { opacity: 0.8; r: 20; }
+		50% { opacity: 1; r: 21; }
+	}
+	
+	@keyframes glowPulse {
+		0%, 100% { opacity: 0.3; transform: scale(1); }
+		50% { opacity: 0.5; transform: scale(1.05); }
 	}
 	
 	/* 菜单项 */
@@ -401,24 +567,26 @@ export default {
 	
 	.menu-item:hover {
 		background: rgba(255, 255, 255, 0.08) !important;
-		border-bottom-color: rgba(64, 158, 255, 0.5);
+		border-bottom-color: rgba(99, 102, 241, 0.5);
 		transform: translateY(-1px);
 	}
 	
 	.menu-item.is-active {
-		border-bottom-color: #409EFF;
-		background: rgba(64, 158, 255, 0.1) !important;
+		border-bottom-color: #6366f1;
+		background: rgba(99, 102, 241, 0.1) !important;
 	}
 	
 	.menu-icon {
 		margin-right: 10px;
 		font-size: 18px;
+		color: rgba(255, 255, 255, 0.8);
 	}
 	
 	.menu-text {
 		font-size: 15px;
 		font-weight: 500;
 		letter-spacing: 0.3px;
+		color: rgba(255, 255, 255, 0.9);
 	}
 	
 	/* 我的项目特殊样式 */
@@ -446,7 +614,7 @@ export default {
 		color: #FFD700;
 	}
 	
-	/* 子菜单 */
+	/* 子菜单 - 修复下拉框背景颜色 */
 	.sub-menu {
 		height: 64px;
 		width: 145px;
@@ -458,6 +626,15 @@ export default {
 	:deep(.el-sub-menu__title) {
 		height: 64px !important;
 		background: transparent !important;
+		color: rgba(255, 255, 255, 0.9) !important;
+	}
+	
+	/* 修改下拉菜单背景颜色为深色渐变 */
+	:deep(.el-sub-menu .el-menu) {
+		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+		border: 1px solid rgba(255, 255, 255, 0.1) !important;
+		border-radius: 8px !important;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
 	}
 	
 	.sub-menu-item {
@@ -466,7 +643,7 @@ export default {
 	}
 	
 	.sub-menu-item:hover {
-		background-color: rgba(64, 158, 255, 0.1) !important;
+		background-color: rgba(99, 102, 241, 0.2) !important;
 		transform: translateX(5px);
 	}
 	
@@ -539,7 +716,7 @@ export default {
 		flex-shrink: 0;
 		font-weight: 700;
 		color: white;
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 		transition: transform 0.3s ease;
 	}
@@ -575,39 +752,43 @@ export default {
 		color: white;
 	}
 	
-	/* 下拉菜单 */
+	/* 下拉菜单 - 修复背景颜色 */
 	.user-dropdown-menu {
 		margin-top: 8px;
 		min-width: 200px;
 		border-radius: 12px;
 		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
 		border: 1px solid rgba(255, 255, 255, 0.1);
-		background: #2c3e50;
+		/* 修改为深色渐变背景 */
+		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
 		overflow: hidden;
 	}
+	
 	.user-dropdown-menu span {
-		color: white
+		color: rgba(255, 255, 255, 0.8);
 	}
 	
 	.dropdown-item {
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		padding: 14px 18px;
+		padding: 10px 20px;
 		font-size: 14px;
-		color: #ecf0f1;
+		color: rgba(255, 255, 255, 0.8);
 		transition: all 0.3s ease;
+		border-radius: 4px;
+		margin: 4px 8px;
+		width: auto;
 	}
 	
 	.dropdown-item:hover {
-		background: rgba(64, 158, 255, 0.15);
-		color: #409EFF;
-		padding-left: 22px;
+		background: rgba(99, 102, 241, 0.2) !important;
+		color: white !important;
 	}
 	
 	.dropdown-item.logout:hover {
-		background: rgba(245, 108, 108, 0.15);
-		color: #f56c6c;
+		background: rgba(245, 108, 108, 0.1) !important;
+		color: #f56c6c !important;
 	}
 	
 	.dropdown-item .el-icon {
@@ -615,6 +796,56 @@ export default {
 	}
 	
 	/* 对话框样式优化 */
+	.password-dialog :deep(.el-dialog) {
+		border-radius: 16px;
+		overflow: hidden;
+		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+		background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+	}
+	
+	.password-dialog :deep(.el-dialog__header) {
+		padding: 20px 20px 10px;
+		border-bottom: 1px solid #e4e7ed;
+		background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+	}
+	
+	.password-dialog :deep(.el-dialog__title) {
+		font-size: 18px;
+		font-weight: 700;
+		color: #1a1a1a;
+	}
+	
+	.password-dialog :deep(.el-dialog__body) {
+		padding: 20px;
+	}
+	
+	.password-dialog :deep(.el-form-item__label) {
+		font-size: 14px;
+		font-weight: 600;
+		color: #334155;
+		margin-bottom: 8px;
+	}
+	
+	.password-input :deep(.el-input__wrapper) {
+		border-radius: 10px;
+		border: 2px solid #e2e8f0;
+		background: white;
+		padding: 0 16px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+		transition: all 0.3s ease;
+	}
+	
+	.password-input :deep(.el-input__wrapper:hover) {
+		border-color: #cbd5e1;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+	}
+	
+	.password-input :deep(.el-input__wrapper.is-focus) {
+		border-color: #6366f1;
+		box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+	}
+	
 	.dialog-footer {
 		display: flex;
 		align-items: center;
@@ -624,6 +855,23 @@ export default {
 		border-top: 1px solid #e4e7ed;
 	}
 	
+	.password-dialog .dialog-footer .el-button {
+		padding: 10px 24px;
+		border-radius: 10px;
+		font-weight: 500;
+	}
+	
+	.password-dialog .dialog-footer .el-button--primary {
+		background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+		border: none;
+		transition: all 0.3s ease;
+	}
+	
+	.password-dialog .dialog-footer .el-button--primary:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+	}
+	
 	/* 响应式调整 */
 	@media (max-width: 1200px) {
 		.user-name {
@@ -631,8 +879,18 @@ export default {
 		}
 		
 		.logo-area {
-			width: 200px;
+			width: 170px;
 			margin-right: 20px;
+		}
+		
+		.platform-name {
+			font-size: 16px;
+			max-width: 120px;
+		}
+		
+		.platform-slogan {
+			font-size: 10px;
+			max-width: 120px;
 		}
 	}
 	
@@ -642,11 +900,25 @@ export default {
 		}
 		
 		.logo-area {
-			width: 180px;
+			width: 150px;
 		}
 		
-		.logo-subtitle {
+		.platform-name {
+			font-size: 15px;
+			max-width: 100px;
+		}
+		
+		.platform-slogan {
 			display: none;
+		}
+		
+		.platform-slogan-container {
+			display: none;
+		}
+		
+		.logo-circle {
+			width: 35px;
+			height: 35px;
 		}
 		
 		.right-toolbar {
@@ -679,12 +951,12 @@ export default {
 		}
 		
 		.logo-area {
-			width: 160px;
+			width: 130px;
 			margin-right: 10px;
 		}
 		
-		.logo-title {
-			font-size: 16px;
+		.platform-info {
+			display: none;
 		}
 		
 		.menu-text {
@@ -715,7 +987,7 @@ export default {
 	}
 	
 	:deep(.el-dropdown-menu__item) {
-		padding: 14px 18px;
+		padding: 10px 20px;
 	}
 	
 	:deep(.el-dialog__header) {

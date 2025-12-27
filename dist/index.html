@@ -1,1 +1,98 @@
-<!doctype html><html lang=""><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/logo_black.png"><title>自动化测试平台</title><script defer="defer" src="/js/chunk-vendors.be65d4d8.js"></script><script defer="defer" src="/js/app.41bfce4b.js"></script><link href="/css/chunk-vendors.c0b00197.css" rel="stylesheet"></head><body style="margin: 0 0 0 0;"><noscript><strong>We're sorry but black_bag_web doesn't work properly without JavaScript enabled. Please enable it to continue.</strong></noscript><div id="app"></div></body></html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='grad' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%233b82f6'/><stop offset='100%' stop-color='%2310b981'/></linearGradient></defs><circle cx='32' cy='32' r='30' fill='url(%23grad)' stroke='%23ffffff' stroke-width='2'/><path d='M22 18v12h8v8h8v-8h2c1.1 0 2-.9 2-2s-.9-2-2-2h-2V18h-8v-6h-4v6h-8zm0 24v-6h-2c-2.2 0-4-1.8-4-4v-6H14v12h8v6h4v-6h8v-8h-8v-6h-4v6zm26 8v-4h-4v4h4zm-4-6v-6h4v6h-4z' fill='%23ffffff'/></svg>"><link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%233b82f6'/><stop offset='100%' stop-color='%2310b981'/></linearGradient></defs><circle cx='32' cy='32' r='30' fill='url(%23g)'/><path d='M22 18v12h8v8h8v-8h2c1.1 0 2-.9 2-2s-.9-2-2-2h-2V18h-8v-6h-4v6h-8zm0 24v-6h-2c-2.2 0-4-1.8-4-4v-6H14v12h8v6h4v-6h8v-8h-8v-6h-4v6zm26 8v-4h-4v4h4zm-4-6v-6h4v6h-4z' fill='%23ffffff'/></svg>"><title>BlackBagTest</title><style>/* 基础优化 - 不会影响应用加载后的样式 */
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        background-color: #f5f7fa;
+        margin: 0;
+        overflow-x: hidden;
+      }
+      
+      /* 预加载动画 - 只在应用加载前显示 */
+      #app:empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+      }
+      
+      /* 加载动画样式 */
+      #app:empty::before {
+        content: '';
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(59, 130, 246, 0.2);
+        border-top-color: #3b82f6;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 20px;
+      }
+      
+      #app:empty::after {
+        content: '自动化测试平台加载中...';
+        font-size: 16px;
+        color: #4b5563;
+        font-weight: 500;
+        margin-top: 15px;
+      }
+      
+      /* 简单的加载动画 */
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+      
+      /* 打印样式优化 */
+      @media print {
+        body {
+          background-color: white;
+        }
+      }</style><meta name="description" content="专业的自动化测试平台，支持接口测试、Web/App UI自动化、性能测试等功能"><meta name="keywords" content="自动化测试,测试平台,接口测试,UI自动化,性能测试"><meta name="author" content="AutoTest Pro"><meta name="theme-color" content="#3b82f6"><script defer="defer" src="/js/chunk-vendors.b7ef361e.js"></script><script defer="defer" src="/js/app.86605417.js"></script><link href="/css/chunk-vendors.c0b00197.css" rel="stylesheet"></head><body><noscript><div style="text-align: center; padding: 50px 20px; max-width: 600px; margin: 0 auto;"><h2 style="color: #dc2626;">JavaScript 已禁用</h2><p style="color: #4b5563; line-height: 1.6; margin: 20px 0;">自动化测试平台需要JavaScript才能正常运行。请启用浏览器中的JavaScript功能，然后刷新页面继续。</p><div style="margin-top: 30px; padding: 15px; background-color: #fef2f2; border-radius: 8px; border-left: 4px solid #dc2626;"><p style="margin: 0; color: #7f1d1d;"><strong>启用JavaScript的方法：</strong><br>1. 点击浏览器地址栏右侧的锁形图标或信息图标<br>2. 在弹出菜单中找到"网站设置"或类似选项<br>3. 将JavaScript设置为"允许"<br>4. 刷新页面</p></div></div></noscript><div id="app"></div><script>// 监听DOM变化，当Vue应用挂载后移除加载样式
+      const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+            // 当#app中有内容添加时，说明Vue应用已挂载
+            const appElement = document.getElementById('app');
+            if (appElement && appElement.children.length > 0) {
+              // 可以在这里执行一些应用挂载后的操作
+              console.log('自动化测试平台已加载完成');
+              observer.disconnect(); // 停止观察
+            }
+          }
+        });
+      });
+      
+      // 开始观察#app元素的变化
+      const appElement = document.getElementById('app');
+      if (appElement) {
+        observer.observe(appElement, { childList: true });
+      }
+      
+      // 页面加载时添加一些优化
+      window.addEventListener('load', function() {
+        // 防止页面滚动时出现卡顿
+        document.body.style.overflow = 'auto';
+        
+        // 简单的性能记录
+        if (window.performance) {
+          const perfData = window.performance.timing;
+          const pageLoadTime = perfData.loadEventEnd - perfData.navigationStart;
+          console.log(`页面加载时间: ${pageLoadTime}ms`);
+        }
+      });
+      
+      // 防止移动端缩放
+      document.addEventListener('touchstart', function(event) {
+        if (event.touches.length > 1) {
+          event.preventDefault();
+        }
+      }, { passive: false });
+      
+      // 禁用双击缩放
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function(event) {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          event.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });</script></body></html>
