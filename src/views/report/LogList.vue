@@ -46,7 +46,7 @@
 		</div>
 	</el-drawer>
 	<div class="report">
-		<el-card class="filter-card elegant-shadow" style="margin-bottom: 10px;">
+		<el-card class="filter-card elegant-shadow" >
 			<div class="filter-header">
 				<div class="header-title-section">
 					<i class="icon-search"></i>
@@ -431,7 +431,7 @@ export default{
 		  let visibleButtons = 0;
 		  if (this.permission.has_read_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 48);
+		  return Math.max(10, visibleButtons * 60);
 		}
 	},
 	components: {
@@ -602,7 +602,7 @@ export default{
 	.report{
 		width: 100%;
 		background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-		padding: 15px;
+		padding: 20px 15px 15px 15px;
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;

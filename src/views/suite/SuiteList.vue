@@ -502,7 +502,7 @@ export default{
 			   visibleButtons += 1
 		  }
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 48);
+		  return Math.max(10, visibleButtons * 60);
 		}
 	},
 	components: {
@@ -799,7 +799,7 @@ export default{
 .suite-management-container {
 	width: 100%;
 	background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-	padding: 15px;
+	padding: 20px 15px 15px 15px;
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;

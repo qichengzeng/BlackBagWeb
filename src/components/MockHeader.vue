@@ -38,7 +38,7 @@
           </vxe-column>
           <vxe-column field="value" title="参数值" min-width="400" :edit-render="{autofocus: true, placeholder: '参数值'}">
             <template #edit="{ row, rowIndex }">
-               <FuncAndParams :value='row.value' :row='row'  :index='rowIndex' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
+               <FuncAndParams :bind_case_data='bind_case_data' :value='row.value' :row='row'  :index='rowIndex' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
 		  <vxe-column title="操作" width="110"  header-align="left">
@@ -114,6 +114,9 @@ export default {
   	},
 	'apiJson':{
 		type: Array,
+	},
+	'bind_case_data':{
+		type: Array
 	},
 	'func_list':{
 		type: Array

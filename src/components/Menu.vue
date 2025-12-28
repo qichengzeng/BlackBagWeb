@@ -83,6 +83,7 @@
 				:key='menu_obj.id' 
 				v-if="menu_obj.has_permission === true"
 				class="sub-menu"
+				popper-class="custom-submenu-popup"
 			  >
 					<template #title>
 						<el-icon class="menu-icon"><component :is="menu_obj.icon"></component></el-icon>
@@ -395,7 +396,7 @@ export default {
 	.menu-container {
 		position: relative;
 		width: 100%;
-		height: 64px;
+		height: 69px;
 		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
 		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
 		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -404,7 +405,7 @@ export default {
 	
 	/* 主菜单 */
 	.main-menu {
-		height: 64px;
+		height: 69px;
 		display: flex;
 		align-items: center;
 		padding: 0 20px;
@@ -414,7 +415,7 @@ export default {
 	
 	/* Logo区域 - 更新为新Logo样式 */
 	.logo-area {
-		width: 180px;
+		width: 190px;
 		height: 64px;
 		padding: 0 !important;
 		margin-right: 0px;
@@ -614,7 +615,7 @@ export default {
 		color: #FFD700;
 	}
 	
-	/* 子菜单 - 修复下拉框背景颜色 */
+	/* 子菜单 */
 	.sub-menu {
 		height: 64px;
 		width: 145px;
@@ -629,22 +630,10 @@ export default {
 		color: rgba(255, 255, 255, 0.9) !important;
 	}
 	
-	/* 修改下拉菜单背景颜色为深色渐变 */
-	:deep(.el-sub-menu .el-menu) {
-		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
-		border: 1px solid rgba(255, 255, 255, 0.1) !important;
-		border-radius: 8px !important;
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
-	}
-	
+	/* 子菜单项 */
 	.sub-menu-item {
 		max-width: 180px;
 		transition: all 0.3s ease;
-	}
-	
-	.sub-menu-item:hover {
-		background-color: rgba(99, 102, 241, 0.2) !important;
-		transform: translateX(5px);
 	}
 	
 	.sub-menu-icon {
@@ -752,20 +741,19 @@ export default {
 		color: white;
 	}
 	
-	/* 下拉菜单 - 修复背景颜色 */
+	/* 下拉菜单 */
 	.user-dropdown-menu {
-		margin-top: 8px;
-		min-width: 200px;
+		margin-top: 0px;
+		min-width: 160px;
 		border-radius: 12px;
 		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
 		border: 1px solid rgba(255, 255, 255, 0.1);
-		/* 修改为深色渐变背景 */
 		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
 		overflow: hidden;
 	}
 	
 	.user-dropdown-menu span {
-		color: rgba(255, 255, 255, 0.8);
+		color: rgba(255, 255, 255, 0.9);
 	}
 	
 	.dropdown-item {
@@ -774,16 +762,34 @@ export default {
 		gap: 12px;
 		padding: 10px 20px;
 		font-size: 14px;
-		color: rgba(255, 255, 255, 0.8);
+		color: rgba(255, 255, 255, 0.9);
 		transition: all 0.3s ease;
 		border-radius: 4px;
 		margin: 4px 8px;
 		width: auto;
 	}
 	
-	.dropdown-item:hover {
-		background: rgba(99, 102, 241, 0.2) !important;
+	/* 修复下拉项悬浮颜色问题 */
+	:deep(.el-dropdown-menu__item):hover {
+		background-color: rgba(99, 102, 241, 0.2) !important;
 		color: white !important;
+	}
+	
+	:deep(.el-dropdown-menu__item) .el-icon {
+		color: rgba(255, 255, 255, 0.8);
+	}
+	
+	:deep(.el-dropdown-menu__item):hover .el-icon {
+		color: white !important;
+	}
+	
+	:deep(.el-dropdown-menu__item).logout:hover {
+		background-color: rgba(245, 108, 108, 0.2) !important;
+		color: #f56c6c !important;
+	}
+	
+	:deep(.el-dropdown-menu__item).logout:hover .el-icon {
+		color: #f56c6c !important;
 	}
 	
 	.dropdown-item.logout:hover {
@@ -988,6 +994,7 @@ export default {
 	
 	:deep(.el-dropdown-menu__item) {
 		padding: 10px 20px;
+		color: rgba(255, 255, 255, 0.9);
 	}
 	
 	:deep(.el-dialog__header) {
@@ -997,5 +1004,182 @@ export default {
 	
 	:deep(.el-dialog__body) {
 		padding: 20px;
+	}
+</style>
+
+<style>
+	/* 自定义子菜单弹出框样式 - 与用户下拉菜单保持一致 */
+	.custom-submenu-popup {
+		border-radius: 12px !important;
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+		border: 1px solid rgba(255, 255, 255, 0.1) !important;
+		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+		overflow: hidden !important;
+		padding: 0 !important;
+		margin-top: 0px !important;
+	}
+	
+	.custom-submenu-popup .el-menu {
+		background: transparent !important;
+		border: none !important;
+		padding: 0 !important;
+	}
+	
+	.custom-submenu-popup .el-menu-item {
+		display: flex !important;
+		align-items: center !important;
+		gap: 12px !important;
+		padding: 12px 20px !important;
+		font-size: 14px !important;
+		color: rgba(255, 255, 255, 0.9) !important;
+		transition: all 0.3s ease !important;
+		margin: 0 !important;
+		width: 100% !important;
+		height: auto !important;
+		min-height: 44px !important;
+		line-height: normal !important;
+		box-sizing: border-box !important;
+		position: relative !important;
+		/* 添加明显的底部边框 */
+		border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+	}
+	
+	/* 最后一个菜单项去掉底部边框 */
+	.custom-submenu-popup .el-menu-item:last-child {
+		border-bottom: none !important;
+	}
+	
+	/* 鼠标悬停时的底部边框颜色变化 */
+	.custom-submenu-popup .el-menu-item:hover {
+		border-bottom-color: rgba(99, 102, 241, 0.5) !important;
+	}
+	
+	/* 激活状态的底部边框 */
+	.custom-submenu-popup .el-menu-item.is-active {
+		border-bottom-color: #6366f1 !important;
+	}
+	
+	.custom-submenu-popup .el-menu-item .el-icon {
+		font-size: 16px !important;
+		color: rgba(255, 255, 255, 0.8) !important;
+		margin-right: 10px !important;
+		width: 20px !important;
+		height: 20px !important;
+	}
+	
+	.custom-submenu-popup .el-menu-item:hover {
+		background-color: rgba(99, 102, 241, 0.2) !important;
+		color: white !important;
+	}
+	
+	.custom-submenu-popup .el-menu-item:hover .el-icon {
+		color: white !important;
+	}
+	
+	.custom-submenu-popup .el-menu-item.is-active {
+		background-color: rgba(99, 102, 241, 0.3) !important;
+		color: white !important;
+	}
+	
+	.custom-submenu-popup .el-menu-item.is-active .el-icon {
+		color: white !important;
+	}
+	
+	/* 菜单项之间的间隔效果 - 通过边框实现 */
+	.custom-submenu-popup .el-menu-item:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		bottom: 0;
+		left: 20px;
+		right: 20px;
+		height: 1px;
+		background: linear-gradient(90deg, 
+			rgba(255, 255, 255, 0) 0%, 
+			rgba(255, 255, 255, 0.2) 20%, 
+			rgba(255, 255, 255, 0.2) 80%, 
+			rgba(255, 255, 255, 0) 100%) !important;
+	}
+	
+	/* 确保箭头图标正确显示 */
+	.custom-submenu-popup .el-sub-menu__icon-arrow {
+		color: rgba(255, 255, 255, 0.7) !important;
+		margin-top: -8px !important;
+	}
+	
+	/* 修复子菜单的下拉菜单样式 */
+	.custom-submenu-popup .el-menu--popup {
+		min-width: 160px !important;
+	}
+	
+	/* 二级子菜单样式 */
+	.custom-submenu-popup .el-menu--popup .custom-submenu-popup {
+		margin-left: 4px !important;
+		margin-top: -8px !important;
+	}
+	
+	/* 增强用户下拉菜单项的底部边框 */
+	.user-dropdown-menu .el-dropdown-menu__item {
+		position: relative;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+	}
+	
+	.user-dropdown-menu .el-dropdown-menu__item:last-child {
+		border-bottom: none !important;
+	}
+	
+	.user-dropdown-menu .el-dropdown-menu__item:hover {
+		border-bottom-color: rgba(99, 102, 241, 0.5) !important;
+	}
+	
+	.user-dropdown-menu .el-dropdown-menu__item.logout:hover {
+		border-bottom-color: rgba(245, 108, 108, 0.5) !important;
+	}
+	
+	/* 修改用户头像下拉菜单文字居中显示 */
+	.user-dropdown-menu .el-dropdown-menu__item {
+		display: flex !important;
+		justify-content: center !important; /* 水平居中 */
+		align-items: center !important; /* 垂直居中 */
+		text-align: center !important; /* 文本居中 */
+	}
+	
+	.user-dropdown-menu .el-dropdown-menu__item .el-icon {
+		position: absolute !important; /* 图标绝对定位 */
+		left: 20px !important; /* 图标距离左边20px */
+		top: 50% !important;
+		transform: translateY(-50%) !important; /* 垂直居中 */
+		margin-right: 0 !important; /* 移除原来的右边距 */
+	}
+	
+	.user-dropdown-menu .el-dropdown-menu__item span {
+		display: block !important;
+		width: 100% !important;
+		text-align: center !important;
+		padding-left: 24px !important; /* 为图标留出空间 */
+		padding-right: 24px !important; /* 对称 */
+	}
+	
+	/* 确保退出登录项也居中 */
+	.user-dropdown-menu .el-dropdown-menu__item.logout {
+		display: flex !important;
+		justify-content: center !important;
+		align-items: center !important;
+		text-align: center !important;
+	}
+	
+	.user-dropdown-menu .el-dropdown-menu__item.logout .el-icon {
+		position: absolute !important;
+		left: 20px !important;
+		top: 50% !important;
+		transform: translateY(-50%) !important;
+		margin-right: 0 !important;
+	}
+	
+	.user-dropdown-menu .el-dropdown-menu__item.logout span {
+		display: block !important;
+		width: 100% !important;
+		text-align: center !important;
+		padding-left: 24px !important;
+		padding-right: 24px !important;
 	}
 </style>

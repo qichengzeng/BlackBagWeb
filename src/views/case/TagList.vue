@@ -292,12 +292,17 @@
       class="elegant-dialog"
       :close-on-click-modal="false"
     >
+	  <template #title={}>
+		  <label class="dialog-title">
+		    {{ title }}
+		  </label>
+	  </template>
       <div class="dialog-content">
         <el-form 
           :model="tagSave" 
           :rules="tagRules" 
           ref="tagRef"
-          label-position="top" 
+          label-position="right" 
           :disabled="tagView"
           class="dialog-form"
         >
@@ -319,14 +324,16 @@
       </div>
       
       <div slot="footer" class="dialog-footer" v-if="!tagView">
-        <el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
+        <el-button @click="editDialogVisible = false" class="dialog-cancel-btn">
+          <span class="button-text">取消</span>
+        </el-button>
         <el-button 
           v-if="permission.has_add_permission || permission.has_edit_permission" 
           type="primary" 
           @click="save" 
           class="dialog-confirm-btn"
         >
-          保存
+          <span class="button-text">保存</span>
         </el-button>
       </div>
     </el-dialog>
@@ -354,7 +361,7 @@ export default {
       if (this.permission.has_read_permission) visibleButtons += 1
       if (this.permission.has_edit_permission) visibleButtons += 1
       if (this.permission.has_delete_permission) visibleButtons += 1
-      return Math.max(10, visibleButtons * 48)
+      return Math.max(10, visibleButtons * 60)
     }
   },
   data() {
@@ -608,7 +615,7 @@ export default {
 .tag-management-container {
   width: 100%;
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  padding: 15px;
+  padding: 20px 15px 15px 15px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1225,38 +1232,63 @@ export default {
   border-color: #cbd5e1;
 }
 
-/* 对话框样式 */
+/* 对话框样式 - 优化部分 */
 .elegant-dialog >>> .el-dialog {
-  border-radius: 20px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4) !important;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  backdrop-filter: blur(10px) !important;
 }
 
 .elegant-dialog >>> .el-dialog__header {
-  padding: 24px 24px 0;
-  margin: 0;
+  padding: 24px 24px 0 !important;
+  margin: 0 !important;
 }
 
 .elegant-dialog >>> .el-dialog__title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1a1a1a;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: #1a1a1a !important;
+  letter-spacing: 0.5px !important;
+  position: relative !important;
+  padding-left: 32px !important; /* 为图标留出空间 */
 }
 
+/* 添加对话框标题图标 - 使用标签图标 */
 .elegant-dialog >>> .el-dialog__title::before {
-  content: '';
-  width: 4px;
-  height: 24px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  border-radius: 2px;
+  content: '🏷️' !important; /* 标签图标 */
+  position: absolute !important;
+  left: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  font-size: 18px !important;
+}
+
+.elegant-dialog >>> .el-dialog__headerbtn {
+  top: 24px !important;
+  right: 24px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background: rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.3s ease !important;
+}
+
+.elegant-dialog >>> .el-dialog__headerbtn:hover {
+  background: rgba(99, 102, 241, 0.1) !important;
+  transform: rotate(90deg) !important;
+}
+
+.elegant-dialog >>> .el-dialog__headerbtn .el-dialog__close {
+  color: #666 !important;
+  font-size: 18px !important;
 }
 
 .elegant-dialog >>> .el-dialog__body {
-  padding: 24px;
+  padding: 24px !important;
+  background: rgba(255, 255, 255, 0.7) !important;
 }
 
 .dialog-content {
@@ -1277,6 +1309,16 @@ export default {
   gap: 8px;
   margin-bottom: 8px;
   font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 16px;
   font-weight: 600;
   color: #334155;
 }
@@ -1320,37 +1362,83 @@ export default {
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
+  margin-top: 20px;
   gap: 12px;
 }
 
+/* 按钮文字下划线样式 */
+.dialog-cancel-btn,
+.dialog-confirm-btn {
+  position: relative;
+  padding: 10px 24px !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  transition: all 0.3s ease !important;
+  overflow: hidden;
+}
+
 .dialog-cancel-btn {
-  padding: 10px 24px;
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: white;
-  color: #64748b;
-  font-weight: 500;
-  transition: all 0.3s ease;
+  border: 1px solid #e2e8f0 !important;
+  background: white !important;
+  color: #64748b !important;
 }
 
 .dialog-cancel-btn:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  transform: translateY(-1px);
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.15) !important;
 }
 
 .dialog-confirm-btn {
-  padding: 10px 24px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  border: none;
-  font-weight: 500;
-  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+  border: none !important;
+  color: white !important;
 }
 
 .dialog-confirm-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4) !important;
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+}
+
+/* 按钮文字容器 */
+.button-text {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 3px; /* 为下划线留出空间 */
+}
+
+/* 下划线效果 */
+.button-text::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: bottom right;
+  transition: transform 0.3s ease;
+}
+
+/* 取消按钮下划线颜色 */
+.dialog-cancel-btn .button-text::after {
+  background: #3b82f6; /* 蓝色下划线 */
+}
+
+/* 确认按钮下划线颜色 */
+.dialog-confirm-btn .button-text::after {
+  background: white; /* 白色下划线 */
+}
+
+/* 鼠标悬停时显示下划线 */
+.dialog-cancel-btn:hover .button-text::after,
+.dialog-confirm-btn:hover .button-text::after {
+  transform: scaleX(1);
+  transform-origin: bottom left;
 }
 
 /* 响应式设计 */
@@ -1441,6 +1529,19 @@ export default {
   .select-inline {
     margin-left: 0;
     margin-top: 4px;
+  }
+  
+  /* 响应式调整对话框 */
+  .elegant-dialog >>> .el-dialog {
+    width: 90% !important;
+    max-width: 450px;
+  }
+  
+  .elegant-dialog >>> .el-dialog__header,
+  .elegant-dialog >>> .el-dialog__body,
+  .elegant-dialog >>> .el-dialog__footer {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
   }
 }
 

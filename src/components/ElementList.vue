@@ -1,7 +1,7 @@
 <template>
 	<div class="element">
 		<!-- 搜索筛选区域 -->
-		<el-card class="filter-card elegant-shadow" style='margin-bottom: 10px;'>
+		<el-card class="filter-card elegant-shadow" >
 			<div class="filter-header">
 				<div class="header-title-section">
 					<i class="icon-search"></i>
@@ -513,7 +513,7 @@ export default{
 		  if (this.permission.has_edit_permission) visibleButtons += 1;
 		  if (this.permission.has_delete_permission) visibleButtons += 1;
 		  if (this.isCanChoose) visibleButtons += 1;
-		  return Math.max(10, visibleButtons * 48);
+		  return Math.max(10, visibleButtons * 60);
 		}
 	},
 	components: {
@@ -790,7 +790,7 @@ export default{
 .element{
 	width: 100%;
 	background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-	padding: 15px;
+	padding: 20px 15px 15px 15px;
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
@@ -1010,8 +1010,7 @@ export default{
 	padding: 0 15px;
 	box-shadow: none;
 	transition: all 0.3s ease;
-	height: 40px;
-	line-height: 40px;
+	
 }
 
 .input-elegant >>> .el-input__inner:hover,

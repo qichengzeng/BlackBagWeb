@@ -1457,7 +1457,7 @@ export default{
 .module-management-container {
 	width: 100%;
 	background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-	padding: 16px;
+	padding: 20px 15px 15px 15px;
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;

@@ -31,32 +31,65 @@
         align-items: center;
         justify-content: center;
         min-height: 100vh;
-        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       }
       
       /* 加载动画样式 */
       #app:empty::before {
         content: '';
-        width: 60px;
-        height: 60px;
-        border: 4px solid rgba(59, 130, 246, 0.2);
-        border-top-color: #3b82f6;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-        margin-bottom: 20px;
+        width: 0;
+        height: 0;
+        margin-bottom: 0;
       }
       
       #app:empty::after {
-        content: '自动化测试平台加载中...';
-        font-size: 16px;
-        color: #4b5563;
-        font-weight: 500;
-        margin-top: 15px;
+        content: '';
+        font-size: 0;
+        margin-top: 0;
       }
       
       /* 简单的加载动画 */
       @keyframes spin {
         to { transform: rotate(360deg); }
+      }
+      
+      /* 跳动动画 */
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0) scale(1); }
+        25% { transform: translateY(-20px) scale(1.1); }
+        50% { transform: translateY(0) scale(1); }
+        75% { transform: translateY(-10px) scale(1.05); }
+      }
+      
+      /* 漂浮动画 */
+      @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        25% { transform: translateY(-3px) rotate(2deg); }
+        75% { transform: translateY(2px) rotate(-2deg); }
+      }
+      
+      /* 六边形脉动动画 */
+      @keyframes hexagonPulse {
+        0%, 100% { stroke-width: 4; }
+        50% { stroke-width: 5; }
+      }
+      
+      /* 中心脉动动画 */
+      @keyframes centerPulse {
+        0%, 100% { opacity: 0.8; r: 20; }
+        50% { opacity: 1; r: 21; }
+      }
+      
+      /* 光晕脉动动画 */
+      @keyframes glowPulse {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(1.05); }
+      }
+      
+      /* 文字渐隐动画 */
+      @keyframes fadeInOut {
+        0%, 100% { opacity: 0.7; }
+        50% { opacity: 1; }
       }
       
       /* 打印样式优化 */
@@ -120,6 +153,198 @@
       if (appElement) {
         observer.observe(appElement, { childList: true });
       }
+      
+      // 添加动态加载动画
+      document.addEventListener('DOMContentLoaded', function() {
+        const appElement = document.getElementById('app');
+        if (appElement && appElement.children.length === 0) {
+          // 创建加载动画容器
+          const loadingContainer = document.createElement('div');
+          loadingContainer.id = 'loading-animation';
+          loadingContainer.style.cssText = `
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+          `;
+          
+          // 创建Logo容器
+          const logoContainer = document.createElement('div');
+          logoContainer.style.cssText = `
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 30px;
+          `;
+          
+          // 创建SVG Logo
+          const svgNS = "http://www.w3.org/2000/svg";
+          const svg = document.createElementNS(svgNS, "svg");
+          svg.setAttribute("viewBox", "0 0 100 100");
+          svg.setAttribute("width", "100%");
+          svg.setAttribute("height", "100%");
+          svg.style.cssText = `
+            filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.7));
+            animation: bounce 1.5s ease-in-out infinite;
+          `;
+          
+          // 创建六边形
+          const hexagon = document.createElementNS(svgNS, "path");
+          hexagon.setAttribute("d", "M50,10 L90,30 L90,70 L50,90 L10,70 L10,30 Z");
+          hexagon.setAttribute("fill", "none");
+          hexagon.setAttribute("stroke", "#6366f1");
+          hexagon.setAttribute("stroke-width", "4");
+          hexagon.setAttribute("stroke-linecap", "round");
+          hexagon.setAttribute("stroke-linejoin", "round");
+          hexagon.style.animation = "hexagonPulse 2s ease-in-out infinite";
+          
+          // 创建中心圆
+          const center = document.createElementNS(svgNS, "circle");
+          center.setAttribute("cx", "50");
+          center.setAttribute("cy", "50");
+          center.setAttribute("r", "20");
+          center.setAttribute("fill", "#6366f1");
+          center.setAttribute("opacity", "0.8");
+          center.style.animation = "centerPulse 1.5s ease-in-out infinite";
+          
+          // 创建方形
+          const square = document.createElementNS(svgNS, "path");
+          square.setAttribute("d", "M35,35 L65,35 L65,65 L35,65 Z");
+          square.setAttribute("fill", "rgba(255, 255, 255, 0.9)");
+          
+          // 添加元素到SVG
+          svg.appendChild(hexagon);
+          svg.appendChild(center);
+          svg.appendChild(square);
+          
+          // 创建光晕效果
+          const glow = document.createElement('div');
+          glow.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, transparent 70%);
+            animation: glowPulse 2.5s ease-in-out infinite;
+            z-index: -1;
+          `;
+          
+          // 添加到容器
+          logoContainer.appendChild(svg);
+          logoContainer.appendChild(glow);
+          
+          // 创建加载文字
+          const loadingText = document.createElement('div');
+          loadingText.style.cssText = `
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            animation: fadeInOut 2s ease-in-out infinite;
+            margin-top: 20px;
+            text-align: center;
+          `;
+          loadingText.innerHTML = '加载中<span class="loading-dots"></span>';
+          
+          // 创建动态点
+          const loadingDots = document.createElement('span');
+          loadingDots.className = 'loading-dots';
+          loadingDots.style.cssText = `
+            display: inline-block;
+            width: 30px;
+            text-align: left;
+          `;
+          
+          // 动态点动画
+          const dots = ['.', '..', '...'];
+          let dotIndex = 0;
+          setInterval(() => {
+            loadingDots.textContent = dots[dotIndex];
+            dotIndex = (dotIndex + 1) % dots.length;
+          }, 500);
+          
+          loadingText.appendChild(loadingDots);
+          
+          // 添加到加载容器
+          loadingContainer.appendChild(logoContainer);
+          loadingContainer.appendChild(loadingText);
+          
+          // 添加到body
+          document.body.appendChild(loadingContainer);
+          
+          // 添加样式表
+          const style = document.createElement('style');
+          style.textContent = `
+            @keyframes bounce {
+              0%, 100% { transform: translateY(0) scale(1); }
+              25% { transform: translateY(-20px) scale(1.1); }
+              50% { transform: translateY(0) scale(1); }
+              75% { transform: translateY(-10px) scale(1.05); }
+            }
+            
+            @keyframes hexagonPulse {
+              0%, 100% { stroke-width: 4; }
+              50% { stroke-width: 5; }
+            }
+            
+            @keyframes centerPulse {
+              0%, 100% { opacity: 0.8; r: 20; }
+              50% { opacity: 1; r: 21; }
+            }
+            
+            @keyframes glowPulse {
+              0%, 100% { opacity: 0.3; transform: scale(1); }
+              50% { opacity: 0.5; transform: scale(1.05); }
+            }
+            
+            @keyframes fadeInOut {
+              0%, 100% { opacity: 0.7; }
+              50% { opacity: 1; }
+            }
+            
+            #app:empty {
+              display: none;
+            }
+          `;
+          document.head.appendChild(style);
+          
+          // 当Vue应用加载完成后移除加载动画
+          window.addEventListener('load', function() {
+            setTimeout(function() {
+              const loadingElement = document.getElementById('loading-animation');
+              if (loadingElement) {
+                loadingElement.style.opacity = '0';
+                loadingElement.style.transition = 'opacity 0.5s ease';
+                setTimeout(function() {
+                  loadingElement.remove();
+                }, 500);
+              }
+            }, 1000); // 确保至少显示1秒
+          });
+          
+          // 防止应用加载失败时一直显示加载动画
+          setTimeout(function() {
+            const loadingElement = document.getElementById('loading-animation');
+            if (loadingElement && document.getElementById('app').children.length === 0) {
+              loadingElement.style.opacity = '0';
+              loadingElement.style.transition = 'opacity 0.5s ease';
+              setTimeout(function() {
+                loadingElement.remove();
+              }, 500);
+            }
+          }, 10000); // 10秒后自动移除
+        }
+      });
       
       // 页面加载时添加一些优化
       window.addEventListener('load', function() {

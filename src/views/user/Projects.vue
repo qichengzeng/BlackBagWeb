@@ -64,7 +64,7 @@
 				      </el-menu-item>
 					
 					<!-- 项目管理菜单 -->
-					<el-sub-menu index="/myProjects" class="main-menu-item">
+					<el-sub-menu index="/myProjects" class="main-menu-item" popper-class="custom-submenu-popup">
 					      <template #title>
 							<div class="menu-title">
 								<el-icon class="menu-icon"><FolderOpened /></el-icon>
@@ -90,7 +90,7 @@
 					</el-sub-menu>
 					
 					<!-- 工具管理菜单 -->
-					<el-sub-menu index="/tool" class="main-menu-item">
+					<el-sub-menu index="/tool" class="main-menu-item" popper-class="custom-submenu-popup">
 					      <template #title>
 							<div class="menu-title">
 								<el-icon class="menu-icon"><Tools /></el-icon>
@@ -99,7 +99,7 @@
 					      </template>
 					      <el-menu-item index='/tools/idCard' @click='toCard'>
 							<el-icon><CreditCard /></el-icon>
-							银行卡/身份证/社会信用代码
+							身份证工具
 					      </el-menu-item>
 					</el-sub-menu>
 					
@@ -635,32 +635,6 @@ export default {
 	color: rgba(255, 255, 255, 0.8);
 }
 
-/* 子菜单样式 */
-:deep(.el-sub-menu .el-menu) {
-	background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
-	border: 1px solid rgba(255, 255, 255, 0.1) !important;
-	border-radius: 8px !important;
-	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
-}
-
-:deep(.el-sub-menu .el-menu-item) {
-	color: rgba(255, 255, 255, 0.8) !important;
-	font-size: 14px !important;
-	border-radius: 6px !important;
-	margin: 4px 8px !important;
-	width: auto !important;
-}
-
-:deep(.el-sub-menu .el-menu-item:hover) {
-	background: rgba(99, 102, 241, 0.2) !important;
-	color: white !important;
-}
-
-:deep(.el-sub-menu .el-menu-item.is-active) {
-	background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(139, 92, 246, 0.3) 100%) !important;
-	color: white !important;
-}
-
 /* 右侧空白区域 */
 .flex-grow {
 	flex-grow: 1;
@@ -762,46 +736,6 @@ export default {
 .header_user:hover .user-dropdown {
 	color: white;
 	transform: translateY(1px);
-}
-
-/* 下拉菜单样式 */
-:deep(.user-dropdown-menu) {
-	margin-top: 8px;
-	min-width: 200px;
-	border-radius: 12px;
-	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-	border: 1px solid rgba(255, 255, 255, 0.1);
-	background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-	overflow: hidden;
-}
-
-:deep(.user-dropdown-menu .el-dropdown-menu__item) {
-	color: rgba(255, 255, 255, 0.8) !important;
-	font-size: 14px !important;
-	padding: 10px 20px !important;
-	display: flex !important;
-	align-items: center !important;
-	gap: 10px !important;
-	border-radius: 4px !important;
-	margin: 4px 8px !important;
-	width: auto !important;
-}
-
-:deep(.user-dropdown-menu .el-dropdown-menu__item:hover) {
-	background: rgba(99, 102, 241, 0.2) !important;
-	color: white !important;
-}
-
-:deep(.user-dropdown-menu .el-dropdown-menu__item .el-icon) {
-	font-size: 16px !important;
-}
-
-:deep(.user-dropdown-menu .logout-item) {
-	color: #f56c6c !important;
-}
-
-:deep(.user-dropdown-menu .logout-item:hover) {
-	background: rgba(245, 108, 108, 0.1) !important;
 }
 
 /* 主内容区域 */
@@ -1056,5 +990,310 @@ export default {
 /deep/ .el-scrollbar__bar.is-horizontal .el-scrollbar__thumb{
     width: 0px !important;
 	left: 500px !important;
+}
+</style>
+
+<style>
+/* 全局样式 - 用于覆盖Element Plus默认样式 */
+
+/* 1. 用户下拉菜单样式（保持深色背景） */
+.el-dropdown__popper.el-popper[data-popper-placement^=bottom] .el-popper__arrow::before {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.el-dropdown__popper.el-popper {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+}
+
+.el-dropdown__popper .el-dropdown-menu {
+    background: transparent !important;
+}
+
+.el-dropdown__popper .el-dropdown-menu__item {
+    color: white !important; /* 修改：文字颜色改为白色 */
+    font-size: 14px !important;
+    padding: 10px 20px !important;
+    background: transparent !important;
+}
+
+.el-dropdown__popper .el-dropdown-menu__item:hover {
+    background-color: rgba(255, 255, 255, 0.15) !important; /* 修改：高亮背景改为深色 */
+    color: white !important;
+}
+
+.el-dropdown__popper .el-dropdown-menu__item .el-icon {
+    color: white !important; /* 修改：图标颜色改为白色 */
+}
+
+.el-dropdown__popper .el-dropdown-menu__item:hover .el-icon {
+    color: white !important;
+}
+
+/* 退出登录特殊样式 */
+.el-dropdown__popper .logout-item {
+    color: white !important; /* 修改：文字颜色改为白色 */
+}
+
+.el-dropdown__popper .logout-item:hover {
+    background-color: rgba(220, 53, 69, 0.3) !important; /* 修改：深红色背景 */
+    color: white !important;
+}
+
+.el-dropdown__popper .logout-item:hover .el-icon {
+    color: white !important;
+}
+
+/* 2. 自定义子菜单弹出框样式 - 与用户下拉菜单保持一致 */
+.custom-submenu-popup {
+    border-radius: 12px !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin-top: 0px !important;
+}
+
+.custom-submenu-popup .el-menu {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+.custom-submenu-popup .el-menu-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 12px 20px !important;
+    font-size: 14px !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    transition: all 0.3s ease !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 44px !important;
+    line-height: normal !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    /* 添加明显的底部边框 */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+/* 最后一个菜单项去掉底部边框 */
+.custom-submenu-popup .el-menu-item:last-child {
+    border-bottom: none !important;
+}
+
+/* 鼠标悬停时的底部边框颜色变化 */
+.custom-submenu-popup .el-menu-item:hover {
+    border-bottom-color: rgba(99, 102, 241, 0.5) !important;
+}
+
+/* 激活状态的底部边框 */
+.custom-submenu-popup .el-menu-item.is-active {
+    border-bottom-color: #6366f1 !important;
+}
+
+.custom-submenu-popup .el-menu-item .el-icon {
+    font-size: 16px !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+    margin-right: 10px !important;
+    width: 20px !important;
+    height: 20px !important;
+}
+
+.custom-submenu-popup .el-menu-item:hover {
+    background-color: rgba(99, 102, 241, 0.2) !important;
+    color: white !important;
+}
+
+.custom-submenu-popup .el-menu-item:hover .el-icon {
+    color: white !important;
+}
+
+.custom-submenu-popup .el-menu-item.is-active {
+    background-color: rgba(99, 102, 241, 0.3) !important;
+    color: white !important;
+}
+
+.custom-submenu-popup .el-menu-item.is-active .el-icon {
+    color: white !important;
+}
+
+/* 菜单项之间的间隔效果 - 通过边框实现 */
+.custom-submenu-popup .el-menu-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 20px;
+    right: 20px;
+    height: 1px;
+    background: linear-gradient(90deg, 
+        rgba(255, 255, 255, 0) 0%, 
+        rgba(255, 255, 255, 0.2) 20%, 
+        rgba(255, 255, 255, 0.2) 80%, 
+        rgba(255, 255, 255, 0) 100%) !important;
+}
+
+/* 确保箭头图标正确显示 */
+.custom-submenu-popup .el-sub-menu__icon-arrow {
+    color: rgba(255, 255, 255, 0.7) !important;
+    margin-top: -8px !important;
+}
+
+/* 修复子菜单的下拉菜单样式 */
+.custom-submenu-popup .el-menu--popup {
+    min-width: 160px !important;
+}
+
+/* 二级子菜单样式 */
+.custom-submenu-popup .el-menu--popup .custom-submenu-popup {
+    margin-left: 4px !important;
+    margin-top: -8px !important;
+}
+
+/* 3. 原有全局样式保留 */
+.el-popper.el-menu__popper {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+    border-radius: 8px !important;
+    min-width: 0 !important;
+    width: auto !important;
+}
+
+.el-menu--popup {
+    min-width: 0 !important;
+    width: auto !important;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+}
+
+.el-popper.el-menu__popper .el-popper__arrow::before {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.el-popper.el-menu__popper .el-menu {
+    background: transparent !important;
+    min-width: 0 !important;
+    width: auto !important;
+}
+
+.el-popper.el-menu__popper .el-menu-item {
+    color: white !important;
+    font-size: 14px !important;
+    margin: 4px 8px !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    height: 40px !important;
+    line-height: 40px !important;
+    padding: 0 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    min-width: 150px !important;
+    white-space: nowrap !important;
+}
+
+.el-popper.el-menu__popper .el-menu-item * {
+    background: transparent !important;
+}
+
+.el-popper.el-menu__popper .el-menu-item:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: white !important;
+}
+
+.el-popper.el-menu__popper .el-menu-item.is-active {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+}
+
+.el-popper.el-menu__popper .el-menu-item .el-icon {
+    color: white !important;
+    margin-right: 8px !important;
+    background: transparent !important;
+}
+
+.el-popper.el-menu__popper .el-menu-item:hover .el-icon {
+    color: white !important;
+    background: transparent !important;
+}
+
+.el-popper.el-menu__popper .el-menu-item.is-active .el-icon {
+    color: white !important;
+    background: transparent !important;
+}
+
+.el-popper.el-menu__popper .el-menu-item span,
+.el-popper.el-menu__popper .el-menu-item i,
+.el-popper.el-menu__popper .el-menu-item svg {
+    background: transparent !important;
+}
+
+/* 4. 修复Element Plus默认样式 */
+.el-menu--popup .el-menu-item {
+    background: transparent !important;
+}
+
+.el-menu--popup .el-menu-item * {
+    background: transparent !important;
+}
+
+/* 5. 确保下拉菜单宽度与父菜单一致 */
+.el-sub-menu__popper {
+    min-width: 0 !important;
+}
+
+.el-sub-menu__popper .el-menu--vertical {
+    min-width: 0 !important;
+}
+
+/* 6. 移除所有系统自带的蓝色高亮 */
+.el-dropdown-menu__item:not(.is-disabled):focus,
+.el-dropdown-menu__item:not(.is-disabled):hover {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: white !important;
+}
+
+.el-menu-item:focus,
+.el-menu-item:hover {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: white !important;
+}
+
+.el-sub-menu__title:hover {
+    background-color: transparent !important;
+}
+
+/* 7. 移除所有蓝色文本颜色 */
+.el-dropdown-menu__item *,
+.el-menu-item * {
+    color: white !important;
+}
+
+/* 8. 移除激活状态的蓝色边框和背景 */
+.el-menu-item.is-active {
+    border-color: transparent !important;
+    background-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* 9. 移除所有蓝色焦点状态 */
+.el-dropdown-menu__item:focus {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* 10. 确保所有下拉菜单项在激活状态也是白色 */
+.el-dropdown-menu__item.is-active {
+    color: white !important;
+    background-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* 11. 移除鼠标悬停时的蓝色文本 */
+.el-menu-item:hover *,
+.el-dropdown-menu__item:hover * {
+    color: white !important;
 }
 </style>

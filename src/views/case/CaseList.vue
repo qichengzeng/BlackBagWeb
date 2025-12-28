@@ -142,10 +142,10 @@
         <div class="tree-actions">
           <el-divider class="tree-divider" />
           <div class="tree-buttons">
-            <el-button @click="expandAllNodes" class="tree-btn" size="small">
+            <el-button @click="expandAllNodes" class="tree-btn"  type='success'>
               <el-icon><Expand /></el-icon>全部展开
             </el-button>
-            <el-button @click="collapseAllNodes" class="tree-btn" size="small">
+            <el-button @click="collapseAllNodes" class="tree-btn" >
               <el-icon><Fold /></el-icon>全部折叠
             </el-button>
           </div>
@@ -583,7 +583,7 @@ export default{
       if (this.permission.has_edit_permission) visibleButtons += 1
       if (this.permission.has_add_permission) visibleButtons += 1
       if (this.permission.has_delete_permission) visibleButtons += 1
-      return Math.max(10, visibleButtons * 48)
+      return Math.max(10, visibleButtons * 60)
     }
   },
   data() {
@@ -902,7 +902,7 @@ export default{
     reset(){
       for(let key in this.caseSearch){
         if(key === 'module_list'){
-          this.caseSearch[key] = []
+          continue
         }else if(key === 'type'){
           this.caseSearch.type = 1
         }else{
@@ -1068,7 +1068,7 @@ export default{
 .case-management-container {
   width: 100%;
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  padding: 15px;
+  padding: 20px 15px 15px 15px;
   box-sizing: border-box;
   display: flex;
   gap: 20px;
@@ -1221,12 +1221,14 @@ export default{
   border-radius: 0 2px 2px 0;
 }
 
+/* 修复：节点名称过长时设置按钮被隐藏的问题 */
 .custom-tree-node {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
   padding-right: 8px;
+  min-width: 0; /* 添加最小宽度为0，允许flex子元素收缩 */
 }
 
 .node-content {
@@ -1235,6 +1237,8 @@ export default{
   gap: 8px;
   flex: 1;
   overflow: hidden;
+  min-width: 0; /* 允许内容区域收缩 */
+  max-width: calc(100% - 40px); /* 限制最大宽度，为操作按钮留出空间 */
 }
 
 .icon-folder-tree {
@@ -1257,11 +1261,14 @@ export default{
   white-space: nowrap;
   font-size: 14px;
   color: #334155;
+  min-width: 0; /* 允许文本区域收缩 */
 }
 
 .node-actions {
+  flex-shrink: 0; /* 防止操作按钮被挤压 */
   opacity: 0;
   transition: opacity 0.3s ease;
+  margin-left: 8px; /* 添加左边距，确保与文本有间隔 */
 }
 
 .elegant-tree >>> .el-tree-node__content:hover .node-actions {
