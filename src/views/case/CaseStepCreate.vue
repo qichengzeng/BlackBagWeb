@@ -904,35 +904,62 @@
               <el-switch v-model="row.is_run" @change="isRunChange(row, row.id)" :disabled="!permission.has_edit_permission" class="run-switch" />
             </template>
           </vxe-column>
-          <vxe-column field="plant_name" title="所属产品" width="100" align="center" />
-          <vxe-column field="fail_is_continue" title="步骤失败" width="100" align="center">
+          <vxe-column field="plant_name" title="所属产品" width="150" align="center" />
+          <vxe-column field="fail_is_continue" title="步骤失败" width="150" align="center">
             <template #default="{ row, rowIndex }">
               <el-tag v-if="row.fail_is_continue === true" type="warning" size="small" effect="light">继续执行</el-tag>
               <el-tag v-if="row.fail_is_continue === false" type="danger" size="small" effect="light">停止测试</el-tag>
             </template>
           </vxe-column>
-          <vxe-column field="create_by_name" title="创建人" width="120" align="center" />
-          <vxe-column field="update_by_name" title="更新人" width="120" align="center" />
-          <vxe-column field="create_time" title="创建时间" width="160" align="center" />
-          <vxe-column field="update_time" title="更新时间" width="160" align="center" />
-          <vxe-column title="操作" :width="calcMinWidth" header-align="center">
-            <template #default="{ row, rowIndex }">
-              <div class="action-buttons">
-                <el-tooltip content="查看步骤">
-                  <el-button type="success" v-if="permission.has_read_permission" :icon="View" @click="viewStep(row)" circle class="action-btn view-btn"></el-button>
-                </el-tooltip>
-                <el-tooltip content="编辑步骤变量" v-if="permission.has_edit_permission">
-                  <el-button type="warning" :icon="EditPen" size="small" @click="editStepParams(row)" circle class="action-btn edit-btn"></el-button>
-                </el-tooltip>
-                <el-tooltip content="复制" v-if="permission.has_add_permission">
-                  <el-button type="primary" :icon="CopyDocument" size="small" @click="copyStep(row)" circle class="action-btn copy-btn"></el-button>
-                </el-tooltip>
-                <el-tooltip content="删除" v-if="permission.has_delete_permission">
-                  <el-button type="danger" :icon="Delete" size="small" @click="confimDeleteStep(row)" circle class="action-btn delete-btn"></el-button>
-                </el-tooltip>
-              </div>
-            </template>
-          </vxe-column>
+		  
+           <!-- 合并创建人和创建时间 -->
+		 <vxe-column field="create_info" title="创建信息" width="200" align="center">
+			  <template #default="{ row }">
+				<div class="user-time-cell">
+				  <div class="user-info">
+				    <i class="icon-user"></i>
+				    <span class="user-name">{{ row.create_by_name || '-' }}</span>
+				  </div>
+				  <div class="time-info">
+				    <i class="icon-time-small"></i>
+				    <span class="time-text">{{ formatTime(row.create_time) }}</span>
+				  </div>
+				</div>
+			  </template>
+			</vxe-column>
+			<!-- 合并更新人和更新时间 -->
+			<vxe-column field="update_info" title="更新信息" width="200" align="center">
+			  <template #default="{ row }">
+				<div class="user-time-cell">
+				  <div class="user-info">
+				    <i class="icon-user"></i>
+				    <span class="user-name">{{ row.create_by_name || '-' }}</span>
+				  </div>
+				  <div class="time-info">
+				    <i class="icon-time-small"></i>
+				    <span class="time-text">{{ formatTime(row.create_time) }}</span>
+				  </div>
+				</div>
+			  </template>
+			</vxe-column>
+			<vxe-column title="操作" :width="calcMinWidth" header-align="center" align="center">
+			  <template #default="{ row, rowIndex }">
+				<div class="table-action-buttons">
+				  <el-tooltip content="查看步骤">
+					<el-button type="success" v-if="permission.has_read_permission" :icon="View" @click="viewStep(row)" circle class="table-action-btn view-btn"></el-button>
+				  </el-tooltip>
+				  <el-tooltip content="编辑步骤变量" v-if="permission.has_edit_permission">
+					<el-button type="warning" :icon="EditPen" @click="editStepParams(row)" circle class="table-action-btn edit-btn"></el-button>
+				  </el-tooltip>
+				  <el-tooltip content="复制" v-if="permission.has_add_permission">
+					<el-button type="primary" :icon="CopyDocument" @click="copyStep(row)" circle class="table-action-btn copy-btn"></el-button>
+				  </el-tooltip>
+				  <el-tooltip content="删除" v-if="permission.has_delete_permission">
+					<el-button type="danger" :icon="Delete" @click="confimDeleteStep(row)" circle class="table-action-btn delete-btn"></el-button>
+				  </el-tooltip>
+				</div>
+			  </template>
+			</vxe-column>
         </vxe-table>
       </div>
     </el-card>
@@ -1252,6 +1279,17 @@ export default {
         this.env_list = { ...response.data }
       }
     },
+	// 格式化时间显示
+	formatTime(timeString) {
+	  if (!timeString) return ''
+	  const date = new Date(timeString)
+	  const year = date.getFullYear()
+	  const month = String(date.getMonth() + 1).padStart(2, '0')
+	  const day = String(date.getDate()).padStart(2, '0')
+	  const hours = String(date.getHours()).padStart(2, '0')
+	  const minutes = String(date.getMinutes()).padStart(2, '0')
+	  return `${year}-${month}-${day} ${hours}:${minutes}`
+	},
     controlCommand(command) {
       this.stepView = false
       this.loading = false
@@ -2221,6 +2259,61 @@ export default {
   overflow-y: auto;
   overflow-x: auto;
 }
+
+/* 合并列样式 */
+.user-time-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  padding: 8px 0;
+}
+
+.user-info,
+.time-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.icon-user {
+  width: 12px;
+  height: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2364748b' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  flex-shrink: 0;
+}
+
+.icon-time-small {
+  width: 12px;
+  height: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2364748b' d='M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  flex-shrink: 0;
+}
+
+.user-name {
+  font-size: 13px;
+  color: #334155;
+  font-weight: 500;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time-text {
+  font-size: 12px;
+  color: #64748b;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 
 .elegant-vxe-table {
   width: 100%;
