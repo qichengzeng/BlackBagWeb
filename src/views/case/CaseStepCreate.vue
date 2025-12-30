@@ -153,31 +153,51 @@
   </el-drawer>
 
   <!-- 测试历史抽屉 -->
-  <el-drawer v-model="lookLogVisible" direction="ttb" :show-close="false" destroy-on-close size="95%" class="elegant-drawer">
+  <el-drawer v-model="lookLogVisible" direction="rtl" :show-close="true" destroy-on-close size="100%" class="elegant-drawer">
     <template #header="{ close, titleId, titleClass }">
       <div class="drawer-header">
         <div class="drawer-title-section">
           <h4 class="drawer-title">测试历史</h4>
-          <el-radio-group v-model="run_result" @change="resultChange" :fill="fill_color" class="result-radio-group">
-            <el-badge :value="case_info.all_run_times" class="item" color="green">
-              <el-radio-button :value="0">全部</el-radio-button>
-            </el-badge>
-            <el-badge :value="case_info.all_success_times" class="item" color="green">
-              <el-radio-button :value="1">成功</el-radio-button>
-            </el-badge>
-            <el-badge :value="case_info.all_fail_times" class="item">
-              <el-radio-button :value="2">失败</el-radio-button>
-            </el-badge>
-            <el-badge :value="case_info.all_error_times" class="item">
-              <el-radio-button :value="3">错误</el-radio-button>
-            </el-badge>
-          </el-radio-group>
         </div>
       </div>
     </template>
+	<el-row :gutter="20" style="display: flex; align-items: center; margin: 0px 20px;">
+	  <!-- 左侧筛选部分，自动占据剩余空间 -->
+	  <el-col :span="12" :xs="24" :sm="16" :md="14" :lg="16" style="display: flex; align-items: center;">
+	    <el-radio-group v-model="run_result" @change="resultChange" :fill="fill_color">
+	      <el-badge :value="case_info.all_run_times" class="item" color="green">
+	        <el-radio-button :value="0">全部</el-radio-button>
+	      </el-badge>
+	      <el-badge :value="case_info.all_success_times" class="item" color="green">
+	        <el-radio-button :value="1">成功</el-radio-button>
+	      </el-badge>
+	      <el-badge :value="case_info.all_fail_times" class="item">
+	        <el-radio-button :value="2">失败</el-radio-button>
+	      </el-badge>
+	      <el-badge :value="case_info.all_error_times" class="item">
+	        <el-radio-button :value="3">错误</el-radio-button>
+	      </el-badge>
+	    </el-radio-group>
+	  </el-col>
+	  
+	  <!-- 右侧分页部分，根据内容自动调整宽度 -->
+	  <el-col :span="12" :xs="24" :sm="8" :md="10" :lg="8" style="display: flex; justify-content: flex-end; align-items: center;">
+	    <el-pagination
+	      v-model:current-page="page_size_params.page"
+	      v-model:page-size="page_size_params.size"
+	      :page-sizes="[1, 3, 6, 9, 12]"
+	      layout="total, sizes, prev, pager, next, jumper"
+	      :total="case_logs.count"
+	      @size-change="handleSizeChange"
+	      @current-change="handleCurrentChange"
+	      :background="true"
+	    >
+	    </el-pagination>
+	  </el-col>
+	</el-row>
     <div class="drawer-content">
-      <el-scrollbar :height="'calc(100vh - 250px)'">
-        <el-timeline v-for="(case_log, case_index) in case_logs.results" :key="case_log.id">
+      <el-scrollbar >
+        <el-timeline v-for="(case_log, case_index) in case_logs.results" :key="case_log.id" style='padding-left: 0px;'>
           <el-timeline-item center :timestamp="case_log.create_time" placement="top">
             <el-collapse v-model="caseActive" accordion class="elegant-collapse">
               <el-collapse-item :name="case_index">
@@ -235,24 +255,11 @@
           </el-timeline-item>
         </el-timeline>
       </el-scrollbar>
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page_size_params.page"
-          v-model:page-size="page_size_params.size"
-          :page-sizes="[1, 3, 6, 9, 12]"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="case_logs.count"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          class="elegant-pagination"
-          :background="true"
-        />
-      </div>
     </div>
   </el-drawer>
 
   <!-- 添加数据集抽屉 -->
-  <el-drawer v-model="editDataVisible" direction="ttb" size="90%" :show-close="false" :before-close="handleBeforeClose" destroy-on-close class="elegant-drawer">
+  <el-drawer v-model="editDataVisible" direction="rtl" size="90%" :show-close="false" :before-close="handleBeforeClose" destroy-on-close class="elegant-drawer">
     <template #header="{ close, titleId, titleClass }">
       <div class="drawer-header">
         <h4 class="drawer-title">添加数据集</h4>
@@ -273,7 +280,7 @@
   </el-drawer>
 
   <!-- 设置用例变量对话框 -->
-  <el-dialog v-model="editParamsVisible" title="设置用例变量" width="1100" :show-close="false" class="elegant-dialog">
+  <el-dialog v-model="editParamsVisible" title="设置用例变量" width="1200" :show-close="false" class="elegant-dialog">
     <CaseParams :bind_case_data="case_info.data.name" :tableData="case_info.params" :func_list="func_list" :bind_env_params="bind_env_params"></CaseParams>
     <template #footer>
       <div class="dialog-footer">
@@ -306,13 +313,81 @@
 
   <!-- 步骤详情抽屉 -->
   <el-drawer class="step" v-model="editStepDetailVisible" :with-header="false" direction="rtl" :show-close="false" :append-to-body="true" :close-on-click-modal="false" size="calc(100vw)" >
-    <el-card class="step-detail-card">
-      <div class="step-detail-header">
-        <el-link type="primary" class="step-title">{{ title }}</el-link>
-      </div>
+    <el-card class="content-card elegant-shadow">
+	  <el-form :disabled="stepView" :rules="stepRules" ref="stepRef" :model="one_step_obj">
+		  <div class="content-header">
+			<!-- 第一行：用例名称 + 操作按钮 -->
+			<div class="header-top">
+			  <div class="case-title-area">
+				<h3 class="content-title">{{ one_step_obj.desc }}</h3>
+			  </div>
+			  <div class="action-buttons">
+				<el-form-item label="步骤类型" prop="type" class="dialog-form-item">
+				  <el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change="actionChange"  size='large' style='width: 150px;'>
+				    <el-option label="HTTP接口请求" :value="5" />
+				    <el-option v-if="case_info.type === 2" label="WEB自动化" :value="2" />
+				    <el-option v-if="case_info.type === 3" label="APP自动化" :value="7" />
+				    <el-option label="数据库操作" :value="8" />
+				    <el-option label="Python脚本" :value="4" />
+				    <el-option label="引用公共步骤" :value="3" />
+				    <el-option label="引用并创建新步骤" :value="6" />
+				  </el-select>
+				</el-form-item>
+				<el-button
+				  @click="setApiVisible" 
+				  class="action-btn data-btn" 
+				  :icon="Link" 
+				  v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request"
+				>从接口文档同步
+				</el-button>
+				<el-button
+				  @click="actionChange" 
+				  class="action-btn params-btn" 
+				  :icon="Pointer" 
+				  v-if="one_step_obj.type && (one_step_obj.type != 4 && one_step_obj.type != 8)"
+				>
+				  选择步骤关键字
+				</el-button>
+			  </div>
+			</div>
+	    
+	    <!-- 第二行：用例信息 -->
+	    <div class="header-bottom">
+	      <div class="case-meta">
+			<div class="meta-item">
+			  <span class="meta-label">步骤ID</span>
+			  <el-tag class="meta-value">{{ one_step_obj.id || '-' }}</el-tag>
+			</div>
+			<div class="meta-divider"></div>
+	        <div class="meta-item">
+	          <span class="meta-label">创建人</span>
+	          <span class="meta-value">{{ one_step_obj.create_by_name || '-' }}</span>
+	        </div>
+	        <div class="meta-divider"></div>
+	  			<div class="meta-item">
+	  			  <span class="meta-label">创建时间</span>
+	  			  <span class="meta-value">{{ formatTime(one_step_obj.create_time) || '-' }}</span>
+	  			</div>
+	  			<div class="meta-divider"></div>
+	        <div class="meta-item">
+	          <span class="meta-label">更新人</span>
+	          <span class="meta-value">{{ one_step_obj.update_by_name || '-' }}</span>
+	        </div>
+	  			<div class="meta-divider"></div>
+	  			<div class="meta-item">
+	  			  <span class="meta-label">更新时间</span>
+	  			  <span class="meta-value">{{ formatTime(one_step_obj.update_time) || '-' }}</span>
+	  			</div>
+	      </div>
+	    </div>
+	  </div>
       <el-collapse v-model="activeNames" class="step-collapse-panel" accordion ref="collapse">
-        <el-form :disabled="stepView" :rules="stepRules" ref="stepRef" :model="one_step_obj">
-          <el-collapse-item title="局部变量" name="1" v-if="one_step_obj.type !== StepType.Control">
+          <el-collapse-item  name="1" v-if="one_step_obj.type !== StepType.Control">
+			<template #title="{ isActive }">
+				  <div class="section-divider">
+					<span class="section-title">局部变量</span>
+				  </div>
+			</template>
             <StepParams
               :bind_case_data="case_info.data.name"
               :tableData="one_step_obj.step_params"
@@ -323,7 +398,12 @@
               :case_params_data="case_info.params"
             ></StepParams>
           </el-collapse-item>
-          <el-collapse-item title="前置步骤" name="2" v-if="one_step_obj.type !== StepType.Control">
+          <el-collapse-item name="2" v-if="one_step_obj.type !== StepType.Control">
+			<template #title="{ isActive }">
+				  <div class="section-divider">
+					<span class="section-title">前置步骤</span>
+				  </div>
+			</template>
             <BodyEdit
               :isShowBtn="true"
               :bind_case_data="case_info.data.name"
@@ -338,14 +418,13 @@
               :case_params_data="case_info.params"
             ></BodyEdit>
           </el-collapse-item>
-          <div class="section-divider" v-if="one_step_obj.type !== StepType.Control">
-            <span class="section-title">基础信息</span>
-            <el-icon class="section-icon"><ArrowDown /></el-icon>
+          <div class="section-divider" v-if="one_step_obj.type !== StepType.Control" >
+            <span class="section-title" style='margin-left: 17px;'>基础信息</span>
           </div>
-          <el-divider v-if="one_step_obj.type !== StepType.Control"></el-divider>
+          <el-divider v-if="one_step_obj.type !== StepType.Control" style='margin-top: 0px'></el-divider>
           <div class="step-base-info" v-if="one_step_obj.type !== StepType.Control">
             <el-row :gutter="20">
-              <el-col :span="11">
+              <el-col :span="12">
                 <el-form-item label="步骤名称" prop="desc" label-width="88px" class="dialog-form-item">
                   <FuncAndParams
                     :value="one_step_obj.desc"
@@ -360,25 +439,7 @@
                   ></FuncAndParams>
                 </el-form-item>
               </el-col>
-              <el-col :span="4" style="padding-right: 0px;">
-                <el-form-item label="步骤类型" prop="type" class="dialog-form-item">
-                  <el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change="actionChange" class="dialog-input">
-                    <el-option label="HTTP接口请求" :value="5" />
-                    <el-option v-if="case_info.type === 2" label="WEB自动化" :value="2" />
-                    <el-option v-if="case_info.type === 3" label="APP自动化" :value="7" />
-                    <el-option label="数据库操作" :value="8" />
-                    <el-option label="Python脚本" :value="4" />
-                    <el-option label="引用公共步骤" :value="3" />
-                    <el-option label="引用并创建新步骤" :value="6" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-              <el-col :span="1" style="padding-left: 0px;">
-                <el-tooltip content="选择步骤关键字">
-                  <el-button @click="actionChange" :icon="Pointer" v-if="one_step_obj.type && (one_step_obj.type != 4 && one_step_obj.type != 8)" circle class="action-icon-btn"></el-button>
-                </el-tooltip>
-              </el-col>
-              <el-col :span="4">
+              <el-col :span="6">
                 <el-form-item prop="plant" class="dialog-form-item">
                   <template #label>
                     <span>步骤所属产品</span>
@@ -394,12 +455,12 @@
                       <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
                     </el-tooltip>
                   </template>
-                  <el-select v-model="one_step_obj.plant" @change="getEnvServices" class="dialog-input">
+                  <el-select v-model="one_step_obj.plant" @change="getEnvServices" class="dialog-input" size='large'>
                     <el-option v-for="plant in plant_list.results" :label="plant.name" :value="plant.id" />
                   </el-select>
                 </el-form-item>
               </el-col>
-              <el-col :span="4">
+              <el-col :span="6">
                 <el-form-item class="dialog-form-item">
                   <template #label>
                     <span>步骤执行失败</span>
@@ -412,7 +473,7 @@
                       <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
                     </el-tooltip>
                   </template>
-                  <el-select v-model="one_step_obj.fail_is_continue" class="dialog-input">
+                  <el-select v-model="one_step_obj.fail_is_continue" class="dialog-input" size='large'>
                     <el-option label="停止测试" :value="false" />
                     <el-option label="继续执行并忽略失败" :value="true" />
                   </el-select>
@@ -420,9 +481,10 @@
               </el-col>
             </el-row>
             <el-row :gutter="20" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-              <el-col :span="6">
-                <el-form-item label="所属服务" class="dialog-form-item">
+              <el-col :span="12">
+                <el-form-item label="所属服务" class="dialog-form-item" prop="api_service">
                   <template #label>
+					  <span>所属服务</span>
                     <el-tooltip placement="left" effect="light">
                       <template #content>
                         <ul>
@@ -431,7 +493,6 @@
                       </template>
                       <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
                     </el-tooltip>
-                    <span>所属服务</span>
                   </template>
                   <el-tooltip placement="left" effect="light">
                     <template #content>
@@ -444,15 +505,16 @@
                         <li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
                       </ul>
                     </template>
-                    <el-select v-model="one_step_obj.api_service" @change="getEnvServices" disabled class="dialog-input">
+                    <el-select v-model="one_step_obj.api_service" @change="getEnvServices" disabled class="dialog-input" size='large'>
                       <el-option v-for="service in service_list" :label="service.name" :value="service.id" />
                     </el-select>
                   </el-tooltip>
                 </el-form-item>
               </el-col>
               <el-col :span="12" style="padding-right: 0px;">
-                <el-form-item class="dialog-form-item">
+                <el-form-item class="dialog-form-item" prop="api_method">
                   <template #label>
+					  <span>请求方法/请求地址</span>
                     <el-tooltip placement="left" effect="light">
                       <template #content>
                         <ul>
@@ -461,7 +523,7 @@
                       </template>
                       <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
                     </el-tooltip>
-                    <span>请求方法/请求地址</span>
+                    
                   </template>
                   <el-tooltip placement="bottom" effect="light">
                     <template #content>
@@ -474,28 +536,29 @@
                         <li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
                       </ul>
                     </template>
-                    <el-input v-model="one_step_obj.api_uri" disabled class="dialog-input api-uri-input">
+                    <el-input v-model="one_step_obj.api_uri" disabled size='large'>
                       <template #prepend>
-                        <el-tag v-if="one_step_obj.api_method === 'GET'" color="#409EFF" size="large" effect="dark" class="method-tag">GET</el-tag>
-                        <el-tag v-if="one_step_obj.api_method === 'POST'" size="large" color="#49CC90" effect="dark" class="method-tag">POST</el-tag>
-                        <el-tag v-if="one_step_obj.api_method === 'DELETE'" color="#F93E3E" size="large" effect="dark" class="method-tag">DELETE</el-tag>
-                        <el-tag v-if="one_step_obj.api_method === 'PUT'" color="#FCA130" size="large" effect="dark" class="method-tag">PUT</el-tag>
-                        <el-tag v-if="one_step_obj.api_method === 'PATCH'" color="#50E3C2" size="large" effect="dark" class="method-tag">PATCH</el-tag>
-                        <el-tag v-if="one_step_obj.api_method === 'HEAD'" color="#9012FE" size="large" effect="dark" class="method-tag">HEAD</el-tag>
-                        <el-tag v-if="one_step_obj.api_method === 'OPTIONS'" color="#2B6CB0" size="large" effect="dark" class="method-tag">OPTIONS</el-tag>
+						<el-select v-model='one_step_obj.api_method' style='width: 120px;' disabled size='large'>
+							<el-option color="#409EFF" size="large" effect="dark" class="method-tag" label='GET' value="GET"></el-option>
+							<el-option  size="large" color="#49CC90" effect="dark" class="method-tag" label='POST' value="POST"></el-option>
+							<el-option  color="#F93E3E" size="large" effect="dark" class="method-tag" label='DELETE' value="DELETE"></el-option>
+							<el-option  color="#FCA130" size="large" effect="dark" class="method-tag" label='PUT' value="PUT"></el-option>
+							<el-option  color="#50E3C2" size="large" effect="dark" class="method-tag" label='PATCH' value="PATCH"></el-option>
+							<el-option color="#9012FE" size="large" effect="dark" class="method-tag" label='HEAD' value="HEAD"></el-option>
+						</el-select>
                       </template>
                     </el-input>
                   </el-tooltip>
                 </el-form-item>
               </el-col>
-              <el-col :span="2" style="padding-left: 0px;">
-                <el-tooltip content="从接口文档同步">
-                  <el-button @click="setApiVisible" :icon="Link" circle class="action-icon-btn"></el-button>
-                </el-tooltip>
-              </el-col>
             </el-row>
           </div>
-          <el-collapse-item title="请求参数" name="3" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+          <el-collapse-item  name="3" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+			<template #title="{ isActive }">
+				  <div class="section-divider">
+					<span class="section-title">请求参数</span>
+				  </div>
+			</template>
             <el-tabs v-model="one_step_obj.step_active_tab" class="elegant-tabs">
               <el-tab-pane lazy="true" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request" label="请求头" name="headers">
                 <el-row>
@@ -574,8 +637,13 @@
               </el-tab-pane>
             </el-tabs>
           </el-collapse-item>
-          <el-collapse-item title="响应参数" name="4" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-            <el-row>
+          <el-collapse-item  name="4" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+            <template #title="{ isActive }">
+            	  <div class="section-divider">
+            		<span class="section-title">响应参数</span>
+            	  </div>
+            </template>
+			<el-row>
               <el-form-item label="JSON根类型" style="margin-bottom: 0px;" class="dialog-form-item">
                 <el-select v-model="one_step_obj.api_response_type" style="width: 150px; margin-bottom: 16px" class="dialog-input">
                   <el-option v-for="value in josn_root_type" :label="value" :value="value"></el-option>
@@ -600,8 +668,13 @@
               :case_params_data="case_info.params"
             ></Response>
           </el-collapse-item>
-          <el-collapse-item title="步骤详情" name="5" v-if="one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium">
-            <SeleniumFunc
+          <el-collapse-item  name="5" v-if="one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium">
+			<template #title="{ isActive }">
+				  <div class="section-divider">
+					<span class="section-title">步骤详情</span>
+				  </div>
+			</template>
+			<SeleniumFunc
               tag_name="Selenium"
               :bind_case_data="case_info.data.name"
               :func_params="one_step_obj.func_params"
@@ -613,8 +686,13 @@
               :case_params_data="case_info.params"
             ></SeleniumFunc>
           </el-collapse-item>
-          <el-collapse-item title="步骤详情" name="0" v-if="one_step_obj.type === StepType.Playwright || one_step_obj.com_step_type === StepType.Playwright">
-            <SeleniumFunc
+          <el-collapse-item name="0" v-if="one_step_obj.type === StepType.Playwright || one_step_obj.com_step_type === StepType.Playwright">
+            <template #title="{ isActive }">
+            	  <div class="section-divider">
+            		<span class="section-title">步骤详情</span>
+            	  </div>
+            </template>
+			<SeleniumFunc
               tag_name="Playwright"
               :bind_case_data="case_info.data.name"
               :func_params="one_step_obj.func_params"
@@ -626,8 +704,13 @@
               :case_params_data="case_info.params"
             ></SeleniumFunc>
           </el-collapse-item>
-          <el-collapse-item title="步骤详情" name="6" v-if="one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium">
-            <SeleniumFunc
+          <el-collapse-item  name="6" v-if="one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium">
+            <template #title="{ isActive }">
+            	  <div class="section-divider">
+            		<span class="section-title">步骤详情</span>
+            	  </div>
+            </template>
+			<SeleniumFunc
               tag_name="Appium"
               :bind_case_data="case_info.data.name"
               :func_params="one_step_obj.func_params"
@@ -639,8 +722,13 @@
               :case_params_data="case_info.params"
             ></SeleniumFunc>
           </el-collapse-item>
-          <el-collapse-item title="步骤详情" name="7" v-if="one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript">
-            <BodyEdit
+          <el-collapse-item  name="7" v-if="one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript">
+            <template #title="{ isActive }">
+            	  <div class="section-divider">
+            		<span class="section-title">步骤详情</span>
+            	  </div>
+            </template>
+			<BodyEdit
               :isShowBtn="true"
               :bind_case_data="case_info.data.name"
               v-model="one_step_obj.script"
@@ -654,8 +742,13 @@
               :case_params_data="case_info.params"
             ></BodyEdit>
           </el-collapse-item>
-          <el-collapse-item title="步骤详情" name="8" v-if="one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL">
-            <el-row :gutter="20">
+          <el-collapse-item  name="8" v-if="one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL">
+            <template #title="{ isActive }">
+            	  <div class="section-divider">
+            		<span class="section-title">步骤详情</span>
+            	  </div>
+            </template>
+			<el-row :gutter="20">
               <el-col>
                 <el-tooltip content="数据库名称">
                   <el-select v-model="one_step_obj.database_name" placeholder="请选择数据库" clearable style="width: 200px; margin-right: 20px;" class="dialog-input">
@@ -677,8 +770,13 @@
             </el-row>
             <BodyEdit :bind_case_data="case_info.data.name" v-model="one_step_obj.script" lang="sql" :is_function="false" height="300px"></BodyEdit>
           </el-collapse-item>
-          <el-collapse-item title="后置步骤" name="9" v-if="one_step_obj.type !== StepType.Control">
-            <BodyEdit
+          <el-collapse-item  name="9" v-if="one_step_obj.type !== StepType.Control">
+            <template #title="{ isActive }">
+            	  <div class="section-divider">
+            		<span class="section-title">后置步骤</span>
+            	  </div>
+            </template>
+			<BodyEdit
               :isShowBtn="true"
               :bind_case_data="case_info.data.name"
               v-model="one_step_obj.teardown"
@@ -740,8 +838,13 @@
             :bind_env_params="bind_env_params"
             :case_params_data="case_info.params"
           ></Until>
-          <el-collapse-item title="断言规则" name="10" v-if="one_step_obj.type !== StepType.Control">
-            <Check
+          <el-collapse-item  name="10" v-if="one_step_obj.type !== StepType.Control">
+            <template #title="{ isActive }">
+            	  <div class="section-divider">
+            		<span class="section-title">断言规则</span>
+            	  </div>
+            </template>
+			<Check
               :bind_case_data="case_info.data.name"
               :tableData="one_step_obj.check"
               :step_index="one_step_obj.step_index"
@@ -752,8 +855,8 @@
               :case_params_data="case_info.params"
             ></Check>
           </el-collapse-item>
-        </el-form>
       </el-collapse>
+	  </el-form>
     </el-card>
     <template #footer>
       <div class="drawer-footer">
@@ -883,7 +986,7 @@
           @row-dragend="rowdrageEnd"
           :row-drag-config="{ trigger: 'row', isCrossDrag: true, isSelfToChildDrag: false, isToChildDrag: true, isPeerDrag: true }"
           :row-config="{ drag: true, keyField: 'case_step_id' }"
-          :cell-config="{ height: 45 }"
+          :cell-config="{ height: 40 }"
           show-overflow
           :tree-config="treeConfig"
           :data="case_info.step"
@@ -914,7 +1017,7 @@
                 <el-tag v-if="row.type === 3 && row.com_step_type === 7"  effect="light" class="type-tag method-tag">{{ row.keyword }}</el-tag>
                 <el-tag v-if="row.type === 3 && row.com_step_type === 2"  effect="light" class="type-tag method-tag">Selenium</el-tag>
                 <el-tag v-if="row.type === 3 && row.com_step_type === 2"  effect="light" class="type-tag method-tag">{{ row.keyword }}</el-tag>
-                <el-tag v-if="row.type === 7"  effect="light" class="type-tag">Appium</el-tag>
+                <el-tag v-if="row.type === 7"  effect="light" class="type-tag method-tag">Appium</el-tag>
                 <el-tag v-if="row.type === 7"  effect="light" class="type-tag method-tag">{{ row.keyword }}</el-tag>
                 <el-tag v-if="row.type === 8"  effect="light" class="type-tag method-tag">SQL</el-tag>
                 <el-tag v-if="row.type === 8"  effect="light" class="type-tag method-tag">{{ row.keyword }}</el-tag>
@@ -1076,7 +1179,7 @@ export default {
   data() {
     return {
       fill_color: 'green',
-      activeNames: '',
+      activeNames: '10',
       selenium_label: '',
       tab_name: 'config',
       name: '',
@@ -1163,7 +1266,7 @@ export default {
         timeout: 7,
         project: 0, //所属项目
         database_name: '', //所属数据库
-        desc: '', //步骤名称
+        desc: '新增步骤', //步骤名称
         type: '', //步骤类型
         tmp_type: '',
         com_step_type: '', //步骤类型
@@ -1211,6 +1314,20 @@ export default {
             trigger: 'blur'
           }
         ],
+		api_method: [
+		  {
+		    required: true,
+		    message: '请输入请求方方法',
+		    trigger: 'blur'
+		  }
+		],
+		api_service: [
+		  {
+		    required: true,
+		    message: '请选择所属服务',
+		    trigger: 'blur'
+		  }
+		],
         timeout: [
           {
             required: true,
@@ -1309,6 +1426,7 @@ export default {
 	// 格式化时间显示
 	formatTime(timeString) {
 	  if (!timeString) return ''
+	  if (timeString === undefined ) return ''
 	  const date = new Date(timeString)
 	  const year = date.getFullYear()
 	  const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -1361,11 +1479,6 @@ export default {
       one_step_obj.response_body_deal = newValue // 更新父组件的数据
     },
     resultChange() {
-      if (this.run_result === 0 || this.run_result === 1) {
-        this.fill_color = 'green'
-      } else {
-        this.fill_color = 'rgb(245, 108, 108)'
-      }
       this.getCaseLogs()
     },
     handleCurrentChange() {
@@ -1412,7 +1525,7 @@ export default {
       this.single_step_tab = 'step_base_info'
       this.one_step_obj.step_active_tab = 'setup'
       this.one_step_obj.plant = this.case_info.plant
-      this.title = '步骤名称 -> ' + this.one_step_obj.desc + '[ ID -> ' + this.one_step_obj.id + ']'
+      this.title = + this.one_step_obj.desc + this.one_step_obj.id
     },
     loadApi() {
       this.one_step_obj.desc = this.one_step_obj.api_all.name
@@ -1835,7 +1948,7 @@ export default {
       const response = await this.$api.getStep(`${case_id}_${step_id}`)
       if (response.status === 200) {
         this.one_step_obj = { ...response.data.result }
-        this.title = '步骤名称 -> ' + this.one_step_obj.desc + '[ ID -> ' + this.one_step_obj.id + ']'
+        this.title = this.one_step_obj.desc
         if (this.one_step_obj.type === this.StepType.Selenium) {
           this.getSeleniumKey(this.one_step_obj.keyword)
           this.$refs.collapse.setActiveNames('5')
@@ -2037,7 +2150,7 @@ export default {
 
 /* 优雅阴影效果 */
 .elegant-shadow {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.08);
+  /* box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.08); */
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -2484,7 +2597,7 @@ export default {
   border-bottom: 1px solid #e2e8f0;
   font-weight: 600;
   color: #1a1a1a;
-  padding: 16px 0;
+  padding: 10px 0;
 }
 
 .elegant-vxe-table :deep(.vxe-table--body-wrapper .vxe-body--row) {
@@ -2847,6 +2960,7 @@ export default {
 }
 
 .result-radio-group {
+  float: right;
   display: flex;
   gap: 8px;
 }
@@ -2870,8 +2984,7 @@ export default {
 
 .drawer-content {
   padding: 24px;
-  background: #f8fafc;
-  height: 100%;
+  
 }
 
 .case-log-header {
@@ -2920,8 +3033,8 @@ export default {
 .step-collapse-panel {
   flex: 1;
   overflow-y: auto;
-  padding: 24px;
-  background: #f8fafc;
+  padding: 24px 0px;
+  background: white;
 }
 
 .step-collapse-panel :deep(.el-collapse-item__header) {
@@ -2946,7 +3059,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 24px 0 12px 0;
+  margin: 12px 0 12px 0;
   padding: 0 8px;
 }
 
@@ -2973,7 +3086,6 @@ export default {
 .action-icon-btn {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3002,93 +3114,12 @@ export default {
 }
 
 .drawer-footer {
-  padding: 20px 24px;
+  padding: 20px 24px 0px 24px;
   border-top: 1px solid #f1f5f9;
   background: white;
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-}
-
-/* 分页组件样式 */
-.pagination-wrapper {
-  padding: 20px 0;
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.elegant-pagination {
-  display: flex;
-  justify-content: center;
-}
-
-.elegant-pagination :deep(.el-pagination) {
-  display: flex;
-  align-items: center;
-}
-
-.elegant-pagination :deep(.el-pagination__total) {
-  color: #64748b;
-  font-weight: 500;
-  margin-right: 20px;
-}
-
-.elegant-pagination :deep(.el-pagination__sizes) {
-  margin-right: 20px;
-}
-
-.elegant-pagination :deep(.el-pagination__sizes .el-input .el-input__inner) {
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: white;
-  box-shadow: none;
-  height: 32px;
-  line-height: 32px;
-}
-
-.elegant-pagination :deep(.el-pagination__sizes .el-input .el-input__inner:hover) {
-  border-color: #cbd5e1;
-}
-
-.elegant-pagination :deep(.el-pager li) {
-  border-radius: 8px;
-  margin: 0 4px;
-  border: 1px solid transparent;
-  transition: all 0.3s ease;
-  font-weight: 500;
-  min-width: 36px;
-  height: 36px;
-  line-height: 36px;
-}
-
-.elegant-pagination :deep(.el-pager li:not(.disabled):hover) {
-  color: #3b82f6;
-  border-color: #3b82f6;
-  background: white;
-}
-
-.elegant-pagination :deep(.el-pager li.active) {
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  color: white;
-  border-color: transparent;
-}
-
-.elegant-pagination :deep(.btn-prev),
-.elegant-pagination :deep(.btn-next) {
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: white;
-  transition: all 0.3s ease;
-  min-width: 36px;
-  height: 36px;
-  line-height: 36px;
-}
-
-.elegant-pagination :deep(.btn-prev:hover:not(.disabled)),
-.elegant-pagination :deep(.btn-next:hover:not(.disabled)) {
-  border-color: #3b82f6;
-  color: #3b82f6;
 }
 
 /* 响应式设计 */
@@ -3188,5 +3219,26 @@ export default {
 
 :deep(.el-dialog) {
   animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  position: relative;
+  padding-left: 16px;
+}
+
+.section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 20px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-radius: 2px;
 }
 </style>

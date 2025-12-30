@@ -24,7 +24,7 @@
   <el-dialog v-model="editCaseVisible" :title="title" width="450" :close-on-click-modal='false' class="elegant-dialog">
     <div class="dialog-content">
       <el-form :model="caseForm" label-position='top' :disabled='caseView' :rules="caseRules" ref='caseRef' class="dialog-form">
-        <el-form-item label="用例名称" prop="name" class="dialog-form-item">
+        <el-form-item  prop="name" class="dialog-form-item">
           <label class="dialog-label">
             <i class="icon-case"></i>
             用例名称
@@ -32,7 +32,7 @@
           <el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入用例名称" class="dialog-input"/>
         </el-form-item>
         
-        <el-form-item label="所属模块" prop='module' class="dialog-form-item">
+        <el-form-item  prop='module' class="dialog-form-item">
           <label class="dialog-label">
             <i class="icon-folder"></i>
             所属模块
@@ -49,7 +49,7 @@
           />
         </el-form-item>
         
-        <el-form-item label="用例标签" prop="tag" class="dialog-form-item">
+        <el-form-item  prop="tag" class="dialog-form-item">
           <label class="dialog-label">
             <i class="icon-tag-dialog"></i>
             用例标签

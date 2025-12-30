@@ -2,7 +2,7 @@
 	<!-- 修改密码对话框 -->
 	<el-dialog v-model="modifyPwdVisible" title="修改密码" width="500" append-to-body :show-close='true' class="password-dialog">
 	    <el-form :model="userSave" label-position='top' :rules="passwordRules" ref="passwordFormRef">
-			<el-form-item label="新密码" prop="password">
+			<el-form-item label="新密码" prop="password" label-width="80px">
 				<el-input 
 					v-model="userSave.password" 
 					autocomplete="off" 
@@ -12,7 +12,7 @@
 					class="password-input"
 				/>
 			</el-form-item>
-			<el-form-item label="确认密码" prop="password_confirm">
+			<el-form-item label="确认密码" prop="password_confirm" label-width="80px">
 				<el-input 
 					v-model="userSave.password_confirm" 
 					autocomplete="off" 
@@ -326,17 +326,9 @@ export default {
 			}
 		} catch (error) {
 			if (error.errors) {
-				// 表单验证失败
-				ElMessage({
-					message: '请正确填写密码信息',
-					type: 'error'
-				});
+				console.error('请正确填写密码信息:', error);
 			} else {
 				console.error('修改密码失败:', error);
-				ElMessage({
-					message: '密码修改失败，请稍后重试',
-					type: 'error'
-				});
 			}
 		}
 	  },
@@ -1182,4 +1174,9 @@ export default {
 		padding-left: 24px !important;
 		padding-right: 24px !important;
 	}
+	
+	/* 使用深度选择器来覆盖element-plus样式 */
+	 .password-dialog.el-dialog {
+	   border-radius: 12px !important;
+	 }
 </style>

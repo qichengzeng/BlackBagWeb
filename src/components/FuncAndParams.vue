@@ -2,7 +2,7 @@
 	<el-dialog v-model="viewFuncVisiable" title='查看函数体' style='width: 1250px;' z-index="99999999" :append-to-body='true'>
 		<BodyEdit :bind_case_data='[]' v-model='func_script' lang='python' height="600px" ></BodyEdit>
 	</el-dialog>
-	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur" :disabled='disabled'>
+	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur" :disabled='disabled' size='large'>
 	   <template #suffix>
 			 <el-dropdown @command="handleCommand">
 				<el-icon><Menu /></el-icon>
