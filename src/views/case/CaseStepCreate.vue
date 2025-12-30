@@ -771,36 +771,18 @@
   <div class="case-edit-container">
     <el-card class="content-card elegant-shadow">
       <div class="content-header">
-        <div class="content-title-section">
-         <div class="title-with-stats">
-            
+        <!-- 第一行：用例名称 + 操作按钮 -->
+        <div class="header-top">
+          <div class="case-title-area">
+            <h3 class="content-title">{{ case_info.name }}</h3>
           </div>
           <div class="action-buttons">
-			<div class="case-title-wrapper">
-			  <!-- <div class="case-tags">
-			    <el-tag v-for="obj in case_info.tag_name" :key="obj.id" type="success" effect="light" class="tag-badge">
-			      {{ obj['name'] }}
-			    </el-tag>
-			  </div> -->
-			  <h3 class="content-title">{{ case_info.name }}</h3>
-			</div>
-			<div class="stats-info">
-			   <div class="stat-item">
-			     <span class="stat-label">总步骤数</span>
-			     <span class="stat-value">{{ case_info.step ? case_info.step.length : 0 }}</span>
-			   </div>
-			   <div class="stat-item">
-			     <span class="stat-label">执行次数</span>
-			     <span class="stat-value">{{ case_info.all_run_times || 0 }}</span>
-			   </div>
-			   <div class="stat-item">
-			     <span class="stat-label">成功率</span>
-			     <span class="stat-value">{{ case_info.all_run_times ? ((case_info.all_success_times / case_info.all_run_times) * 100).toFixed(1) + '%' : '0%' }}</span>
-			   </div>
-			 </div>
+            <!-- 返回按钮保持原样 -->
             <el-button class="action-btn back-btn" @click="() => { this.$router.go(-1) }">
               <el-icon><ArrowLeft /></el-icon>返回
             </el-button>
+            
+            <!-- 其他按钮保持完整文字 -->
             <el-button class="action-btn history-btn" @click="look_logs">
               <el-icon><Clock /></el-icon>测试历史
             </el-button>
@@ -813,6 +795,7 @@
             <el-button class="action-btn add-btn" @click="addStep" v-if="permission.has_add_permission">
               <el-icon><Plus /></el-icon>添加测试步骤
             </el-button>
+            
             <el-dropdown @command="controlCommand" class="action-btn control-dropdown" v-if="permission.has_add_permission">
               <el-button type="primary" class="action-btn control-btn">
                 <el-icon><SetUp /></el-icon>添加逻辑控制器
@@ -837,6 +820,7 @@
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
+            
             <el-button v-if="permission.has_edit_permission" class="action-btn data-btn" @click="editDataVisible = true">
               <el-icon><DocumentAdd /></el-icon>添加测试数据
             </el-button>
@@ -845,8 +829,51 @@
             </el-button>
           </div>
         </div>
+        
+        <!-- 第二行：用例信息 -->
+        <div class="header-bottom">
+          <div class="case-meta">
+			<div class="meta-item">
+			  <span class="meta-label">用例标签</span>
+			  <el-tag class="meta-value" v-for="obj in case_info.tag_name" >{{ obj.name }}</el-tag>
+			</div>
+			<div class="meta-divider"></div>
+            <div class="meta-item">
+              <span class="meta-label">创建人</span>
+              <span class="meta-value">{{ case_info.create_by_name || '未知' }}</span>
+            </div>
+            <div class="meta-divider"></div>
+			<div class="meta-item">
+			  <span class="meta-label">创建时间</span>
+			  <span class="meta-value">{{ formatTime(case_info.create_time) }}</span>
+			</div>
+			<div class="meta-divider"></div>
+            <div class="meta-item">
+              <span class="meta-label">更新人</span>
+              <span class="meta-value">{{ case_info.update_by_name || '未知' }}</span>
+            </div>
+			<div class="meta-divider"></div>
+			<div class="meta-item">
+			  <span class="meta-label">更新时间</span>
+			  <span class="meta-value">{{ formatTime(case_info.update_time) }}</span>
+			</div>
+            <div class="meta-divider"></div>
+            <div class="stats-item">
+              <span class="stat-label">总步骤数</span>
+              <span class="stat-value">{{ case_info.step ? case_info.step.length : 0 }}</span>
+            </div>
+            <div class="stats-item">
+              <span class="stat-label">执行次数</span>
+              <span class="stat-value">{{ case_info.all_run_times || 0 }}</span>
+            </div>
+            <div class="stats-item">
+              <span class="stat-label">成功率</span>
+              <span class="stat-value success-rate">{{ case_info.all_run_times ? ((case_info.all_success_times / case_info.all_run_times) * 100).toFixed(1) + '%' : '0%' }}</span>
+            </div>
+          </div>
+        </div>
       </div>
-
+	  
       <!-- 步骤表格 -->
       <div class="table-wrapper">
         <vxe-table
@@ -862,7 +889,7 @@
           :data="case_info.step"
           class="elegant-vxe-table"
         >
-          <vxe-column field="desc" title="步骤名称" min-width="300" align="left" tree-node>
+          <vxe-column field="desc" title="步骤名称" min-width="300" align="center" tree-node>
             <template #default="{ row }">
               <el-tooltip effect="dark" :content="row.desc" placement="top-start">
                 <el-link v-if="row.desc.length <= 30" type="primary" @click="editStepTwo(row)" class="step-link">
@@ -874,28 +901,28 @@
               </el-tooltip>
             </template>
           </vxe-column>
-          <vxe-column field="type_name" title="步骤类型" width="260" align="left" header-align="center">
+          <vxe-column field="type_name" title="步骤类型" min-width="150" align="center" header-align="center">
             <template #default="{ row }">
-              <div class="step-type-tags">
-                <el-tag v-if="row.type === 5" color="#3498DB" effect="light" class="type-tag">Request</el-tag>
-                <el-tag v-if="row.type === 5" color="#3498DB" effect="light" class="type-tag method-tag">{{ row.api_method }}</el-tag>
-                <el-tag v-if="row.type === 2" color="#2ECC71" effect="light" class="type-tag">Selenium</el-tag>
-                <el-tag v-if="row.type === 2" color="#2ECC71" effect="light" class="type-tag keyword-tag">{{ row.keyword }}</el-tag>
-                <el-tag v-if="row.type === 4" color="#9B59B6" effect="light" class="type-tag">PythonScript</el-tag>
-                <el-tag v-if="row.type === 3" color="#E67E22" effect="light" class="type-tag">ComStep</el-tag>
-                <el-tag v-if="row.type === 3 && row.com_step_type === 7" color="#E67E22" effect="light" class="type-tag">Appium</el-tag>
-                <el-tag v-if="row.type === 3 && row.com_step_type === 7" color="#E67E22" effect="light" class="type-tag keyword-tag">{{ row.keyword }}</el-tag>
-                <el-tag v-if="row.type === 3 && row.com_step_type === 2" color="#E67E22" effect="light" class="type-tag">Selenium</el-tag>
-                <el-tag v-if="row.type === 3 && row.com_step_type === 2" color="#E67E22" effect="light" class="type-tag keyword-tag">{{ row.keyword }}</el-tag>
-                <el-tag v-if="row.type === 7" color="#009688" effect="light" class="type-tag">Appium</el-tag>
-                <el-tag v-if="row.type === 7" color="#009688" effect="light" class="type-tag keyword-tag">{{ row.keyword }}</el-tag>
-                <el-tag v-if="row.type === 8" color="#F1C40F" effect="light" class="type-tag">SQL</el-tag>
-                <el-tag v-if="row.type === 8" color="#F1C40F" effect="light" class="type-tag keyword-tag">{{ row.keyword }}</el-tag>
-                <el-tag v-if="row.type === 9 && row.keyword === '1'" color="#1ABC9C" effect="light" class="type-tag control-tag">IF条件控制器</el-tag>
-                <el-tag v-if="row.type === 9 && row.keyword === '2'" color="#1ABC9C" effect="light" class="type-tag control-tag">FOR循环控制器</el-tag>
-                <el-tag v-if="row.type === 9 && row.keyword === '3'" color="#1ABC9C" effect="light" class="type-tag control-tag">WHILE控制器</el-tag>
-                <el-tag v-if="row.type === 9 && row.keyword === '4'" color="#1ABC9C" effect="light" class="type-tag control-tag">事务控制器</el-tag>
-                <el-tag v-if="row.type === 9 && row.keyword === '5'" color="#1ABC9C" effect="light" class="type-tag control-tag">等待时间控制器</el-tag>
+              <div >
+                <el-tag v-if="row.type === 5"  effect="light" class="type-tag method-tag">Request</el-tag>
+                <el-tag v-if="row.type === 5"  effect="light" class="type-tag method-tag">{{ row.api_method }}</el-tag>
+                <el-tag v-if="row.type === 2"  effect="light" class="type-tag method-tag">Selenium</el-tag>
+                <el-tag v-if="row.type === 2" effect="light" class="type-tag method-tag">{{ row.keyword }}</el-tag>
+                <el-tag v-if="row.type === 4"  effect="light" class="type-tag method-tag">PythonScript</el-tag>
+                <el-tag v-if="row.type === 3" effect="light" class="type-tag method-tag">ComStep</el-tag>
+                <el-tag v-if="row.type === 3 && row.com_step_type === 7"  effect="light" class="type-tag method-tag">Appium</el-tag>
+                <el-tag v-if="row.type === 3 && row.com_step_type === 7"  effect="light" class="type-tag method-tag">{{ row.keyword }}</el-tag>
+                <el-tag v-if="row.type === 3 && row.com_step_type === 2"  effect="light" class="type-tag method-tag">Selenium</el-tag>
+                <el-tag v-if="row.type === 3 && row.com_step_type === 2"  effect="light" class="type-tag method-tag">{{ row.keyword }}</el-tag>
+                <el-tag v-if="row.type === 7"  effect="light" class="type-tag">Appium</el-tag>
+                <el-tag v-if="row.type === 7"  effect="light" class="type-tag method-tag">{{ row.keyword }}</el-tag>
+                <el-tag v-if="row.type === 8"  effect="light" class="type-tag method-tag">SQL</el-tag>
+                <el-tag v-if="row.type === 8"  effect="light" class="type-tag method-tag">{{ row.keyword }}</el-tag>
+                <el-tag v-if="row.type === 9 && row.keyword === '1'"  effect="light" class="type-tag method-tag">IF条件控制器</el-tag>
+                <el-tag v-if="row.type === 9 && row.keyword === '2'"  effect="light" class="type-tag method-tag">FOR循环控制器</el-tag>
+                <el-tag v-if="row.type === 9 && row.keyword === '3'"  effect="light" class="type-tag method-tag">WHILE控制器</el-tag>
+                <el-tag v-if="row.type === 9 && row.keyword === '4'"  effect="light" class="type-tag method-tag">事务控制器</el-tag>
+                <el-tag v-if="row.type === 9 && row.keyword === '5'"  effect="light" class="type-tag method-tag">等待时间控制器</el-tag>
               </div>
             </template>
           </vxe-column>
@@ -2030,40 +2057,44 @@ export default {
   overflow: hidden;
 }
 
+/* 整体样式 - 基于您的样式优化 */
+/* 整体样式 */
 .content-header {
-  padding: 0px 24px;
-  border-bottom: 1px solid #f1f5f9;
-  flex-shrink: 0;
+  padding: 0px 24px 10px 24px;
+  /* border-bottom: 1px solid #f1f5f9; */
   background: white;
-}
-
-.content-title-section {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.title-with-stats {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.case-title-wrapper {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  flex: 1;
 }
 
+/* 第一行：标题 + 按钮 */
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: nowrap;
+  min-height: 40px;
+}
+
+.case-title-area {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 用例名称 - 保留左侧蓝色竖杠 */
 .content-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   color: #1a1a1a;
-  position: relative;
-  padding-left: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   line-height: 1.4;
+  position: relative;
+  padding-left: 16px;
 }
 
 .content-title::before {
@@ -2073,61 +2104,18 @@ export default {
   top: 50%;
   transform: translateY(-50%);
   width: 4px;
-  height: 28px;
+  height: 20px;
   background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
   border-radius: 2px;
 }
 
-.case-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.tag-badge {
-  padding: 4px 12px;
-  border-radius: 16px;
-  font-weight: 500;
-  font-size: 12px;
-  border-width: 1px;
-}
-
-.stats-info {
-  display: flex;
-  gap: 16px;
-  min-width: 300px;
-  justify-content: flex-end;
-}
-
-.stat-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 16px;
-  background: #f8fafc;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  min-width: 100px;
-}
-
-.stat-label {
-  font-size: 12px;
-  color: #64748b;
-  font-weight: 500;
-}
-
-.stat-value {
-  font-size: 18px;
-  font-weight: 700;
-  color: #1a1a1a;
-}
-
+/* 操作按钮区域 */
 .action-buttons {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  align-items: center;
 }
 
 .action-btn {
@@ -2135,18 +2123,21 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 20px;
-  border-radius: 10px;
+  padding: 8px 16px;
+  border-radius: 8px;
   font-weight: 500;
-  font-size: 14px;
-  transition: all 0.3s ease;
+  font-size: 13px;
+  height: 36px;
+  transition: all 0.2s ease;
   border: none;
+  white-space: nowrap;
 }
 
 .action-btn .el-icon {
-  font-size: 16px;
+  font-size: 14px;
 }
 
+/* 按钮颜色 - 保留您原来的颜色方案 */
 .back-btn {
   background: white;
   border: 1px solid #e2e8f0 !important;
@@ -2156,7 +2147,7 @@ export default {
 .back-btn:hover {
   background: #f8fafc;
   border-color: #cbd5e1 !important;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .history-btn {
@@ -2165,8 +2156,8 @@ export default {
 }
 
 .history-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
 }
 
 .run-btn {
@@ -2175,8 +2166,8 @@ export default {
 }
 
 .run-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
 .load-btn {
@@ -2185,8 +2176,8 @@ export default {
 }
 
 .load-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
 }
 
 .add-btn {
@@ -2195,13 +2186,8 @@ export default {
 }
 
 .add-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
-}
-
-.control-dropdown {
-  position: relative;
-  margin-top: -35px;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .control-btn {
@@ -2210,21 +2196,27 @@ export default {
 }
 
 .control-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
 }
 
 .control-menu {
-  border-radius: 12px;
-  padding: 8px 0;
+  border-radius: 8px;
+  padding: 6px 0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
 }
 
 .control-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
-  font-size: 14px;
+  padding: 8px 16px;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.control-item:hover {
+  background-color: #f8fafc;
 }
 
 .control-item .el-icon {
@@ -2237,8 +2229,8 @@ export default {
 }
 
 .data-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
 }
 
 .params-btn {
@@ -2247,8 +2239,164 @@ export default {
 }
 
 .params-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+}
+
+/* 第二行：用例信息 */
+.header-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.case-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-label {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.meta-value {
+  color: #475569;
+  font-weight: 600;
+}
+
+.meta-time {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.meta-divider {
+  width: 1px;
+  height: 14px;
+  background: #e2e8f0;
+}
+
+.stats-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: #f8fafc;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.stat-label {
+  color: #64748b;
+}
+
+.stat-value {
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.success-rate {
+  color: #10b981 !important;
+}
+
+/* 响应式设计 */
+@media (max-width: 1400px) {
+  .action-buttons {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    max-width: 800px;
+  }
+  
+  .action-buttons::-webkit-scrollbar {
+    height: 4px;
+  }
+  
+  .action-buttons::-webkit-scrollbar-track {
+    background: #f5f5f5;
+    border-radius: 2px;
+  }
+  
+  .action-buttons::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 2px;
+  }
+}
+
+@media (max-width: 992px) {
+  .content-header {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+  
+  .header-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .case-title-area {
+    width: 100%;
+  }
+  
+  .content-title {
+    font-size: 16px;
+    padding-left: 14px;
+  }
+  
+  .content-title::before {
+    height: 18px;
+  }
+  
+  .action-buttons {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  
+  .case-meta {
+    justify-content: flex-start;
+    width: 100%;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .action-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    height: 32px;
+  }
+  
+  .case-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .meta-divider {
+    display: none;
+  }
+  
+  .meta-item, .stats-item {
+    width: 100%;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  
+  .stats-item {
+    background: none;
+    border: none;
+  }
 }
 
 /* 表格区域 */
@@ -2256,6 +2404,7 @@ export default {
   flex: 1;
   padding: 0 24px;
   min-height: 0;
+  max-height: calc(100vh - 250px);
   overflow-y: auto;
   overflow-x: auto;
 }
@@ -2376,15 +2525,15 @@ export default {
 
 .type-tag {
   padding: 4px 10px;
+  margin-right: 10px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   border: none;
 }
 
 .method-tag {
-  background: rgba(52, 152, 219, 0.1) !important;
-  color: #3498db !important;
+  color: #3b82f6;
 }
 
 .keyword-tag {
