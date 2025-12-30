@@ -322,7 +322,18 @@
 				<h3 class="content-title">{{ one_step_obj.desc }}</h3>
 			  </div>
 			  <div class="action-buttons">
-				<el-form-item label="步骤类型" prop="type" class="dialog-form-item">
+				<!-- <el-radio-group v-model="run_result" @change="resultChange" :fill="fill_color">
+				  <el-badge :value="one_step_obj.type" class="item" color="green">
+				    <el-radio-button :value="5">HTTP接口请求</el-radio-button>
+					<el-radio-button :value="2">WEB自动化</el-radio-button>
+					<el-radio-button :value="7">APP自动化</el-radio-button>
+					<el-radio-button :value="8">数据库操作</el-radio-button>
+					<el-radio-button :value="4">Python脚本</el-radio-button>
+					<el-radio-button :value="3">引用公共步骤</el-radio-button>
+					<el-radio-button :value="6">引用并创建新步骤</el-radio-button>
+				  </el-badge>
+				</el-radio-group> -->
+		<!-- 		<el-form-item label="步骤类型" prop="type" class="dialog-form-item">
 				  <el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change="actionChange"  size='large' style='width: 150px;'>
 				    <el-option label="HTTP接口请求" :value="5" />
 				    <el-option v-if="case_info.type === 2" label="WEB自动化" :value="2" />
@@ -332,7 +343,7 @@
 				    <el-option label="引用公共步骤" :value="3" />
 				    <el-option label="引用并创建新步骤" :value="6" />
 				  </el-select>
-				</el-form-item>
+				</el-form-item> -->
 				<el-button
 				  @click="setApiVisible" 
 				  class="action-btn data-btn" 
