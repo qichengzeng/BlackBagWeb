@@ -103,15 +103,15 @@
   </el-dialog>
 
   <!-- 从接口同步请求数据对话框 -->
-  <el-dialog v-model="loadApiVisible" title="从接口同步请求数据" width="550" :z-index="9998" :append-to-body="true" destroy-on-close class="elegant-dialog">
+  <el-dialog v-model="loadApiVisible" title="从接口文档同步" width="600" :z-index="9998" :append-to-body="true" destroy-on-close class="elegant-dialog">
     <div class="sync-options">
-      <el-checkbox-group v-model="loadTypeList">
+      <el-checkbox-group v-model="loadTypeList" siz='large'>
         <el-checkbox label="Headers" />
         <el-checkbox label="Params" />
         <el-checkbox label="Json" />
         <el-checkbox label="Data" />
       </el-checkbox-group>
-      <el-select v-model="loadResponseIndex" placeholder="Response" :teleported="false" style="width: 130px; margin-left: 25px; margin-bottom: 15px;" size="small" clearable class="dialog-input">
+      <el-select v-model="loadResponseIndex" placeholder="Response" :teleported="false" style="width: 150px; margin-left: 25px; " clearable class="dialog-input">
         <el-option v-for="(item, index) in this.one_step_obj.api_all.response" :label="`Response[${item.response_status}]`" :value="index" />
       </el-select>
     </div>
@@ -322,28 +322,6 @@
 				<h3 class="content-title">{{ one_step_obj.desc }}</h3>
 			  </div>
 			  <div class="action-buttons">
-				<!-- <el-radio-group v-model="run_result" @change="resultChange" :fill="fill_color">
-				  <el-badge :value="one_step_obj.type" class="item" color="green">
-				    <el-radio-button :value="5">HTTP接口请求</el-radio-button>
-					<el-radio-button :value="2">WEB自动化</el-radio-button>
-					<el-radio-button :value="7">APP自动化</el-radio-button>
-					<el-radio-button :value="8">数据库操作</el-radio-button>
-					<el-radio-button :value="4">Python脚本</el-radio-button>
-					<el-radio-button :value="3">引用公共步骤</el-radio-button>
-					<el-radio-button :value="6">引用并创建新步骤</el-radio-button>
-				  </el-badge>
-				</el-radio-group> -->
-		<!-- 		<el-form-item label="步骤类型" prop="type" class="dialog-form-item">
-				  <el-select v-model="one_step_obj.type" placeholder="请选择步骤类型" @change="actionChange"  size='large' style='width: 150px;'>
-				    <el-option label="HTTP接口请求" :value="5" />
-				    <el-option v-if="case_info.type === 2" label="WEB自动化" :value="2" />
-				    <el-option v-if="case_info.type === 3" label="APP自动化" :value="7" />
-				    <el-option label="数据库操作" :value="8" />
-				    <el-option label="Python脚本" :value="4" />
-				    <el-option label="引用公共步骤" :value="3" />
-				    <el-option label="引用并创建新步骤" :value="6" />
-				  </el-select>
-				</el-form-item> -->
 				<el-button
 				  @click="setApiVisible" 
 				  class="action-btn data-btn" 
@@ -393,414 +371,467 @@
 	    </div>
 	  </div>
       <el-collapse v-model="activeNames" class="step-collapse-panel" accordion ref="collapse">
-          <el-collapse-item  name="1" v-if="one_step_obj.type !== StepType.Control">
-			<template #title="{ isActive }">
-				  <div class="section-divider">
-					<span class="section-title">局部变量</span>
-				  </div>
-			</template>
-            <StepParams
-              :bind_case_data="case_info.data.name"
-              :tableData="one_step_obj.step_params"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :func_list="func_list"
-              :bind_env_params="bind_env_params"
-              :case_params_data="case_info.params"
-            ></StepParams>
-          </el-collapse-item>
-          <el-collapse-item name="2" v-if="one_step_obj.type !== StepType.Control">
-			<template #title="{ isActive }">
-				  <div class="section-divider">
-					<span class="section-title">前置步骤</span>
-				  </div>
-			</template>
-            <BodyEdit
-              :isShowBtn="true"
-              :bind_case_data="case_info.data.name"
-              v-model="one_step_obj.setup"
-              lang="python"
-              :is_function="false"
-              height="300px"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :func_list="func_list"
-              :bind_env_params="bind_env_params"
-              :case_params_data="case_info.params"
-            ></BodyEdit>
-          </el-collapse-item>
-          <div class="section-divider" v-if="one_step_obj.type !== StepType.Control" >
-            <span class="section-title" style='margin-left: 17px;'>基础信息</span>
-          </div>
-          <el-divider v-if="one_step_obj.type !== StepType.Control" style='margin-top: 0px'></el-divider>
-          <div class="step-base-info" v-if="one_step_obj.type !== StepType.Control">
-            <el-row :gutter="20">
-              <el-col :span="12">
-                <el-form-item label="步骤名称" prop="desc" label-width="88px" class="dialog-form-item">
-                  <FuncAndParams
-                    :value="one_step_obj.desc"
-                    :bind_case_data="case_info.data.name"
-                    :row="row"
-                    :step_index="one_step_obj.step_index"
-                    :steps="case_info.step"
-                    :bind_env_params="bind_env_params"
-                    :case_table_data="case_info.params"
-                    :func_list="func_list"
-                    @update:value="handleUpdateDesc(one_step_obj, $event)"
-                  ></FuncAndParams>
-                </el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item prop="plant" class="dialog-form-item">
-                  <template #label>
-                    <span>步骤所属产品</span>
-                    <el-tooltip placement="left" effect="light">
-                      <template #content>
-                        <ul>
-                          <li>默认赋值为当前用例所属模块对应的产品</li>
-                          <li>步骤类型为Request时，调试时会在【环境管理-请求头列表-Header列表下取当前执行环境且当前用户创建的对应产品的唯一Header添加到该步骤】</li>
-                          <li>步骤类型为Request时，批跑时会在【环境管理-请求头列表-Header列表下取当前执行环境对应产品为批跑的唯一Header添加到该步骤】</li>
-                          <li>步骤类型为Request时，用例执行时会在【环境管理-服务列表-接口全局域名配置下取当前执行环境，当前所属服务，当前所属产品的域名匹配规则根据该步骤接口的URL去匹配到唯一域名地址】</li>
-                        </ul>
-                      </template>
-                      <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
-                    </el-tooltip>
-                  </template>
-                  <el-select v-model="one_step_obj.plant" @change="getEnvServices" class="dialog-input" size='large'>
-                    <el-option v-for="plant in plant_list.results" :label="plant.name" :value="plant.id" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="dialog-form-item">
-                  <template #label>
-                    <span>步骤执行失败</span>
-                    <el-tooltip placement="left" effect="light">
-                      <template #content>
-                        <ul>
-                          <li>当设置为步骤执行失败(包含断言错误和脚本错误)继续执行并忽略失败时, 会把当前的测试结果设置为成功并继续执行下一步</li>
-                        </ul>
-                      </template>
-                      <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
-                    </el-tooltip>
-                  </template>
-                  <el-select v-model="one_step_obj.fail_is_continue" class="dialog-input" size='large'>
-                    <el-option label="停止测试" :value="false" />
-                    <el-option label="继续执行并忽略失败" :value="true" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-            </el-row>
-            <el-row :gutter="20" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-              <el-col :span="12">
-                <el-form-item label="所属服务" class="dialog-form-item" prop="api_service">
-                  <template #label>
-					  <span>所属服务</span>
-                    <el-tooltip placement="left" effect="light">
-                      <template #content>
-                        <ul>
-                          <li>对应接口文档中的所属服务</li>
-                        </ul>
-                      </template>
-                      <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
-                    </el-tooltip>
-                  </template>
-                  <el-tooltip placement="left" effect="light">
-                    <template #content>
-                      <ul>
-                        <li v-for="obj in envServiceList.results" v-if="envServiceList.results.length > 0">{{ obj.env_name }}
-                          <ul>
-                            <li v-for="rule_obj in obj.host_rules">{{ rule_obj.rule }} &nbsp;-> &nbsp; {{ rule_obj.host }}</li>
-                          </ul>
-                        </li>
-                        <li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
-                      </ul>
-                    </template>
-                    <el-select v-model="one_step_obj.api_service" @change="getEnvServices" disabled class="dialog-input" size='large'>
-                      <el-option v-for="service in service_list" :label="service.name" :value="service.id" />
-                    </el-select>
-                  </el-tooltip>
-                </el-form-item>
-              </el-col>
-              <el-col :span="12" style="padding-right: 0px;">
-                <el-form-item class="dialog-form-item" prop="api_method">
-                  <template #label>
-					  <span>请求方法/请求地址</span>
-                    <el-tooltip placement="left" effect="light">
-                      <template #content>
-                        <ul>
-                          <li>接口实际请求地址前缀会被拼接上用例执行时所选环境在【环境管理-服务列表-接口域名配置】下该步骤所选服务和所选产品对应的唯一域名配置，在根据接口的路径匹配到对应的请求域名</li>
-                        </ul>
-                      </template>
-                      <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
-                    </el-tooltip>
-                    
-                  </template>
-                  <el-tooltip placement="bottom" effect="light">
-                    <template #content>
-                      <ul>
-                        <li v-for="obj in envServiceList.results" v-if="envServiceList.results.length > 0">{{ obj.env_name }}
-                          <ul>
-                            <li v-for="rule_obj in obj.host_rules">{{ rule_obj.rule }} &nbsp;-> &nbsp; {{ rule_obj.host }}</li>
-                          </ul>
-                        </li>
-                        <li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
-                      </ul>
-                    </template>
-                    <el-input v-model="one_step_obj.api_uri" disabled size='large'>
-                      <template #prepend>
-						<el-select v-model='one_step_obj.api_method' style='width: 120px;' disabled size='large'>
-							<el-option color="#409EFF" size="large" effect="dark" class="method-tag" label='GET' value="GET"></el-option>
-							<el-option  size="large" color="#49CC90" effect="dark" class="method-tag" label='POST' value="POST"></el-option>
-							<el-option  color="#F93E3E" size="large" effect="dark" class="method-tag" label='DELETE' value="DELETE"></el-option>
-							<el-option  color="#FCA130" size="large" effect="dark" class="method-tag" label='PUT' value="PUT"></el-option>
-							<el-option  color="#50E3C2" size="large" effect="dark" class="method-tag" label='PATCH' value="PATCH"></el-option>
-							<el-option color="#9012FE" size="large" effect="dark" class="method-tag" label='HEAD' value="HEAD"></el-option>
-						</el-select>
-                      </template>
-                    </el-input>
-                  </el-tooltip>
-                </el-form-item>
-              </el-col>
-            </el-row>
-          </div>
-          <el-collapse-item  name="3" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-			<template #title="{ isActive }">
-				  <div class="section-divider">
-					<span class="section-title">请求参数</span>
-				  </div>
-			</template>
-            <el-tabs v-model="one_step_obj.step_active_tab" class="elegant-tabs">
-              <el-tab-pane lazy="true" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request" label="请求头" name="headers">
-                <el-row>
-                  <el-form-item class="dialog-form-item">
-                    <template #label>
-                      <span>设置为公共请求头</span>
-                      <el-tooltip placement="left" effect="light">
-                        <template #content>
-                          <ul>
-                            <li>开关开启后，在当前用例下该步骤之后的所有步骤的请求头都会带上该步骤请求头参数</li>
-                          </ul>
-                        </template>
-                        <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
-                      </el-tooltip>
-                    </template>
-                    <el-switch v-model="one_step_obj.common_headers" />
-                  </el-form-item>
-                </el-row>
-                <Header
-                  :bind_case_data="case_info.data.name"
-                  :tableData="one_step_obj.api_headers"
-                  :isApi="false"
-                  :step_index="one_step_obj.step_index"
-                  :steps="case_info.step"
-                  :func_list="func_list"
-                  :bind_env_params="bind_env_params"
-                  :case_params_data="case_info.params"
-                ></Header>
-              </el-tab-pane>
-              <el-tab-pane lazy="true" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request" label="请求参数" name="params">
-                <Params
-                  :bind_case_data="case_info.data.name"
-                  :tableData="one_step_obj.api_params"
-                  :step_index="one_step_obj.step_index"
-                  :steps="case_info.step"
-                  :isApi="false"
-                  :func_list="func_list"
-                  :bind_env_params="bind_env_params"
-                  :case_params_data="case_info.params"
-                ></Params>
-              </el-tab-pane>
-              <el-tab-pane label="请求体" name="body" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-                <el-row>
-                  <el-radio-group v-model="one_step_obj.body_type" class="body-type-radio">
-                    <el-radio :value="1" size="large">Json</el-radio>
-                    <el-radio :value="2" size="large">Form-data</el-radio>
-                  </el-radio-group>
-                  <el-form-item label="JSON根类型" style="margin-bottom: 0px;" v-if="one_step_obj.body_type === 1" label-width="130px" class="dialog-form-item">
-                    <el-select v-model="one_step_obj.api_json_type" style="width: 150px; margin-bottom: 10px;" class="dialog-input">
-                      <el-option v-for="value in json_root_type" :label="value" :value="value"></el-option>
-                    </el-select>
-                  </el-form-item>
-                </el-row>
-                <Data
-                  v-if="one_step_obj.body_type === 2"
-                  :bind_case_data="case_info.data.name"
-                  :tableData="one_step_obj.api_data"
-                  :isApi="false"
-                  :step_index="one_step_obj.step_index"
-                  :steps="case_info.step"
-                  :func_list="func_list"
-                  :bind_env_params="bind_env_params"
-                  :case_params_data="case_info.params"
-                ></Data>
-                <Json
-                  v-if="one_step_obj.body_type === 1"
-                  :bind_case_data="case_info.data.name"
-                  :tableData="one_step_obj.api_json"
-                  :isApi="false"
-                  :step_index="one_step_obj.step_index"
-                  :steps="case_info.step"
-                  :func_list="func_list"
-                  :bind_env_params="bind_env_params"
-                  :case_params_data="case_info.params"
-                ></Json>
-              </el-tab-pane>
-            </el-tabs>
-          </el-collapse-item>
-          <el-collapse-item  name="4" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
-            <template #title="{ isActive }">
-            	  <div class="section-divider">
-            		<span class="section-title">响应参数</span>
-            	  </div>
-            </template>
-			<el-row>
-              <el-form-item label="JSON根类型" style="margin-bottom: 0px;" class="dialog-form-item">
-                <el-select v-model="one_step_obj.api_response_type" style="width: 150px; margin-bottom: 16px" class="dialog-input">
-                  <el-option v-for="value in josn_root_type" :label="value" :value="value"></el-option>
-                </el-select>
-              </el-form-item>
-              <el-form-item label="响应超时时间" label-width="140px" style="margin-bottom: 0px;" class="dialog-form-item">
-                <el-input-number v-model="one_step_obj.timeout" :step="1" :precision="0" :min="1" style="width: 150px;" class="dialog-input" />
-              </el-form-item>
-              <el-form-item label="是否开启JSON文档结构校验" style="margin-bottom: 0px;" label-width="245px" class="dialog-form-item">
-                <el-switch v-model="one_step_obj.is_check" style="margin-bottom: 20px;" />
-              </el-form-item>
-            </el-row>
-            <Response
-              :bind_case_data="case_info.data.name"
-              :check_method="method"
-              :tableData="one_step_obj.api_response"
-              :isApi="false"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :func_list="func_list"
-              :bind_env_params="bind_env_params"
-              :case_params_data="case_info.params"
-            ></Response>
-          </el-collapse-item>
-          <el-collapse-item  name="5" v-if="one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium">
-			<template #title="{ isActive }">
-				  <div class="section-divider">
-					<span class="section-title">步骤详情</span>
-				  </div>
-			</template>
-			<SeleniumFunc
-              tag_name="Selenium"
-              :bind_case_data="case_info.data.name"
-              :func_params="one_step_obj.func_params"
-              :seleniumFuncData="seleniumFuncData"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :func_list="func_list"
-              :bind_env_params="bind_env_params"
-              :case_params_data="case_info.params"
-            ></SeleniumFunc>
-          </el-collapse-item>
-          <el-collapse-item name="0" v-if="one_step_obj.type === StepType.Playwright || one_step_obj.com_step_type === StepType.Playwright">
-            <template #title="{ isActive }">
-            	  <div class="section-divider">
-            		<span class="section-title">步骤详情</span>
-            	  </div>
-            </template>
-			<SeleniumFunc
-              tag_name="Playwright"
-              :bind_case_data="case_info.data.name"
-              :func_params="one_step_obj.func_params"
-              :seleniumFuncData="playwrightFuncData"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :func_list="func_list"
-              :bind_env_params="bind_env_params"
-              :case_params_data="case_info.params"
-            ></SeleniumFunc>
-          </el-collapse-item>
-          <el-collapse-item  name="6" v-if="one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium">
-            <template #title="{ isActive }">
-            	  <div class="section-divider">
-            		<span class="section-title">步骤详情</span>
-            	  </div>
-            </template>
-			<SeleniumFunc
-              tag_name="Appium"
-              :bind_case_data="case_info.data.name"
-              :func_params="one_step_obj.func_params"
-              :seleniumFuncData="appiumFuncData"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :func_list="func_list"
-              :bind_env_params="bind_env_params"
-              :case_params_data="case_info.params"
-            ></SeleniumFunc>
-          </el-collapse-item>
-          <el-collapse-item  name="7" v-if="one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript">
-            <template #title="{ isActive }">
-            	  <div class="section-divider">
-            		<span class="section-title">步骤详情</span>
-            	  </div>
-            </template>
-			<BodyEdit
-              :isShowBtn="true"
-              :bind_case_data="case_info.data.name"
-              v-model="one_step_obj.script"
-              lang="python"
-              :is_function="false"
-              height="300px"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :func_list="func_list"
-              :bind_env_params="bind_env_params"
-              :case_params_data="case_info.params"
-            ></BodyEdit>
-          </el-collapse-item>
-          <el-collapse-item  name="8" v-if="one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL">
-            <template #title="{ isActive }">
-            	  <div class="section-divider">
-            		<span class="section-title">步骤详情</span>
-            	  </div>
-            </template>
-			<el-row :gutter="20">
-              <el-col>
-                <el-tooltip content="数据库名称">
-                  <el-select v-model="one_step_obj.database_name" placeholder="请选择数据库" clearable style="width: 200px; margin-right: 20px;" class="dialog-input">
-                    <el-option v-for="db_obj in db_list.results" :label="db_obj.name" :value="db_obj.id" />
-                  </el-select>
-                </el-tooltip>
-                <el-tooltip content="SQL类型">
-                  <el-select v-model="one_step_obj.keyword" style="width: 200px;" placeholder="请选择SQL类型" class="dialog-input">
-                    <el-option label="SelectFetchone" value="SelectFetchone"></el-option>
-                    <el-option label="SelectFetchall" value="SelectFetchall"></el-option>
-                    <el-option label="Update" value="Update"></el-option>
-                    <el-option label="Delete" value="Delete"></el-option>
-                    <el-option label="Insert" value="Insert"></el-option>
-                    <el-option label="RedisGet" value="RedisGet"></el-option>
-                    <el-option label="RedisDelete" value="RedisDelete"></el-option>
-                  </el-select>
-                </el-tooltip>
-              </el-col>
-            </el-row>
-            <BodyEdit :bind_case_data="case_info.data.name" v-model="one_step_obj.script" lang="sql" :is_function="false" height="300px"></BodyEdit>
-          </el-collapse-item>
-          <el-collapse-item  name="9" v-if="one_step_obj.type !== StepType.Control">
-            <template #title="{ isActive }">
-            	  <div class="section-divider">
-            		<span class="section-title">后置步骤</span>
-            	  </div>
-            </template>
-			<BodyEdit
-              :isShowBtn="true"
-              :bind_case_data="case_info.data.name"
-              v-model="one_step_obj.teardown"
-              lang="python"
-              :is_function="false"
-              height="300px"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :func_list="func_list"
-              :bind_env_params="bind_env_params"
-              :case_params_data="case_info.params"
-            ></BodyEdit>
-          </el-collapse-item>
+		  <el-card class='step_item_card' v-if="one_step_obj.type !== StepType.Control" >
+		  	<div class="section-divider" >
+		  	  <span class="section-title" style='margin-left: 17px;'>基础信息</span>
+				<el-radio-group v-model="one_step_obj.type" fill="#06b6d4">
+				  <el-radio-button :value="5" v-if='one_step_obj.type === 5'>HTTP接口请求</el-radio-button>
+				  <el-radio-button :value="2" v-if='one_step_obj.type === 2'>WEB自动化</el-radio-button>
+				  <el-radio-button :value="7" v-if='one_step_obj.type === 7'>APP自动化</el-radio-button>
+				  <el-radio-button :value="8" v-if='one_step_obj.type === 8'>数据库操作</el-radio-button>
+				  <el-radio-button :value="4" v-if='one_step_obj.type === 4'>Python脚本</el-radio-button>
+				  <el-radio-button :value="3" v-if='one_step_obj.type === 3' style='margin-right: 20px'>公共步骤</el-radio-button>
+				  <el-radio-button :value="3" v-if='one_step_obj.type === 3 && one_step_obj.com_step_type ===5'>HTTP接口请求</el-radio-button>
+				  <el-radio-button :value="3" v-if='one_step_obj.type === 3 && one_step_obj.com_step_type ===2'>WEB自动化</el-radio-button>
+				  <el-radio-button :value="3" v-if='one_step_obj.type === 3 && one_step_obj.com_step_type ===7'>APP自动化</el-radio-button>
+				  <el-radio-button :value="3" v-if='one_step_obj.type === 3 && one_step_obj.com_step_type ===8'>数据库操作</el-radio-button>
+				  <el-radio-button :value="3" v-if='one_step_obj.type === 3 && one_step_obj.com_step_type ===4'>Python脚本</el-radio-button>
+				</el-radio-group>
+		  	</div>
+		  	<el-divider v-if="one_step_obj.type !== StepType.Control" style='margin-top: 0px'></el-divider>
+		  	<div class="step-base-info" v-if="one_step_obj.type !== StepType.Control">
+		  	  <el-row :gutter="20">
+		  	    <el-col :span="12">
+		  	      <el-form-item label="步骤名称" prop="desc" label-width="88px" class="dialog-form-item">
+		  	        <FuncAndParams
+		  	          :value="one_step_obj.desc"
+		  	          :bind_case_data="case_info.data.name"
+		  	          :row="row"
+		  	          :step_index="one_step_obj.step_index"
+		  	          :steps="case_info.step"
+		  	          :bind_env_params="bind_env_params"
+		  	          :case_table_data="case_info.params"
+		  	          :func_list="func_list"
+		  	          @update:value="handleUpdateDesc(one_step_obj, $event)"
+		  	        ></FuncAndParams>
+		  	      </el-form-item>
+		  	    </el-col>
+		  	    <el-col :span="6">
+		  	      <el-form-item prop="plant" class="dialog-form-item">
+		  	        <template #label>
+		  	          <span>步骤所属产品</span>
+		  	          <el-tooltip placement="left" effect="light">
+		  	            <template #content>
+		  	              <ul>
+		  	                <li>默认赋值为当前用例所属模块对应的产品</li>
+		  	                <li>步骤类型为Request时，调试时会在【环境管理-请求头列表-Header列表下取当前执行环境且当前用户创建的对应产品的唯一Header添加到该步骤】</li>
+		  	                <li>步骤类型为Request时，批跑时会在【环境管理-请求头列表-Header列表下取当前执行环境对应产品为批跑的唯一Header添加到该步骤】</li>
+		  	                <li>步骤类型为Request时，用例执行时会在【环境管理-服务列表-接口全局域名配置下取当前执行环境，当前所属服务，当前所属产品的域名匹配规则根据该步骤接口的URL去匹配到唯一域名地址】</li>
+		  	              </ul>
+		  	            </template>
+		  	            <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
+		  	          </el-tooltip>
+		  	        </template>
+		  	        <el-select v-model="one_step_obj.plant" @change="getEnvServices" class="dialog-input" size='large'>
+		  	          <el-option v-for="plant in plant_list.results" :label="plant.name" :value="plant.id" />
+		  	        </el-select>
+		  	      </el-form-item>
+		  	    </el-col>
+		  	    <el-col :span="6">
+		  	      <el-form-item class="dialog-form-item">
+		  	        <template #label>
+		  	          <span>步骤执行失败</span>
+		  	          <el-tooltip placement="left" effect="light">
+		  	            <template #content>
+		  	              <ul>
+		  	                <li>当设置为步骤执行失败(包含断言错误和脚本错误)继续执行并忽略失败时, 会把当前的测试结果设置为成功并继续执行下一步</li>
+		  	              </ul>
+		  	            </template>
+		  	            <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
+		  	          </el-tooltip>
+		  	        </template>
+		  	        <el-select v-model="one_step_obj.fail_is_continue" class="dialog-input" size='large'>
+		  	          <el-option label="停止测试" :value="false" />
+		  	          <el-option label="继续执行并忽略失败" :value="true" />
+		  	        </el-select>
+		  	      </el-form-item>
+		  	    </el-col>
+		  	  </el-row>
+		  	  <el-row :gutter="20" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+		  	    <el-col :span="12">
+		  	      <el-form-item label="所属服务" class="dialog-form-item" prop="api_service">
+		  	        <template #label>
+		  						  <span>所属服务</span>
+		  	          <el-tooltip placement="left" effect="light">
+		  	            <template #content>
+		  	              <ul>
+		  	                <li>对应接口文档中的所属服务</li>
+		  	              </ul>
+		  	            </template>
+		  	            <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
+		  	          </el-tooltip>
+		  	        </template>
+		  	        <el-tooltip placement="left" effect="light">
+		  	          <template #content>
+		  	            <ul>
+		  	              <li v-for="obj in envServiceList.results" v-if="envServiceList.results.length > 0">{{ obj.env_name }}
+		  	                <ul>
+		  	                  <li v-for="rule_obj in obj.host_rules">{{ rule_obj.rule }} &nbsp;-> &nbsp; {{ rule_obj.host }}</li>
+		  	                </ul>
+		  	              </li>
+		  	              <li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
+		  	            </ul>
+		  	          </template>
+		  	          <el-select v-model="one_step_obj.api_service" @change="getEnvServices" disabled class="dialog-input" size='large'>
+		  	            <el-option v-for="service in service_list" :label="service.name" :value="service.id" />
+		  	          </el-select>
+		  	        </el-tooltip>
+		  	      </el-form-item>
+		  	    </el-col>
+		  	    <el-col :span="12" style="padding-right: 0px;">
+		  	      <el-form-item class="dialog-form-item" prop="api_method">
+		  	        <template #label>
+		  						  <span>请求方法/请求地址</span>
+		  	          <el-tooltip placement="left" effect="light">
+		  	            <template #content>
+		  	              <ul>
+		  	                <li>接口实际请求地址前缀会被拼接上用例执行时所选环境在【环境管理-服务列表-接口域名配置】下该步骤所选服务和所选产品对应的唯一域名配置，在根据接口的路径匹配到对应的请求域名</li>
+		  	              </ul>
+		  	            </template>
+		  	            <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
+		  	          </el-tooltip>
+		  	          
+		  	        </template>
+		  	        <el-tooltip placement="bottom" effect="light">
+		  	          <template #content>
+		  	            <ul>
+		  	              <li v-for="obj in envServiceList.results" v-if="envServiceList.results.length > 0">{{ obj.env_name }}
+		  	                <ul>
+		  	                  <li v-for="rule_obj in obj.host_rules">{{ rule_obj.rule }} &nbsp;-> &nbsp; {{ rule_obj.host }}</li>
+		  	                </ul>
+		  	              </li>
+		  	              <li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
+		  	            </ul>
+		  	          </template>
+		  	          <el-input v-model="one_step_obj.api_uri" disabled size='large'>
+		  	            <template #prepend>
+		  							<el-select v-model='one_step_obj.api_method' style='width: 120px;' disabled size='large'>
+		  								<el-option color="#409EFF" size="large" effect="dark" class="method-tag" label='GET' value="GET"></el-option>
+		  								<el-option  size="large" color="#49CC90" effect="dark" class="method-tag" label='POST' value="POST"></el-option>
+		  								<el-option  color="#F93E3E" size="large" effect="dark" class="method-tag" label='DELETE' value="DELETE"></el-option>
+		  								<el-option  color="#FCA130" size="large" effect="dark" class="method-tag" label='PUT' value="PUT"></el-option>
+		  								<el-option  color="#50E3C2" size="large" effect="dark" class="method-tag" label='PATCH' value="PATCH"></el-option>
+		  								<el-option color="#9012FE" size="large" effect="dark" class="method-tag" label='HEAD' value="HEAD"></el-option>
+		  							</el-select>
+		  	            </template>
+		  	          </el-input>
+		  	        </el-tooltip>
+		  	      </el-form-item>
+		  	    </el-col>
+		  	  </el-row>
+		  	</div>
+		  </el-card>
+		  
+		  <el-card class='step_item_card' v-if="one_step_obj.type !== StepType.Control">
+			  <el-collapse-item  name="1" >
+					<template #title="{ isActive }">
+						  <div class="section-divider">
+							<span class="section-title">局部变量</span>
+						  </div>
+					</template>
+			    <StepParams
+			      :bind_case_data="case_info.data.name"
+			      :tableData="one_step_obj.step_params"
+			      :step_index="one_step_obj.step_index"
+			      :steps="case_info.step"
+			      :func_list="func_list"
+			      :bind_env_params="bind_env_params"
+			      :case_params_data="case_info.params"
+			    ></StepParams>
+			  </el-collapse-item>
+		  </el-card>
+          
+		  <el-card class='step_item_card' v-if="one_step_obj.type !== StepType.Control">
+			  <el-collapse-item name="2" >
+					<template #title="{ isActive }">
+						  <div class="section-divider">
+							<span class="section-title">前置步骤</span>
+						  </div>
+					</template>
+			    <BodyEdit
+			      :isShowBtn="true"
+			      :bind_case_data="case_info.data.name"
+			      v-model="one_step_obj.setup"
+			      lang="python"
+			      :is_function="false"
+			      height="300px"
+			      :step_index="one_step_obj.step_index"
+			      :steps="case_info.step"
+			      :func_list="func_list"
+			      :bind_env_params="bind_env_params"
+			      :case_params_data="case_info.params"
+			    ></BodyEdit>
+			  </el-collapse-item>
+		  </el-card>
+          
+		  <el-card class='step_item_card' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+			  <el-collapse-item  name="3" >
+				<template #title="{ isActive }">
+					  <div class="section-divider">
+						<span class="section-title">请求参数</span>
+					  </div>
+				</template>
+			    <el-tabs v-model="one_step_obj.step_active_tab" class="elegant-tabs">
+			      <el-tab-pane lazy="true" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request" label="请求头" name="headers">
+			        <el-row>
+			          <el-form-item class="dialog-form-item">
+			            <template #label>
+			              <span>设置为公共请求头</span>
+			              <el-tooltip placement="left" effect="light">
+			                <template #content>
+			                  <ul>
+			                    <li>开关开启后，在当前用例下该步骤之后的所有步骤的请求头都会带上该步骤请求头参数</li>
+			                  </ul>
+			                </template>
+			                <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
+			              </el-tooltip>
+			            </template>
+			            <el-switch v-model="one_step_obj.common_headers" />
+			          </el-form-item>
+			        </el-row>
+			        <Header
+			          :bind_case_data="case_info.data.name"
+			          :tableData="one_step_obj.api_headers"
+			          :isApi="false"
+			          :step_index="one_step_obj.step_index"
+			          :steps="case_info.step"
+			          :func_list="func_list"
+			          :bind_env_params="bind_env_params"
+			          :case_params_data="case_info.params"
+			        ></Header>
+			      </el-tab-pane>
+			      <el-tab-pane lazy="true" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request" label="请求参数" name="params">
+			        <Params
+			          :bind_case_data="case_info.data.name"
+			          :tableData="one_step_obj.api_params"
+			          :step_index="one_step_obj.step_index"
+			          :steps="case_info.step"
+			          :isApi="false"
+			          :func_list="func_list"
+			          :bind_env_params="bind_env_params"
+			          :case_params_data="case_info.params"
+			        ></Params>
+			      </el-tab-pane>
+			      <el-tab-pane label="请求体" name="body" v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+			       <el-row style="display: flex; align-items: center; gap: 30px; margin-bottom: 20px; padding: 16px; background-color: #f8f9fa; border-radius: 8px; border: 1px solid #e4e7ed;">
+			         <div style="display: flex; align-items: center; gap: 15px;">
+			           <span style="font-weight: 600; color: #303133; width: 80px;">请求体类型</span>
+			           <el-radio-group v-model="one_step_obj.body_type" size="large">
+			             <el-radio-button :label="1" style=" text-align: center;">Json</el-radio-button>
+			             <el-radio-button :label="2" style=" text-align: center;">Form</el-radio-button>
+			           </el-radio-group>
+			         </div>
+			         
+			         <div v-if="one_step_obj.body_type === 1" style="display: flex; align-items: center; gap: 15px; padding-left: 20px; border-left: 1px solid #dcdfe6;">
+			           <span style="font-weight: 600; color: #303133; width: 100px;">JSON根类型</span>
+			           <el-select 
+			             v-model="one_step_obj.api_json_type" 
+						 size='large'
+			             style="width: 150px;"
+			             placeholder="请选择"
+			           >
+			             <el-option v-for="value in json_root_type" :label="value" :value="value"></el-option>
+			           </el-select>
+			         </div>
+			       </el-row>
+			        <Data
+			          v-if="one_step_obj.body_type === 2"
+			          :bind_case_data="case_info.data.name"
+			          :tableData="one_step_obj.api_data"
+			          :isApi="false"
+			          :step_index="one_step_obj.step_index"
+			          :steps="case_info.step"
+			          :func_list="func_list"
+			          :bind_env_params="bind_env_params"
+			          :case_params_data="case_info.params"
+			        ></Data>
+			        <Json
+			          v-if="one_step_obj.body_type === 1"
+			          :bind_case_data="case_info.data.name"
+			          :tableData="one_step_obj.api_json"
+			          :isApi="false"
+			          :step_index="one_step_obj.step_index"
+			          :steps="case_info.step"
+			          :func_list="func_list"
+			          :bind_env_params="bind_env_params"
+			          :case_params_data="case_info.params"
+			        ></Json>
+			      </el-tab-pane>
+			    </el-tabs>
+			  </el-collapse-item>
+		  </el-card>
+          
+		  <el-card class='step_item_card' v-if="one_step_obj.type === StepType.Request || one_step_obj.com_step_type === StepType.Request">
+			  <el-collapse-item  name="4">
+			    <template #title="{ isActive }">
+			    	  <div class="section-divider">
+			    		<span class="section-title">响应参数</span>
+			    	  </div>
+			    </template>
+			  	<el-row style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding: 0 10px; background-color: #f8f9fa; border-radius: 8px; height: 70px;">
+			  	  <div style="display: flex; align-items: center;">
+			  	    <span style="margin-right: 8px; font-weight: 500; white-space: nowrap;">JSON根类型</span>
+			  	    <el-select 
+			  	      v-model="one_step_obj.api_response_type" 
+			  	      style="width: 150px;" 
+			  	      size="large"
+			  	    >
+			  	      <el-option v-for="value in josn_root_type" :label="value" :value="value"></el-option>
+			  	    </el-select>
+			  	  </div>
+			  	  
+			  	  <div style="display: flex; align-items: center;">
+			  	    <span style="margin-right: 8px; font-weight: 500; white-space: nowrap;">响应超时时间</span>
+			  	    <el-input-number 
+			  	      v-model="one_step_obj.timeout" 
+			  	      :step="1" 
+			  	      :precision="0" 
+			  	      :min="1" 
+			  	      style="width: 150px;" 
+			  	      size="large"
+			  	    />
+			  	  </div>
+			  	  
+			  	  <div style="display: flex; align-items: center; gap: 8px;">
+			  	    <span style="font-weight: 500; white-space: nowrap;">是否开启JSON文档结构校验</span>
+			  	    <el-switch 
+			  	      v-model="one_step_obj.is_check" 
+			  	      size="large"
+			  	      style="margin-left: 4px;"
+			  	    />
+			  	  </div>
+			  	</el-row>
+			    <Response
+			      :bind_case_data="case_info.data.name"
+			      :check_method="method"
+			      :tableData="one_step_obj.api_response"
+			      :isApi="false"
+			      :step_index="one_step_obj.step_index"
+			      :steps="case_info.step"
+			      :func_list="func_list"
+			      :bind_env_params="bind_env_params"
+			      :case_params_data="case_info.params"
+			    ></Response>
+			  </el-collapse-item>
+		  </el-card>
+          
+		  <el-card class='step_item_card' v-if="one_step_obj.type === StepType.Selenium || one_step_obj.com_step_type === StepType.Selenium">
+			<el-collapse-item  name="5" >
+				<template #title="{ isActive }">
+					  <div class="section-divider">
+						<span class="section-title">步骤详情</span>
+					  </div>
+				</template>
+				<SeleniumFunc
+			    tag_name="Selenium"
+			    :bind_case_data="case_info.data.name"
+			    :func_params="one_step_obj.func_params"
+			    :seleniumFuncData="seleniumFuncData"
+			    :step_index="one_step_obj.step_index"
+			    :steps="case_info.step"
+			    :func_list="func_list"
+			    :bind_env_params="bind_env_params"
+			    :case_params_data="case_info.params"
+			  ></SeleniumFunc>
+			</el-collapse-item>
+		  </el-card>
+          
+		  <el-card class='step_item_card' v-if="one_step_obj.type === StepType.Appium || one_step_obj.com_step_type === StepType.Appium">
+			  
+			  <el-collapse-item  name="6" >
+			    <template #title="{ isActive }">
+			    	  <div class="section-divider">
+			    		<span class="section-title">步骤详情</span>
+			    	  </div>
+			    </template>
+			  			<SeleniumFunc
+			      tag_name="Appium"
+			      :bind_case_data="case_info.data.name"
+			      :func_params="one_step_obj.func_params"
+			      :seleniumFuncData="appiumFuncData"
+			      :step_index="one_step_obj.step_index"
+			      :steps="case_info.step"
+			      :func_list="func_list"
+			      :bind_env_params="bind_env_params"
+			      :case_params_data="case_info.params"
+			    ></SeleniumFunc>
+			  </el-collapse-item>
+		  </el-card>
+			
+		  <el-card class='step_item_card' v-if="one_step_obj.type === StepType.PythonScript || one_step_obj.com_step_type === StepType.PythonScript">
+			  <el-collapse-item  name="7" >
+			    <template #title="{ isActive }">
+			    	  <div class="section-divider">
+			    		<span class="section-title">步骤详情</span>
+			    	  </div>
+			    </template>
+			  			<BodyEdit
+			      :isShowBtn="true"
+			      :bind_case_data="case_info.data.name"
+			      v-model="one_step_obj.script"
+			      lang="python"
+			      :is_function="false"
+			      height="300px"
+			      :step_index="one_step_obj.step_index"
+			      :steps="case_info.step"
+			      :func_list="func_list"
+			      :bind_env_params="bind_env_params"
+			      :case_params_data="case_info.params"
+			    ></BodyEdit>
+			  </el-collapse-item>
+		  </el-card>
+          
+		  <el-card class='step_item_card' v-if="one_step_obj.type === StepType.SQL || one_step_obj.com_step_type === StepType.SQL">
+			  <el-collapse-item  name="8" >
+			    <template #title="{ isActive }">
+			    	  <div class="section-divider">
+			    		<span class="section-title">步骤详情</span>
+			    	  </div>
+			    </template>
+			  			<el-row :gutter="20">
+			      <el-col>
+			        <el-select v-model="one_step_obj.database_name" placeholder="请选择数据库" clearable style="width: 200px; margin-right: 20px;" size='large'>
+			          <el-option v-for="db_obj in db_list.results" :label="db_obj.name" :value="db_obj.id" />
+			        </el-select>
+					<el-radio-group v-model="one_step_obj.keyword" :fill="fill_color" size='large' >
+					  <el-radio-button value="SelectFetchone" >SelectFetchone</el-radio-button>
+					  <el-radio-button value="SelectFetchall">SelectFetchall</el-radio-button>
+					  <el-radio-button value="Update" >Update</el-radio-button>
+					  <el-radio-button value="Delete" >Delete</el-radio-button>
+					  <el-radio-button value="Insert" >Insert</el-radio-button>
+					  <el-radio-button value="RedisGet" >RedisGet</el-radio-button>
+					  <el-radio-button value="RedisDelete" >RedisDelete</el-radio-button>
+					</el-radio-group>
+			        
+			      </el-col>
+			    </el-row>
+			    <BodyEdit :bind_case_data="case_info.data.name" v-model="one_step_obj.script" lang="sql" :is_function="false" height="300px"></BodyEdit>
+			  </el-collapse-item>
+		  </el-card>
+          
+		  <el-card class='step_item_card' v-if="one_step_obj.type !== StepType.Control">
+			  <el-collapse-item  name="9" >
+			    <template #title="{ isActive }">
+			    	  <div class="section-divider">
+			    		<span class="section-title">后置步骤</span>
+			    	  </div>
+			    </template>
+			  			<BodyEdit
+			      :isShowBtn="true"
+			      :bind_case_data="case_info.data.name"
+			      v-model="one_step_obj.teardown"
+			      lang="python"
+			      :is_function="false"
+			      height="300px"
+			      :step_index="one_step_obj.step_index"
+			      :steps="case_info.step"
+			      :func_list="func_list"
+			      :bind_env_params="bind_env_params"
+			      :case_params_data="case_info.params"
+			    ></BodyEdit>
+			  </el-collapse-item>
+		  </el-card>
+          
           <el-form-item label="步骤名称" prop="desc" label-width="120px" v-if="one_step_obj.type === StepType.Control" style="margin-top: 20px" class="dialog-form-item">
             <FuncAndParams
               :value="one_step_obj.desc"
@@ -849,23 +880,27 @@
             :bind_env_params="bind_env_params"
             :case_params_data="case_info.params"
           ></Until>
-          <el-collapse-item  name="10" v-if="one_step_obj.type !== StepType.Control">
-            <template #title="{ isActive }">
-            	  <div class="section-divider">
-            		<span class="section-title">断言规则</span>
-            	  </div>
-            </template>
-			<Check
-              :bind_case_data="case_info.data.name"
-              :tableData="one_step_obj.check"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :func_list="func_list"
-              :method="method"
-              :bind_env_params="bind_env_params"
-              :case_params_data="case_info.params"
-            ></Check>
-          </el-collapse-item>
+		  
+		  <el-card class='step_item_card' v-if="one_step_obj.type !== StepType.Control">
+		  	<el-collapse-item  name="10" >
+		  	  <template #title="{ isActive }">
+		  	  	  <div class="section-divider">
+		  	  		<span class="section-title">断言规则</span>
+		  	  	  </div>
+		  	  </template>
+		  				<Check
+		  	    :bind_case_data="case_info.data.name"
+		  	    :tableData="one_step_obj.check"
+		  	    :step_index="one_step_obj.step_index"
+		  	    :steps="case_info.step"
+		  	    :func_list="func_list"
+		  	    :method="method"
+		  	    :bind_env_params="bind_env_params"
+		  	    :case_params_data="case_info.params"
+		  	  ></Check>
+		  	</el-collapse-item>	  
+		  </el-card>
+          
       </el-collapse>
 	  </el-form>
     </el-card>
@@ -896,6 +931,13 @@
               <el-icon><ArrowLeft /></el-icon>返回
             </el-button>
             
+			<el-button v-if="permission.has_edit_permission" class="action-btn data-btn" @click="editDataVisible = true">
+			  <el-icon><DocumentAdd /></el-icon>添加测试数据
+			</el-button>
+			<el-button v-if="permission.has_edit_permission" class="action-btn params-btn" @click="editParamsVisible = true">
+			  <el-icon><Setting /></el-icon>设置用例变量
+			</el-button>
+			
             <!-- 其他按钮保持完整文字 -->
             <el-button class="action-btn history-btn" @click="look_logs">
               <el-icon><Clock /></el-icon>测试历史
@@ -906,11 +948,11 @@
             <el-button class="action-btn load-btn" @click="() => { this.locustRunVisible = true }" v-if="!caseView && case_info.type === 5">
               <el-icon><TrendCharts /></el-icon>性能压测
             </el-button>
-            <el-button class="action-btn add-btn" @click="addStep" v-if="permission.has_add_permission">
+            <!-- <el-button class="action-btn add-btn" @click="addStep" v-if="permission.has_add_permission">
               <el-icon><Plus /></el-icon>添加测试步骤
-            </el-button>
-            
-            <el-dropdown @command="controlCommand" class="action-btn control-dropdown" v-if="permission.has_add_permission">
+            </el-button> -->
+			
+            <el-dropdown @command="controlCommand" style='padding-right: 0px' class="action-btn control-dropdown" v-if="permission.has_add_permission">
               <el-button type="primary" class="action-btn control-btn">
                 <el-icon><SetUp /></el-icon>添加逻辑控制器
               </el-button>
@@ -934,13 +976,38 @@
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
+			
+			<el-dropdown @command="controlStepCommand" class="action-btn control-dropdown" v-if="permission.has_add_permission">
+			  <el-button type="primary" class="action-btn add-btn">
+			    <el-icon><Plus /></el-icon>添加测试步骤
+			  </el-button>
+			  <template #dropdown>
+			    <el-dropdown-menu class="control-menu">
+			      <el-dropdown-item divided :command="5" class="control-item">
+			        <el-icon><Link /></el-icon>HTTP接口请求
+			      </el-dropdown-item>
+				  <el-dropdown-item divided :command="8" class="control-item">
+				    <el-icon><CircleCheck /></el-icon>数据库操作
+				  </el-dropdown-item>
+			      <el-dropdown-item divided :command="2" class="control-item" v-if='case_info.type === 2'>
+			        <el-icon><Mouse /></el-icon>Web自动化
+			      </el-dropdown-item>
+			      <el-dropdown-item divided :command="7" class="control-item" v-if='case_info.type === 3'>
+			        <el-icon><Iphone /></el-icon>App自动化
+			      </el-dropdown-item>
+			      <el-dropdown-item  divided :command="4" class="control-item">
+			        <el-icon><SetUp /></el-icon>Python脚本
+			      </el-dropdown-item>
+			      <el-dropdown-item divided :command="3" class="control-item">
+			        <el-icon><Connection /></el-icon>公共步骤
+			      </el-dropdown-item>
+				  <el-dropdown-item divided :command="6" class="control-item">
+				    <el-icon><Postcard /></el-icon>引用并创建新步骤
+				  </el-dropdown-item>
+			    </el-dropdown-menu>
+			  </template>
+			</el-dropdown>
             
-            <el-button v-if="permission.has_edit_permission" class="action-btn data-btn" @click="editDataVisible = true">
-              <el-icon><DocumentAdd /></el-icon>添加测试数据
-            </el-button>
-            <el-button v-if="permission.has_edit_permission" class="action-btn params-btn" @click="editParamsVisible = true">
-              <el-icon><Setting /></el-icon>设置用例变量
-            </el-button>
           </div>
         </div>
         
@@ -1190,7 +1257,7 @@ export default {
   data() {
     return {
       fill_color: 'green',
-      activeNames: '10',
+      activeNames: '',
       selenium_label: '',
       tab_name: 'config',
       name: '',
@@ -1273,7 +1340,7 @@ export default {
         id: 0,
         parent_id: null,
         step_index: '',
-        step_active_tab: 'json',
+        step_active_tab: 'body',
         timeout: 7,
         project: 0, //所属项目
         database_name: '', //所属数据库
@@ -1477,6 +1544,17 @@ export default {
         this.title = '新增等待时间控制器'
       }
     },
+	controlStepCommand(command) {
+	  this.stepView = false
+	  this.loading = false
+	  this.one_step_obj = { ...this.one_step_obj_tmp }
+	  this.one_step_obj.type = command
+	  this.editStepDetailVisible = true
+	  this.one_step_obj.step_index = this.case_info.step.length - 1
+	  this.one_step_obj.plant = this.case_info.plant
+	  this.one_step_obj.com_step_type = command
+	  this.actionChange(command)
+	},
     handleUpdateDesc(one_step_obj, newValue) {
       one_step_obj.desc = newValue // 更新父组件的数据
     },
@@ -2173,6 +2251,18 @@ export default {
 .content-card {
   flex: 1;
   background: white;
+  border: none;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.step_item_card {
+  flex: 1;
+  background: white;
+  margin: 0px 10px 20px 10px;
   border: none;
   border-radius: 16px;
   display: flex;
