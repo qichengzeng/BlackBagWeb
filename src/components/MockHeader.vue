@@ -16,6 +16,7 @@
 				    v-model="row.name"
 				    filterable
 				    allow-create
+					size='large'
 				    default-first-option
 				    :reserve-keyword="false"
 				    placeholder="请选择或输入"
@@ -31,7 +32,7 @@
           </vxe-column>
           <vxe-column field="check_method" title="校验方式" width="250" :edit-render="{autofocus: true, placeholder: '参数值'}">
             <template #edit="{ row }">
-              <el-select v-model="row.type" @change='typeChange(row)'>
+              <el-select v-model="row.type" @change='typeChange(row)' size='large'>
                 <el-option v-for="value in check_methods" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
@@ -41,18 +42,21 @@
                <FuncAndParams :bind_case_data='bind_case_data' :value='row.value' :row='row'  :index='rowIndex' :step_index='step_index' :steps='steps' :bind_env_params='bind_env_params' :case_table_data='case_params_data' :func_list='func_list' @update:value="handleUpdateValue(row, $event)"></FuncAndParams>
             </template>
           </vxe-column>
-		  <vxe-column title="操作" width="110"  header-align="left">
+		  <vxe-column title="操作" width="130"  header-align="left">
 			  <template #header>
 				  <el-tooltip content="新增">
-				  	<el-button :icon="Plus" size="small" @click="pushJsonParams"></el-button>
+				  	<el-button :icon="Plus" @click="pushJsonParams"></el-button>
+				  </el-tooltip>
+				  <el-tooltip content="删除全部">
+				  	<el-button :icon="Delete" @click="delAllJsonParams(row)" ></el-button>
 				  </el-tooltip>
 			  </template>
 			  <template #default="{ row, rowIndex }">
 				<el-tooltip content="新增">
-					<el-button :icon="Plus" size="small" @click="addJsonParams(row)"></el-button>
+					<el-button :icon="Plus"  @click="addJsonParams(row)"></el-button>
 				</el-tooltip>
 				<el-tooltip content="删除">
-					<el-button :icon="Delete" @click="delJsonParams(row)" size="small"></el-button>
+					<el-button :icon="Delete" @click="delJsonParams(row)" ></el-button>
 				</el-tooltip>
 			  </template>
 		  </vxe-column>
@@ -263,6 +267,9 @@ export default {
 		}
 		const parentIndex = this.findIndexById(this.tableData, row.id)
 		this.tableData.splice(parentIndex, 1)
+	},
+	delAllJsonParams(){
+		this.tableData.splice(0, this.tableData.length)
 	},
 	addJsonParams(row){
 		this.json_params.id = uuidv4()

@@ -13,7 +13,7 @@ import VxeUITable from 'vxe-table'
 import 'vxe-table/lib/style.css'
 import VxeUIPluginRenderElement from '@vxe-ui/plugin-render-element'
 import '@vxe-ui/plugin-render-element/dist/style.css'
-
+import '@/assets/css/global-form.css'
 // const debounce = (fn, delay) => {
 //   let timer = null;
 //   return function () {

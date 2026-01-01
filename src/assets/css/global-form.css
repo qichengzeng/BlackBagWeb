@@ -1,0 +1,986 @@
+/* @/assets/css/global-form.css */
+
+/* 输入框样式 */
+.input .el-input__wrapper {
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  background: white;
+  padding: 0 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+}
+
+.input .el-input__wrapper:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.input .el-input__wrapper.is-focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* 选择框样式 */
+.select .el-select__wrapper {
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  background: white;
+  padding: 0 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+}
+
+.select .el-select__wrapper:hover {
+  border-color: #6366f1;
+  box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2);
+}
+
+.select .el-select__wrapper.is-focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+}
+
+.select .el-select__wrapper.is-focus .el-select__caret {
+  color: #2563eb;
+}
+
+/* 级联选择框样式 */
+.cascader .el-input__wrapper {
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  background: white;
+  padding: 0 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+}
+
+.cascader .el-input__wrapper:hover {
+  border-color: #6366f1;
+  box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2);
+}
+
+/* 下拉框样式 */
+.select-dropdown-rounded {
+  /* 下拉框整体圆角 */
+  border-radius: 10px !important;
+  /* 隐藏超出圆角的部分 */
+  overflow: hidden !important;
+  /* 下拉框与输入框的间距 */
+  margin-top: 0px !important;
+  /* 边框颜色 */
+  border: 1px solid #e2e8f0 !important;
+  /* 阴影效果 */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* 选项样式 - 增加高度和圆角 */
+.select-dropdown-rounded .el-select-dropdown__item {
+  /* 增加选项高度 */
+  height: 44px !important;
+  /* 垂直居中文字 */
+  line-height: 44px !important;
+  /* 每个选项的圆角 */
+  border-radius: 8px !important;
+  /* 选项之间的间距 */
+  margin: 4px 8px !important;
+  /* 内边距 */
+  padding: 0 16px !important;
+  /* 字体大小 */
+  font-size: 14px !important;
+  /* 过渡效果 */
+  transition: all 0.2s ease !important;
+  /* 文字颜色 */
+  color: #374151 !important;
+}
+
+/* 悬停状态 */
+.select-dropdown-rounded .el-select-dropdown__item:hover {
+  background-color: #f8fafc !important;
+  color: #6366f1 !important;
+  /* 轻微移动效果 */
+  transform: translateX(3px);
+  /* 悬停阴影 */
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.1) !important;
+}
+
+/* 选中状态 */
+.select-dropdown-rounded .el-select-dropdown__item.selected {
+  background-color: #eef2ff !important;
+  color: #6366f1 !important;
+  font-weight: 600 !important;
+  /* 内边框效果 */
+  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.2) !important;
+}
+
+/* 禁用状态 */
+.select-dropdown-rounded .el-select-dropdown__item.is-disabled {
+  color: #9ca3af !important;
+  background-color: #f9fafb !important;
+  cursor: not-allowed !important;
+}
+
+/* 下拉框滚动条样式 */
+.select-dropdown-rounded .el-select-dropdown__wrap {
+  max-height: 280px !important;
+  /* 滚动条样式 */
+  scrollbar-width: thin !important;
+  scrollbar-color: #cbd5e1 #f1f5f9 !important;
+}
+
+/* Webkit 浏览器滚动条样式 */
+.select-dropdown-rounded .el-select-dropdown__wrap::-webkit-scrollbar {
+  width: 6px !important;
+}
+
+.select-dropdown-rounded .el-select-dropdown__wrap::-webkit-scrollbar-track {
+  background: #f1f5f9 !important;
+  border-radius: 3px !important;
+}
+
+.select-dropdown-rounded .el-select-dropdown__wrap::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border-radius: 3px !important;
+}
+
+.select-dropdown-rounded .el-select-dropdown__wrap::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8 !important;
+}
+
+/* =========================================== */
+/* el-dialog 弹窗全局样式 - 圆角 */
+/* =========================================== */
+
+/* 基础弹窗样式 - 所有弹窗都会有圆角 */
+.el-dialog {
+  border-radius: 12px !important;  /* 弹窗整体圆角 */
+  overflow: hidden !important;      /* 防止内容溢出 */
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;  /* 更柔和的阴影 */
+  border: 1px solid #e2e8f0 !important;  /* 添加边框 */
+}
+
+/* 弹窗头部样式 */
+.el-dialog__header {
+  padding: 20px 24px 16px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  margin-right: 0 !important;  /* 覆盖默认右边距 */
+  background: linear-gradient(to right, #f8fafc, #ffffff) !important;
+  border-radius: 12px 12px 0 0 !important;  /* 顶部圆角 */
+}
+
+.el-dialog__title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+/* 关闭按钮样式 */
+.el-dialog__headerbtn {
+  position: absolute !important;
+  top: 24px !important;
+  right: 24px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;  /* 关闭按钮圆角 */
+  background-color: #f1f5f9 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.el-dialog__headerbtn:hover {
+  background-color: #ef4444 !important;
+  border-color: #ef4444 !important;
+  transform: scale(1.05) !important;
+}
+
+.el-dialog__headerbtn:hover .el-dialog__close {
+  color: white !important;
+}
+
+.el-dialog__close {
+  color: #64748b !important;
+  font-size: 16px !important;
+  font-weight: bold !important;
+  transition: color 0.2s ease !important;
+}
+
+/* 弹窗内容区域 */
+.el-dialog__body {
+  padding: 24px !important;
+  color: #475569 !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  max-height: 70vh !important;  /* 限制最大高度 */
+  overflow-y: auto !important;  /* 内容过多时滚动 */
+}
+
+/* 弹窗内容区域滚动条样式 */
+.el-dialog__body::-webkit-scrollbar {
+  width: 6px !important;
+}
+
+.el-dialog__body::-webkit-scrollbar-track {
+  background: #f1f5f9 !important;
+  border-radius: 3px !important;
+}
+
+.el-dialog__body::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border-radius: 3px !important;
+}
+
+.el-dialog__body::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8 !important;
+}
+
+/* 弹窗底部样式 */
+.el-dialog__footer {
+  padding: 16px 24px 24px !important;
+  border-top: 1px solid #f1f5f9 !important;
+  background-color: #f8fafc !important;
+  border-radius: 0 0 12px 12px !important;  /* 底部圆角 */
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+}
+
+/* 弹窗底部按钮样式 */
+.el-dialog__footer .el-button {
+  border-radius: 8px !important;  /* 按钮圆角 */
+  padding: 10px 20px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  min-width: 80px !important;  /* 最小宽度 */
+}
+
+/* 主要按钮样式 */
+.el-dialog__footer .el-button--primary {
+  background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3) !important;
+}
+
+.el-dialog__footer .el-button--primary:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.4) !important;
+}
+
+/* 默认按钮样式 */
+.el-dialog__footer .el-button--default {
+  background: white !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #64748b !important;
+}
+
+.el-dialog__footer .el-button--default:hover {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+/* =========================================== */
+/* 弹窗尺寸变体 */
+/* =========================================== */
+
+/* 小弹窗 */
+.el-dialog.small-dialog {
+  width: 400px !important;
+}
+
+/* 中弹窗（默认） */
+.el-dialog.medium-dialog {
+  width: 600px !important;
+}
+
+/* 大弹窗 */
+.el-dialog.large-dialog {
+  width: 800px !important;
+}
+
+/* 全屏弹窗 */
+.el-dialog.fullscreen-dialog {
+  width: 90vw !important;
+  height: 90vh !important;
+  border-radius: 16px !important;
+}
+
+/* =========================================== */
+/* 弹窗动画效果 */
+/* =========================================== */
+
+/* 弹窗显示动画 */
+.el-dialog {
+  animation: dialogFadeIn 0.3s ease !important;
+}
+
+@keyframes dialogFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* 弹窗遮罩样式 */
+.el-overlay {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(4px) !important;  /* 毛玻璃效果 */
+}
+
+.el-overlay .el-overlay-dialog-bg {
+  background-color: transparent !important;
+}
+
+/* =========================================== */
+/* 响应式调整 */
+/* =========================================== */
+
+@media (max-width: 768px) {
+  .el-dialog {
+    width: 90% !important;
+    margin: 20px auto !important;
+    border-radius: 16px !important;
+  }
+  
+  .el-dialog__header,
+  .el-dialog__body,
+  .el-dialog__footer {
+    padding: 16px !important;
+  }
+  
+  .el-dialog__footer {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  
+  .el-dialog__footer .el-button {
+    width: 100% !important;
+  }
+}
+
+/* =========================================== */
+/* 特殊弹窗样式（通过 class 自定义） */
+/* =========================================== */
+
+/* 警告类型弹窗 */
+.el-dialog.warning-dialog {
+  border-left: 4px solid #f59e0b !important;
+}
+
+.el-dialog.warning-dialog .el-dialog__header {
+  background: linear-gradient(to right, #fef3c7, #ffffff) !important;
+}
+
+/* 错误类型弹窗 */
+.el-dialog.error-dialog {
+  border-left: 4px solid #ef4444 !important;
+}
+
+.el-dialog.error-dialog .el-dialog__header {
+  background: linear-gradient(to right, #fee2e2, #ffffff) !important;
+}
+
+/* 成功类型弹窗 */
+.el-dialog.success-dialog {
+  border-left: 4px solid #10b981 !important;
+}
+
+.el-dialog.success-dialog .el-dialog__header {
+  background: linear-gradient(to right, #d1fae5, #ffffff) !important;
+}
+
+/* 信息类型弹窗 */
+.el-dialog.info-dialog {
+  border-left: 4px solid #3b82f6 !important;
+}
+
+.el-dialog.info-dialog .el-dialog__header {
+  background: linear-gradient(to right, #dbeafe, #ffffff) !important;
+}
+
+/* =========================================== */
+/* 弹窗标题图标 */
+/* =========================================== */
+
+/* 可以在标题前添加图标 */
+.el-dialog__title::before {
+  content: '' !important;
+  display: inline-block !important;
+  width: 4px !important;
+  height: 18px !important;
+  background: linear-gradient(to bottom, #6366f1, #8b5cf6) !important;
+  border-radius: 2px !important;
+  margin-right: 8px !important;
+}
+
+/* 不同类型的标题图标颜色 */
+.warning-dialog .el-dialog__title::before {
+  background: linear-gradient(to bottom, #f59e0b, #fbbf24) !important;
+}
+
+.error-dialog .el-dialog__title::before {
+  background: linear-gradient(to bottom, #ef4444, #f87171) !important;
+}
+
+.success-dialog .el-dialog__title::before {
+  background: linear-gradient(to bottom, #10b981, #34d399) !important;
+}
+
+.info-dialog .el-dialog__title::before {
+  background: linear-gradient(to bottom, #3b82f6, #60a5fa) !important;
+}
+
+/* =========================================== */
+/* 无边框弹窗（简约风格） */
+/* =========================================== */
+
+.el-dialog.borderless-dialog {
+  border: none !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+}
+
+.borderless-dialog .el-dialog__header,
+.borderless-dialog .el-dialog__footer {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* =========================================== */
+/* 居中弹窗样式 */
+/* =========================================== */
+
+.el-dialog.center-dialog .el-dialog__header,
+.el-dialog.center-dialog .el-dialog__footer {
+  text-align: center !important;
+  justify-content: center !important;
+}
+
+.center-dialog .el-dialog__footer {
+  justify-content: center !important;
+}
+
+/* =========================================== */
+/* 无标题弹窗 */
+/* =========================================== */
+
+.el-dialog.no-header-dialog .el-dialog__header {
+  display: none !important;
+}
+
+.el-dialog.no-header-dialog .el-dialog__body {
+  border-radius: 12px 12px 0 0 !important;
+  padding-top: 32px !important;
+}
+
+
+/* =========================================== */
+/* el-drawer 抽屉组件全局样式 - 圆角 */
+/* =========================================== */
+
+/* 抽屉外层容器 */
+.el-drawer {
+  border-radius: 12px !important;  /* 抽屉整体圆角 */
+  overflow: hidden !important;      /* 防止内容溢出 */
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;  /* 阴影效果 */
+  border: 1px solid #e2e8f0 !important;  /* 添加边框 */
+  transition: all 0.3s ease !important;  /* 过渡动画 */
+}
+
+/* 不同方向的抽屉圆角调整 */
+
+/* 右侧抽屉（默认） */
+.el-drawer__container.rtl > .el-drawer {
+  border-top-left-radius: 12px !important;
+  border-bottom-left-radius: 12px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+/* 左侧抽屉 */
+.el-drawer__container.ltr > .el-drawer {
+  border-top-right-radius: 12px !important;
+  border-bottom-right-radius: 12px !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+/* 顶部抽屉 */
+.el-drawer__container.ttb > .el-drawer {
+  border-bottom-left-radius: 12px !important;
+  border-bottom-right-radius: 12px !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+
+/* 底部抽屉 */
+.el-drawer__container.btt > .el-drawer {
+  border-top-left-radius: 12px !important;
+  border-top-right-radius: 12px !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+/* 抽屉遮罩层样式 */
+.el-overlay {
+  background-color: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(3px) !important;  /* 毛玻璃效果 */
+}
+
+/* 抽屉头部样式 */
+.el-drawer__header {
+  padding: 20px 24px !important;
+  margin-bottom: 0 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  background: linear-gradient(to right, #f8fafc, #ffffff) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.el-drawer__title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+/* 标题前的装饰线 */
+.el-drawer__title::before {
+  content: '' !important;
+  display: inline-block !important;
+  width: 4px !important;
+  height: 18px !important;
+  background: linear-gradient(to bottom, #6366f1, #8b5cf6) !important;
+  border-radius: 2px !important;
+  margin-right: 8px !important;
+}
+
+/* 关闭按钮样式 */
+.el-drawer__close-btn {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;  /* 圆角按钮 */
+  background-color: #f1f5f9 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #64748b !important;
+  font-size: 18px !important;
+  font-weight: bold !important;
+}
+
+.el-drawer__close-btn:hover {
+  background-color: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: white !important;
+  transform: scale(1.05) !important;
+}
+
+/* 抽屉内容区域 */
+.el-drawer__body {
+  padding: 24px !important;
+  color: #475569 !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  overflow-y: auto !important;
+  flex: 1 !important;
+  height: calc(100% - 70px) !important;  /* 减去头部高度 */
+}
+
+/* 抽屉内容区域滚动条样式 */
+.el-drawer__body::-webkit-scrollbar {
+  width: 6px !important;
+}
+
+.el-drawer__body::-webkit-scrollbar-track {
+  background: #f1f5f9 !important;
+  border-radius: 3px !important;
+}
+
+.el-drawer__body::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border-radius: 3px !important;
+}
+
+.el-drawer__body::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8 !important;
+}
+
+/* 抽屉底部样式 */
+.el-drawer__footer {
+  padding: 16px 24px !important;
+  border-top: 1px solid #f1f5f9 !important;
+  background-color: #f8fafc !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+}
+
+/* 抽屉底部按钮样式 */
+.el-drawer__footer .el-button {
+  border-radius: 8px !important;  /* 按钮圆角 */
+  padding: 10px 20px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  min-width: 80px !important;
+}
+
+/* 主要按钮样式 */
+.el-drawer__footer .el-button--primary {
+  background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3) !important;
+}
+
+.el-drawer__footer .el-button--primary:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.4) !important;
+}
+
+/* 默认按钮样式 */
+.el-drawer__footer .el-button--default {
+  background: white !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #64748b !important;
+}
+
+.el-drawer__footer .el-button--default:hover {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+/* =========================================== */
+/* 抽屉尺寸变体 */
+/* =========================================== */
+
+/* 小尺寸抽屉 */
+.el-drawer.small-drawer {
+  width: 400px !important;
+}
+
+/* 中尺寸抽屉（默认） */
+.el-drawer.medium-drawer {
+  width: 500px !important;
+}
+
+/* 大尺寸抽屉 */
+.el-drawer.large-drawer {
+  width: 700px !important;
+}
+
+/* 超大尺寸抽屉 */
+.el-drawer.xlarge-drawer {
+  width: 800px !important;
+}
+
+/* 全屏抽屉 */
+.el-drawer.fullscreen-drawer {
+  width: 90% !important;
+  height: 90% !important;
+  border-radius: 16px !important;
+}
+
+/* 顶部/底部抽屉的高度变体 */
+.el-drawer__container.ttb > .el-drawer.small-drawer,
+.el-drawer__container.btt > .el-drawer.small-drawer {
+  height: 300px !important;
+}
+
+.el-drawer__container.ttb > .el-drawer.medium-drawer,
+.el-drawer__container.btt > .el-drawer.medium-drawer {
+  height: 400px !important;
+}
+
+.el-drawer__container.ttb > .el-drawer.large-drawer,
+.el-drawer__container.btt > .el-drawer.large-drawer {
+  height: 500px !important;
+}
+
+/* =========================================== */
+/* 抽屉动画效果 */
+/* =========================================== */
+
+/* 右侧抽屉进入动画 */
+.el-drawer__container.rtl > .el-drawer {
+  animation: drawerSlideInRight 0.3s ease !important;
+}
+
+@keyframes drawerSlideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* 左侧抽屉进入动画 */
+.el-drawer__container.ltr > .el-drawer {
+  animation: drawerSlideInLeft 0.3s ease !important;
+}
+
+@keyframes drawerSlideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* 顶部抽屉进入动画 */
+.el-drawer__container.ttb > .el-drawer {
+  animation: drawerSlideInTop 0.3s ease !important;
+}
+
+@keyframes drawerSlideInTop {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* 底部抽屉进入动画 */
+.el-drawer__container.btt > .el-drawer {
+  animation: drawerSlideInBottom 0.3s ease !important;
+}
+
+@keyframes drawerSlideInBottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* =========================================== */
+/* 特殊抽屉样式（通过 class 自定义） */
+/* =========================================== */
+
+/* 无头部抽屉 */
+.el-drawer.no-header-drawer .el-drawer__header {
+  display: none !important;
+}
+
+.el-drawer.no-header-drawer .el-drawer__body {
+  height: 100% !important;
+  border-top-left-radius: 12px !important;
+  border-top-right-radius: 12px !important;
+}
+
+/* 无边框抽屉（简约风格） */
+.el-drawer.borderless-drawer {
+  border: none !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12) !important;
+}
+
+.borderless-drawer .el-drawer__header,
+.borderless-drawer .el-drawer__footer {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* 渐变背景抽屉 */
+.el-drawer.gradient-drawer {
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%) !important;
+}
+
+.gradient-drawer .el-drawer__header {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.5) !important;
+}
+
+/* 卡片式抽屉 */
+.el-drawer.card-drawer {
+  border: none !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
+  background: white !important;
+}
+
+.card-drawer .el-drawer__header {
+  background: white !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.card-drawer .el-drawer__footer {
+  background: white !important;
+  border-top: 1px solid #f1f5f9 !important;
+}
+
+/* =========================================== */
+/* 抽屉类型样式 */
+/* =========================================== */
+
+/* 警告类型抽屉 */
+.el-drawer.warning-drawer {
+  border-left: 4px solid #f59e0b !important;
+}
+
+.el-drawer.warning-drawer .el-drawer__header {
+  background: linear-gradient(to right, #fef3c7, #ffffff) !important;
+}
+
+.warning-drawer .el-drawer__title::before {
+  background: linear-gradient(to bottom, #f59e0b, #fbbf24) !important;
+}
+
+/* 错误类型抽屉 */
+.el-drawer.error-drawer {
+  border-left: 4px solid #ef4444 !important;
+}
+
+.el-drawer.error-drawer .el-drawer__header {
+  background: linear-gradient(to right, #fee2e2, #ffffff) !important;
+}
+
+.error-drawer .el-drawer__title::before {
+  background: linear-gradient(to bottom, #ef4444, #f87171) !important;
+}
+
+/* 成功类型抽屉 */
+.el-drawer.success-drawer {
+  border-left: 4px solid #10b981 !important;
+}
+
+.el-drawer.success-drawer .el-drawer__header {
+  background: linear-gradient(to right, #d1fae5, #ffffff) !important;
+}
+
+.success-drawer .el-drawer__title::before {
+  background: linear-gradient(to bottom, #10b981, #34d399) !important;
+}
+
+/* 信息类型抽屉 */
+.el-drawer.info-drawer {
+  border-left: 4px solid #3b82f6 !important;
+}
+
+.el-drawer.info-drawer .el-drawer__header {
+  background: linear-gradient(to right, #dbeafe, #ffffff) !important;
+}
+
+.info-drawer .el-drawer__title::before {
+  background: linear-gradient(to bottom, #3b82f6, #60a5fa) !important;
+}
+
+/* =========================================== */
+/* 响应式调整 */
+/* =========================================== */
+
+@media (max-width: 768px) {
+  /* 移动端抽屉样式 */
+  .el-drawer {
+    width: 85% !important;
+    border-radius: 16px !important;
+  }
+  
+  /* 移动端侧边抽屉改为底部抽屉 */
+  .el-drawer__container.rtl > .el-drawer,
+  .el-drawer__container.ltr > .el-drawer {
+    width: 100% !important;
+    height: 70% !important;
+    border-radius: 16px 16px 0 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    animation: mobileDrawerSlideUp 0.3s ease !important;
+  }
+  
+  @keyframes mobileDrawerSlideUp {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  
+  .el-drawer__container.ttb > .el-drawer,
+  .el-drawer__container.btt > .el-drawer {
+    width: 100% !important;
+  }
+  
+  .el-drawer__header,
+  .el-drawer__body,
+  .el-drawer__footer {
+    padding: 16px !important;
+  }
+  
+  .el-drawer__footer {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  
+  .el-drawer__footer .el-button {
+    width: 100% !important;
+  }
+}
+
+/* =========================================== */
+/* 抽屉内部组件样式 */
+/* =========================================== */
+
+/* 抽屉内的表单样式 */
+.el-drawer .el-form {
+  padding: 8px 0 !important;
+}
+
+.el-drawer .el-form-item {
+  margin-bottom: 20px !important;
+}
+
+.el-drawer .el-form-item__label {
+  font-weight: 500 !important;
+  color: #475569 !important;
+  margin-bottom: 6px !important;
+}
+
+/* 抽屉内的输入框样式 */
+.el-drawer .el-input .el-input__wrapper {
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  transition: all 0.2s ease !important;
+}
+
+.el-drawer .el-input .el-input__wrapper:hover {
+  border-color: #cbd5e1 !important;
+}
+
+.el-drawer .el-input .el-input__wrapper.is-focus {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1) !important;
+}
+
+/* 抽屉内的选择框样式 */
+.el-drawer .el-select .el-select__wrapper {
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  transition: all 0.2s ease !important;
+}
+
+/* 抽屉内的按钮组样式 */
+.el-drawer .el-button-group {
+  display: flex !important;
+  gap: 8px !important;
+}
+
+.el-drawer .el-button-group .el-button {
+  flex: 1 !important;
+}

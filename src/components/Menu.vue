@@ -139,7 +139,7 @@
 						class="user-avatar"
 						:src="userAvatar"
 					>
-					  {{ user_name?.charAt(0) }}
+					  {{ user_name ? user_name.charAt(0).toUpperCase() : 'U' }}
 					</el-avatar>
 					<div class="user-details">
 						<span class="user-name">{{ user_name }}</span>

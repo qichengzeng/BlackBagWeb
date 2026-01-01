@@ -22,32 +22,35 @@
         <el-form :model="roleSearch" class="filter-form">
           <el-row :gutter="24">
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-horizontal">
-                <div class="horizontal-label">
-                  <i class="icon-role"></i>
-                  <span>角色名称</span>
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
+                  <i class="icon-user"></i>
+                  <span class='label-text'>角色名称</span>
                 </div>
                 <el-input 
                   v-model="roleSearch.name" 
                   placeholder="请输入角色名称" 
                   clearable
-                  class="input-elegant"
+				  size='large'
+                  class="input"
                 />
               </el-form-item>
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-horizontal">
-                <div class="horizontal-label">
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
                   <i class="icon-creator"></i>
-                  <span>创建人</span>
+                  <span class='label-text'>创建人</span>
                 </div>
                 <el-select 
                   v-model="roleSearch.create_by" 
                   placeholder="请选择创建人" 
                   clearable
                   filterable
-                  class="select-elegant"
+				  size='large'
+				  popper-class='select-dropdown-rounded'
+                  class="select"
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -60,17 +63,19 @@
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-horizontal">
-                <div class="horizontal-label">
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
                   <i class="icon-updater"></i>
-                  <span>更新人</span>
+                  <span class='label-text'>更新人</span>
                 </div>
                 <el-select 
                   v-model="roleSearch.update_by" 
                   placeholder="请选择更新人" 
                   clearable
                   filterable
-                  class="select-elegant"
+                  class="select"
+				  popper-class='select-dropdown-rounded'
+				  size='large'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -339,7 +344,8 @@
             <el-input 
               v-model="name" 
               placeholder="请输入角色名"
-              class="dialog-input"
+			  size='large'
+              class="input"
             />
           </el-form-item>
           
@@ -868,77 +874,68 @@ export default {
 }
 
 /* 水平布局的表单项 */
-.form-item-horizontal {
-  display: flex;
-  align-items: center;
+/* 关键修改：标签和输入框在一行显示 */
+.form-item-inline {
   margin-bottom: 0;
-  width: 100%;
-  height: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 40px;
 }
 
-.horizontal-label {
+.form-item-inline :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
+}
+
+.label-with-icon {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-size: 14px;
   font-weight: 500;
   color: #475569;
-  min-width: 80px;
-  margin-right: 12px;
+  min-width: 50px;
+  margin-right: 10px;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
+.label-text {
+  white-space: nowrap;
+}
+
+.icon-user,
 .icon-role,
+.icon-email,
 .icon-creator,
 .icon-updater {
   width: 16px;
   height: 16px;
   display: inline-block;
-  background-size: contain;
-  background-repeat: no-repeat;
+  flex-shrink: 0;
 }
 
-.icon-role {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E");
+/* 为图标添加背景颜色 */
+.icon-user {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 4px;
 }
 
 .icon-creator {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E");
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-radius: 4px;
 }
 
 .icon-updater {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E");
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-radius: 4px;
 }
 
-/* 输入框和下拉框样式 */
-.input-elegant, .select-elegant {
-  flex: 1;
-  min-width: 0;
-}
-
-.input-elegant >>> .el-input__inner,
-.select-elegant >>> .el-input__inner {
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  padding: 0 15px;
-  box-shadow: none;
-  transition: all 0.3s ease;
-  height: 40px;
-  line-height: 40px;
-}
-
-.input-elegant >>> .el-input__inner:hover,
-.select-elegant >>> .el-input__inner:hover {
-  border-color: #cbd5e1;
-  background: white;
-}
-
-.input-elegant >>> .el-input__inner:focus,
-.select-elegant >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
 
 /* 内容卡片 */
 .content-card {
@@ -1597,10 +1594,6 @@ export default {
     width: 100%;
     margin-right: 0;
     margin-bottom: 8px;
-  }
-  
-  .input-elegant, .select-elegant {
-    width: 100%;
   }
   
   .content-card .content-header .content-title-section {

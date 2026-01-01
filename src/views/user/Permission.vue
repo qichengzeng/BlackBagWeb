@@ -22,31 +22,34 @@
         <el-form :model="menuSearch" class="filter-form">
           <el-row :gutter="24">
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-menu"></i>
-                  <span>菜单名称</span>
+                  <span class="label-text">菜单名称</span>
                 </div>
                 <el-input 
                   v-model="menuSearch.name" 
                   placeholder="请输入菜单名称" 
                   clearable
-                  class="input-elegant"
+				  size='large'
+                  class="input"
                 />
               </el-form-item>
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-level"></i>
-                  <span>菜单等级</span>
+                  <span class="label-text">菜单等级</span>
                 </div>
                 <el-select 
                   v-model="menuSearch.level" 
                   placeholder="请选择菜单等级" 
                   clearable
-                  class="select-elegant"
+				  size='large'
+                  class="select"
+				  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="menu_obj in menu_level" 
@@ -59,17 +62,19 @@
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-parent"></i>
-                  <span>父菜单</span>
+                  <span class="label-text">父菜单</span>
                 </div>
                 <el-select 
                   v-model="menuSearch.parent" 
                   placeholder="请选择父菜单" 
                   clearable
                   filterable
-                  class="select-elegant"
+                  class="select"
+				  size='large'
+				  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="main_menu in mainMenu" 
@@ -82,47 +87,51 @@
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-icon"></i>
-                  <span>菜单图标</span>
+                  <span class="label-text">菜单图标</span>
                 </div>
                 <el-input 
                   v-model="menuSearch.icon" 
                   placeholder="请输入菜单图标" 
                   clearable
-                  class="input-elegant"
+                  class="input"
+				  size='large'
                 />
               </el-form-item>
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-path"></i>
-                  <span>菜单路径</span>
+                  <span class="label-text">菜单路径</span>
                 </div>
                 <el-input 
                   v-model="menuSearch.path" 
                   placeholder="请输入菜单路径" 
                   clearable
-                  class="input-elegant"
+                  class="input"
+				  size='large'
                 />
               </el-form-item>
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-creator"></i>
-                  <span>创建人</span>
+                  <span class="label-text">创建人</span>
                 </div>
                 <el-select 
                   v-model="menuSearch.create_by" 
                   placeholder="请选择创建人" 
                   clearable
                   filterable
-                  class="select-elegant"
+                  class="select"
+				  size='large'
+				  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -135,17 +144,19 @@
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
+              <el-form-item class="form-item-inline">
                 <div class="label-with-icon">
                   <i class="icon-updater"></i>
-                  <span>更新人</span>
+                  <span class="label-text">更新人</span>
                 </div>
                 <el-select 
                   v-model="menuSearch.update_by" 
                   placeholder="请选择更新人" 
                   clearable
                   filterable
-                  class="select-elegant"
+                  class="select"
+				  size='large'
+				  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -290,7 +301,7 @@
           <el-table-column 
             label="创建人" 
             prop="create_by_name" 
-            width="100" 
+            width="150" 
             align="center"
             class-name="creator-column"
           />
@@ -298,7 +309,7 @@
           <el-table-column 
             label="更新人" 
             prop="update_by_name" 
-            width="100" 
+            width="150" 
             align="center"
             class-name="updater-column"
           />
@@ -426,10 +437,12 @@
           :model="menuSave" 
           label-position="top" 
           label-width="70px" 
+		  :rules="permissionRules"
+		  ref='permissionRef'
           :disabled="permissionView"
           class="dialog-form"
         >
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='name'>
             <label class="dialog-label">
               <i class="icon-menu-dialog"></i>
               菜单名称
@@ -437,12 +450,13 @@
             <el-input 
               v-model="menuSave.name" 
               autocomplete="off" 
+			  size='large'
               placeholder="请输入菜单名称"
-              class="dialog-input"
+              class="input"
             />
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='level'>
             <label class="dialog-label">
               <i class="icon-level-dialog"></i>
               菜单等级
@@ -451,8 +465,10 @@
               v-model="menuSave.level"
               placeholder="请选择菜单等级"
               clearable
-              class="dialog-select"
+              class="select"
+			  size='large'
               @change="handleLevelChange"
+			  popper-class='select-dropdown-rounded'
             >
               <el-option 
                 v-for="menu_obj in menu_level" 
@@ -464,7 +480,7 @@
             </el-select>
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='icon'>
             <label class="dialog-label">
               <i class="icon-icon-dialog"></i>
               菜单图标
@@ -473,11 +489,12 @@
               v-model="menuSave.icon" 
               autocomplete="off" 
               placeholder="请输入菜单图标"
-              class="dialog-input"
+			  size='large'
+              class="input"
             />
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='path'>
             <label class="dialog-label">
               <i class="icon-path-dialog"></i>
               菜单路径
@@ -486,12 +503,14 @@
               v-model="menuSave.path" 
               autocomplete="off" 
               placeholder="请输入菜单路径"
-              class="dialog-input"
+              class="input"
+			  size='large'
             />
           </el-form-item>
           
           <el-form-item 
             class="dialog-form-item" 
+			prop='parent'
             v-if="menuSave.level && menuSave.level != 1"
           >
             <label class="dialog-label">
@@ -503,7 +522,9 @@
               placeholder="请选择父菜单"
               filterable
               clearable
-              class="dialog-select"
+              class="select"
+			  popper-class='select-dropdown-rounded'
+			  size='large'
             >
               <el-option 
                 v-for="main_menu in mainMenu" 
@@ -594,6 +615,33 @@ export default {
         parent: '',
         level: ''
       },
+	  permissionRules: {
+	    name: [{
+	      required: true,
+	      message: '菜单名称不能为空',
+	      trigger: 'blur',
+	    }],
+		path: [{
+		  required: true,
+		  message: '菜单路径不能为空',
+		  trigger: 'blur',
+		}],
+		icon: [{
+		  required: true,
+		  message: '菜单图标不能为空',
+		  trigger: 'blur',
+		}],
+	    parent: [{
+	      required: true,
+	      message: '请选择父菜单',
+	      trigger: 'change',
+	    }],
+	    level: [{
+	      required: true,
+	      message: '请选择菜单等级',
+	      trigger: 'change',
+	    }],
+	  },
     }
   },
   components: {
@@ -666,6 +714,7 @@ export default {
       this.permissionView = false
       this.title = '编辑菜单权限'
       this.menuSave = { ...row_data }
+	  this.$refs.permissionRef.resetFields();
     },
     
     viewMenu(row_data) {
@@ -680,10 +729,10 @@ export default {
       this.permissionView = false
       this.editDialogVisible = true
       this.menuSave = {}
+	  this.$refs.permissionRef.resetFields();
     },
     
     save() {
-      this.editDialogVisible = false
       if (this.menuSave.id) {
         this.updatePermission()
       } else {
@@ -698,20 +747,35 @@ export default {
     },
     
     async createPermission() {
-      const response = await this.$api.createPermission(this.menuSave)
-      if (response.status === 201) {
-        this.getPermssions()
-        ElMessage({ message: "保存成功", type: 'success' })
-      }
+	  this.$refs['permissionRef'].validate(async (valid, fields)=>{
+	    if(valid){
+			 const response = await this.$api.createPermission(this.menuSave)
+			 if (response.status === 201) {
+			   this.editDialogVisible = false
+			   this.getPermssions()
+			   ElMessage({ message: "保存成功", type: 'success' })
+			 }else{
+			   ElMessage({ message: "保存失败", type: 'error' })
+			}
+	    }
+	  })
     },
     
     async updatePermission() {
-      const response = await this.$api.updatePermission(this.menuSave.id, this.menuSave)
-      if (response.status === 200) {
-        this.menuSave = {}
-        this.getPermssions()
-        ElMessage({ message: "保存成功", type: 'success' })
-      }
+	  this.$refs['permissionRef'].validate(async (valid, fields)=>{
+	    if(valid){
+			 const response = await this.$api.updatePermission(this.menuSave.id, this.menuSave)
+			 if (response.status === 200) {
+			   this.editDialogVisible = false
+			   this.menuSave = {}
+			   this.getPermssions()
+			   ElMessage({ message: "保存成功", type: 'success' })
+			 }else{
+				   ElMessage({ message: "保存失败", type: 'error' })
+			}
+	    }
+	  })
+      
     },
     
     async deletePermission(id) {
@@ -924,7 +988,7 @@ export default {
 
 /* 修改筛选区域的表单样式 */
 .filter-form-wrapper {
-  padding: 15px 24px 20px 24px;
+  padding: 20px 24px 0px 24px;
 }
 
 .filter-form {
@@ -938,16 +1002,29 @@ export default {
   min-height: 56px;
 }
 
+.form-item-inline :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
+}
+
 .label-with-icon {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-right: 12px;
+  gap: 6px;
   font-size: 14px;
   font-weight: 500;
   color: #475569;
-  min-width: 80px;
+  width: 100px;
+  margin-right: 10px;
   flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.label-text {
   white-space: nowrap;
 }
 
@@ -991,36 +1068,6 @@ export default {
 
 .icon-updater {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E");
-}
-
-/* 调整输入框和选择框样式 */
-.input-elegant,
-.select-elegant {
-  flex: 1;
-}
-
-.input-elegant >>> .el-input__inner,
-.select-elegant >>> .el-input__inner {
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  padding: 0 15px;
-  box-shadow: none;
-  transition: all 0.3s ease;
-  height: 40px;
-  line-height: 40px;
-}
-
-.input-elegant >>> .el-input__inner:hover,
-.select-elegant >>> .el-input__inner:hover {
-  border-color: #cbd5e1;
-  background: white;
-}
-
-.input-elegant >>> .el-input__inner:focus,
-.select-elegant >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 /* 调整 el-form-item 的内部布局 */
@@ -1562,32 +1609,6 @@ export default {
   background-repeat: no-repeat;
 }
 
-.dialog-input >>> .el-input__inner,
-.dialog-select >>> .el-input__inner {
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  background: white;
-  padding: 0 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  transition: all 0.3s ease;
-}
-
-.dialog-input >>> .el-input__inner:hover,
-.dialog-select >>> .el-input__inner:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.dialog-input >>> .el-input__inner:focus,
-.dialog-select >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-.dialog-select {
-  width: 100%;
-}
-
 .elegant-dialog >>> .el-dialog__footer {
   padding: 16px 24px 24px;
   border-top: 1px solid #f1f5f9;
@@ -1662,25 +1683,6 @@ export default {
   .filter-form .el-row .el-col {
     width: 100%;
     margin-bottom: 16px;
-  }
-  
-  .form-item-enhanced {
-    flex-direction: column;
-    align-items: flex-start;
-    margin-bottom: 16px;
-    min-height: auto;
-  }
-  
-  .label-with-icon {
-    margin-right: 0;
-    margin-bottom: 8px;
-    min-width: auto;
-    width: 100%;
-  }
-  
-  .input-elegant,
-  .select-elegant {
-    width: 100%;
   }
   
   .filter-form >>> .el-form-item__content {

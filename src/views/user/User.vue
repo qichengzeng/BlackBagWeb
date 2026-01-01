@@ -31,7 +31,8 @@
                   v-model="userSearch.username" 
                   placeholder="请输入用户名称" 
                   clearable
-                  class="input-elegant"
+				  size='large'
+                  class="input"
                 />
               </el-form-item>
             </el-col>
@@ -46,25 +47,11 @@
                   v-model="userSearch.role" 
                   placeholder="请输入角色名称" 
                   clearable
-                  class="input-elegant"
+				  size='large'
+                  class="input"
                 />
               </el-form-item>
             </el-col>
-            
-            <!-- <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-inline">
-                <div class="label-with-icon">
-                  <i class="icon-email"></i>
-                  <span class="label-text">邮箱</span>
-                </div>
-                <el-input 
-                  v-model="userSearch.email" 
-                  placeholder="请输入邮箱" 
-                  clearable
-                  class="input-elegant"
-                />
-              </el-form-item>
-            </el-col> -->
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
               <el-form-item class="form-item-inline">
@@ -77,7 +64,9 @@
                   placeholder="请选择创建人" 
                   clearable 
                   filterable
-                  class="select-elegant"
+				  size='large'
+                  class="select"
+				  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in search_user_list" 
@@ -99,8 +88,10 @@
                   v-model="userSearch.update_by" 
                   placeholder="请选择更新人" 
                   clearable 
+				  size='large'
                   filterable
-                  class="select-elegant"
+                  class="select"
+				  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in search_user_list" 
@@ -323,7 +314,7 @@
 					@click.stop="editUser(scope.row)"
 					circle
                       >
-                    <el-icon><EditIcon /></el-icon>
+                    <el-icon><EditPen /></el-icon>
                  </el-button>
                 </el-tooltip>
                 
@@ -377,10 +368,12 @@
           :model="userSave" 
           label-position="top" 
           label-width="70px" 
+		  :rules="userRules"
+		  ref='userRef'
           :disabled="readView"
           class="dialog-form"
         >
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='username'>
             <label class="dialog-label">
               <i class="icon-user-dialog"></i>
               用户名
@@ -389,11 +382,12 @@
               v-model="userSave.username" 
               autocomplete="off" 
               placeholder="请输入用户名"
-              class="dialog-input"
+			  size='large'
+              class="input"
             />
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='email'>
             <label class="dialog-label">
               <i class="icon-email-dialog"></i>
               邮箱
@@ -401,12 +395,13 @@
             <el-input 
               v-model="userSave.email" 
               autocomplete="off" 
+			  size='large'
               placeholder="请输入邮箱"
-              class="dialog-input"
+              class="input"
             />
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item" v-if="!readView">
+          <el-form-item  class="dialog-form-item" v-if="!readView" prop='password'>
             <label class="dialog-label">
               <i class="icon-password"></i>
               密码
@@ -416,12 +411,13 @@
               autocomplete="off" 
               placeholder="请输入密码" 
               type="password" 
+			  size='large'
               show-password
-              class="dialog-input"
+              class="input"
             />
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item" v-if="!readView">
+          <el-form-item  class="dialog-form-item" v-if="!readView" prop='password_confirm'>
             <label class="dialog-label">
               <i class="icon-password-confirm"></i>
               确认密码
@@ -431,12 +427,13 @@
               autocomplete="off" 
               placeholder="请输入确认密码" 
               type="password" 
+			  size='large'
               show-password
-              class="dialog-input"
+              class="input"
             />
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='role'>
             <label class="dialog-label">
               <i class="icon-role-dialog"></i>
               关联角色
@@ -446,7 +443,10 @@
               placeholder="请选择关联角色"
               filterable
               clearable
-              class="dialog-select"
+			  size='large'
+              class="select"
+			  popper-class='select-dropdown-rounded'
+
             >
               <el-option 
                 v-for="role_obj in role_names" 
@@ -531,6 +531,33 @@ export default {
         count: 0,
         results: []
       },
+	  userRules: {
+	    username: [{
+	      required: true,
+	      message: '用户名不能为空',
+	      trigger: 'blur',
+	    }],
+		password: [{
+		  required: true,
+		  message: '密码不能为空',
+		  trigger: 'blur',
+		}],
+		password_confirm: [{
+		  required: true,
+		  message: '确认密码不能为空',
+		  trigger: 'blur',
+		}],
+	    email: [{
+	      required: true,
+	      message: '邮箱不能为空',
+	      trigger: 'change',
+	    }],
+	    role: [{
+	      required: true,
+	      message: '请选择角色',
+	      trigger: 'change',
+	    }],
+	  },
       ViewVisible: false,
       userSave: {
         id: '',
@@ -615,6 +642,7 @@ export default {
       this.userSave.password = ''
       this.editDialogVisible = true
       this.getRoles()
+	  this.$refs.permissionRef.resetFields();
     },
     
     ViewUser(row_data) {
@@ -634,6 +662,7 @@ export default {
       this.editDialogVisible = true
       this.isAdd = true
       this.getRoles()
+	  this.$refs.permissionRef.resetFields();
     },
     
     save() {
@@ -645,21 +674,34 @@ export default {
     },
     
     async createUser() {
-      const response = await this.$api.createUser(this.userSave)
-      if (response.status === 201) {
-        this.editDialogVisible = false
-        this.getUsers()
-        ElMessage({ message: "保存成功", type: 'success' })
-      }
+	  this.$refs['userRef'].validate(async (valid, fields)=>{
+	    if(valid){
+	     const response = await this.$api.createUser(this.userSave)
+	     if (response.status === 201) {
+	       this.editDialogVisible = false
+	       this.getUsers()
+	       ElMessage({ message: "保存成功", type: 'success' })
+	     }else{
+		   ElMessage({ message: "保存失败", type: 'error' })
+		 }
+	    }
+	  })
     },
     
     async updateUser() {
-      const response = await this.$api.updateUser(this.userSave.id, this.userSave)
-      if (response.status === 200) {
-        this.editDialogVisible = false
-        this.getUsers()
-        ElMessage({ message: "保存成功", type: 'success' })
-      }
+	  this.$refs['userRef'].validate(async (valid, fields)=>{
+	    if(valid){
+	      const response = await this.$api.updateUser(this.userSave.id, this.userSave)
+	      if (response.status === 200) {
+	        this.editDialogVisible = false
+	        this.getUsers()
+	        ElMessage({ message: "保存成功", type: 'success' })
+	      }else{
+			  ElMessage({ message: "保存失败", type: 'error' })
+		  }
+	    }
+	  })
+     
     },
     
     async deleteUser(id) {
@@ -878,7 +920,7 @@ export default {
 }
 
 .filter-form-wrapper {
-  padding: 15px 24px 20px 24px;
+  padding: 20px 24px 0px 24px;
 }
 
 .inline-form {
@@ -910,7 +952,8 @@ export default {
   font-size: 14px;
   font-weight: 500;
   color: #475569;
-  min-width: 80px;
+  min-width: 50px;
+  margin-right: 10px;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -954,36 +997,6 @@ export default {
 .icon-updater {
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   border-radius: 4px;
-}
-
-/* 调整输入框和选择框的样式 */
-.input-elegant,
-.select-elegant {
-  flex: 1;
-  margin-left: 10px;
-}
-
-.input-elegant :deep(.el-input__inner),
-.select-elegant :deep(.el-input__inner) {
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: white;
-  padding: 0 12px;
-  height: 36px;
-  line-height: 36px;
-  box-shadow: none;
-  transition: all 0.3s ease;
-}
-
-.input-elegant :deep(.el-input__inner:hover),
-.select-elegant :deep(.el-input__inner:hover) {
-  border-color: #cbd5e1;
-}
-
-.input-elegant :deep(.el-input__inner:focus),
-.select-elegant :deep(.el-input__inner:focus) {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
 }
 
 /* 内容卡片 */
@@ -1652,12 +1665,6 @@ export default {
     min-width: auto;
   }
   
-  .input-elegant,
-  .select-elegant {
-    margin-left: 0;
-    width: 100%;
-  }
-  
   .content-card .content-header .content-title-section {
     flex-direction: column;
     gap: 16px;
@@ -1721,4 +1728,34 @@ export default {
 .content-card {
   animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
 }
+
+/* 多重选择器确保覆盖 */
+.simple-rounded-dropdown,
+.simple-rounded-dropdown.el-select-dropdown,
+.simple-rounded-dropdown.el-popper,
+.el-popper.simple-rounded-dropdown {
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  margin-top: 4px !important;
+}
+
+.simple-rounded-dropdown .el-select-dropdown__list,
+.simple-rounded-dropdown .el-select-dropdown__wrap,
+.simple-rounded-dropdown .el-select-dropdown__wrap .el-select-dropdown__list {
+  border-radius: 8px !important;
+}
+
+.simple-rounded-dropdown .el-select-dropdown__item,
+.simple-rounded-dropdown .el-select-dropdown__list .el-select-dropdown__item {
+  height: 40px !important;
+  line-height: 40px !important;
+  border-radius: 6px !important;
+  margin: 2px 8px !important;
+}
+
+.simple-rounded-dropdown .el-select-dropdown__item:hover,
+.simple-rounded-dropdown .el-select-dropdown__list .el-select-dropdown__item:hover {
+  background-color: #f3f4f6 !important;
+}
+
 </style>

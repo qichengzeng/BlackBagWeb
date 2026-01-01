@@ -112,13 +112,14 @@
                   <div class="label-with-icon">
                     <i class="icon-id"></i>
                     <span>元素ID</span>
+					<el-input
+					  v-model="elementSearch.id" 
+					  placeholder="请输入元素ID" 
+					  clearable
+					  class="input"
+					/>
                   </div>
-                  <el-input 
-                    v-model="elementSearch.id" 
-                    placeholder="请输入元素ID" 
-                    clearable
-                    class="input-elegant"
-                  />
+                
                 </el-form-item>
               </el-col>
               
@@ -127,13 +128,14 @@
                   <div class="label-with-icon">
                     <i class="icon-name"></i>
                     <span>元素名称</span>
+					<el-input
+					  v-model="elementSearch.name" 
+					  placeholder="请输入元素名称" 
+					  clearable
+					  class="input"
+					/>
                   </div>
-                  <el-input 
-                    v-model="elementSearch.name" 
-                    placeholder="请输入元素名称" 
-                    clearable
-                    class="input-elegant"
-                  />
+                  
                 </el-form-item>
               </el-col>
               
@@ -142,21 +144,22 @@
                   <div class="label-with-icon">
                     <i class="icon-creator"></i>
                     <span>创建人</span>
+					<el-select
+					  v-model="elementSearch.create_by" 
+					  placeholder="请选择创建人" 
+					  clearable 
+					  filterable
+					  class="select"
+					>
+					  <el-option 
+					    v-for="user_obj in user_list" 
+					    :key="user_obj.id"
+					    :label="user_obj.username" 
+					    :value="user_obj.id" 
+					  />
+					</el-select>
                   </div>
-                  <el-select 
-                    v-model="elementSearch.create_by" 
-                    placeholder="请选择创建人" 
-                    clearable 
-                    filterable
-                    class="select-elegant"
-                  >
-                    <el-option 
-                      v-for="user_obj in user_list" 
-                      :key="user_obj.id"
-                      :label="user_obj.username" 
-                      :value="user_obj.id" 
-                    />
-                  </el-select>
+                  
                 </el-form-item>
               </el-col>
               
@@ -165,21 +168,22 @@
                   <div class="label-with-icon">
                     <i class="icon-updater"></i>
                     <span>更新人</span>
+					<el-select
+					  v-model="elementSearch.update_by" 
+					  placeholder="请选择更新人" 
+					  clearable 
+					  filterable
+					  class="select"
+					>
+					  <el-option 
+					    v-for="user_obj in user_list" 
+					    :key="user_obj.id"
+					    :label="user_obj.username" 
+					    :value="user_obj.id" 
+					  />
+					</el-select>
                   </div>
-                  <el-select 
-                    v-model="elementSearch.update_by" 
-                    placeholder="请选择更新人" 
-                    clearable 
-                    filterable
-                    class="select-elegant"
-                  >
-                    <el-option 
-                      v-for="user_obj in user_list" 
-                      :key="user_obj.id"
-                      :label="user_obj.username" 
-                      :value="user_obj.id" 
-                    />
-                  </el-select>
+                  
                 </el-form-item>
               </el-col>
             </el-row>
@@ -413,7 +417,7 @@
     <el-dialog 
       v-model="editDialogVisible" 
       :title="title" 
-      width="960"
+      width="700"
       class="elegant-dialog"
       :close-on-click-modal="false"
     >
@@ -435,24 +439,27 @@
             v-model="elementSave.name" 
             autocomplete="off" 
             placeholder="请输入元素名称"
-            class="dialog-input"
+            class="input"
+			size='large'
           />
         </el-form-item>
         
-        <el-form-item  prop='page' class="dialog-form-item">
-          <label class="dialog-label">
-            <i class="icon-page-dialog"></i>
+        <el-form-item prop='module' class="dialog-form-item" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+          <label class="dialog-label" style="display: flex; align-items: center; font-weight: 500;">
+            <i class="icon-page-dialog" style="margin-right: 6px;"></i>
             所属模块
           </label>
           <el-cascader 
             placeholder="请选择所属模块" 
             collapse-tags 
-            v-model='elementSave.page' 
-            :options="module_page_list" 
+            v-model='elementSave.module' 
+            :options="module_tree" 
             :props="editProps" 
             clearable
-            class="dialog-cascader"
-          />
+			class='cascader'
+			size='large'
+            style="width: 670px;"
+          /> 
         </el-form-item>
         
         <el-form-item  prop='type' class="dialog-form-item">
@@ -463,7 +470,8 @@
           <el-select 
             v-model="elementSave.type" 
             placeholder="请选择元素类型"
-            class="dialog-select"
+            class="select"
+			size='large'
           >
             <el-option label="web" value="web"></el-option>
             <el-option label="app" value="app"></el-option>
@@ -515,7 +523,7 @@
     </el-dialog>
 
     <!-- 页面/模块编辑对话框 -->
-    <el-dialog v-model="editNodeVisible" :title="nodeTitle" width='450' class="elegant-dialog">
+    <el-dialog v-model="editNodeVisible" :title="nodeTitle" width='450' class="elegant-dialog" style='border-radius: 12px !important;'>
       <div class="dialog-content">
         <el-form :model="nodeSave" label-position='top' :rules="nodeRules" ref='nodeRef' class="dialog-form" :disabled="nodeView">
           <el-form-item label="名称" prop='name' class="dialog-form-item">
@@ -586,7 +594,9 @@ export default{
         emitPath: false,
         value: 'id',
         label: 'name',
+		checkStrictly: true,
       },
+	 
       permission: {},
       elementSearch:{
         id: '',
@@ -612,7 +622,7 @@ export default{
       elementSave:{
         project: '',
         name: '',
-        page: '',
+        module: '',
         type: 'web',
         web: [],
         android: [],
@@ -624,7 +634,7 @@ export default{
           message: '元素名称不能为空',
           trigger: 'blur',
         }],
-        page: [{
+        module: [{
           required: true,
           message: '请选择所属模块',
           trigger: 'change',
@@ -759,11 +769,17 @@ export default{
       this.elementView = false
       this.editDialogVisible = true
       this.isAdd = true
+	  const node = this.$refs.treeRef.getCurrentNode()
+	  if ( node && node.id > 0){
+	    this.elementSave.module = node.id
+	  }
       this.$refs.locRef.resetFields();
     },
     
     save(){
-      if (this.elementSave.type ==='web' && common.hasEmptyValues(this.elementSave.web, ['by', 'value'])){
+	  if (this.elementSave.module < 0){
+		ElMessage({message: "所属模块不能选择根节点", type: 'error'})
+	  }else if (this.elementSave.type ==='web' && common.hasEmptyValues(this.elementSave.web, ['by', 'value'])){
         ElMessage({message: "请完善Web元素定位表格，所有字段都必填", type: 'error'})
       }else if(this.elementSave.type ==='app' && common.hasEmptyValues(this.elementSave.android, ['by', 'value'])){
         ElMessage({message: "请完善Android元素定位表格，所有字段都必填", type: 'error'})
@@ -941,34 +957,6 @@ export default{
     
     async updateModule(){
       const response = await this.$api.updateModule(this.nodeSave.id, this.nodeSave)
-      if(response.status === 200){
-        this.editNodeVisible = false
-        this.getModulePage()
-        ElMessage({message: "保存成功", type: 'success'})
-      }
-    },
-    
-    async createPage(){
-      const pageData = {
-        project: this.projectInfo.id,
-        name: this.nodeSave.name,
-        module: this.nodeSave.parent
-      }
-      const response = await this.$api.createPage(pageData)
-      if(response.status === 201){
-        this.editNodeVisible = false
-        this.getModulePage()
-        ElMessage({message: "保存成功", type: 'success'})
-      }
-    },
-    
-    async updatePage(){
-      const pageData = {
-        project: this.projectInfo.id,
-        name: this.nodeSave.name,
-        module: this.nodeSave.parent || this.nodeSave.module
-      }
-      const response = await this.$api.updatePage(this.nodeSave.id, pageData)
       if(response.status === 200){
         this.editNodeVisible = false
         this.getModulePage()
@@ -1516,27 +1504,6 @@ export default{
   flex: 1;
 }
 
-.input-elegant >>> .el-input__inner,
-.select-elegant >>> .el-input__inner {
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  padding: 0 15px;
-  box-shadow: none;
-  transition: all 0.3s ease;
-}
-
-.input-elegant >>> .el-input__inner:hover,
-.select-elegant >>> .el-input__inner:hover {
-  border-color: #cbd5e1;
-  background: white;
-}
-
-.input-elegant >>> .el-input__inner:focus,
-.select-elegant >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
 
 /* 调整 el-form-item 的内部布局 */
 .filter-form >>> .el-form-item__content {
@@ -1959,12 +1926,9 @@ export default{
 }
 
 /* 对话框样式 */
-.elegant-dialog >>> .el-dialog {
-  border-radius: 20px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-}
+
+
+/* 使用深度选择器来覆盖element-plus样式 */
 
 .elegant-dialog >>> .el-dialog__header {
   padding: 24px 24px 0;
@@ -1993,6 +1957,10 @@ export default{
   max-height: 70vh;
   overflow-y: auto;
 }
+
+ .elegant-dialog.el-dialog {
+   border-radius: 12px !important;
+ }
 
 .dialog-form {
   margin: 0;
@@ -2061,35 +2029,71 @@ export default{
   background-repeat: no-repeat;
 }
 
-.dialog-input >>> .el-input__inner,
-.dialog-select >>> .el-input__inner,
-.dialog-cascader >>> .el-input__inner {
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  background: white;
-  padding: 0 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  transition: all 0.3s ease;
+.input :deep(.el-input__wrapper) {
+	border-radius: 10px;
+	border: 2px solid #e2e8f0;
+	background: white;
+	padding: 0 16px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+	transition: all 0.3s ease;
+}
+	
+.input :deep(.el-input__wrapper:hover) {
+	border-color: #cbd5e1;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.dialog-input >>> .el-input__inner:hover,
-.dialog-select >>> .el-input__inner:hover,
-.dialog-cascader >>> .el-input__inner:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+.input :deep(.el-input__wrapper.is-focus) {
+	border-color: #6366f1;
+	box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 
-.dialog-input >>> .el-input__inner:focus,
-.dialog-select >>> .el-input__inner:focus,
-.dialog-cascader >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+
+/* 默认状态 - 中灰色 */
+.select :deep(.el-select__wrapper) {
+  border-radius: 10px !important;
+  border: 2px solid #e2e8f0 !important;  /* 中灰色，明显可见 */
+  background: white !important;
+  padding: 0 16px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  transition: all 0.3s ease !important;
 }
 
-.dialog-select,
-.dialog-cascader {
-  width: 100%;
+/* 悬停 - 变成蓝色，明显变化 */
+.select :deep(.el-select__wrapper:hover) {
+  border-color: #6366f1 !important;  /* 蓝色 */
+  box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2) !important;
 }
+
+/* 聚焦 - 深蓝色，最突出 */
+.select :deep(.el-select__wrapper.is-focus) {
+  border-color: #6366f1 !important;  /* 深蓝色 */
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3) !important;
+}
+
+.select :deep(.el-select__wrapper.is-focus .el-select__caret) {
+  color: #2563eb !important;
+}
+
+/* 更精确的选择器，只针对 el-cascader 组件 */
+/* 多选 el-cascader 样式 */
+
+/* 标签样式 */
+:deep(.cascader .el-input__wrapper) {
+  border-radius: 10px !important;
+  border: 2px solid #e2e8f0 !important;
+  background: white !important;
+  padding: 0 16px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  transition: all 0.3s ease !important;
+}
+
+:deep(.cascader .el-input__wrapper:hover) {
+  border-color: #6366f1 !important;
+  box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2) !important;
+}
+
+
 
 .loc-component {
   width: 100%;

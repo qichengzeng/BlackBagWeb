@@ -333,7 +333,7 @@
 				  @click="actionChange" 
 				  class="action-btn params-btn" 
 				  :icon="Pointer" 
-				  v-if="one_step_obj.type && (one_step_obj.type != 4 && one_step_obj.type != 8)"
+				  v-if="one_step_obj.type && (one_step_obj.type != 4 && one_step_obj.type != 8 && one_step_obj.type != 9)"
 				>
 				  选择步骤关键字
 				</el-button>
@@ -788,22 +788,40 @@
 			    		<span class="section-title">步骤详情</span>
 			    	  </div>
 			    </template>
-			  			<el-row :gutter="20">
-			      <el-col>
-			        <el-select v-model="one_step_obj.database_name" placeholder="请选择数据库" clearable style="width: 200px; margin-right: 20px;" size='large'>
-			          <el-option v-for="db_obj in db_list.results" :label="db_obj.name" :value="db_obj.id" />
-			        </el-select>
-					<el-radio-group v-model="one_step_obj.keyword" :fill="fill_color" size='large' >
-					  <el-radio-button value="SelectFetchone" >SelectFetchone</el-radio-button>
-					  <el-radio-button value="SelectFetchall">SelectFetchall</el-radio-button>
-					  <el-radio-button value="Update" >Update</el-radio-button>
-					  <el-radio-button value="Delete" >Delete</el-radio-button>
-					  <el-radio-button value="Insert" >Insert</el-radio-button>
-					  <el-radio-button value="RedisGet" >RedisGet</el-radio-button>
-					  <el-radio-button value="RedisDelete" >RedisDelete</el-radio-button>
-					</el-radio-group>
-			        
-			      </el-col>
+			  	<el-row :gutter="20">
+			      <el-row :gutter="20" style="display: flex; align-items: center; justify-content: center;">
+			        <el-col :span="24" style="display: flex; align-items: center; justify-content: center; flex-wrap: nowrap;">
+			          <el-select 
+			            v-model="one_step_obj.database_name" 
+			            placeholder="请选择数据库" 
+			            clearable 
+			            style="width: 200px; margin-right: 20px; flex-shrink: 0;" 
+			            size='large'
+			          >
+			            <el-option 
+			              v-for="db_obj in db_list.results" 
+			              :key="db_obj.id"
+			              :label="db_obj.name" 
+			              :value="db_obj.id" 
+			            />
+			          </el-select>
+			          
+			          <el-radio-group 
+			            v-model="one_step_obj.keyword" 
+			            :fill="fill_color" 
+			            size='large'
+			            style="display: flex; flex-shrink: 0;"
+			          >
+			            <el-radio-button value="SelectFetchone">SelectFetchone</el-radio-button>
+			            <el-radio-button value="SelectFetchall">SelectFetchall</el-radio-button>
+			            <el-radio-button value="Update">Update</el-radio-button>
+			            <el-radio-button value="Delete">Delete</el-radio-button>
+			            <el-radio-button value="Insert">Insert</el-radio-button>
+			            <el-radio-button value="RedisGet">RedisGet</el-radio-button>
+			            <el-radio-button value="RedisDelete">RedisDelete</el-radio-button>
+			          </el-radio-group>
+			        </el-col>
+			      </el-row>
 			    </el-row>
 			    <BodyEdit :bind_case_data="case_info.data.name" v-model="one_step_obj.script" lang="sql" :is_function="false" height="300px"></BodyEdit>
 			  </el-collapse-item>
@@ -832,54 +850,83 @@
 			  </el-collapse-item>
 		  </el-card>
           
-          <el-form-item label="步骤名称" prop="desc" label-width="120px" v-if="one_step_obj.type === StepType.Control" style="margin-top: 20px" class="dialog-form-item">
-            <FuncAndParams
-              :value="one_step_obj.desc"
-              :bind_case_data="case_info.data.name"
-              :row="row"
-              :step_index="one_step_obj.step_index"
-              :steps="case_info.step"
-              :bind_env_params="bind_env_params"
-              :case_table_data="case_info.params"
-              :func_list="func_list"
-              @update:value="handleUpdateDesc(one_step_obj, $event)"
-            ></FuncAndParams>
-          </el-form-item>
-          <el-form-item label="等待时间(秒)" prop="timeout" label-width="120px" v-if="one_step_obj.type === StepType.Control && one_step_obj.keyword === '5'" class="dialog-form-item">
-            <el-input-number v-model="one_step_obj.timeout" :step="1" :min="0.1" :precision="1" style="width: 100%;" class="dialog-input" />
-          </el-form-item>
-          <IfRun
-            :bind_case_data="case_info.data.name"
-            v-if="one_step_obj.type === StepType.Control && one_step_obj.keyword === '1'"
-            :tableData="one_step_obj.run_params"
-            :step_index="one_step_obj.step_index"
-            :steps="case_info.step"
-            :func_list="func_list"
-            :bind_env_params="bind_env_params"
-            :method="method"
-            :case_params_data="case_info.params"
-          ></IfRun>
-          <Loop
-            :bind_case_data="case_info.data.name"
-            v-if="one_step_obj.type === StepType.Control && one_step_obj.keyword === '2'"
-            :tableData="one_step_obj.loop"
-            :step_index="one_step_obj.step_index"
-            :steps="case_info.step"
-            :func_list="func_list"
-            :bind_env_params="bind_env_params"
-            :case_params_data="case_info.params"
-          ></Loop>
-          <Until
-            :bind_case_data="case_info.data.name"
-            v-if="one_step_obj.type === StepType.Control && one_step_obj.keyword === '3'"
-            :tableData="one_step_obj.until"
-            :step_index="one_step_obj.step_index"
-            :steps="case_info.step"
-            :func_list="func_list"
-            :method="method"
-            :bind_env_params="bind_env_params"
-            :case_params_data="case_info.params"
-          ></Until>
+		  <el-card class='step_item_card'  v-if="one_step_obj.type === StepType.Control" >
+			  <div class="section-divider" >
+			    <span class="section-title" >基础信息</span>
+			  </div>
+			  <el-divider></el-divider>
+			  <el-form-item label="步骤名称" prop="desc" label-width="90px" style="margin-top: 20px" class="dialog-form-item">
+			    <FuncAndParams
+			      :value="one_step_obj.desc"
+			      :bind_case_data="case_info.data.name"
+			      :row="row"
+			      :step_index="one_step_obj.step_index"
+			      :steps="case_info.step"
+			      :bind_env_params="bind_env_params"
+			      :case_table_data="case_info.params"
+			      :func_list="func_list"
+			      @update:value="handleUpdateDesc(one_step_obj, $event)"
+			    ></FuncAndParams>
+			  </el-form-item>
+			  
+			  <el-form-item label="等待时间(秒)" prop="timeout" label-width="120px" v-if="one_step_obj.type === StepType.Control && one_step_obj.keyword === '5'" class="dialog-form-item">
+			    <el-input-number v-model="one_step_obj.timeout" :step="1" :min="0.1" :precision="1" style="width: 100%;" class="dialog-input" />
+			  </el-form-item>
+		  </el-card>
+         
+          
+		  <el-card class='step_item_card'  v-if="one_step_obj.type === StepType.Control && one_step_obj.keyword === '1'">
+			  <div class="section-divider" >
+			    <span class="section-title" >IF条件控制器</span>
+			  </div>
+			  <el-divider></el-divider>
+			  <IfRun
+				:bind_case_data="case_info.data.name"
+			   
+				:tableData="one_step_obj.run_params"
+				:step_index="one_step_obj.step_index"
+				:steps="case_info.step"
+				:func_list="func_list"
+				:bind_env_params="bind_env_params"
+				:method="method"
+				:case_params_data="case_info.params"
+			  ></IfRun>
+		  </el-card>
+		  
+		  
+		  <el-card class='step_item_card'  v-if="one_step_obj.type === StepType.Control && one_step_obj.keyword === '2'">
+			  <div class="section-divider" >
+				<span class="section-title" >For循环控制器</span>
+			  </div>
+			  <el-divider></el-divider>
+			  <Loop
+				:bind_case_data="case_info.data.name"
+				:tableData="one_step_obj.loop"
+				:step_index="one_step_obj.step_index"
+				:steps="case_info.step"
+				:func_list="func_list"
+				:bind_env_params="bind_env_params"
+				:case_params_data="case_info.params"
+			  ></Loop>
+		  </el-card>
+		  
+		  <el-card class='step_item_card'  v-if="one_step_obj.type === StepType.Control && one_step_obj.keyword === '3'">
+			  <div class="section-divider" >
+				<span class="section-title" >While条件循环控制器</span>
+			  </div>
+			  <el-divider></el-divider>
+			  <Until
+				:bind_case_data="case_info.data.name"
+				
+				:tableData="one_step_obj.until"
+				:step_index="one_step_obj.step_index"
+				:steps="case_info.step"
+				:func_list="func_list"
+				:method="method"
+				:bind_env_params="bind_env_params"
+				:case_params_data="case_info.params"
+			  ></Until>
+		  </el-card>
 		  
 		  <el-card class='step_item_card' v-if="one_step_obj.type !== StepType.Control">
 		  	<el-collapse-item  name="10" >
@@ -1525,23 +1572,19 @@ export default {
       this.one_step_obj.com_step_type = this.StepType.Control
       if (command === '1') {
         this.one_step_obj.keyword = '1'
-        // this.one_step_obj.desc = 'IF条件控制器'
-        this.title = '新增IF条件控制器'
+        this.one_step_obj.desc = '新增IF条件控制器'
       } else if (command === '2') {
         this.one_step_obj.keyword = '2'
-        // this.one_step_obj.desc = 'For循环控制器'
-        this.title = '新增For循环控制器'
+        this.one_step_obj.desc = '新增For循环控制器'
       } else if (command === '3') {
         this.one_step_obj.keyword = '3'
-        // this.one_step_obj.desc = 'While条件控制器'
-        this.title = '新增While条件控制器'
+        this.one_step_obj.desc = '新增While条件控制器'
       } else if (command === '4') {
         this.one_step_obj.keyword = '4'
-        // this.one_step_obj.desc = '事务控制器'
-        this.title = '新增事务件控制器'
+        this.one_step_obj.desc = '新增事务件控制器'
       } else if (command === '5') {
         this.one_step_obj.keyword = '5'
-        this.title = '新增等待时间控制器'
+        this.one_step_obj.desc = '新增等待时间控制器'
       }
     },
 	controlStepCommand(command) {
@@ -1644,6 +1687,7 @@ export default {
       this.one_step_obj.api_service = apiData.service
       this.loadApiVisible = true
       this.getEnvServices()
+	  this.$refs.collapse.setActiveNames('3')
     },
     setPythonFuncData(data) {
       this.pythonFuncData = { ...data }
@@ -1656,12 +1700,14 @@ export default {
       this.seleniumFuncData = { ...data }
       this.one_step_obj.func_params = [...data.params]
       this.chooseSeleniumVisible = false
+	  this.$refs.collapse.setActiveNames('5')
     },
     setAppiumData(data) {
       this.one_step_obj.keyword = data.name
       this.appiumFuncData = { ...data }
       this.one_step_obj.func_params = [...data.params]
       this.chooseAppiumVisible = false
+	  this.$refs.collapse.setActiveNames('6')
     },
     setStepData(data) {
       const case_id = data.case_info[0].id
@@ -1685,7 +1731,6 @@ export default {
       if (this.one_step_obj.type === this.StepType.Request) {
         this.chooseApiVisible = true
         this.one_step_obj.step_active_tab = 'body'
-        this.$refs.collapse.setActiveNames('3')
         this.one_step_obj.com_step_type = this.StepType.Request
         // this.getApi(step_key, index)
       } else if (this.one_step_obj.type === this.StepType.PythonScript) {
@@ -1695,13 +1740,11 @@ export default {
       } else if (this.one_step_obj.type === this.StepType.Selenium) {
         this.one_step_obj.com_step_type = this.StepType.Selenium
         this.one_step_obj.step_active_tab = 'selenium_func'
-        this.$refs.collapse.setActiveNames('5')
-        this.chooseSeleniumVisible = true
+		this.chooseSeleniumVisible = true
       } else if (this.one_step_obj.type === this.StepType.Appium) {
         this.one_step_obj.com_step_type = this.StepType.Appium
         this.one_step_obj.step_active_tab = 'appium_func'
-        this.$refs.collapse.setActiveNames('6')
-        this.chooseAppiumVisible = true
+		this.chooseAppiumVisible = true
       } else if (this.one_step_obj.type === this.StepType.Step) {
         this.chooseStepVisible = true
       } else if (this.one_step_obj.type === this.StepType.ComStep) {
@@ -1709,6 +1752,7 @@ export default {
       } else if (this.one_step_obj.type === this.StepType.SQL) {
         this.one_step_obj.step_active_tab = 'sql'
         this.one_step_obj.com_step_type = this.StepType.SQL
+		this.one_step_obj.keyword = 'SelectFetchone'
         this.$refs.collapse.setActiveNames('8')
       }
     },
