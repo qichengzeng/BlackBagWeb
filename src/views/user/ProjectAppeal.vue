@@ -22,32 +22,43 @@
         <el-form :model="appealSearch" class="filter-form inline-form">
           <el-row :gutter="24">
             <el-col :xs="24" :sm="12" :md="8" :lg="8">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-project"></i>
-                  <span class="inline-label-text">项目名称</span>
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
+                  <i class="icon-user"></i>
+                  <span class="label-text">项目名称</span>
                 </div>
                 <el-input 
                   v-model="appealSearch.project_name" 
                   placeholder="请输入项目名称" 
                   clearable
-                  class="input-inline"
+                  class="input"
+				  size='large'
                 />
               </el-form-item>
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="8">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-applicant"></i>
-                  <span class="inline-label-text">申请人</span>
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
+                  <i class="icon-creator"></i>
+                  <span class="label-text">申请人</span>
                 </div>
-                <el-input 
-                  v-model="appealSearch.user_name" 
-                  placeholder="请输入申请人" 
-                  clearable
-                  class="input-inline"
-                />
+				<el-select
+					v-model="appealSearch.user" 
+					placeholder="请选择申请人" 
+					clearable 
+					filterable
+					size='large'
+					class="select"
+					popper-class='select-dropdown-rounded'
+				>
+					<el-option 
+						v-for="user_obj in user_list" 
+						:label='user_obj.username' 
+						:value="user_obj.id"
+						:key="user_obj.id"
+					/>
+				</el-select>
               </el-form-item>
             </el-col>
           </el-row>
@@ -134,7 +145,7 @@
           >
             <template #default="scope">
               <div class="creator-cell">
-                <i class="icon-user"></i>
+                <i class="icon-applicant-small"></i>
                 <span>{{ scope.row.project_create_by }}</span>
               </div>
             </template>
@@ -288,7 +299,7 @@ export default {
     return {
       appealSearch: {
         project_name: '',
-        user_name: '',
+        user: '',
         project_create_by_id: ''
       },
       page_size_params: {
@@ -396,9 +407,21 @@ export default {
         console.error('更新申请失败:', error)
       }
     },
+	async getUsers() {
+	  try {
+	    const response = await this.$api.getUsers()
+	    if (response.status === 200) {
+	      this.user_list = response.data.results
+	      localStorage.setItem('user_list', JSON.stringify(this.user_list))
+	    }
+	  } catch (error) {
+	    console.error('获取用户列表失败:', error)
+	  }
+	}
   },
   created() {
     this.getProjectAppeals()
+	this.getUsers()
   }
 }
 </script>
@@ -550,88 +573,77 @@ export default {
 }
 
 /* 内联表单样式 */
-.inline-form {
-  margin-bottom: 0;
-}
-
-.inline-form-item {
+/* 内联表单样式 */
+.form-item-inline {
   margin-bottom: 0;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  height: 56px;
+  height: 40px;
 }
 
-.inline-label-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 100px;
-  flex-shrink: 0;
-}
-
-.inline-label-text {
-  font-size: 14px;
-  font-weight: 500;
-  color: #475569;
-  white-space: nowrap;
-}
-
-.icon-project,
-.icon-applicant {
-  width: 16px;
-  height: 16px;
-  display: inline-block;
-  background-size: contain;
-  background-repeat: no-repeat;
-  flex-shrink: 0;
-}
-
-.icon-project {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/%3E%3C/svg%3E");
-}
-
-.icon-applicant {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E");
-}
-
-/* 输入框样式 - 修复内联布局 */
-.input-inline {
-  flex: 1;
-  margin-left: 12px;
-}
-
-.input-inline >>> .el-input__inner {
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  padding: 0 15px;
-  box-shadow: none;
-  transition: all 0.3s ease;
+.form-item-inline :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
   width: 100%;
 }
 
-.input-inline >>> .el-input__inner:hover {
-  border-color: #cbd5e1;
-  background: white;
-}
-
-.input-inline >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-/* 修复表单布局 - 确保文本和输入框在同一行 */
-.el-form-item--inline {
+.label-with-icon {
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #475569;
+  min-width: 50px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.el-form-item__content {
-  flex: 1;
-  min-width: 0;
+.label-text {
+  white-space: nowrap;
 }
 
+.icon-user,
+.icon-role,
+.icon-email,
+.icon-creator,
+.icon-updater {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* 为图标添加背景颜色 */
+.icon-user {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 4px;
+}
+
+.icon-role {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  border-radius: 4px;
+}
+
+.icon-email {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-radius: 4px;
+}
+
+.icon-creator {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-radius: 4px;
+}
+
+.icon-updater {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-radius: 4px;
+}
 /* 内容卡片 */
 .content-card {
   flex: 1;
@@ -846,13 +858,6 @@ export default {
   font-weight: 500;
 }
 
-.icon-user {
-  width: 14px;
-  height: 14px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2364748b' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E");
-  background-size: contain;
-  background-repeat: no-repeat;
-}
 
 .applicant-tag {
   padding: 4px 8px;

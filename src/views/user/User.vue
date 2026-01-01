@@ -642,7 +642,7 @@ export default {
       this.userSave.password = ''
       this.editDialogVisible = true
       this.getRoles()
-	  this.$refs.permissionRef.resetFields();
+	  this.$refs.userRef.resetFields();
     },
     
     ViewUser(row_data) {
@@ -662,7 +662,7 @@ export default {
       this.editDialogVisible = true
       this.isAdd = true
       this.getRoles()
-	  this.$refs.permissionRef.resetFields();
+	  this.$refs.userRef.resetFields();
     },
     
     save() {

@@ -22,32 +22,35 @@
         <el-form :model="tagSearch" class="filter-form inline-form">
           <el-row :gutter="24">
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-tag"></i>
-                  <span class="inline-label-text">标签名称</span>
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
+                  <i class="icon-user"></i>
+                  <span class="label-text">标签名称</span>
                 </div>
                 <el-input 
                   v-model="tagSearch.name" 
                   placeholder="请输入标签名称" 
                   clearable
-                  class="select-inline"
+				  size='large'
+                  class="input"
                 />
               </el-form-item>
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
                   <i class="icon-creator"></i>
-                  <span class="inline-label-text">创建人</span>
+                  <span class="label-text">创建人</span>
                 </div>
                 <el-select 
                   v-model="tagSearch.create_by" 
                   placeholder="请选择创建人" 
                   clearable
                   filterable
-                  class="select-inline"
+				  size='large'
+                  class="select"
+				  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -60,17 +63,19 @@
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
                   <i class="icon-updater"></i>
-                  <span class="inline-label-text">更新人</span>
+                  <span class="label-text">更新人</span>
                 </div>
                 <el-select 
                   v-model="tagSearch.update_by" 
                   placeholder="请选择更新人" 
                   clearable
                   filterable
-                  class="select-inline"
+                  size='large'
+                  class="select"
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -315,7 +320,8 @@
               v-model="tagSave.name" 
               autocomplete="off" 
               placeholder="请输入标签名称"
-              class="dialog-input"
+              class="input"
+			  size='large'
               :maxlength="20"
               show-word-limit
             />
@@ -757,85 +763,75 @@ export default {
   padding: 15px 24px 0px 24px;
 }
 
-/* 内联表单样式 */
-.inline-form {
-  margin-bottom: 0;
-}
-
-.inline-form-item {
+.form-item-inline {
   margin-bottom: 0;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  height: 56px; /* 固定高度确保对齐 */
+  height: 40px;
 }
 
-.inline-label-wrapper {
+.form-item-inline :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
+}
+
+.label-with-icon {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 100px; /* 固定标签宽度，确保对齐 */
-  flex-shrink: 0;
-}
-
-.inline-label-text {
+  gap: 6px;
   font-size: 14px;
   font-weight: 500;
   color: #475569;
-  white-space: nowrap; /* 防止文字换行 */
+  min-width: 50px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.icon-tag,
+.label-text {
+  white-space: nowrap;
+}
+
+.icon-user,
+.icon-role,
+.icon-email,
 .icon-creator,
 .icon-updater {
   width: 16px;
   height: 16px;
   display: inline-block;
-  background-size: contain;
-  background-repeat: no-repeat;
   flex-shrink: 0;
 }
 
-.icon-tag {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z'/%3E%3C/svg%3E");
+/* 为图标添加背景颜色 */
+.icon-user {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 4px;
+}
+
+.icon-role {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  border-radius: 4px;
+}
+
+.icon-email {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-radius: 4px;
 }
 
 .icon-creator {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E");
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-radius: 4px;
 }
 
 .icon-updater {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E");
-}
-
-/* 内联输入框样式 */
-.input-inline >>> .el-input__inner,
-.select-inline >>> .el-input__inner {
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  padding: 0 15px;
-  box-shadow: none;
-  transition: all 0.3s ease;
-  flex: 1; /* 占据剩余空间 */
-  margin-left: 12px; /* 标签和输入框之间的间距 */
-}
-
-.input-inline >>> .el-input__inner:hover,
-.select-inline >>> .el-input__inner:hover {
-  border-color: #cbd5e1;
-  background: white;
-}
-
-.input-inline >>> .el-input__inner:focus,
-.select-inline >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-/* 确保el-select也正确显示 */
-.select-inline {
-  flex: 1;
-  margin-left: 12px;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-radius: 4px;
 }
 
 /* 内容卡片 */

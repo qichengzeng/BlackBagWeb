@@ -1,9 +1,9 @@
 <template>
 	<!-- 执行套件对话框 -->
-	<el-dialog v-model="runTimesVisible" title="执行套件" width="450" class="elegant-dialog">
+	<el-dialog v-model="runTimesVisible" title="执行套件" width="600" class="elegant-dialog">
 	    <el-form :model="runSuiteForm" label-width="120px" class="run-dialog-form">
 			<el-form-item label="执行环境" prop="env_id">
-				<el-select v-model="runSuiteForm.env_id" class="env-select" placeholder="请选择执行环境">
+				<el-select v-model="runSuiteForm.env_id" class="select" placeholder="请选择执行环境" popper-class='select-dropdown-rounded' size='large'>
 					<el-option
 					  v-for="item in env_list.results"
 					  :key="item.id"
@@ -13,16 +13,16 @@
 				</el-select>
 			</el-form-item>
 			<el-form-item label="测试报告名称" prop="title">
-				<el-input v-model='runSuiteForm.title' placeholder="请输入测试报告名称"></el-input>
+				<el-input v-model='runSuiteForm.title' placeholder="请输入测试报告名称" class='input' size='large'></el-input>
 			</el-form-item>
 			<el-form-item label="是否并发执行" prop="is_async">
-				<el-select v-model="runSuiteForm.is_async" class="async-select">
+				<el-select v-model="runSuiteForm.is_async" class="select" popper-class='select-dropdown-rounded' size='large'>
 					<el-option label='是' :value='true'/>
 					<el-option  label='否' :value='false' />
 				</el-select>
 			</el-form-item>
 			<el-form-item label="并发数" prop="count" v-if='runSuiteForm.is_async'>
-				<el-input-number v-model="runSuiteForm.count" :min="1" :max="4" style="width: 100%;"/>
+				<el-input-number v-model="runSuiteForm.count" :min="1" :max="4" style="width: 100%;" size='large' class='input'/>
 			</el-form-item>
 	    </el-form>
 	    <template #footer>
@@ -36,7 +36,7 @@
 	<!-- 套件编辑对话框 -->
 	<el-dialog 
 		v-model="editDialogVisible" 
-		:show-close="false" 
+		:show-close="true" 
 		:title="title" 
 		width="800" 
 		class="elegant-dialog"
@@ -49,7 +49,7 @@
 							<i class="icon-suite-name"></i>
 							套件名称
 						</label>
-						<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入套件名称" class="dialog-input"/>
+						<el-input v-model="SuiteSave.name" autocomplete="off" placeholder="请输入套件名称" class="input" size='large'/>
 					</el-form-item>
 				</el-col>
 				<el-col :span='12'>
@@ -58,7 +58,7 @@
 							<i class="icon-suite-type"></i>
 							套件类型
 						</label>
-						<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable @change='change' class="dialog-select">
+						<el-select v-model="SuiteSave.type" placeholder="请选择套件类型" clearable @change='change' class="select" size='large' popper-class='select-dropdown-rounded'>
 							<el-option v-for="(value, label) in caseType" :label='label' :value="value" />
 						</el-select>
 					</el-form-item>
@@ -69,7 +69,7 @@
 							<i class="icon-executor"></i>
 							WEB执行器
 						</label>
-						<el-select v-model="SuiteSave.web_executor" placeholder="请选择WEB执行器" clearable class="dialog-select">
+						<el-select v-model="SuiteSave.web_executor" placeholder="请选择WEB执行器" clearable class="select" size='large' popper-class='select-dropdown-rounded'>
 							<el-option v-for="obj in web_executor_list" :label='obj.name' :value="obj.id" />
 						</el-select>
 					</el-form-item>
@@ -80,7 +80,7 @@
 							<i class="icon-executor"></i>
 							APP执行器
 						</label>
-						<el-select v-model="SuiteSave.app_executor" placeholder="请选择APP执行器" clearable class="dialog-select">
+						<el-select v-model="SuiteSave.app_executor" placeholder="请选择APP执行器" clearable class="select" size='large' popper-class='select-dropdown-rounded'>
 							<el-option v-for="obj in android_executor_list" :label='obj.device_name' :value="obj.id" />
 						</el-select>
 					</el-form-item>
@@ -91,7 +91,7 @@
 							<i class="icon-retry"></i>
 							失败重试次数
 						</label>
-						<el-input-number v-model="SuiteSave.rerun_times" :precision="0" :step="1" :min='0' :max="3" style='width: 100%;' class="dialog-input-number"/>
+						<el-input-number v-model="SuiteSave.rerun_times" :precision="0" :step="1" :min='0' :max="3" style='width: 100%;' class="input" size='large' />
 					</el-form-item>
 				</el-col>
 				<el-col :span='12'>
@@ -100,7 +100,7 @@
 							<i class="icon-push"></i>
 							是否推送消息
 						</label>
-						<el-select v-model="SuiteSave.push_msg" placeholder="请选择" clearable class="dialog-select">
+						<el-select v-model="SuiteSave.push_msg" placeholder="请选择" clearable class="select" size='large' popper-class='select-dropdown-rounded'>
 							<el-option label='是' :value="true" />
 							<el-option label='否' :value="false" />
 						</el-select>
@@ -149,32 +149,35 @@
 				<el-form :model="suiteSearch" class="filter-form">
 					<el-row :gutter="24">
 						<el-col :xs="24" :sm="12" :md="8" :lg="6">
-							<el-form-item class="form-item-horizontal">
-								<div class="horizontal-label">
+							<el-form-item class="form-item-inline">
+								<div class="label-with-icon">
 									<i class="icon-suite-name"></i>
-									<span>套件名称</span>
+									<span class='label-text'>套件名称</span>
 								</div>
 								<el-input 
 									v-model="suiteSearch.name" 
 									placeholder="请输入套件名称" 
 									clearable
-									class="input-elegant"
+									size='large'
+									class="input"
 								/>
 							</el-form-item>
 						</el-col>
 						
 						<el-col :xs="24" :sm="12" :md="8" :lg="6">
-							<el-form-item class="form-item-horizontal">
-								<div class="horizontal-label">
+							<el-form-item class="form-item-inline">
+								<div class="label-with-icon">
 									<i class="icon-creator"></i>
-									<span>创建人</span>
+									<span classs='label-text'>创建人</span>
 								</div>
 								<el-select 
 									v-model="suiteSearch.create_by" 
 									placeholder="请选择创建人" 
 									clearable 
 									filterable
-									class="select-elegant"
+									size='large'
+									class="select"
+									popper-class='select-dropdown-rounded'
 								>
 									<el-option 
 										v-for="user_obj in user_list" 
@@ -187,17 +190,19 @@
 						</el-col>
 						
 						<el-col :xs="24" :sm="12" :md="8" :lg="6">
-							<el-form-item class="form-item-horizontal">
-								<div class="horizontal-label">
+							<el-form-item class="form-item-inline">
+								<div class="label-with-icon">
 									<i class="icon-updater"></i>
-									<span>更新人</span>
+									<span class='label-text'>更新人</span>
 								</div>
 								<el-select 
 									v-model="suiteSearch.update_by" 
 									placeholder="请选择更新人" 
 									clearable 
 									filterable
-									class="select-elegant"
+									size='large'
+									popper-class='select-dropdown-rounded'
+									class="select"
 								>
 									<el-option 
 										v-for="user_obj in user_list" 
@@ -938,7 +943,7 @@ export default{
 }
 
 .filter-form-wrapper {
-	padding: 15px 24px 20px 24px;
+	padding: 20px 24px 0px 24px;
 }
 
 .filter-form {
@@ -946,24 +951,75 @@ export default{
 }
 
 /* 水平布局的表单项 */
-.form-item-horizontal {
-	display: flex;
-	align-items: center;
-	margin-bottom: 0;
-	width: 100%;
-	height: 100%;
+.form-item-inline {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 40px;
 }
 
-.horizontal-label {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 14px;
-	font-weight: 500;
-	color: #475569;
-	min-width: 80px;
-	margin-right: 12px;
-	flex-shrink: 0;
+.form-item-inline :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
+}
+
+.label-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #475569;
+  min-width: 50px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.label-text {
+  white-space: nowrap;
+}
+
+.icon-user,
+.icon-role,
+.icon-email,
+.icon-creator,
+.icon-updater {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* 为图标添加背景颜色 */
+.icon-user {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 4px;
+}
+
+.icon-role {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  border-radius: 4px;
+}
+
+.icon-email {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-radius: 4px;
+}
+
+.icon-creator {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-radius: 4px;
+}
+
+.icon-updater {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-radius: 4px;
 }
 
 .icon-suite-name,

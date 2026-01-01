@@ -32,7 +32,9 @@
                   placeholder="请选择执行套件" 
                   clearable 
                   filterable
-                  class="select-elegant"
+                  class="select"
+				  size='large'
+				  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="suite_obj in suite_list" 
@@ -55,7 +57,9 @@
                   placeholder="请选择执行环境" 
                   clearable 
                   filterable
-                  class="select-elegant"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="env_obj in env_list" 
@@ -78,7 +82,9 @@
                   placeholder="请选择创建人" 
                   clearable 
                   filterable
-                  class="select-elegant"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -101,7 +107,9 @@
                   placeholder="请选择更新人" 
                   clearable 
                   filterable
-                  class="select-elegant"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -366,19 +374,22 @@
     <el-dialog 
       v-model="editDialogVisible" 
       :title="title" 
-      width="600"
-      class="elegant-dialog"
+      width="700"
       :close-on-click-modal="false"
-      :show-close="false"
+      :show-close="true"
+	  top="80px"
+	  class='elegant-dialog'
     >
       <div class="dialog-content">
         <el-form 
           :model="TaskSave" 
           :disabled='taskView' 
           label-position='top'
+		  :rules="taskRules"
+		  ref='taskRef'
           class="dialog-form"
         >
-          <el-form-item class="dialog-form-item">
+          <el-form-item class="dialog-form-item" prop='env'>
             <label class="dialog-label">
               <i class="icon-environment-dialog"></i>
               环境名称
@@ -386,7 +397,9 @@
             <el-select 
               v-model="TaskSave.env" 
               placeholder="请选择环境"
-              class="dialog-select"
+              class="select"
+              size='large'
+              popper-class='select-dropdown-rounded'
             >
               <el-option 
                 v-for="item in env_list" 
@@ -397,7 +410,7 @@
             </el-select>
           </el-form-item>
           
-          <el-form-item class="dialog-form-item">
+          <el-form-item class="dialog-form-item" prop='suite'>
             <label class="dialog-label">
               <i class="icon-suite-dialog"></i>
               套件名称
@@ -405,7 +418,9 @@
             <el-select 
               v-model="TaskSave.suite" 
               placeholder="请选择套件"
-              class="dialog-select"
+              class="select"
+              size='large'
+              popper-class='select-dropdown-rounded'
             >
               <el-option 
                 v-for="item in suite_list" 
@@ -416,7 +431,7 @@
             </el-select>
           </el-form-item>
           
-          <el-form-item class="dialog-form-item">
+          <el-form-item class="dialog-form-item" prop='crontab'>
             <label class="dialog-label">
               <i class="icon-cron"></i>
               定时策略
@@ -425,7 +440,8 @@
               v-model="TaskSave.crontab" 
               autocomplete="off" 
               placeholder="请输入定时策略，如：0 0 * * *"
-              class="dialog-input"
+              class="input"
+			  size='large'
             />
             <div class="cron-help">
               <small>格式：分 时 日 月 周 (例如：0 0 * * * 表示每天0点0分执行)</small>
@@ -467,12 +483,13 @@
                 :min="1" 
                 :max="4"
                 controls-position="right"
-                class="concurrent-number"
+                class="input"
+				size='large'
               />
             </div>
           </div>
           
-          <el-form-item class="dialog-form-item">
+          <el-form-item class="dialog-form-item" prop='desc'>
             <label class="dialog-label">
               <i class="icon-desc-dialog"></i>
               定时策略说明
@@ -482,8 +499,8 @@
               v-model="TaskSave.desc" 
               autocomplete="off" 
               placeholder="请输入定时策略描述"
-              class="dialog-textarea"
-              :rows="3"
+              class="text"
+              :rows="2"
             />
           </el-form-item>
         </el-form>
@@ -566,6 +583,28 @@ export default{
 				is_async: true,
 				count: 1
 			},
+			taskRules: {
+			  suite: [{
+			    required: true,
+			    message: '请选择测试套件',
+			    trigger: 'change',
+			  }],
+			  env: [{
+			    required: true,
+			    message: '请选择测试环境',
+			    trigger: 'change',
+			  }],
+			  desc: [{
+			    required: true,
+			    message: '定时任务策略说明不能为空',
+			    trigger: 'blur',
+			  }],
+			  crontab: [{
+			    required: true,
+			    message: '定时任务不能为空',
+			    trigger: 'blur',
+			  }],
+			},
 			role_names: [],
 		}
 	},
@@ -637,6 +676,7 @@ export default{
 			this.taskView = false
 			this.getTask(row_data.id)
 			this.editDialogVisible = true
+			this.$refs.taskRef.resetFields();
 		},
 		
 		viewTask(row_data){
@@ -652,6 +692,7 @@ export default{
 			this.taskView = false
 			this.editDialogVisible = true
 			this.isAdd = true
+			this.$refs.taskRef.resetFields();
 		},
 		
 		save(){
@@ -663,23 +704,36 @@ export default{
 		},
 		
 		async createTask(){
-			this.TaskSave.project = this.projectInfo.id
-			const response = await this.$api.createTask(this.TaskSave)
-			if(response.status === 201){
-				this.editDialogVisible = false
-				this.getTasks()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['taskRef'].validate(async (valid, fields)=>{
+			  if(valid){
+			   this.TaskSave.project = this.projectInfo.id
+			   const response = await this.$api.createTask(this.TaskSave)
+			   if(response.status === 201){
+			   	this.editDialogVisible = false
+			   	this.getTasks()
+			   	ElMessage({message: "保存成功", type: 'success'})
+			   }else{
+				 ElMessage({ message: "保存失败", type: 'error' })
+				}
+			  }
+			})
+			
 		},
 		
 		async updateTask(){
-			this.TaskSave.project = this.projectInfo.id
-			const response = await this.$api.updateTask(this.TaskSave.id, this.TaskSave)
-			if(response.status === 200){
-				this.editDialogVisible = false
-				this.getTasks()
-				ElMessage({message: "保存成功", type: 'success'})
-			}
+			this.$refs['taskRef'].validate(async (valid, fields)=>{
+			  if(valid){
+			   this.TaskSave.project = this.projectInfo.id
+			   const response = await this.$api.updateTask(this.TaskSave.id, this.TaskSave)
+			   if(response.status === 200){
+			   	this.editDialogVisible = false
+			   	this.getTasks()
+			   	ElMessage({message: "保存成功", type: 'success'})
+			   }else{
+				 ElMessage({ message: "保存失败", type: 'error' })
+				}
+			  }
+			})
 		},
 		
 		async deleteTask(id){
@@ -893,7 +947,7 @@ export default{
 }
 
 .filter-form-wrapper {
-  padding: 15px 24px 20px 24px;
+  padding: 20px 24px 0px 24px;
 }
 
 .inline-form {
@@ -1422,59 +1476,61 @@ export default{
 }
 
 /* 对话框样式 */
-.elegant-dialog :deep(.el-dialog) {
-  border-radius: 20px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+
+/* 对话框样式 */
+.elegant-dialog >>> .el-dialog {
+	border-radius: 16px;
+	overflow: hidden;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
 }
 
-.elegant-dialog :deep(.el-dialog__header) {
-  padding: 24px 24px 0;
-  margin: 0;
+.elegant-dialog >>> .el-dialog__header {
+	padding: 24px;
+	margin: 0;
+	border-bottom: 1px solid #f1f5f9;
+	background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
 }
 
-.elegant-dialog :deep(.el-dialog__title) {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1a1a1a;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.elegant-dialog >>> .el-dialog__title {
+	font-size: 20px;
+	font-weight: 700;
+	color: #1a1a1a;
+	position: relative;
+	padding-left: 16px;
 }
 
-.elegant-dialog :deep(.el-dialog__title::before) {
-  content: '';
-  width: 4px;
-  height: 24px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  border-radius: 2px;
+.elegant-dialog >>> .el-dialog__title::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 4px;
+	height: 24px;
+	background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+	border-radius: 2px;
 }
 
-.elegant-dialog :deep(.el-dialog__body) {
-  padding: 24px;
+.elegant-dialog >>> .el-dialog__body {
+	padding: 24px;
 }
 
-.dialog-content {
-  padding: 0;
+.run-dialog-form {
+	margin: 0;
 }
 
 .dialog-form {
-  margin: 0;
-}
-
-.dialog-form-item {
-  margin-bottom: 20px;
+	margin: 0;
 }
 
 .dialog-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #334155;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+	font-size: 14px;
+	font-weight: 600;
+	color: #334155;
 }
 
 .icon-environment-dialog,

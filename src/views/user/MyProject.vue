@@ -22,32 +22,35 @@
         <el-form :model="projectSearch" class="filter-form inline-form">
           <el-row :gutter="24">
             <el-col :xs="24" :sm="12" :md="8" :lg="8">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-project"></i>
-                  <span class="inline-label-text">项目名称</span>
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
+                  <i class="icon-user"></i>
+                  <span class="label-text">项目名称</span>
                 </div>
                 <el-input 
                   v-model="projectSearch.name" 
                   placeholder="请输入项目名称" 
                   clearable
-                  class="input-inline"
+				  size='large'
+                  class="input"
                 />
               </el-form-item>
             </el-col>
             
             <el-col :xs="24" :sm="12" :md="8" :lg="8">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-description"></i>
-                  <span class="inline-label-text">项目创建人</span>
+              <el-form-item class="form-item-inline">
+                <div class="label-with-icon">
+                  <i class="icon-creator"></i>
+                  <span class="label-text">项目创建人</span>
                 </div>
                 <el-select
                 	v-model="projectSearch.create_by" 
                 	placeholder="请选择创建人" 
                 	clearable 
                 	filterable
-                	class="input-inline"
+					size='large'
+                	class="select"
+					popper-class='select-dropdown-rounded'
                 >
                 	<el-option 
                 		v-for="user_obj in user_list" 
@@ -364,7 +367,6 @@
       v-model="editDialogVisible" 
       :title="title" 
       width="600"
-      class="elegant-dialog"
       :close-on-click-modal="false"
     >
       <div class="dialog-content">
@@ -372,10 +374,11 @@
           :model="projectSave" 
           ref="projectRef"
           label-position="top" 
+		  :rules="projectRules"
           :disabled="projectView"
           class="dialog-form"
         >
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='name'>
             <label class="dialog-label">
               <i class="icon-project-dialog"></i>
               项目名称
@@ -384,11 +387,12 @@
               v-model="projectSave.name" 
               autocomplete="off" 
               placeholder="请输入项目名称"
-              class="dialog-input"
+			  size='large'
+              class="input"
             />
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='desc'>
             <label class="dialog-label">
               <i class="icon-description-dialog"></i>
               项目描述
@@ -398,19 +402,21 @@
               autocomplete="off" 
               placeholder="请输入项目描述"
               type="textarea"
-              :rows="3"
-              class="dialog-textarea"
+			  size='large'
+              class="text"
             />
           </el-form-item>
 		  
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='msg_push_type'>
             <label class="dialog-label">
               <i class="icon-notification"></i>
               消息推送类型
             </label>
             <el-select 
               v-model="projectSave.msg_push_type" 
-              class="dialog-select"
+			  size='large'
+              class="select"
+			  popper-class='select-dropdown-rounded'
             >
               <el-option label="飞书" :value="1" />
               <el-option label="钉钉" :value="2" />
@@ -418,7 +424,7 @@
             </el-select>
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='url'>
             <label class="dialog-label">
               <i class="icon-url"></i>
               消息地址
@@ -427,11 +433,13 @@
               v-model="projectSave.url" 
               autocomplete="off" 
               placeholder="请输入消息地址"
-              class="dialog-input"
+			  size='large'
+              class="input"
+			  popper-class='select-dropdown-rounded'
             />
           </el-form-item>
           
-          <el-form-item  class="dialog-form-item">
+          <el-form-item  class="dialog-form-item" prop='user'>
             <label class="dialog-label">
               <i class="icon-team-dialog"></i>
               项目成员
@@ -442,7 +450,9 @@
               placeholder="请选择项目成员"
               filterable
               clearable
-              class="dialog-select multiple-select"
+              class="select"
+			  popper-class='select-dropdown-rounded'
+			  size='large'
             >
               <el-option 
                 v-for="obj in user_list" 
@@ -462,7 +472,9 @@
               v-if="isAdd" 
               v-model="projectSave.create_by" 
               disabled
-              class="dialog-select"
+              class="select"
+			  popper-class='select-dropdown-rounded'
+			  size='large'
             >
               <el-option :label="user_name" :value="user_id" />
             </el-select>
@@ -472,7 +484,9 @@
               placeholder="请选择"
               filterable
               clearable
-              class="dialog-select"
+			  size='large'
+			  popper-class='select-dropdown-rounded'
+              class="select"
             >
               <el-option 
                 v-for="obj in projectSave.user_names" 
@@ -553,6 +567,33 @@ export default {
         user_names: [],
         create_by: '',
       },
+	  projectRules: {
+	    name: [{
+	      required: true,
+	      message: '项目名称不能为空',
+	      trigger: 'blur',
+	    }],
+		desc: [{
+		  required: true,
+		  message: '项目描述不能为空',
+		  trigger: 'blur',
+		}],
+		url: [{
+		  required: true,
+		  message: '消息推送地址不能为空',
+		  trigger: 'blur',
+		}],
+		msg_push_type: [{
+		  required: true,
+		  message: '请选择消息推送类型',
+		  trigger: 'change',
+		}],
+	    user: [{
+	      required: true,
+	      message: '请选择项目成员',
+	      trigger: 'change',
+	    }],
+	  },
       user_list: [],
     }
   },
@@ -614,6 +655,7 @@ export default {
       this.projectView = false
       this.getProject(row_data.id)
       this.editDialogVisible = true
+	  this.$refs.projectRef.resetFields();
     },
     viewProject(row_data) {
       this.isAdd = false
@@ -630,6 +672,7 @@ export default {
       this.title = '新增项目'
       this.editDialogVisible = true
       this.isAdd = true
+	  this.$refs.projectRef.resetFields();
     },
     save() {
       if (this.isAdd) {
@@ -664,28 +707,32 @@ export default {
       }).replace(/\//g, '-')
     },
     async createProject() {
-      try {
-        const response = await this.$api.createProject(this.projectSave)
-        if (response.status === 201) {
-          this.editDialogVisible = false
-          this.getProjects()
-          ElMessage({ message: "保存成功", type: 'success' })
-        }
-      } catch (error) {
-        console.error('创建项目失败:', error)
-      }
+	  this.$refs['projectRef'].validate(async (valid, fields)=>{
+	    if(valid){
+	     const response = await this.$api.createProject(this.projectSave)
+	     if (response.status === 201) {
+	       this.editDialogVisible = false
+	       this.getProjects()
+	       ElMessage({ message: "保存成功", type: 'success' })
+	     }else{
+	  		   ElMessage({ message: "保存失败", type: 'error' })
+	  		 }
+	    }
+	  })
     },
     async updateProject() {
-      try {
-        const response = await this.$api.updateProject(this.projectSave.id, this.projectSave)
-        if (response.status === 200) {
-          this.editDialogVisible = false
-          this.getProjects()
-          ElMessage({ message: "保存成功", type: 'success' })
-        }
-      } catch (error) {
-        console.error('更新项目失败:', error)
-      }
+	  this.$refs['projectRef'].validate(async (valid, fields)=>{
+	    if(valid){
+	     const response = await this.$api.updateProject(this.projectSave.id, this.projectSave)
+	       if (response.status === 200) {
+	         this.editDialogVisible = false
+	         this.getProjects()
+	         ElMessage({ message: "保存成功", type: 'success' })
+	       }else{
+	  		   ElMessage({ message: "保存失败", type: 'error' })
+	  		 }
+	    }
+	  })
     },
     async deleteProject(id) {
       ElMessageBox.confirm(
@@ -899,48 +946,75 @@ export default {
 }
 
 /* 内联表单样式 */
-.inline-form {
-  margin-bottom: 0;
-}
-
-.inline-form-item {
+.form-item-inline {
   margin-bottom: 0;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  height: 56px;
+  height: 40px;
 }
 
-.inline-label-wrapper {
+.form-item-inline :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
+}
+
+.label-with-icon {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 100px;
-  flex-shrink: 0;
-}
-
-.inline-label-text {
+  gap: 6px;
   font-size: 14px;
   font-weight: 500;
   color: #475569;
+  min-width: 50px;
+  margin-right: 10px;
+  flex-shrink: 0;
   white-space: nowrap;
 }
 
-.icon-project,
-.icon-description {
+.label-text {
+  white-space: nowrap;
+}
+
+.icon-user,
+.icon-role,
+.icon-email,
+.icon-creator,
+.icon-updater {
   width: 16px;
   height: 16px;
   display: inline-block;
-  background-size: contain;
-  background-repeat: no-repeat;
   flex-shrink: 0;
 }
 
-.icon-project {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/%3E%3C/svg%3E");
+/* 为图标添加背景颜色 */
+.icon-user {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 4px;
 }
 
-.icon-description {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'/%3E%3C/svg%3E");
+.icon-role {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  border-radius: 4px;
+}
+
+.icon-email {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-radius: 4px;
+}
+
+.icon-creator {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-radius: 4px;
+}
+
+.icon-updater {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-radius: 4px;
 }
 
 /* 输入框样式 */
@@ -1538,59 +1612,12 @@ export default {
 }
 
 /* 对话框样式 */
-.elegant-dialog >>> .el-dialog {
-  border-radius: 20px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-}
-
-.elegant-dialog >>> .el-dialog__header {
-  padding: 24px 24px 0;
-  margin: 0;
-}
-
-.elegant-dialog >>> .el-dialog__title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1a1a1a;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.elegant-dialog >>> .el-dialog__title::before {
-  content: '';
-  width: 4px;
-  height: 24px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  border-radius: 2px;
-}
-
-.elegant-dialog >>> .el-dialog__body {
-  padding: 24px;
-}
-
-.dialog-content {
-  padding: 0;
-}
-
-.dialog-form {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.dialog-form-item {
-  margin-bottom: 0;
-}
 
 .dialog-label {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  
   font-size: 14px;
   font-weight: 600;
   color: #334155;

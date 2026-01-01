@@ -21,7 +21,7 @@
   </el-dialog>
 
   <!-- 用例编辑对话框 -->
-  <el-dialog v-model="editCaseVisible" :title="title" width="450" :close-on-click-modal='false' class="elegant-dialog">
+  <el-dialog v-model="editCaseVisible" :title="title" width="600" :close-on-click-modal='false' class="elegant-dialog">
     <div class="dialog-content">
       <el-form :model="caseForm" label-position='top' :disabled='caseView' :rules="caseRules" ref='caseRef' class="dialog-form">
         <el-form-item  prop="name" class="dialog-form-item">
@@ -29,14 +29,14 @@
             <i class="icon-case"></i>
             用例名称
           </label>
-          <el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入用例名称" class="dialog-input"/>
+          <el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入用例名称" class="input" size='large'/>
         </el-form-item>
         
-        <el-form-item  prop='module' class="dialog-form-item">
-          <label class="dialog-label">
-            <i class="icon-folder"></i>
-            所属模块
-          </label>
+		<el-form-item prop='module' class="dialog-form-item" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+		  <label class="dialog-label" style="display: flex; align-items: center; font-weight: 500;">
+		    <i class="icon-page-dialog" style="margin-right: 6px;"></i>
+		    所属模块
+		  </label>
           <el-cascader 
             placeholder='请选择或输入模块名称' 
             collapse-tags 
@@ -45,7 +45,9 @@
             :props="moduleEditProps" 
             clearable
             filterable
-            class="dialog-cascader"
+			size='large'
+			style="width: 520px;"
+            class="cascader"
           />
         </el-form-item>
         
@@ -54,7 +56,7 @@
             <i class="icon-tag-dialog"></i>
             用例标签
           </label>
-          <el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple class="dialog-select">
+          <el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple class="select" size='large' popper-class='select-dropdown-rounded'>
             <el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
           </el-select>
         </el-form-item>
@@ -86,7 +88,7 @@
             v-model="filterText" 
             placeholder="请输入模块名称" 
             clearable
-            class="tree-search-input"
+            class="input"
             :prefix-icon="Search"
           />
           <el-divider class="tree-divider" />
@@ -209,7 +211,8 @@
                     v-model="caseSearch.name" 
                     placeholder="请输入用例名称" 
                     clearable
-                    class="select-inline"
+					size='large'
+                    class="input"
                   />
                 </el-form-item>
               </el-col>
@@ -224,7 +227,9 @@
                     v-model="caseSearch.tag" 
                     placeholder="请选择用例标签" 
                     clearable
-                    class="select-inline"
+					size='large'
+                    class="select"
+					popper-class='select-dropdown-rounded'
                   >
                     <el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
                   </el-select>
@@ -241,7 +246,9 @@
                     v-model="caseSearch.recent_test_result" 
                     placeholder="请选择最近测试结果" 
                     clearable
-                    class="select-inline"
+					size='large'
+                    class="select"
+					popper-class='select-dropdown-rounded'
                   >
                     <el-option v-for="result in result_list" :label='result.label' :value="result.value" />
                   </el-select>
@@ -259,7 +266,9 @@
                     placeholder="请选择创建人" 
                     clearable
                     filterable
-                    class="select-inline"
+                    class="select"
+					size='large'
+					popper-class='select-dropdown-rounded'
                   >
                     <el-option v-for="user_obj in user_list" :label='user_obj.username' :value="user_obj.id" />
                   </el-select>
@@ -1677,24 +1686,37 @@ export default{
 
 .inline-form-item {
   margin-bottom: 0;
-  display: flex;
-  align-items: center;
-  height: 56px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 40px;
 }
 
 .inline-label-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 100px;
-  flex-shrink: 0;
+ display: flex;
+   align-items: center;
+   gap: 6px;
+   font-size: 14px;
+   font-weight: 500;
+   color: #475569;
+   min-width: 50px;
+   margin-right: 10px;
+   flex-shrink: 0;
+   white-space: nowrap;
+}
+
+.inline-form-item :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
 }
 
 .inline-label-text {
-  font-size: 14px;
-  font-weight: 500;
-  color: #475569;
-  white-space: nowrap;
+    white-space: nowrap;
+
 }
 
 .icon-tag,

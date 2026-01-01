@@ -850,7 +850,6 @@ export default {
 		justify-content: flex-end;
 		gap: 12px;
 		padding-top: 20px;
-		border-top: 1px solid #e4e7ed;
 	}
 	
 	.password-dialog .dialog-footer .el-button {
