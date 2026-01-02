@@ -1,7 +1,7 @@
 <template>
 	<!-- 执行套件对话框 -->
 	<el-dialog v-model="runTimesVisible" title="执行套件" width="600" class="elegant-dialog">
-	    <el-form :model="runSuiteForm" label-width="120px" class="run-dialog-form">
+	    <el-form :model="runSuiteForm" label-width="120px" class="run-dialog-form" :rules="runRules" ref='runRef' label-position='top'>
 			<el-form-item label="执行环境" prop="env_id">
 				<el-select v-model="runSuiteForm.env_id" class="select" placeholder="请选择执行环境" popper-class='select-dropdown-rounded' size='large'>
 					<el-option
@@ -64,23 +64,23 @@
 					</el-form-item>
 				</el-col>
 				<el-col :span='12' v-if='SuiteSave.type===2'>
-					<el-form-item  prop="web_executor">
+					<el-form-item  prop="web_executor" >
 						<label class="dialog-label">
 							<i class="icon-executor"></i>
-							WEB执行器
+							浏览器集群
 						</label>
-						<el-select v-model="SuiteSave.web_executor" placeholder="请选择WEB执行器" clearable class="select" size='large' popper-class='select-dropdown-rounded'>
+						<el-select v-model="SuiteSave.web_executor" placeholder="请选择浏览器集群" clearable class="select" size='large' popper-class='select-dropdown-rounded'>
 							<el-option v-for="obj in web_executor_list" :label='obj.name' :value="obj.id" />
 						</el-select>
 					</el-form-item>
 				</el-col>
 				<el-col :span='12' v-if='SuiteSave.type===3'>
-					<el-form-item  prop="app_executor">
+					<el-form-item  prop="app_executor" >
 						<label class="dialog-label">
 							<i class="icon-executor"></i>
-							APP执行器
+							手机设备
 						</label>
-						<el-select v-model="SuiteSave.app_executor" placeholder="请选择APP执行器" clearable class="select" size='large' popper-class='select-dropdown-rounded'>
+						<el-select v-model="SuiteSave.app_executor" placeholder="请选择手机设备" clearable class="select" size='large' popper-class='select-dropdown-rounded'>
 							<el-option v-for="obj in android_executor_list" :label='obj.device_name' :value="obj.id" />
 						</el-select>
 					</el-form-item>
@@ -250,7 +250,7 @@
 			<div class="table-wrapper">
 				<el-table 
 					:data="suite_list.results" 
-					:max-height='550'
+					:max-height="'calc(100vh - 470px)'" 
 					class="elegant-table"
 					:header-row-style="headerRowStyle"
 					@row-click="handleRowClick"
@@ -546,6 +546,28 @@ export default{
 				title: ''
 				
 			},
+			runRules: {
+				env_id: [{
+					required: true,
+					message: '请选择执行环境',
+					trigger: 'change',
+				}],
+				title: [{
+					required: true,
+					message: '报告名称不能为空',
+					trigger: 'blur',
+				}],
+				is_async: [{
+					required: true,
+					message: '请选择是否并发执行',
+					trigger: 'change',
+				}],
+				count: [{
+					required: true,
+					message: '请输入并发数',
+					trigger: 'blur',
+				}],
+			},
 			env_list: [],
 			web_executor_list: [],
 			android_executor_list: [],
@@ -574,6 +596,16 @@ export default{
 				push_msg: [{
 					required: true,
 					message: '请选择是否推送消息',
+					trigger: 'change',
+				}],
+				web_executor: [{
+					required: true,
+					message: '请选择浏览器集群',
+					trigger: 'change',
+				}],
+				app_executor: [{
+					required: true,
+					message: '请选择手机设备',
 					trigger: 'change',
 				}],
 				rerun_times: [{
@@ -612,12 +644,9 @@ export default{
 		run(obj){
 			this.runTimesVisible = true
 			this.runSuiteForm.suite_id = obj.id
+			this.$refs.runRef.resetFields();
 		},
 		caseRun(){
-			if(!this.runSuiteForm.env_id){
-				ElMessage({message: '请选择执行环境', type: 'error'})
-				return 
-			}
 			this.runSuite()
 		},
 		headerRowStyle() {
@@ -635,10 +664,14 @@ export default{
 			event.currentTarget.classList.add('active-row')
 		},
 		async runSuite(){
-			this.runTimesVisible = false
-			const response = await this.$api.runSuite(this.runSuiteForm)
-			ElMessage({message: '套件执行中，可在报告模块查看进度', type: 'success'})
-			this.$router.push({path: '/report/list'})
+			this.$refs['runRef'].validate(async (valid, fields)=>{
+				if(valid){
+					this.runTimesVisible = false
+					const response = await this.$api.runSuite(this.runSuiteForm)
+					ElMessage({message: '套件执行中，可在报告模块查看进度', type: 'success'})
+					this.$router.push({path: '/report/list'})
+				}
+			})
 		},
 		handleCurrentChange(){
 			this.getSuites()

@@ -1,11 +1,11 @@
 <template>
   <div class="header-management-container">
     <!-- Header搜索筛选区域 -->
-    <el-card class="filter-card elegant-shadow" v-if='activeName === "first"'>
+    <el-card class="filter-card elegant-shadow">
       <div class="filter-header">
         <div class="header-title-section">
           <i class="icon-search"></i>
-          <h3 class="filter-title">Header筛选</h3>
+          <h3 class="filter-title">全局请求头筛选</h3>
           <el-tag size="small" type="info" effect="plain">精准查询</el-tag>
         </div>
         <div class="header-action-section">
@@ -31,7 +31,9 @@
                   v-model="headerSearch.plant" 
                   placeholder="请选择产品" 
                   clearable
-                  class="select-inline"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="plant in plant_list" 
@@ -53,7 +55,9 @@
                   v-model="headerSearch.env" 
                   placeholder="请选择环境" 
                   clearable
-                  class="select-inline"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="env_obj in env_list.results" 
@@ -75,7 +79,9 @@
                   v-model="headerSearch.is_all_run" 
                   placeholder="请选择" 
                   clearable
-                  class="select-inline"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option label="是" :value="true" />
                   <el-option label="否" :value="false" />
@@ -94,7 +100,9 @@
                   placeholder="请选择创建人" 
                   clearable
                   filterable
-                  class="select-inline"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -117,140 +125,9 @@
                   placeholder="请选择更新人" 
                   clearable
                   filterable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="user_obj in user_list" 
-                    :key="user_obj.id"
-                    :label="user_obj.username" 
-                    :value="user_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-form>
-      </div>
-    </el-card>
-
-    <!-- Cookie搜索筛选区域 -->
-    <el-card class="filter-card elegant-shadow" v-if='activeName !== "first"'>
-      <div class="filter-header">
-        <div class="header-title-section">
-          <i class="icon-search"></i>
-          <h3 class="filter-title">Cookie筛选</h3>
-          <el-tag size="small" type="info" effect="plain">精准查询</el-tag>
-        </div>
-        <div class="header-action-section">
-          <el-button class="reset-btn" @click="resetCookie">
-            <el-icon><Refresh /></el-icon>重置
-          </el-button>
-          <el-button type="primary" @click="searchCookie" class="search-btn">
-            <el-icon><Search /></el-icon>查询
-          </el-button>
-        </div>
-      </div>
-      
-      <div class="filter-form-wrapper">
-        <el-form :model="cookieSearch" class="filter-form inline-form">
-          <el-row :gutter="24">
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-plant"></i>
-                  <span class="inline-label-text">所属产品</span>
-                </div>
-                <el-select 
-                  v-model="cookieSearch.plant" 
-                  placeholder="请选择产品" 
-                  clearable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="plant in plant_list" 
-                    :key="plant.id"
-                    :label="plant.name" 
-                    :value="plant.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-env"></i>
-                  <span class="inline-label-text">环境名称</span>
-                </div>
-                <el-select 
-                  v-model="cookieSearch.env" 
-                  placeholder="请选择环境" 
-                  clearable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="env_obj in env_list.results" 
-                    :key="env_obj.id"
-                    :label="env_obj.name" 
-                    :value="env_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-run"></i>
-                  <span class="inline-label-text">是否批跑</span>
-                </div>
-                <el-select 
-                  v-model="cookieSearch.is_all_run" 
-                  placeholder="请选择" 
-                  clearable
-                  class="select-inline"
-                >
-                  <el-option label="是" :value="true" />
-                  <el-option label="否" :value="false" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-creator"></i>
-                  <span class="inline-label-text">创建人</span>
-                </div>
-                <el-select 
-                  v-model="cookieSearch.create_by" 
-                  placeholder="请选择创建人" 
-                  clearable
-                  filterable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="user_obj in user_list" 
-                    :key="user_obj.id"
-                    :label="user_obj.username" 
-                    :value="user_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-updater"></i>
-                  <span class="inline-label-text">更新人</span>
-                </div>
-                <el-select 
-                  v-model="cookieSearch.update_by" 
-                  placeholder="请选择更新人" 
-                  clearable
-                  filterable
-                  class="select-inline"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -271,48 +148,36 @@
       <div class="content-header">
         <div class="content-title-section">
           <div class="title-with-stats">
-            <h3 class="content-title">{{ activeName === 'first' ? 'Header列表' : 'Cookie列表' }}</h3>
+            <h3 class="content-title">全局请求头</h3>
             <div class="stats-info">
               <div class="stat-item">
                 <span class="stat-label">总计</span>
-                <span class="stat-value">{{ activeName === 'first' ? (header_list.count || 0) : (cookie_list.count || 0) }}</span>
+                <span class="stat-value">{{ header_list.count || 0 }}</span>
               </div>
               <div class="stat-item">
                 <span class="stat-label">当前页</span>
-                <span class="stat-value">{{ activeName === 'first' ? (header_list.results ? header_list.results.length : 0) : (cookie_list.results ? cookie_list.results.length : 0) }}</span>
+                <span class="stat-value">{{ header_list.results ? header_list.results.length : 0 }}</span>
               </div>
             </div>
           </div>
           <el-button 
             v-if="permission.has_add_permission" 
-            @click="activeName === 'first' ? addHeader() : addCookie()" 
+            @click="addHeader" 
             type="primary" 
             class="add-btn"
           >
-            <el-icon><Plus /></el-icon>{{ activeName === 'first' ? '新增Header' : '新增Cookie' }}
+            <el-icon><Plus /></el-icon>新增全局请求头
           </el-button>
         </div>
         
-        <!-- Tabs切换 -->
-        <div class="tabs-wrapper">
-          <el-tabs
-            v-model="activeName"
-            class="elegant-tabs"
-            @tab-change="handleTabChange"
-          >
-            <el-tab-pane label="Header列表" name="first" />
-            <el-tab-pane label="Cookie列表" name="second" />
-          </el-tabs>
-        </div>
       </div>
 
       <!-- 数据表格 -->
       <div class="table-wrapper">
         <!-- Header表格 -->
         <el-table 
-          v-if="activeName === 'first'"
           :data="header_list.results" 
-          :max-height="480"
+          :max-height="'calc(100vh - 620px)'" 
           class="elegant-table"
           :header-row-style="headerRowStyle"
           @row-click="handleRowClick"
@@ -381,7 +246,7 @@
           <el-table-column 
             label="所属环境" 
             prop="env_name" 
-            width="120" 
+            width="180" 
             align="center"
             class-name="env-column"
           />
@@ -494,211 +359,6 @@
             </template>
           </el-table-column>
         </el-table>
-
-        <!-- Cookie表格 -->
-        <el-table 
-          v-else
-          :data="cookie_list.results" 
-          :max-height="480"
-          class="elegant-table"
-          :header-row-style="headerRowStyle"
-          @row-click="handleRowClick"
-        >
-          <el-table-column 
-            label="序号" 
-            width="70" 
-            type="index" 
-            align="center"
-            class-name="index-column"
-          >
-            <template #default="scope">
-              <div class="index-cell">
-                {{ scope.$index + 1 + (page_size_params.page - 1) * page_size_params.size }}
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="Cookie名称" 
-            prop="name" 
-            min-width="150" 
-            align="center"
-            class-name="name-column"
-          >
-            <template #default="scope">
-              <div class="name-cell">
-                <el-tag 
-                  type="warning"
-                  effect="light"
-                  class="name-badge"
-                >
-                  <span class="name-icon"><i class="icon-cookie"></i></span>
-                  {{ scope.row.name }}
-                </el-tag>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="Cookie类型" 
-            prop="type_name" 
-            width="180" 
-            align="center"
-            class-name="type-column"
-          >
-            <template #default="scope">
-              <el-tag 
-                :type="getCookieTypeTag(scope.row.type)"
-                effect="light"
-                class="type-tag"
-              >
-                {{ scope.row.type_name }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="是否批跑" 
-            prop="is_all_run_tag" 
-            width="100" 
-            align="center"
-            class-name="run-column"
-          >
-            <template #default="scope">
-              <el-tag 
-                :type="scope.row.is_all_run ? 'success' : 'info'"
-                effect="light"
-                class="run-tag"
-              >
-                {{ scope.row.is_all_run_tag }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="所属产品" 
-            prop="plant_name" 
-            width="120" 
-            align="center"
-            class-name="plant-column"
-          />
-          
-          <el-table-column 
-            label="所属环境" 
-            prop="env_name" 
-            width="120" 
-            align="center"
-            class-name="env-column"
-          />
-          
-          <el-table-column 
-            label="创建人" 
-            prop="create_by_name" 
-            width="120" 
-            align="center"
-            class-name="creator-column"
-          />
-          
-          <el-table-column 
-            label="更新人" 
-            prop="update_by_name" 
-            width="120" 
-            align="center"
-            class-name="updater-column"
-          />
-          
-          <el-table-column 
-            label="创建时间" 
-            prop="create_time" 
-            sortable 
-            width="180" 
-            align="center"
-            class-name="time-column"
-          >
-            <template #default="scope">
-              <div class="time-cell">
-                <i class="icon-time"></i>
-                <span>{{ formatTime(scope.row.create_time) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="更新时间" 
-            prop="update_time" 
-            sortable 
-            width="180" 
-            align="center"
-            class-name="time-column"
-          >
-            <template #default="scope">
-              <div class="time-cell">
-                <i class="icon-time"></i>
-                <span>{{ formatTime(scope.row.update_time) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            align="center" 
-            :width="calcMinWidth" 
-            label="操作"
-            class-name="action-column"
-            fixed="right"
-          >
-            <template #default="scope">
-              <div class="action-buttons">
-                <el-tooltip 
-                  content="查看Cookie" 
-                  placement="top" 
-                  effect="dark"
-                >
-                  <el-button 
-                    type="success" 
-                    v-if="permission.has_read_permission" 
-                    class="action-btn view-btn"
-                    @click.stop="viewCookie(scope.row)"
-                    circle
-                  >
-                    <el-icon><View /></el-icon>
-                  </el-button>
-                </el-tooltip>
-                
-                <el-tooltip 
-                  content="编辑Cookie" 
-                  placement="top" 
-                  effect="dark"
-                >
-                  <el-button 
-                    type="warning" 
-                    v-if="permission.has_edit_permission" 
-                    class="action-btn edit-btn"
-                    @click.stop="editCookie(scope.row)"
-                    circle
-                  >
-                    <el-icon><EditPen /></el-icon>
-                  </el-button>
-                </el-tooltip>
-                
-                <el-tooltip 
-                  content="删除Cookie" 
-                  placement="top" 
-                  effect="dark"
-                >
-                  <el-button 
-                    type="danger" 
-                    v-if="permission.has_delete_permission" 
-                    @click.stop="deleteCookie(scope.row.id)" 
-                    class="action-btn delete-btn"
-                    circle
-                  >
-                    <el-icon><Delete /></el-icon>
-                  </el-button>
-                </el-tooltip>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
       </div>
 
       <!-- 分页组件 -->
@@ -708,7 +368,7 @@
           v-model:page-size="page_size_params.size"
           :page-sizes="[10, 20, 30, 50]"
           layout="total, sizes, prev, pager, next, jumper"
-          :total="activeName === 'first' ? header_list.count : cookie_list.count"
+          :total="header_list.count"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           class="elegant-pagination"
@@ -725,7 +385,7 @@
 	  height='600'
       class="elegant-dialog"
       :close-on-click-modal="false"
-      @close="handleDialogClose('header')"
+     
     >
       <div class="dialog-content">
         <el-form 
@@ -746,9 +406,11 @@
                 v-model="HeaderSave.name" 
                 autocomplete="off" 
                 placeholder="请输入请求头名称"
-                class="dialog-input"
+                size='large'
                 :maxlength="50"
                 show-word-limit
+				class="input"
+				
               />
             </el-form-item>
             
@@ -760,8 +422,11 @@
               <el-select 
                 v-model="HeaderSave.plant" 
                 placeholder="请选择所属产品"
-                class="dialog-select"
+                
                 :disabled="!isAdd"
+				class="select"
+				size='large'
+				popper-class='select-dropdown-rounded'
               >
                 <el-option 
                   v-for="plant in plant_list" 
@@ -780,8 +445,11 @@
               <el-select 
                 v-model="HeaderSave.env" 
                 placeholder="请选择所属环境"
-                class="dialog-select"
+                
                 :disabled="!isAdd"
+				class="select"
+				size='large'
+				popper-class='select-dropdown-rounded'
               >
                 <el-option 
                   v-for="env_obj in env_list.results" 
@@ -800,8 +468,12 @@
               <el-select 
                 v-model="HeaderSave.is_all_run" 
                 placeholder="请选择是否批跑"
-                class="dialog-select"
+                
                 :disabled="!isAdd"
+				class="select"
+				size='large'
+				popper-class='select-dropdown-rounded'
+				
               >
                 <el-option label="是" :value="true" />
                 <el-option label="否" :value="false" />
@@ -834,145 +506,6 @@
           v-if="permission.has_add_permission || permission.has_edit_permission" 
           type="primary" 
           @click="saveHeader" 
-          class="dialog-confirm-btn"
-        >
-          保存
-        </el-button>
-      </div>
-    </el-dialog>
-
-    <!-- Cookie表单对话框 -->
-    <el-dialog 
-      v-model="editDialogVisibleCookie" 
-      :title="title" 
-      width="1400"
-      class="elegant-dialog"
-      :close-on-click-modal="false"
-      @close="handleDialogClose('cookie')"
-    >
-      <div class="dialog-content">
-        <el-form 
-          :model="CookieSave" 
-          :rules="cookieRules" 
-          ref="cookieRef"
-          label-position="top" 
-          :disabled="cookieView"
-          class="dialog-form"
-        >
-          <div class="dialog-form-row">
-            <el-form-item  prop="name" class="dialog-form-item">
-              <div class="dialog-label">
-                <i class="icon-cookie-dialog"></i>
-                Cookie名称
-              </div>
-              <el-input 
-                v-model="CookieSave.name" 
-                autocomplete="off" 
-                placeholder="请输入Cookie名称"
-                class="dialog-input"
-                :maxlength="50"
-                show-word-limit
-              />
-            </el-form-item>
-            
-            <el-form-item  prop="type" class="dialog-form-item">
-              <div class="dialog-label">
-                <i class="icon-type-dialog"></i>
-                Cookie类型
-              </div>
-              <el-select 
-                v-model="CookieSave.type" 
-                placeholder="请选择Cookie类型"
-                class="dialog-select"
-              >
-                <el-option label="Cookie" :value="1" />
-                <el-option label="Session" :value="2" />
-                <el-option label="LocalStorage" :value="3" />
-              </el-select>
-            </el-form-item>
-            
-            <el-form-item  prop="plant" class="dialog-form-item">
-              <div class="dialog-label">
-                <i class="icon-plant-dialog"></i>
-                所属产品
-              </div>
-              <el-select 
-                v-model="CookieSave.plant" 
-                placeholder="请选择所属产品"
-                class="dialog-select"
-                :disabled="!isAdd"
-              >
-                <el-option 
-                  v-for="plant in plant_list" 
-                  :key="plant.id"
-                  :label="plant.name" 
-                  :value="plant.id" 
-                />
-              </el-select>
-            </el-form-item>
-            
-            <el-form-item  prop="env" class="dialog-form-item">
-              <div class="dialog-label">
-                <i class="icon-env-dialog"></i>
-                所属环境
-              </div>
-              <el-select 
-                v-model="CookieSave.env" 
-                placeholder="请选择所属环境"
-                class="dialog-select"
-                :disabled="!isAdd"
-              >
-                <el-option 
-                  v-for="env_obj in env_list.results" 
-                  :key="env_obj.id"
-                  :label="env_obj.name" 
-                  :value="env_obj.id" 
-                />
-              </el-select>
-            </el-form-item>
-            
-            <el-form-item  prop="is_all_run" class="dialog-form-item">
-              <div class="dialog-label">
-                <i class="icon-run-dialog"></i>
-                是否批跑
-              </div>
-              <el-select 
-                v-model="CookieSave.is_all_run" 
-                placeholder="请选择是否批跑"
-                class="dialog-select"
-                :disabled="!isAdd"
-              >
-                <el-option label="是" :value="true" />
-                <el-option label="否" :value="false" />
-              </el-select>
-            </el-form-item>
-          </div>
-          
-          <div class="cookie-table-section">
-            <div class="section-title">
-              <i class="icon-table"></i>
-              <span>Cookie配置</span>
-              <el-tag size="small" type="warning">键值对配置</el-tag>
-            </div>
-            <Header 
-              :bind_case_data="[]"
-              :tableData="CookieSave.value"
-              class="cookie-editor"
-            />
-            <div v-if="cookieTableError" class="error-tip">
-              <el-icon color="#f56c6c"><Warning /></el-icon>
-              <span>请完善Cookie表格，所有字段都必填</span>
-            </div>
-          </div>
-        </el-form>
-      </div>
-      
-      <div slot="footer" class="dialog-footer" v-if="!cookieView">
-        <el-button @click="editDialogVisibleCookie = false" class="dialog-cancel-btn">取消</el-button>
-        <el-button 
-          v-if="permission.has_add_permission || permission.has_edit_permission" 
-          type="primary" 
-          @click="saveCookie" 
           class="dialog-confirm-btn"
         >
           保存
@@ -1022,7 +555,6 @@ export default {
   data() {
     return {
       headerView: false,
-      cookieView: false,
       permission: {},
       headerSearch: {
         plant: '',
@@ -1032,19 +564,10 @@ export default {
         is_all_run: '',
         update_by: ''
       },
-      cookieSearch: {
-        plant: '',
-        project: '',
-        env: '',
-        is_all_run: '',
-        create_by: '',
-        update_by: ''
-      },
       page_size_params: {
         page: 1,
         size: 10,
       },
-      activeName: 'first',
       title: '新增请求头',
       plant_list: [],
       env_list: [],
@@ -1052,10 +575,6 @@ export default {
       editDialogVisible: false,
       editDialogVisibleCookie: false,
       header_list: {
-        count: 0,
-        results: []
-      },
-      cookie_list: {
         count: 0,
         results: []
       },
@@ -1081,42 +600,6 @@ export default {
         env: [{
           required: true,
           message: '请选择所属环境',
-          trigger: 'change',
-        }],
-        is_all_run: [{
-          required: true,
-          message: '请选择是否批跑',
-          trigger: 'change',
-        }],
-      },
-      CookieSave: {
-        project: '',
-        name: '',
-        plant: '',
-        env: '',
-        is_all_run: false,
-        value: [],
-        type: 1
-      },
-      cookieRules: {
-        name: [{
-          required: true,
-          message: 'Cookie名称不能为空',
-          trigger: 'blur',
-        }],
-        plant: [{
-          required: true,
-          message: '请选择所属产品',
-          trigger: 'change',
-        }],
-        env: [{
-          required: true,
-          message: '请选择所属环境',
-          trigger: 'change',
-        }],
-        type: [{
-          required: true,
-          message: '请选择Cookie类型',
           trigger: 'change',
         }],
         is_all_run: [{
@@ -1164,15 +647,6 @@ export default {
       this.getList()
     },
     
-    getCookieTypeTag(type) {
-      const typeMap = {
-        1: 'primary',  // Cookie
-        2: 'success',  // Session
-        3: 'info'      // LocalStorage
-      }
-      return typeMap[type] || 'info'
-    },
-    
     formatTime(time) {
       if (!time) return '-'
       return new Date(time).toLocaleString('zh-CN', {
@@ -1192,25 +666,6 @@ export default {
     reset() {
       for (let key in this.headerSearch) {
         this.headerSearch[key] = ''
-      }
-    },
-    
-    searchCookie() {
-      this.page_size_params.page = 1
-      this.getCookies()
-    },
-    
-    resetCookie() {
-      for (let key in this.cookieSearch) {
-        this.cookieSearch[key] = ''
-      }
-    },
-    
-    getList() {
-      if (this.activeName === 'first') {
-        this.getHeaders()
-      } else {
-        this.getCookies()
       }
     },
     
@@ -1237,29 +692,6 @@ export default {
       this.editDialogVisible = true
     },
     
-    editCookie(row_data) {
-      this.isAdd = false
-      this.title = '编辑Cookie'
-      this.cookieView = false
-      this.cookieTableError = false
-      this.getCookie(row_data.id)
-      this.editDialogVisibleCookie = true
-      this.$nextTick(() => {
-        if (this.$refs.cookieRef) {
-          this.$refs.cookieRef.clearValidate()
-        }
-      })
-    },
-    
-    viewCookie(row_data) {
-      this.isAdd = false
-      this.title = '查看Cookie'
-      this.cookieView = true
-      this.cookieTableError = false
-      this.getCookie(row_data.id)
-      this.editDialogVisibleCookie = true
-    },
-    
     addHeader() {
       this.title = '新增Header'
       this.headerView = false
@@ -1276,28 +708,6 @@ export default {
       this.$nextTick(() => {
         if (this.$refs.headerRef) {
           this.$refs.headerRef.resetFields()
-        }
-      })
-    },
-    
-    addCookie() {
-      this.title = '新增Cookie'
-      this.cookieView = false
-      this.cookieTableError = false
-      this.editDialogVisibleCookie = true
-      this.isAdd = true
-      this.CookieSave = {
-        project: this.projectInfo.id,
-        name: '',
-        plant: '',
-        env: '',
-        is_all_run: false,
-        value: [],
-        type: 1
-      }
-      this.$nextTick(() => {
-        if (this.$refs.cookieRef) {
-          this.$refs.cookieRef.resetFields()
         }
       })
     },
@@ -1332,25 +742,6 @@ export default {
       })
     },
     
-    saveCookie() {
-      this.cookieTableError = common.hasEmptyValues(this.CookieSave.value, ['name', 'type', 'value'])
-      
-      this.$refs.cookieRef.validate(async (valid) => {
-        if (valid && !this.cookieTableError) {
-          if (this.isAdd) {
-            await this.createCookie()
-          } else {
-            await this.updateCookie()
-          }
-        } else if (this.cookieTableError) {
-          ElMessage({
-            message: "请完善Cookie表格，所有字段都必填",
-            type: 'error'
-          })
-        }
-      })
-    },
-    
     handleDialogClose(type) {
       if (type === 'header') {
         this.headerTableError = false
@@ -1376,23 +767,6 @@ export default {
       }
     },
     
-    async createCookie() {
-      try {
-        this.CookieSave.project = this.projectInfo.id
-        const response = await this.$api.createCookie(this.CookieSave)
-        if (response.status === 201) {
-          this.editDialogVisibleCookie = false
-          this.getCookies()
-          ElMessage({
-            message: "保存成功",
-            type: 'success'
-          })
-        }
-      } catch (error) {
-        console.error('创建Cookie失败:', error)
-      }
-    },
-    
     async updateHeader() {
       try {
         this.HeaderSave.project = this.projectInfo.id
@@ -1409,24 +783,7 @@ export default {
         console.error('更新Header失败:', error)
       }
     },
-    
-    async updateCookie() {
-      try {
-        this.CookieSave.project = this.projectInfo.id
-        const response = await this.$api.updateCookie(this.CookieSave.id, this.CookieSave)
-        if (response.status === 200) {
-          this.editDialogVisibleCookie = false
-          this.getCookies()
-          ElMessage({
-            message: "保存成功",
-            type: 'success'
-          })
-        }
-      } catch (error) {
-        console.error('更新Cookie失败:', error)
-      }
-    },
-    
+
     async deleteHeader(id) {
       ElMessageBox.confirm(
         '确定删除此Header？删除后数据将无法恢复。',
@@ -1450,28 +807,6 @@ export default {
       }).catch(() => {})
     },
     
-    async deleteCookie(id) {
-      ElMessageBox.confirm(
-        '确定删除此Cookie？删除后数据将无法恢复。',
-        '确认删除',
-        {
-          confirmButtonText: '确认删除',
-          cancelButtonText: '取消',
-          type: 'warning',
-          confirmButtonClass: 'el-button--danger',
-          customClass: 'confirm-dialog'
-        }
-      ).then(async () => {
-        const response = await this.$api.deleteCookie(id)
-        if (response.status === 204) {
-          this.getCookies()
-          ElMessage({
-            type: 'success',
-            message: '删除成功',
-          })
-        }
-      }).catch(() => {})
-    },
     
     async getHeader(id) {
       try {
@@ -1481,17 +816,6 @@ export default {
         }
       } catch (error) {
         console.error('获取Header详情失败:', error)
-      }
-    },
-    
-    async getCookie(id) {
-      try {
-        const response = await this.$api.getCookie(id)
-        if (response.status === 200) {
-          this.CookieSave = { ...response.data.result }
-        }
-      } catch (error) {
-        console.error('获取Cookie详情失败:', error)
       }
     },
     
@@ -1518,28 +842,6 @@ export default {
       }
     },
     
-    async getCookies() {
-      try {
-        const params = {
-          page: this.page_size_params.page,
-          size: this.page_size_params.size,
-          project: this.projectInfo.id
-        }
-        
-        if (this.cookieSearch.plant) params.plant = this.cookieSearch.plant
-        if (this.cookieSearch.env) params.env = this.cookieSearch.env
-        if (this.cookieSearch.is_all_run !== '') params.is_all_run = this.cookieSearch.is_all_run
-        if (this.cookieSearch.create_by) params.create_by = this.cookieSearch.create_by
-        if (this.cookieSearch.update_by) params.update_by = this.cookieSearch.update_by
-        
-        const response = await this.$api.getCookies(params)
-        if (response.status === 200) {
-          this.cookie_list = { ...response.data }
-        }
-      } catch (error) {
-        console.error('获取Cookie列表失败:', error)
-      }
-    },
     
     async getEnvs() {
       try {
@@ -1562,7 +864,6 @@ export default {
     this.user_list = JSON.parse(localStorage.getItem('user_list')) || []
     this.checkPermission()
     this.getHeaders()
-    this.getCookies()
     this.getPlants()
     this.getEnvs()
   },
@@ -1726,10 +1027,20 @@ export default {
 }
 
 .inline-form-item {
-  margin-bottom: 0;
+  margin-bottom: 15px;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  height: 56px;
+  height: 40px;
+}
+
+.inline-form-item :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
 }
 
 .inline-label-wrapper {
@@ -1741,10 +1052,16 @@ export default {
 }
 
 .inline-label-text {
-  font-size: 14px;
-  font-weight: 500;
-  color: #475569;
-  white-space: nowrap;
+   display: flex;
+   align-items: center;
+   gap: 6px;
+   font-size: 14px;
+   font-weight: 500;
+   color: #475569;
+   min-width: 50px;
+   margin-right: 10px;
+   flex-shrink: 0;
+   white-space: nowrap;
 }
 
 .icon-plant,
@@ -2467,13 +1784,10 @@ export default {
   75% { transform: translateX(5px); }
 }
 
-.elegant-dialog >>> .el-dialog__footer {
-  padding: 16px 24px 24px;
-  border-top: 1px solid #f1f5f9;
-}
 
 .dialog-footer {
   display: flex;
+  margin-top: 25px;
   justify-content: flex-end;
   gap: 12px;
 }

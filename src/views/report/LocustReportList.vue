@@ -30,7 +30,8 @@
 									v-model="reportSearch.case_name" 
 									placeholder="请输入用例名称" 
 									clearable
-									class="input-elegant"
+									class="input"
+									size='large'
 								/>
 							</el-form-item>
 						</el-col>
@@ -46,7 +47,9 @@
 									placeholder="请选择执行环境" 
 									clearable
 									filterable
-									class="select-elegant"
+									class="select"
+									size='large'
+									popper-class='select-dropdown-rounded'
 								>
 									<el-option 
 										v-for="env_obj in env_list.results" 
@@ -69,7 +72,9 @@
 									placeholder="请选择执行人" 
 									clearable
 									filterable
-									class="select-elegant"
+									class="select"
+									size='large'
+									popper-class='select-dropdown-rounded'
 								>
 									<el-option 
 										v-for="user_obj in user_list" 
@@ -108,7 +113,7 @@
 			<!-- 数据表格 -->
 			<div class="table-wrapper">
 				<el-table 
-					:max-height='460' 
+					:max-height="'calc(100vh - 480px)'" 
 					:data="report_list.results" 
 					class="elegant-table" 
 					:show-overflow-tooltip='true'  
@@ -194,7 +199,7 @@
 					<el-table-column 
 						label="并发用户数" 
 						prop="max_user" 
-						width="100" 
+						width="120" 
 						align="center"
 						class-name="user-count-column"
 					>
@@ -668,7 +673,7 @@ export default{
 
 /* 修改筛选区域的表单样式 */
 .filter-form-wrapper {
-	padding: 15px 24px 0px 24px;
+	padding: 30px 24px 10px 24px;
 }
 
 .filter-form {
@@ -677,9 +682,19 @@ export default{
 
 .form-item-enhanced {
 	margin-bottom: 0;
-	display: flex;
-	align-items: center;
-	min-height: 56px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 40px;
+}
+	
+.form-item-enhanced :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
 }
 
 .label-with-icon {

@@ -4,7 +4,7 @@
 			  <h4>{{ this.one_case_log.case_name}}</h4>
 		</template>
 		<div>
-			<el-collapse v-model="caseActive" accordion>
+			<el-collapse v-model="caseActive" accordion class='elegant-collapse'>
 			   <el-collapse-item :name='case_index'>
 				   <template #title>
 				       <el-text v-if="one_case_log.result_value === '成功'" type="success">【用例执行人: {{ one_case_log.create_by_name }}】【用例执行环境: {{ one_case_log.env_name }}】【用例花费时间: {{one_case_log.time.toFixed(2)}}秒】【用例执行结果: {{one_case_log.result_value}}】</el-text>
@@ -75,7 +75,8 @@
 									v-model="logSearch.case_name" 
 									placeholder="请输入用例名称" 
 									clearable
-									class="input-elegant"
+									class='input'
+									size='large'
 								/>
 							</el-form-item>
 						</el-col>
@@ -90,7 +91,9 @@
 									v-model="logSearch.result" 
 									placeholder="请选择执行结果" 
 									clearable
-									class="select-elegant"
+									class="select"
+									size='large'
+									popper-class='select-dropdown-rounded'
 								>
 									<el-option 
 										v-for="test_result in test_results" 
@@ -113,7 +116,10 @@
 									placeholder="请选择执行环境" 
 									clearable
 									filterable
-									class="select-elegant"
+									class="select"
+									size='large'
+									popper-class='select-dropdown-rounded'
+									
 								>
 									<el-option 
 										v-for="env_obj in env_list.results" 
@@ -136,7 +142,9 @@
 									placeholder="请选择执行人" 
 									clearable
 									filterable
-									class="select-elegant"
+									class="select"
+									size='large'
+									popper-class='select-dropdown-rounded'
 								>
 									<el-option 
 										v-for="user_obj in user_list" 
@@ -611,6 +619,20 @@ export default{
 		max-height: calc(100vh - 75px);
 		height: calc(100vh - 75px);
 	}
+	
+	.elegant-collapse :deep(.el-collapse-item__header) {
+	  font-weight: 600;
+	  background: #f8fafc;
+	  padding: 16px;
+	  border-radius: 8px;
+	  margin-bottom: 8px;
+	}
+	
+	.elegant-collapse :deep(.el-collapse-item__content) {
+	  padding: 16px;
+	  background: white;
+	  border-radius: 8px;
+	}
 
 	/* 优雅阴影效果 */
 	.elegant-shadow {
@@ -751,9 +773,19 @@ export default{
 
 	.form-item-enhanced {
 		margin-bottom: 0;
-		display: flex;
-		align-items: center;
-		min-height: 56px;
+		  display: flex;
+		  flex-direction: row;
+		  align-items: center;
+		  height: 40px;
+		}
+		
+	.form-item-enhanced :deep(.el-form-item__content) {
+	  display: flex !important;
+	  flex-direction: row !important;
+	  align-items: center !important;
+	  flex-wrap: nowrap !important;
+	  margin-left: 0 !important;
+	  width: 100%;
 	}
 
 	.label-with-icon {
