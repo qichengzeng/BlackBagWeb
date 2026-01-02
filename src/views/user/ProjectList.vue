@@ -515,17 +515,19 @@
           </el-form-item>
         </el-form>
       </div>
+      <template #footer>
+      	<span class="dialog-footer" v-if="!projectView">
+      		<el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
+      		<el-button 
+      		  type="primary" 
+      		  @click="save" 
+      		  class="dialog-confirm-btn"
+      		>
+      		  保存
+      		</el-button>
+      	</span>
+      </template>
       
-      <div slot="footer" class="dialog-footer" v-if="!projectView">
-        <el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
-        <el-button 
-          type="primary" 
-          @click="save" 
-          class="dialog-confirm-btn"
-        >
-          保存
-        </el-button>
-      </div>
     </el-dialog>
   </div>
 </template>

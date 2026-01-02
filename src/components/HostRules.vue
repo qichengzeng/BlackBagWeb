@@ -74,7 +74,7 @@ export default {
   		type: Array
   	},
 	'height':{
-		default: 500,
+		default: 200,
 	},
 	'check_methods':{
 		type: Array

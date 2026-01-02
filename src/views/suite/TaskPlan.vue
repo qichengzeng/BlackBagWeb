@@ -505,18 +505,20 @@
           </el-form-item>
         </el-form>
       </div>
-      
-      <div slot="footer" class="dialog-footer" v-if='!taskView'>
-        <el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
-        <el-button 
-          type="primary" 
-          @click="save" 
-          v-if='permission.has_add_permission || permission.has_edit_permission'
-          class="dialog-confirm-btn"
-        >
-          保存
-        </el-button>
-      </div>
+      <template #footer>
+      	<span class="dialog-footer" v-if="!taskView">
+      		<el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
+      		<el-button 
+      		  type="primary" 
+      		  @click="save" 
+      		  v-if='permission.has_add_permission || permission.has_edit_permission'
+      		  class="dialog-confirm-btn"
+      		>
+      		  保存
+      		</el-button>
+      	</span>
+      </template>
+     
     </el-dialog>
   </div>
 </template>

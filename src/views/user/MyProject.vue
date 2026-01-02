@@ -367,6 +367,7 @@
       v-model="editDialogVisible" 
       :title="title" 
       width="600"
+	  class='elegant-dialog'
       :close-on-click-modal="false"
     >
       <div class="dialog-content">
@@ -498,11 +499,12 @@
           </el-form-item>
         </el-form>
       </div>
-      
-      <div slot="footer" class="dialog-footer" v-if="!projectView">
-        <el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
-        <el-button type="primary" @click="save" class="dialog-confirm-btn">保存</el-button>
-      </div>
+      <template #footer>
+      	<span class="dialog-footer" v-if="!projectView">
+      		<el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
+      		<el-button type="primary" @click="save" class="dialog-confirm-btn">保存</el-button>
+      	</span>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -1660,49 +1662,42 @@ export default {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23334155' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E");
 }
 
-.dialog-input >>> .el-input__inner,
-.dialog-textarea >>> .el-textarea__inner,
-.dialog-select >>> .el-input__inner {
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  background: white;
-  padding: 0 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  transition: all 0.3s ease;
+.elegant-dialog :deep(.el-dialog) {
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
 }
 
-.dialog-input >>> .el-input__inner:hover,
-.dialog-textarea >>> .el-textarea__inner:hover,
-.dialog-select >>> .el-input__inner:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+.elegant-dialog :deep(.el-dialog__header) {
+  padding: 24px 24px 0;
+  margin: 0;
 }
 
-.dialog-input >>> .el-input__inner:focus,
-.dialog-textarea >>> .el-textarea__inner:focus,
-.dialog-select >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+.elegant-dialog :deep(.el-dialog__title) {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.dialog-textarea >>> .el-textarea__inner {
-  padding: 12px 16px;
-  line-height: 1.5;
+.elegant-dialog :deep(.el-dialog__title::before) {
+  content: '';
+  width: 4px;
+  height: 24px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 2px;
 }
 
-.dialog-select.multiple-select >>> .el-input__inner {
-  padding: 4px 16px;
-}
-
-.elegant-dialog >>> .el-dialog__footer {
-  padding: 16px 24px 24px;
-  border-top: 1px solid #f1f5f9;
+.elegant-dialog :deep(.el-dialog__body) {
+  padding: 24px;
 }
 
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
-  margin-top: 20px;
   gap: 12px;
 }
 

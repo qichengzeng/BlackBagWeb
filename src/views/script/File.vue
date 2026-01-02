@@ -31,7 +31,8 @@
                   v-model="fileSearch.name" 
                   placeholder="请输入文件名称" 
                   clearable
-                  class="input-elegant"
+                  class="input"
+				  size='large'
                 />
               </el-form-item>
             </el-col>
@@ -47,7 +48,9 @@
                   placeholder="请选择创建人" 
                   clearable 
                   filterable
-                  class="select-elegant"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -70,7 +73,9 @@
                   placeholder="请选择更新人" 
                   clearable 
                   filterable
-                  class="select-elegant"
+                  class="select"
+                  size='large'
+                  popper-class='select-dropdown-rounded'
                 >
                   <el-option 
                     v-for="user_obj in user_list" 
@@ -99,7 +104,7 @@
               </div>
               <div class="stat-item">
                 <span class="stat-label">当前页</span>
-                <span class="stat-value">{{ file_list.results ? file_list.results.length : 0 }}</span>
+                <span class="stat-value">{{ page_size_params.page }}</span>
               </div>
             </div>
           </div>
@@ -326,7 +331,8 @@
               v-model="FileSave.desc" 
               type='textarea'
               placeholder="请输入文件描述"
-              class="dialog-input"
+              class="text"
+              size='large'
               :rows="3"
             />
           </el-form-item>
@@ -351,18 +357,20 @@
           </el-form-item>
         </el-form>
       </div>
-      
-      <div slot="footer" class="dialog-footer" v-if='!fileView'>
-        <el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
-        <el-button 
-          type="primary" 
-          @click="save" 
-          v-if='permission.has_add_permission || permission.has_edit_permission'
-          class="dialog-confirm-btn"
-        >
-          保存
-        </el-button>
-      </div>
+      <template #footer>
+      	<span class="dialog-footer" v-if="!fileView">
+      		<el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
+      		<el-button 
+      		  type="primary" 
+      		  @click="save" 
+      		  v-if='permission.has_add_permission || permission.has_edit_permission'
+      		  class="dialog-confirm-btn"
+      		>
+      		  保存
+      		</el-button>
+      	</span>
+      </template>
+     
     </el-dialog>
   </div>
 </template>
@@ -765,7 +773,7 @@ export default{
 }
 
 .filter-form-wrapper {
-  padding: 15px 24px 0px 24px;
+  padding: 30px 24px 15px 24px;
 }
 
 .inline-form {
@@ -796,8 +804,9 @@ export default{
   gap: 6px;
   font-size: 14px;
   font-weight: 500;
+  margin-right: 10px;
   color: #475569;
-  min-width: 80px;
+  min-width: 10px;
   flex-shrink: 0;
   white-space: nowrap;
 }

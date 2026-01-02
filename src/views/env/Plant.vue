@@ -1,658 +1,706 @@
 <template>
   <div class="plant-management-container">
-    <!-- 产品列表搜索区域 -->
-    <el-card class="filter-card elegant-shadow" v-if='activeName === "first"'>
-      <div class="filter-header">
-        <div class="header-title-section">
-          <i class="icon-search"></i>
-          <h3 class="filter-title">产品筛选</h3>
-          <el-tag size="small" type="info" effect="plain">精准查询</el-tag>
-        </div>
-        <div class="header-action-section">
-          <el-button class="reset-btn" @click="reset">
-            <el-icon><Refresh /></el-icon>重置
-          </el-button>
-          <el-button type="primary" @click="search" class="search-btn">
-            <el-icon><Search /></el-icon>查询
-          </el-button>
-        </div>
-      </div>
-      
-      <div class="filter-form-wrapper">
-        <el-form :model="plantSearch" class="filter-form inline-form">
-          <el-row :gutter="24">
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-product"></i>
-                  <span class="inline-label-text">产品名称</span>
-                </div>
-                <el-input 
-                  v-model="plantSearch.name" 
-                  placeholder="请输入产品名称" 
-                  clearable
-                  class="select-inline"
-                />
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-creator"></i>
-                  <span class="inline-label-text">创建人</span>
-                </div>
-                <el-select 
-                  v-model="plantSearch.create_by" 
-                  placeholder="请选择创建人" 
-                  clearable
-                  filterable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="user_obj in user_list" 
-                    :key="user_obj.id"
-                    :label="user_obj.username" 
-                    :value="user_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-updater"></i>
-                  <span class="inline-label-text">更新人</span>
-                </div>
-                <el-select 
-                  v-model="plantSearch.update_by" 
-                  placeholder="请选择更新人" 
-                  clearable
-                  filterable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="user_obj in user_list" 
-                    :key="user_obj.id"
-                    :label="user_obj.username" 
-                    :value="user_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-form>
-      </div>
-    </el-card>
-
-    <!-- 产品环境列表搜索区域 -->
-    <el-card class="filter-card elegant-shadow" v-if='activeName !== "first"'>
-      <div class="filter-header">
-        <div class="header-title-section">
-          <i class="icon-search"></i>
-          <h3 class="filter-title">产品环境筛选</h3>
-          <el-tag size="small" type="info" effect="plain">精准查询</el-tag>
-        </div>
-        <div class="header-action-section">
-          <el-button class="reset-btn" @click="resetEnv">
-            <el-icon><Refresh /></el-icon>重置
-          </el-button>
-          <el-button type="primary" @click="searchEnv" class="search-btn">
-            <el-icon><Search /></el-icon>查询
-          </el-button>
-        </div>
-      </div>
-      
-      <div class="filter-form-wrapper">
-        <el-form :model="envPlantSearch" class="filter-form inline-form">
-          <el-row :gutter="24">
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-plant"></i>
-                  <span class="inline-label-text">产品名称</span>
-                </div>
-                <el-select 
-                  v-model="envPlantSearch.plant" 
-                  placeholder="请选择产品" 
-                  clearable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="plant_obj in plant_list.results" 
-                    :key="plant_obj.id"
-                    :label="plant_obj.name" 
-                    :value="plant_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-env"></i>
-                  <span class="inline-label-text">环境名称</span>
-                </div>
-                <el-select 
-                  v-model="envPlantSearch.env" 
-                  placeholder="请选择环境" 
-                  clearable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="env_obj in env_list.results" 
-                    :key="env_obj.id"
-                    :label="env_obj.name" 
-                    :value="env_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-creator"></i>
-                  <span class="inline-label-text">创建人</span>
-                </div>
-                <el-select 
-                  v-model="envPlantSearch.create_by" 
-                  placeholder="请选择创建人" 
-                  clearable
-                  filterable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="user_obj in user_list" 
-                    :key="user_obj.id"
-                    :label="user_obj.username" 
-                    :value="user_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="inline-form-item">
-                <div class="inline-label-wrapper">
-                  <i class="icon-updater"></i>
-                  <span class="inline-label-text">更新人</span>
-                </div>
-                <el-select 
-                  v-model="envPlantSearch.update_by" 
-                  placeholder="请选择更新人" 
-                  clearable
-                  filterable
-                  class="select-inline"
-                >
-                  <el-option 
-                    v-for="user_obj in user_list" 
-                    :key="user_obj.id"
-                    :label="user_obj.username" 
-                    :value="user_obj.id" 
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-form>
-      </div>
-    </el-card>
-
-    <!-- 主内容区域 -->
-    <el-card class="content-card elegant-shadow">
-      <div class="content-header">
-        <div class="content-title-section">
-          <div class="title-with-stats">
-            <h3 class="content-title">{{ activeName === 'first' ? '产品列表' : '产品环境列表' }}</h3>
-            <div class="stats-info">
-              <div class="stat-item">
-                <span class="stat-label">总计</span>
-                <span class="stat-value">{{ activeName === 'first' ? (plant_list.count || 0) : (envPlantList.count || 0) }}</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-label">当前页</span>
-                <span class="stat-value">{{ activeName === 'first' ? (plant_list.results ? plant_list.results.length : 0) : (envPlantList.results ? envPlantList.results.length : 0) }}</span>
-              </div>
-            </div>
-          </div>
-          <el-button 
-            v-if="permission.has_add_permission" 
-            @click="activeName === 'first' ? addPlant() : addEnvPlant()" 
-            type="primary" 
-            class="add-btn"
-          >
-            <el-icon><Plus /></el-icon>{{ activeName === 'first' ? '新增产品' : '新增产品环境' }}
-          </el-button>
-        </div>
-        
-        <!-- Tabs切换 -->
-        <div class="tabs-wrapper">
-          <el-tabs
-            v-model="activeName"
-            class="elegant-tabs"
-            @tab-change="handleTabChange"
-          >
-            <el-tab-pane label="产品列表" name="first" />
-            <el-tab-pane label="产品环境列表" name="second" />
-          </el-tabs>
-        </div>
-      </div>
-
-      <!-- 数据表格 -->
-      <div class="table-wrapper">
-        <!-- 产品列表表格 -->
-        <el-table 
-          v-if="activeName === 'first'"
-          :data="plant_list.results" 
-          :max-height="480"
-          class="elegant-table"
-          :header-row-style="headerRowStyle"
-          @row-click="handleRowClick"
-        >
-          <el-table-column 
-            label="序号" 
-            width="70" 
-            type="index" 
-            align="center"
-            class-name="index-column"
-          >
-            <template #default="scope">
-              <div class="index-cell">
-                {{ scope.$index + 1 + (page_size_params.page - 1) * page_size_params.size }}
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="产品名称" 
-            prop="name" 
-            min-width="150" 
-            align="center"
-            class-name="name-column"
-          >
-            <template #default="scope">
-              <div class="name-cell">
-                <el-tag 
-                  :type="getProductTypeTag(scope.row.type)"
-                  effect="light"
-                  class="product-badge"
-                >
-                  <span class="product-icon">
-                    <i :class="getProductIcon(scope.row.type)"></i>
-                  </span>
-                  {{ scope.row.name }}
-                </el-tag>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="产品类型" 
-            prop="type_name" 
-            width="130" 
-            align="center"
-            class-name="type-column"
-          >
-            <template #default="scope">
-              <el-tag 
-                :type="getProductTypeTag(scope.row.type)"
-                effect="plain"
-                class="type-tag"
-              >
-                {{ scope.row.type_name }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="创建人" 
-            prop="create_by_name" 
-            width="120" 
-            align="center"
-            class-name="creator-column"
-          />
-          
-          <el-table-column 
-            label="更新人" 
-            prop="update_by_name" 
-            width="120" 
-            align="center"
-            class-name="updater-column"
-          />
-          
-          <el-table-column 
-            label="创建时间" 
-            prop="create_time" 
-            sortable 
-            width="180" 
-            align="center"
-            class-name="time-column"
-          >
-            <template #default="scope">
-              <div class="time-cell">
-                <i class="icon-time"></i>
-                <span>{{ formatTime(scope.row.create_time) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="更新时间" 
-            prop="update_time" 
-            sortable 
-            width="180" 
-            align="center"
-            class-name="time-column"
-          >
-            <template #default="scope">
-              <div class="time-cell">
-                <i class="icon-time"></i>
-                <span>{{ formatTime(scope.row.update_time) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            align="center" 
-            :width="calcMinWidth" 
-            label="操作"
-            class-name="action-column"
-            fixed="right"
-          >
-            <template #default="scope">
-              <div class="action-buttons">
-                <el-tooltip 
-                  content="查看产品" 
-                  placement="top" 
-                  effect="dark"
-                >
-                  <el-button 
-                    type="success" 
-                    v-if="permission.has_read_permission" 
-                    class="action-btn view-btn"
-                    @click.stop="viewPlant(scope.row)"
-                    circle
-                  >
-                    <el-icon><View /></el-icon>
-                  </el-button>
-                </el-tooltip>
-                
-                <el-tooltip 
-                  content="编辑产品" 
-                  placement="top" 
-                  effect="dark"
-                >
-                  <el-button 
-                    type="warning" 
-                    v-if="permission.has_edit_permission" 
-                    class="action-btn edit-btn"
-                    @click.stop="editPlant(scope.row)"
-                    circle
-                  >
-                    <el-icon><EditPen /></el-icon>
-                  </el-button>
-                </el-tooltip>
-                
-                <el-tooltip 
-                  content="删除产品" 
-                  placement="top" 
-                  effect="dark"
-                >
-                  <el-button 
-                    type="danger" 
-                    v-if="permission.has_delete_permission" 
-                    @click.stop="deletePlant(scope.row.id)" 
-                    class="action-btn delete-btn"
-                    circle
-                  >
-                    <el-icon><Delete /></el-icon>
-                  </el-button>
-                </el-tooltip>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-
-        <!-- 产品环境列表表格 -->
-        <el-table 
-          v-else
-          :data="envPlantList.results" 
-          :max-height="480"
-          class="elegant-table"
-          :header-row-style="headerRowStyle"
-          @row-click="handleRowClick"
-        >
-          <el-table-column 
-            label="序号" 
-            width="70" 
-            type="index" 
-            align="center"
-            class-name="index-column"
-          >
-            <template #default="scope">
-              <div class="index-cell">
-                {{ scope.$index + 1 + (page_size_params.page - 1) * page_size_params.size }}
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="产品类型" 
-            prop="type_name" 
-            min-width="100" 
-            align="center"
-            class-name="type-column"
-          >
-            <template #default="scope">
-              <el-tag 
-                :type="scope.row.type === 0 ? 'primary' : 'warning'"
-                effect="light"
-                class="env-type-tag"
-              >
-                {{ scope.row.type_name }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="WEB产品域名" 
-            min-width="180" 
-            align="center"
-            class-name="host-column"
-          >
-            <template #default="scope">
-              <div v-if="scope.row.type === 0 && scope.row.host" class="host-cell">
-                <el-link 
-                  :href="scope.row.host.startsWith('http') ? scope.row.host : `http://${scope.row.host}`" 
-                  target="_blank" 
-                  type="primary"
-                  class="host-link"
-                >
-                  <i class="icon-link"></i>
-                  {{ scope.row.host }}
-                </el-link>
-              </div>
-              <div v-else-if="scope.row.type === 0" class="empty-cell">-</div>
-              <div v-else class="empty-cell">-</div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="APP产品信息" 
-            min-width="250" 
-            align="center"
-            class-name="app-info-column"
-          >
-            <template #default="scope">
-              <div v-if="scope.row.type === 1" class="app-info-cell">
-                <div class="app-info-item">
-                  <div class="app-info-label">包名：</div>
-                  <div class="app-info-value">{{ scope.row.package || '-' }}</div>
-                </div>
-                <div class="app-info-item">
-                  <div class="app-info-label">Activity：</div>
-                  <div class="app-info-value">{{ scope.row.activity || '-' }}</div>
-                </div>
-              </div>
-              <div v-else class="empty-cell">-</div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="所属产品" 
-            prop="plant_name" 
-            min-width="120" 
-            align="center"
-            class-name="plant-column"
-          />
-          
-          <el-table-column 
-            label="所属环境" 
-            prop="env_name" 
-            min-width="140" 
-            align="center"
-            class-name="env-column"
-          >
-            <template #default="scope">
-              <el-tag 
-                :type="getEnvTypeTag(scope.row.env)"
-                effect="light"
-                class="env-tag"
-              >
-                {{ scope.row.env_name }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="创建人" 
-            prop="create_by_name" 
-            width="120" 
-            align="center"
-            class-name="creator-column"
-          />
-          
-          <el-table-column 
-            label="更新人" 
-            prop="update_by_name" 
-            width="120" 
-            align="center"
-            class-name="updater-column"
-          />
-          
-          <el-table-column 
-            label="创建时间" 
-            prop="create_time" 
-            sortable 
-            width="180" 
-            align="center"
-            class-name="time-column"
-          >
-            <template #default="scope">
-              <div class="time-cell">
-                <i class="icon-time"></i>
-                <span>{{ formatTime(scope.row.create_time) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            label="更新时间" 
-            prop="update_time" 
-            sortable 
-            width="180" 
-            align="center"
-            class-name="time-column"
-          >
-            <template #default="scope">
-              <div class="time-cell">
-                <i class="icon-time"></i>
-                <span>{{ formatTime(scope.row.update_time) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          
-          <el-table-column 
-            align="center" 
-            :width="calcMinWidth" 
-            label="操作"
-            class-name="action-column"
-            fixed="right"
-          >
-            <template #default="scope">
-              <div class="action-buttons">
-                <el-tooltip 
-                  content="查看产品环境" 
-                  placement="top" 
-                  effect="dark"
-                >
-                  <el-button 
-                    type="success" 
-                    v-if="permission.has_read_permission" 
-                    class="action-btn view-btn"
-                    @click.stop="viewEnvPlant(scope.row)"
-                    circle
-                  >
-                    <el-icon><View /></el-icon>
-                  </el-button>
-                </el-tooltip>
-                
-                <el-tooltip 
-                  content="编辑产品环境" 
-                  placement="top" 
-                  effect="dark"
-                >
-                  <el-button 
-                    type="warning" 
-                    v-if="permission.has_edit_permission" 
-                    class="action-btn edit-btn"
-                    @click.stop="editEnvPlant(scope.row)"
-                    circle
-                  >
-                    <el-icon><EditPen /></el-icon>
-                  </el-button>
-                </el-tooltip>
-                
-                <el-tooltip 
-                  content="删除产品环境" 
-                  placement="top" 
-                  effect="dark"
-                >
-                  <el-button 
-                    type="danger" 
-                    v-if="permission.has_delete_permission" 
-                    @click.stop="deleteEnvPlant(scope.row.id)" 
-                    class="action-btn delete-btn"
-                    circle
-                  >
-                    <el-icon><Delete /></el-icon>
-                  </el-button>
-                </el-tooltip>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-
-      <!-- 分页组件 -->
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page_size_params.page"
-          v-model:page-size="page_size_params.size"
-          :page-sizes="[10, 20, 30, 50]"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="activeName === 'first' ? plant_list.count : envPlantList.count"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          class="elegant-pagination"
-          :background="true"
-        />
-      </div>
-    </el-card>
-
+	  
+	<el-card class="drawer-card elegant-shadow">
+	  <el-tabs v-model="activeName" class="drawer-tabs" @tab-click="handleClick">
+	    <el-tab-pane label="产品列表" name="plant" lazy='true'>
+			
+			<!-- 产品列表搜索区域 -->
+			<el-card class="filter-card elegant-shadow" >
+			  <div class="filter-header">
+			    <div class="header-title-section">
+			      <i class="icon-search"></i>
+			      <h3 class="filter-title">产品筛选</h3>
+			      <el-tag size="small" type="info" effect="plain">模糊查询</el-tag>
+			    </div>
+			    <div class="header-action-section">
+			      <el-button class="reset-btn" @click="reset">
+			        <el-icon><Refresh /></el-icon>重置
+			      </el-button>
+			      <el-button type="primary" @click="search" class="search-btn">
+			        <el-icon><Search /></el-icon>查询
+			      </el-button>
+			    </div>
+			  </div>
+			  
+			  <div class="filter-form-wrapper">
+			    <el-form :model="plantSearch" class="filter-form inline-form">
+			      <el-row :gutter="24">
+			        <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			          <el-form-item class="inline-form-item">
+			            <div class="inline-label-wrapper">
+			              <i class="icon-product"></i>
+			              <span class="inline-label-text">产品名称</span>
+			            </div>
+			            <el-input 
+			              v-model="plantSearch.name" 
+			              placeholder="请输入产品名称" 
+			              clearable
+			              class="input"
+						  size='large'
+			            />
+			          </el-form-item>
+			        </el-col>
+			        
+			        <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			          <el-form-item class="inline-form-item">
+			            <div class="inline-label-wrapper">
+			              <i class="icon-creator"></i>
+			              <span class="inline-label-text">创建人</span>
+			            </div>
+			            <el-select 
+			              v-model="plantSearch.create_by" 
+			              placeholder="请选择创建人" 
+			              clearable
+			              filterable
+			              class="select"
+			              size='large'
+			              popper-class='select-dropdown-rounded'
+			            >
+			              <el-option 
+			                v-for="user_obj in user_list" 
+			                :key="user_obj.id"
+			                :label="user_obj.username" 
+			                :value="user_obj.id" 
+			              />
+			            </el-select>
+			          </el-form-item>
+			        </el-col>
+			        
+			        <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			          <el-form-item class="inline-form-item">
+			            <div class="inline-label-wrapper">
+			              <i class="icon-updater"></i>
+			              <span class="inline-label-text">更新人</span>
+			            </div>
+			            <el-select 
+			              v-model="plantSearch.update_by" 
+			              placeholder="请选择更新人" 
+			              clearable
+			              filterable
+			             class="select"
+			             size='large'
+			             popper-class='select-dropdown-rounded'
+			            >
+			              <el-option 
+			                v-for="user_obj in user_list" 
+			                :key="user_obj.id"
+			                :label="user_obj.username" 
+			                :value="user_obj.id" 
+			              />
+			            </el-select>
+			          </el-form-item>
+			        </el-col>
+			      </el-row>
+			    </el-form>
+			  </div>
+			</el-card>
+			
+			<!-- 主内容区域 -->
+			<el-card class="content-card elegant-shadow">
+			  <div class="content-header">
+			    <div class="content-title-section">
+			      <div class="title-with-stats">
+			        <h3 class="content-title">产品列表</h3>
+			        <div class="stats-info">
+			          <div class="stat-item">
+			            <span class="stat-label">总计</span>
+			            <span class="stat-value">{{ plant_list.count || 0 }}</span>
+			          </div>
+			          <div class="stat-item">
+			            <span class="stat-label">当前页</span>
+			            <span class="stat-value">{{ page_size_params.page }}</span>
+			          </div>
+			        </div>
+			      </div>
+			      <el-button 
+			        v-if="permission.has_add_permission" 
+			        @click="addPlant()" 
+			        type="primary" 
+			        class="add-btn"
+			      >
+			        <el-icon><Plus /></el-icon>新增产品
+			      </el-button>
+			    </div>
+			  </div>
+			
+			  <!-- 数据表格 -->
+			  <div class="table-wrapper">
+			    <!-- 产品列表表格 -->
+			    <el-table 
+			      :data="plant_list.results" 
+			      :max-height="'calc(100vh - 550px)'" 
+			      class="elegant-table"
+			      :header-row-style="headerRowStyle"
+			      @row-click="handleRowClick"
+			    >
+			      <el-table-column 
+			        label="序号" 
+			        width="70" 
+			        type="index" 
+			        align="center"
+			        class-name="index-column"
+			      >
+			        <template #default="scope">
+			          <div class="index-cell">
+			            {{ scope.$index + 1 + (page_size_params.page - 1) * page_size_params.size }}
+			          </div>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        label="产品名称" 
+			        prop="name" 
+			        min-width="150" 
+			        align="center"
+			        class-name="name-column"
+			      >
+			        <template #default="scope">
+			          <div class="name-cell">
+			            <el-tag 
+			              :type="getProductTypeTag(scope.row.type)"
+			              effect="light"
+			              class="product-badge"
+			            >
+			              <span class="product-icon">
+			                <i :class="getProductIcon(scope.row.type)"></i>
+			              </span>
+			              {{ scope.row.name }}
+			            </el-tag>
+			          </div>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        label="产品类型" 
+			        prop="type_name" 
+			        width="130" 
+			        align="center"
+			        class-name="type-column"
+			      >
+			        <template #default="scope">
+			          <el-tag 
+			            :type="getProductTypeTag(scope.row.type)"
+			            effect="plain"
+			            class="type-tag"
+			          >
+			            {{ scope.row.type_name }}
+			          </el-tag>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        label="创建人" 
+			        prop="create_by_name" 
+			        width="150" 
+			        align="center"
+			        class-name="creator-column"
+			      />
+			      
+			      <el-table-column 
+			        label="更新人" 
+			        prop="update_by_name" 
+			        width="150" 
+			        align="center"
+			        class-name="updater-column"
+			      />
+			      
+			      <el-table-column 
+			        label="创建时间" 
+			        prop="create_time" 
+			        sortable 
+			        width="180" 
+			        align="center"
+			        class-name="time-column"
+			      >
+			        <template #default="scope">
+			          <div class="time-cell">
+			            <i class="icon-time"></i>
+			            <span>{{ formatTime(scope.row.create_time) }}</span>
+			          </div>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        label="更新时间" 
+			        prop="update_time" 
+			        sortable 
+			        width="180" 
+			        align="center"
+			        class-name="time-column"
+			      >
+			        <template #default="scope">
+			          <div class="time-cell">
+			            <i class="icon-time"></i>
+			            <span>{{ formatTime(scope.row.update_time) }}</span>
+			          </div>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        align="center" 
+			        :width="calcMinWidth" 
+			        label="操作"
+			        class-name="action-column"
+			        fixed="right"
+			      >
+			        <template #default="scope">
+			          <div class="action-buttons">
+			            <el-tooltip 
+			              content="查看产品" 
+			              placement="top" 
+			              effect="dark"
+			            >
+			              <el-button 
+			                type="success" 
+			                v-if="permission.has_read_permission" 
+			                class="action-btn view-btn"
+			                @click.stop="viewPlant(scope.row)"
+			                circle
+			              >
+			                <el-icon><View /></el-icon>
+			              </el-button>
+			            </el-tooltip>
+			            
+			            <el-tooltip 
+			              content="编辑产品" 
+			              placement="top" 
+			              effect="dark"
+			            >
+			              <el-button 
+			                type="warning" 
+			                v-if="permission.has_edit_permission" 
+			                class="action-btn edit-btn"
+			                @click.stop="editPlant(scope.row)"
+			                circle
+			              >
+			                <el-icon><EditPen /></el-icon>
+			              </el-button>
+			            </el-tooltip>
+			            
+			            <el-tooltip 
+			              content="删除产品" 
+			              placement="top" 
+			              effect="dark"
+			            >
+			              <el-button 
+			                type="danger" 
+			                v-if="permission.has_delete_permission" 
+			                @click.stop="deletePlant(scope.row.id)" 
+			                class="action-btn delete-btn"
+			                circle
+			              >
+			                <el-icon><Delete /></el-icon>
+			              </el-button>
+			            </el-tooltip>
+			          </div>
+			        </template>
+			      </el-table-column>
+			    </el-table>
+			  </div>
+			
+			  <!-- 分页组件 -->
+			  <div class="pagination-wrapper">
+			    <el-pagination
+			      v-model:current-page="page_size_params.page"
+			      v-model:page-size="page_size_params.size"
+			      :page-sizes="[10, 20, 30, 50]"
+			      layout="total, sizes, prev, pager, next, jumper"
+			      :total="plant_list.count"
+			      @size-change="handleSizeChange"
+			      @current-change="handleCurrentChange"
+			      class="elegant-pagination"
+			      :background="true"
+			    />
+			  </div>
+			</el-card>
+			
+		</el-tab-pane>
+		<el-tab-pane label="产品域名配置" name="plant_env" lazy='true'>
+			
+			<!-- 产品环境列表搜索区域 -->
+			<el-card class="filter-card elegant-shadow" v-if='activeName !== "first"'>
+			  <div class="filter-header">
+			    <div class="header-title-section">
+			      <i class="icon-search"></i>
+			      <h3 class="filter-title">产品域名配置筛选</h3>
+			      <el-tag size="small" type="info" effect="plain">精准查询</el-tag>
+			    </div>
+			    <div class="header-action-section">
+			      <el-button class="reset-btn" @click="resetEnv">
+			        <el-icon><Refresh /></el-icon>重置
+			      </el-button>
+			      <el-button type="primary" @click="searchEnv" class="search-btn">
+			        <el-icon><Search /></el-icon>查询
+			      </el-button>
+			    </div>
+			  </div>
+			  
+			  <div class="filter-form-wrapper">
+			    <el-form :model="envPlantSearch" class="filter-form inline-form">
+			      <el-row :gutter="24">
+			        <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			          <el-form-item class="inline-form-item">
+			            <div class="inline-label-wrapper">
+			              <i class="icon-plant"></i>
+			              <span class="inline-label-text">产品名称</span>
+			            </div>
+			            <el-select 
+			              v-model="envPlantSearch.plant" 
+			              placeholder="请选择产品" 
+			              clearable
+			              class="select"
+			              size='large'
+			              popper-class='select-dropdown-rounded'
+			            >
+			              <el-option 
+			                v-for="plant_obj in plant_list.results" 
+			                :key="plant_obj.id"
+			                :label="plant_obj.name" 
+			                :value="plant_obj.id" 
+			              />
+			            </el-select>
+			          </el-form-item>
+			        </el-col>
+			        
+			        <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			          <el-form-item class="inline-form-item">
+			            <div class="inline-label-wrapper">
+			              <i class="icon-env"></i>
+			              <span class="inline-label-text">环境名称</span>
+			            </div>
+			            <el-select 
+			              v-model="envPlantSearch.env" 
+			              placeholder="请选择环境" 
+			              clearable
+			              class="select"
+			              size='large'
+			              popper-class='select-dropdown-rounded'
+			            >
+			              <el-option 
+			                v-for="env_obj in env_list.results" 
+			                :key="env_obj.id"
+			                :label="env_obj.name" 
+			                :value="env_obj.id" 
+			              />
+			            </el-select>
+			          </el-form-item>
+			        </el-col>
+			        
+			        <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			          <el-form-item class="inline-form-item">
+			            <div class="inline-label-wrapper">
+			              <i class="icon-creator"></i>
+			              <span class="inline-label-text">创建人</span>
+			            </div>
+			            <el-select 
+			              v-model="envPlantSearch.create_by" 
+			              placeholder="请选择创建人" 
+			              clearable
+			              filterable
+			              class="select"
+			              size='large'
+			              popper-class='select-dropdown-rounded'
+			            >
+			              <el-option 
+			                v-for="user_obj in user_list" 
+			                :key="user_obj.id"
+			                :label="user_obj.username" 
+			                :value="user_obj.id" 
+			              />
+			            </el-select>
+			          </el-form-item>
+			        </el-col>
+			        
+			        <el-col :xs="24" :sm="12" :md="8" :lg="6">
+			          <el-form-item class="inline-form-item">
+			            <div class="inline-label-wrapper">
+			              <i class="icon-updater"></i>
+			              <span class="inline-label-text">更新人</span>
+			            </div>
+			            <el-select 
+			              v-model="envPlantSearch.update_by" 
+			              placeholder="请选择更新人" 
+			              clearable
+			              filterable
+			              class="select"
+			              size='large'
+			              popper-class='select-dropdown-rounded'
+			            >
+			              <el-option 
+			                v-for="user_obj in user_list" 
+			                :key="user_obj.id"
+			                :label="user_obj.username" 
+			                :value="user_obj.id" 
+			              />
+			            </el-select>
+			          </el-form-item>
+			        </el-col>
+			      </el-row>
+			    </el-form>
+			  </div>
+			</el-card>
+			
+			<!-- 主内容区域 -->
+			<el-card class="content-card elegant-shadow">
+			  <div class="content-header">
+			    <div class="content-title-section">
+			      <div class="title-with-stats">
+			        <h3 class="content-title">产品域名配置</h3>
+			        <div class="stats-info">
+			          <div class="stat-item">
+			            <span class="stat-label">总计</span>
+			            <span class="stat-value">{{ envPlantList.count || 0 }}</span>
+			          </div>
+			          <div class="stat-item">
+			            <span class="stat-label">当前页</span>
+			            <span class="stat-value">{{ page_size_params.page }}</span>
+			          </div>
+			        </div>
+			      </div>
+			      <el-button 
+			        v-if="permission.has_add_permission" 
+			        @click="addEnvPlant()" 
+			        type="primary" 
+			        class="add-btn"
+			      >
+			        <el-icon><Plus /></el-icon>新增产品域名配置
+			      </el-button>
+			    </div>
+			  </div>
+			
+			  <!-- 数据表格 -->
+			  <div class="table-wrapper">
+			   
+			    <!-- 产品环境列表表格 -->
+			    <el-table 
+			      :data="envPlantList.results" 
+			      :max-height="'calc(100vh - 550px)'" 
+			      class="elegant-table"
+			      :header-row-style="headerRowStyle"
+			      @row-click="handleRowClick"
+			    >
+			      <el-table-column 
+			        label="序号" 
+			        width="70" 
+			        type="index" 
+			        align="center"
+			        class-name="index-column"
+			      >
+			        <template #default="scope">
+			          <div class="index-cell">
+			            {{ scope.$index + 1 + (page_size_params.page - 1) * page_size_params.size }}
+			          </div>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        label="产品类型" 
+			        prop="type_name" 
+			        min-width="100" 
+			        align="center"
+			        class-name="type-column"
+			      >
+			        <template #default="scope">
+			          <el-tag 
+			            :type="scope.row.type === 0 ? 'primary' : 'warning'"
+			            effect="light"
+			            class="env-type-tag"
+			          >
+			            {{ scope.row.type_name }}
+			          </el-tag>
+			        </template>
+			      </el-table-column>
+			      
+			     
+			      
+			      <el-table-column 
+			        label="产品配置信息" 
+			        min-width="250" 
+			        align="center"
+			        class-name="app-info-column"
+			      >
+			        <template #default="scope">
+			          <div v-if="scope.row.type === 1" class="app-info-cell">
+			            <div class="app-info-item">
+			              <div class="app-info-label">包名：</div>
+			              <div class="app-info-value">{{ scope.row.package || '-' }}</div>
+			            </div>
+			            <div class="app-info-item">
+			              <div class="app-info-label">Activity：</div>
+			              <div class="app-info-value">{{ scope.row.activity || '-' }}</div>
+			            </div>
+			          </div>
+			          <div v-else class="empty-cell">
+						  <el-link
+						    :href="scope.row.host.startsWith('http') ? scope.row.host : `http://${scope.row.host}`" 
+						    target="_blank" 
+						    type="primary"
+						    
+						  >
+						    <i class="icon-link"></i>
+						    {{ scope.row.host }}
+						  </el-link>
+					  </div>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        label="所属产品" 
+			        prop="plant_name" 
+			        min-width="120" 
+			        align="center"
+			        class-name="plant-column"
+			      />
+			      
+			      <el-table-column 
+			        label="所属环境" 
+			        prop="env_name" 
+			        min-width="140" 
+			        align="center"
+			        class-name="env-column"
+			      >
+			        <template #default="scope">
+			          <el-tag 
+			            :type="getEnvTypeTag(scope.row.env)"
+			            effect="light"
+			            class="env-tag"
+			          >
+			            {{ scope.row.env_name }}
+			          </el-tag>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        label="创建人" 
+			        prop="create_by_name" 
+			        width="150" 
+			        align="center"
+			        class-name="creator-column"
+			      />
+			      
+			      <el-table-column 
+			        label="更新人" 
+			        prop="update_by_name" 
+			        width="150" 
+			        align="center"
+			        class-name="updater-column"
+			      />
+			      
+			      <el-table-column 
+			        label="创建时间" 
+			        prop="create_time" 
+			        sortable 
+			        width="180" 
+			        align="center"
+			        class-name="time-column"
+			      >
+			        <template #default="scope">
+			          <div class="time-cell">
+			            <i class="icon-time"></i>
+			            <span>{{ formatTime(scope.row.create_time) }}</span>
+			          </div>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        label="更新时间" 
+			        prop="update_time" 
+			        sortable 
+			        width="180" 
+			        align="center"
+			        class-name="time-column"
+			      >
+			        <template #default="scope">
+			          <div class="time-cell">
+			            <i class="icon-time"></i>
+			            <span>{{ formatTime(scope.row.update_time) }}</span>
+			          </div>
+			        </template>
+			      </el-table-column>
+			      
+			      <el-table-column 
+			        align="center" 
+			        :width="calcMinWidth" 
+			        label="操作"
+			        class-name="action-column"
+			        fixed="right"
+			      >
+			        <template #default="scope">
+			          <div class="action-buttons">
+			            <el-tooltip 
+			              content="查看产品环境" 
+			              placement="top" 
+			              effect="dark"
+			            >
+			              <el-button 
+			                type="success" 
+			                v-if="permission.has_read_permission" 
+			                class="action-btn view-btn"
+			                @click.stop="viewEnvPlant(scope.row)"
+			                circle
+			              >
+			                <el-icon><View /></el-icon>
+			              </el-button>
+			            </el-tooltip>
+			            
+			            <el-tooltip 
+			              content="编辑产品环境" 
+			              placement="top" 
+			              effect="dark"
+			            >
+			              <el-button 
+			                type="warning" 
+			                v-if="permission.has_edit_permission" 
+			                class="action-btn edit-btn"
+			                @click.stop="editEnvPlant(scope.row)"
+			                circle
+			              >
+			                <el-icon><EditPen /></el-icon>
+			              </el-button>
+			            </el-tooltip>
+			            
+			            <el-tooltip 
+			              content="删除产品环境" 
+			              placement="top" 
+			              effect="dark"
+			            >
+			              <el-button 
+			                type="danger" 
+			                v-if="permission.has_delete_permission" 
+			                @click.stop="deleteEnvPlant(scope.row.id)" 
+			                class="action-btn delete-btn"
+			                circle
+			              >
+			                <el-icon><Delete /></el-icon>
+			              </el-button>
+			            </el-tooltip>
+			          </div>
+			        </template>
+			      </el-table-column>
+			    </el-table>
+			  </div>
+			
+			  <!-- 分页组件 -->
+			  <div class="pagination-wrapper">
+			    <el-pagination
+			      v-model:current-page="page_size_params.page"
+			      v-model:page-size="page_size_params.size"
+			      :page-sizes="[10, 20, 30, 50]"
+			      layout="total, sizes, prev, pager, next, jumper"
+			      :total="envPlantList.count"
+			      @size-change="handleSizeChange"
+			      @current-change="handleCurrentChange"
+			      class="elegant-pagination"
+			      :background="true"
+			    />
+			  </div>
+			</el-card>
+			
+		</el-tab-pane>
+	  </el-tabs>
+	</el-card>
+    
     <!-- 产品表单对话框 -->
     <el-dialog 
       v-model="editDialogVisible" 
@@ -681,7 +729,8 @@
               v-model="plantSave.name" 
               autocomplete="off" 
               placeholder="请输入产品名称"
-              class="dialog-input-full"
+              class="input"
+              size='large'
               :maxlength="50"
               show-word-limit
             />
@@ -695,7 +744,9 @@
             <el-select 
               v-model="plantSave.type" 
               placeholder="请选择产品类型"
-              class="dialog-select-full"
+              class="select"
+              size='large'
+              popper-class='select-dropdown-rounded'
             >
               <el-option label="WEB" :value="1" />
               <el-option label="PHONE_APP" :value="2" />
@@ -706,18 +757,20 @@
           </el-form-item>
         </el-form>
       </div>
+      <template #footer>
+      	<span class="dialog-footer" v-if="!plantView">
+      		<el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
+      		<el-button 
+      		  v-if="permission.has_add_permission || permission.has_edit_permission" 
+      		  type="primary" 
+      		  @click="save" 
+      		  class="dialog-confirm-btn"
+      		>
+      		  保存
+      		</el-button>
+      	</span>
+      </template>
       
-      <div slot="footer" class="dialog-footer" v-if="!plantView">
-        <el-button @click="editDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
-        <el-button 
-          v-if="permission.has_add_permission || permission.has_edit_permission" 
-          type="primary" 
-          @click="save" 
-          class="dialog-confirm-btn"
-        >
-          保存
-        </el-button>
-      </div>
     </el-dialog>
 
     <!-- 产品环境表单对话框 -->
@@ -747,7 +800,9 @@
             <el-select 
               v-model="envPlantSave.type" 
               placeholder="请选择产品类型"
-              class="dialog-select-full"
+              class="select"
+              size='large'
+              popper-class='select-dropdown-rounded'
               @change="handleEnvTypeChange"
             >
               <el-option label="WEB" :value="0" />
@@ -763,7 +818,9 @@
             <el-select 
               v-model="envPlantSave.env" 
               placeholder="请选择所属环境"
-              class="dialog-select-full"
+              class="select"
+              size='large'
+              popper-class='select-dropdown-rounded'
               :disabled="!isEnvAdd"
             >
               <el-option 
@@ -783,7 +840,9 @@
             <el-select 
               v-model="envPlantSave.plant" 
               placeholder="请选择所属产品"
-              class="dialog-select-full"
+              class="select"
+              size='large'
+              popper-class='select-dropdown-rounded'
               :disabled="!isEnvAdd"
             >
               <el-option 
@@ -809,7 +868,8 @@
                 v-model="envPlantSave.host" 
                 autocomplete="off" 
                 placeholder="请输入WEB产品域名，如：example.com"
-                class="dialog-input-full"
+                class="input"
+                size='large'
                 :maxlength="200"
                 show-word-limit
               />
@@ -830,7 +890,8 @@
                 v-model="envPlantSave.package" 
                 autocomplete="off" 
                 placeholder="请输入APP产品包名，如：com.example.app"
-                class="dialog-input-full"
+                class="input"
+                size='large'
                 :maxlength="100"
                 show-word-limit
               />
@@ -845,7 +906,8 @@
                 v-model="envPlantSave.activity" 
                 autocomplete="off" 
                 placeholder="请输入主入口activity名，如：com.example.app.MainActivity"
-                class="dialog-input-full"
+                class="input"
+                size='large'
                 :maxlength="100"
                 show-word-limit
               />
@@ -853,18 +915,20 @@
           </div>
         </el-form>
       </div>
-      
-      <div slot="footer" class="dialog-footer" v-if="!envPlantView">
-        <el-button @click="envEditDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
-        <el-button 
-          v-if="permission.has_add_permission || permission.has_edit_permission" 
-          type="primary" 
-          @click="saveEnvPlant" 
-          class="dialog-confirm-btn"
-        >
-          保存
-        </el-button>
-      </div>
+      <template #footer>
+      	<span class="dialog-footer" v-if="!envPlantView">
+      		<el-button @click="envEditDialogVisible = false" class="dialog-cancel-btn">取消</el-button>
+      		<el-button 
+      		  v-if="permission.has_add_permission || permission.has_edit_permission" 
+      		  type="primary" 
+      		  @click="saveEnvPlant" 
+      		  class="dialog-confirm-btn"
+      		>
+      		  保存
+      		</el-button>
+      	</span>
+      </template>
+     
     </el-dialog>
   </div>
 </template>
@@ -919,7 +983,7 @@ export default {
         page: 1,
         size: 10,
       },
-      activeName: 'first',
+      activeName: 'plant',
       title: '新增产品',
       envTitle: '新增产品环境',
       isAdd: true,
@@ -1454,6 +1518,66 @@ export default {
   max-height: calc(100vh - 75px);
 }
 
+.drawer-card {
+  flex: 1;
+  background: white;
+  border: none;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.drawer-tabs >>> .el-tabs__header {
+  margin: 0;
+  padding: 0px 24px 0;
+  background: white;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.drawer-tabs >>> .el-tabs__nav-wrap::after {
+  background-color: #f1f5f9;
+}
+
+.drawer-tabs >>> .el-tabs__item {
+  font-size: 16px;
+  font-weight: 600;
+  color: #64748b;
+  padding: 0 24px;
+  height: 48px;
+  line-height: 48px;
+  transition: all 0.3s ease;
+}
+
+.drawer-tabs >>> .el-tabs__item:hover {
+  color: #3b82f6;
+}
+
+.drawer-tabs >>> .el-tabs__item.is-active {
+  color: #1a1a1a;
+  position: relative;
+}
+
+.drawer-tabs >>> .el-tabs__item.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 2px 2px 0 0;
+}
+
+.drawer-tabs >>> .el-tabs__content {
+  flex: 1;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* 优雅阴影效果 */
 .elegant-shadow {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06),
@@ -1470,6 +1594,7 @@ export default {
 .filter-card {
   background: white;
   border: none;
+  margin-bottom: 20px;
   border-radius: 16px;
   overflow: hidden;
   flex-shrink: 0;
@@ -1583,7 +1708,7 @@ export default {
 }
 
 .filter-form-wrapper {
-  padding: 15px 24px 0px 24px;
+  padding: 30px 24px 15px 24px;
 }
 
 /* 内联表单样式 */
@@ -1592,18 +1717,34 @@ export default {
 }
 
 .inline-form-item {
-  margin-bottom: 0;
-  display: flex;
-  align-items: center;
-  height: 56px;
-}
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 40px;
+  }
+  
+.inline-form-item :deep(.el-form-item__content) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    margin-left: 0 !important;
+    width: 100%;
+  }
+
 
 .inline-label-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 100px;
-  flex-shrink: 0;
+   display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+    min-width: 50px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .inline-label-text {
