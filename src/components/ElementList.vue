@@ -532,12 +532,12 @@
     <el-dialog v-model="editNodeVisible" :title="nodeTitle" width='450' class="elegant-dialog" style='border-radius: 12px !important;'>
       <div class="dialog-content">
         <el-form :model="nodeSave" label-position='top' :rules="nodeRules" ref='nodeRef' class="dialog-form" :disabled="nodeView">
-          <el-form-item label="名称" prop='name' class="dialog-form-item">
+          <el-form-item  prop='name' class="dialog-form-item">
             <label class="dialog-label">
               <i class="icon-module"></i>
-              {{ nodeSave.node_type === 'module' ? '模块名称' : '页面名称' }}
+              模块名称
             </label>
-            <el-input v-model="nodeSave.name" autocomplete="off" :placeholder="`请输入${nodeSave.node_type === 'module' ? '模块' : '页面'}名称`" class="dialog-input"/>
+            <el-input v-model="nodeSave.name" autocomplete="off" :placeholder="请输入模块名称" class="input" size='large'/>
           </el-form-item>
         </el-form>
       </div>
@@ -659,7 +659,7 @@ export default{
       nodeRules: {
         name: [{
           required: true,
-          message: '名称不能为空',
+          message: '模块名称不能为空',
           trigger: 'blur',
         }],
       },
@@ -899,37 +899,21 @@ export default{
       if(command.action === 'add'){
         this.editNodeVisible = true
         this.nodeView = false
-        this.nodeTitle = '新增'
-        
-        // 根据当前节点设置新增的类型
-        if (command.node.data.id < 0) {
-          // 在产品下新增模块
-          this.nodeSave = {
-            project: this.projectInfo.id,
-            name: '',
-            plant: -command.node.data.id,
-            parent: null,
-            node_type: 'module'
-          }
-          this.nodeTitle = '新增模块'
-        } else if (command.node.data.node_type === 'module') {
-          // 在模块下新增页面
-          this.nodeSave = {
-            project: this.projectInfo.id,
-            name: '',
-            plant: command.node.data.plant_id,
-            parent: command.node.data.id,
-            node_type: 'page'
-          }
-          this.nodeTitle = '新增页面'
+        this.nodeTitle = '新增模块'
+        this.nodeSave = {
+          project: '',
+          name: '',
+          plant: '',
+          parent: 0,
+          node_type: 'module'
         }
       }else if(command.action === 'edit'){
         this.nodeSave = {...this.currentNode.node.data}
         this.editNodeVisible = true
         this.nodeView = false
-        this.nodeTitle = this.currentNode.node.data.node_type === 'module' ? '编辑模块' : '编辑页面'
+        this.nodeTitle = '编辑模块'
       }else if(command.action === 'delete'){
-        this.deleteNode(this.currentNode.node.data)
+        this.deleteModule(this.currentNode.node.data.id)
       }
     },
     
@@ -937,69 +921,70 @@ export default{
       this.$refs['nodeRef'].validate(async (valid, fields)=>{
         if (valid){
           if (this.currentNode.action === 'add'){
-            if (this.nodeSave.node_type === 'module') {
-              await this.createModule()
-            } else {
-              await this.createPage()
-            }
+            await this.createModule()
           }else if(this.currentNode.action === 'edit'){
-            if (this.nodeSave.node_type === 'module') {
-              await this.updateModule()
-            } else {
-              await this.updatePage()
-            }
+            await this.updateModule()
           }
         }
       })
     },
     
-    async createModule(){
-      const response = await this.$api.createModule(this.nodeSave)
-      if(response.status === 201){
-        this.editNodeVisible = false
-        this.getModulePage()
-        ElMessage({message: "保存成功", type: 'success'})
-      }
-    },
-    
-    async updateModule(){
-      const response = await this.$api.updateModule(this.nodeSave.id, this.nodeSave)
-      if(response.status === 200){
-        this.editNodeVisible = false
-        this.getModulePage()
-        ElMessage({message: "保存成功", type: 'success'})
-      }
-    },
-    
-    async deleteNode(node){
-      const nodeType = node.node_type === 'module' ? '模块' : '页面'
-      ElMessageBox.confirm(
-        `确定删除此${nodeType}？删除后数据将无法恢复。`,
-        '确认删除',
-        {
-          confirmButtonText: '确认删除',
-          cancelButtonText: '取消',
-          type: 'warning',
-          confirmButtonClass: 'el-button--danger',
-          customClass: 'confirm-dialog'
-        }
-      ).then(async() => {
-        let response
-        if (node.node_type === 'module') {
-          response = await this.$api.deleteModule(node.id)
-        } else {
-          response = await this.$api.deletePage(node.id)
-        }
-        
-        if (response.status === 204){
-          this.getModulePage()
-          ElMessage({
-            type: 'success',
-            message: '删除成功',
-          })
-        }
-      }).catch(() => {})
-    },
+   async createModule(){
+     const saveData = {...this.nodeSave}
+     saveData.project = this.projectInfo.id
+     
+     if (this.currentNode.node.data.id < 0){
+       saveData.plant = -this.currentNode.node.data.id
+       saveData.parent = null
+     }else{
+       saveData.plant = this.currentNode.node.data.plant_id || this.projectInfo.id
+       saveData.parent = this.currentNode.node.data.id
+     }
+     
+     const response = await this.$api.createModule(saveData)
+     if(response.status === 201){
+       this.editNodeVisible = false
+       this.getPlantModule()
+       ElMessage({message: "保存成功", type: 'success'})
+     }
+   },
+   
+   async updateModule(){
+     const saveData = {...this.nodeSave}
+     saveData.project = this.currentNode.node.data.project_id || this.projectInfo.id
+     saveData.plant = this.currentNode.node.data.plant_id || this.projectInfo.id
+     
+     const response = await this.$api.updateModule(saveData.id, saveData)
+     if(response.status === 200){
+       this.editNodeVisible = false
+       this.getPlantModule()
+       ElMessage({message: "保存成功", type: 'success'})
+     }
+   },
+   
+   async deleteModule(id){
+     ElMessageBox.confirm(
+       '确定删除此模块？删除后数据将无法恢复。',
+       '确认删除',
+       {
+         confirmButtonText: '确认删除',
+         cancelButtonText: '取消',
+         type: 'warning',
+         confirmButtonClass: 'el-button--danger',
+         customClass: 'confirm-dialog'
+       }
+     ).then(async() => {
+       const response = await this.$api.deleteModule(id)
+       if (response.status === 204){
+         this.getPlantModule()
+         ElMessage({
+           type: 'success',
+           message: '删除成功',
+         })
+       }
+     }).catch(() => {})
+   },
+   
     
     expandAllNodes() {
       const allNodes = this.$refs.treeRef.store._getAllNodes()

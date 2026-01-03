@@ -2,7 +2,7 @@
   <div>
      <vxe-table
 		  ref="tableRef"
-		  :height="600"
+		  :height="250"
 		  header-align="center"
 		  :row-config="{height: 45, drag:true, keyField: 'id'}"
 		  :checkbox-config="{checkField: 'is_required'}"
@@ -101,7 +101,7 @@ export default {
   		default: true
   	},
   	'height':{
-  		default: 500,
+  		default: 250,
   	},
 	'apiJson':{
 		type: Array,

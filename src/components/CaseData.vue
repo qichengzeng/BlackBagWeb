@@ -14,6 +14,8 @@
           v-model="edit_params_name"
           autosize
 		  @input="handleInput"
+		  class='input'
+		  size='large'
           placeholder="只能输入英文、数字和下划线"
         />
       <template #footer>

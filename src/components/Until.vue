@@ -14,7 +14,7 @@
           </vxe-column>
 		  <vxe-column title="断言方式" field="method" align="center" width="200">
 		  	<template #default="{ row }">
-		  		<el-select v-model="row.method" style="width: 100%;">
+		  		<el-select v-model="row.method" style="width: 100%;" size='large'class="select" popper-class='select-dropdown-rounded'>
 		  			<el-option v-for="value in method" :label="value" :value="value" ></el-option>
 		  		</el-select>
 		  	</template>
@@ -26,7 +26,7 @@
           </vxe-column>
 		  <vxe-column title="与或非" field="andOr" align="center" width="120px">
 		  	<template #default="{ row }">
-		  		<el-select v-model="row.andOr" style="width: 100%;">
+		  		<el-select v-model="row.andOr" style="width: 100%;" size='large'class="select" popper-class='select-dropdown-rounded'>
 		  			<el-option v-for="value in and_or_list" :label="value" :value="value" ></el-option>
 		  		</el-select>
 		  	</template>

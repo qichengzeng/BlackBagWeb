@@ -15,6 +15,8 @@
           v-model="edit_row.explain"
           autosize
           type="textarea"
+		  class='text'
+		  style='width: 380px'
           placeholder="请输入参数说明"
         />
       <template #footer>
@@ -44,7 +46,7 @@
           </vxe-column>
           <vxe-column field="type" title="参数类型" width="150" :edit-render="{autofocus: true, placeholder: '参数类型'}">
             <template #edit="{ row }">
-              <el-select v-model="row.type" @change='typeChange(row)'>
+              <el-select v-model="row.type" @change='typeChange(row)' size='large'class="select" popper-class='select-dropdown-rounded'>
                 <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
@@ -56,7 +58,7 @@
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="285" :edit-render="{autofocus: true, placeholder: '参数名称'}">
 		    <template #edit="{ row }">
-		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明">
+		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明" size='large' class='input'>
 					 <template #suffix>
 						<el-icon @click="setExplainValue(row)" ><EditPen /></el-icon>
 					 </template>

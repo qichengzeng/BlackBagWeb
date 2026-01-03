@@ -809,3 +809,338 @@
   border-radius: 10px !important;
   margin: 3px 10px !important;
 }
+
+
+/* 全局弹窗样式 - 圆角优化 */
+/* 确认弹窗样式 */
+.confirm-dialog {
+  border-radius: 16px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+  border: none !important;
+}
+
+/* 弹窗头部 */
+.confirm-dialog .el-message-box__header {
+  padding: 20px 24px 10px !important;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 16px 16px 0 0 !important;
+}
+
+.confirm-dialog .el-message-box__title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #1a1a1a !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.confirm-dialog .el-message-box__title::before {
+  content: '';
+  width: 4px;
+  height: 20px;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  border-radius: 2px;
+}
+
+/* 弹窗内容 */
+.confirm-dialog .el-message-box__content {
+  padding: 24px !important;
+  background: white;
+}
+
+.confirm-dialog .el-message-box__message {
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  color: #475569 !important;
+  padding: 0 !important;
+}
+
+.confirm-dialog .el-message-box__message p {
+  margin: 0 !important;
+}
+
+/* 弹窗底部样式 - 与对话框风格统一 */
+.confirm-dialog .el-message-box__btns {
+  padding: 16px 24px 24px !important;
+  border-top: 1px solid #f1f5f9 !important;
+  background-color: #f8fafc !important;
+  border-radius: 0 0 16px 16px !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+}
+
+/* 弹窗底部按钮样式 - 统一设计 */
+.confirm-dialog .el-button {
+  border-radius: 8px !important;
+  padding: 10px 20px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  min-width: 80px !important;
+  height: auto !important;
+  min-height: 40px !important;
+  border: 1px solid transparent !important;
+}
+
+/* 默认按钮样式 */
+.confirm-dialog .el-button--default {
+  background: white !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #64748b !important;
+}
+
+.confirm-dialog .el-button--default:hover {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* 主要按钮样式 - 优化为一致的紫色渐变 */
+.confirm-dialog .el-button--primary {
+  background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3) !important;
+  color: white !important;
+}
+
+.confirm-dialog .el-button--primary:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.4) !important;
+}
+
+/* 危险按钮样式 - 使用相似的渐变和阴影效果 */
+.confirm-dialog .el-button--danger {
+  background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3) !important;
+  color: white !important;
+}
+
+.confirm-dialog .el-button--danger:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(239, 68, 68, 0.4) !important;
+}
+
+/* 图标样式 */
+.confirm-dialog .el-message-box__status {
+  font-size: 28px !important;
+  position: relative;
+  top: 4px;
+  margin-right: 12px !important;
+}
+
+/* 警告图标 */
+.confirm-dialog .el-message-box__status.el-icon-warning {
+  color: #f59e0b !important;
+}
+
+/* 成功图标 */
+.confirm-dialog .el-message-box__status.el-icon-success {
+  color: #10b981 !important;
+}
+
+/* 错误图标 */
+.confirm-dialog .el-message-box__status.el-icon-error {
+  color: #ef4444 !important;
+}
+
+/* 信息图标 */
+.confirm-dialog .el-message-box__status.el-icon-info {
+  color: #3b82f6 !important;
+}
+
+/* 关闭按钮 */
+.confirm-dialog .el-message-box__headerbtn {
+  top: 20px !important;
+  right: 24px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  transition: all 0.3s ease !important;
+}
+
+.confirm-dialog .el-message-box__headerbtn:hover {
+  background: #e2e8f0 !important;
+  transform: rotate(90deg);
+}
+
+.confirm-dialog .el-message-box__headerbtn .el-message-box__close {
+  color: #64748b !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+}
+
+/* 不同弹窗类型的特殊样式 */
+/* 警告类型弹窗 */
+.confirm-dialog.el-message-box--warning .el-message-box__header {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+}
+
+.confirm-dialog.el-message-box--warning .el-message-box__title {
+  color: #92400e !important;
+}
+
+.confirm-dialog.el-message-box--warning .el-message-box__title::before {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+}
+
+/* 错误类型弹窗 */
+.confirm-dialog.el-message-box--error .el-message-box__header {
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+}
+
+.confirm-dialog.el-message-box--error .el-message-box__title {
+  color: #991b1b !important;
+}
+
+.confirm-dialog.el-message-box--error .el-message-box__title::before {
+  background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+}
+
+/* 成功类型弹窗 */
+.confirm-dialog.el-message-box--success .el-message-box__header {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+}
+
+.confirm-dialog.el-message-box--success .el-message-box__title {
+  color: #065f46 !important;
+}
+
+.confirm-dialog.el-message-box--success .el-message-box__title::before {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+}
+
+/* 信息类型弹窗 */
+.confirm-dialog.el-message-box--info .el-message-box__header {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+}
+
+.confirm-dialog.el-message-box--info .el-message-box__title {
+  color: #1e40af !important;
+}
+
+.confirm-dialog.el-message-box--info .el-message-box__title::before {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+}
+
+/* 响应式适配 */
+@media screen and (max-width: 768px) {
+  .confirm-dialog {
+    width: 90% !important;
+    max-width: 400px !important;
+    margin: 0 auto !important;
+  }
+  
+  .confirm-dialog .el-message-box__header,
+  .confirm-dialog .el-message-box__content,
+  .confirm-dialog .el-message-box__btns {
+    padding: 16px !important;
+  }
+  
+  .confirm-dialog .el-message-box__btns {
+    flex-direction: column-reverse !important;
+    gap: 8px !important;
+  }
+  
+  .confirm-dialog .el-button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+}
+
+/* 弹窗动画效果 */
+@keyframes dialogFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.confirm-dialog {
+  animation: dialogFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* 遮罩层样式 */
+.el-overlay {
+  background-color: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(4px);
+}
+
+/* 对话框遮罩动画 */
+.el-overlay .el-overlay-message-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 对于没有使用 customClass 的弹窗，也应用统一的设计语言 */
+.el-message-box {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: none !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+}
+
+.el-message-box__header {
+  padding: 20px 24px 10px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.el-message-box__content {
+  padding: 24px !important;
+}
+
+.el-message-box__btns {
+  padding: 16px 24px 24px !important;
+  border-top: 1px solid #f1f5f9 !important;
+  background-color: #f8fafc !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+}
+
+.el-message-box__btns .el-button {
+  border-radius: 8px !important;
+  padding: 10px 20px !important;
+  min-width: 80px !important;
+}
+
+.el-message-box__btns .el-button--primary {
+  background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3) !important;
+  color: white !important;
+}
+
+.el-message-box__btns .el-button--primary:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.4) !important;
+}
+
+.el-message-box__btns .el-button--default {
+  background: white !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #64748b !important;
+}
+
+.el-message-box__btns .el-button--default:hover {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+.el-message-box__headerbtn {
+  top: 20px !important;
+  right: 20px !important;
+}

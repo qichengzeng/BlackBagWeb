@@ -4,6 +4,9 @@
           v-model="edit_row.explain"
           autosize
           type="textarea"
+		  class='text'
+		  size='large'
+		  style='width: 380px'
           placeholder="请输入参数说明"
         />
       <template #footer>
@@ -32,7 +35,7 @@
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="300">
 		    <template #default="{ row }">
-		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明">
+		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明" class='input' size='large'>
 					 <template #suffix>
 						<el-icon  @click="setExplainValue(row)"><EditPen /></el-icon>
 					 </template>

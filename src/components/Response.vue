@@ -25,6 +25,9 @@
           autosize
           type="textarea"
           placeholder="请输入参数说明"
+		  class='text'
+		  size='large'
+		  style='width: 380px'
         />
       <template #footer>
         <div class="dialog-footer">
@@ -63,14 +66,14 @@
 		  </vxe-column>
           <vxe-column field="type" title="参数类型" width="120" :edit-render="{autofocus: true, placeholder: 'string'}">
             <template #edit="{ row }">
-              <el-select v-model="row.type" @change='typeChange(row)'>
+              <el-select v-model="row.type" @change='typeChange(row)' size='large'class="select" popper-class='select-dropdown-rounded'>
                 <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
           </vxe-column>
 		  <vxe-column field="check_method" title="校验方式" width="150" :edit-render="{autofocus: true, placeholder: 'no_check'}">
 		    <template #edit="{ row, rowIndex }">
-		       <el-select v-model="row.check_method">
+		       <el-select v-model="row.check_method" size='large'class="select" popper-class='select-dropdown-rounded'>
 		         <el-option v-for="value in check_method" :label="value" :value="value" ></el-option>
 		       </el-select>
 		    </template>
@@ -82,7 +85,7 @@
           </vxe-column>
 		  <vxe-column field="explain" title="参数说明" min-width="250" :edit-render="{autofocus: true, placeholder: '参数说明'}">
 		    <template #edit="{ row }">
-		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明">
+		       <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明" class='input' size='large'>
 					 <template #suffix>
 						<el-icon @click="setExplainValue(row)" ><EditPen /></el-icon>
 					 </template>

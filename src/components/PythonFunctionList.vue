@@ -1,230 +1,354 @@
 <template>
   <div class="python-container">
-    <!-- 搜索筛选区域 -->
-    <el-card class="filter-card elegant-shadow">
-      <div class="filter-header">
-        <div class="header-title-section">
-          <i class="icon-search"></i>
-          <h3 class="filter-title">Python函数筛选</h3>
-        </div>
-        <div class="header-action-section">
-          <el-button class="reset-btn" @click="reset">
-            <el-icon><Refresh /></el-icon>重置
-          </el-button>
-          <el-button type="primary" @click="search" class="search-btn">
-            <el-icon><Search /></el-icon>查询
-          </el-button>
-        </div>
+    <!-- 左侧模块树 -->
+    <div class="sidebar-card elegant-shadow">
+      <div class="sidebar-header">
+        <i class="icon-tree"></i>
+        <h3 class="sidebar-title">模块树</h3>
+        <el-tag size="small" type="info" effect="plain" class="sidebar-tag">树状视图</el-tag>
       </div>
       
-      <!-- 筛选表单 -->
-      <div class="filter-form-wrapper">
-        <el-form :model="pythonSearch" class="filter-form">
-          <el-row :gutter="24">
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
-                <div class="label-with-icon">
-                  <i class="icon-function"></i>
-                  <span>函数名称</span>
+      <div class="sidebar-content">
+        <div class="search-wrapper">
+          <el-input 
+            v-model="filterText" 
+            placeholder="请输入模块名称" 
+            clearable
+            class="input"
+            size='large'
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+          <el-divider class="tree-divider" />
+        </div>
+        
+        <div class="tree-wrapper">
+          <el-tree 
+            ref="treeRef"
+            highlight-current
+            node-key='id'
+            :expand-on-click-node='false'
+            @current-change='moduleSelect'
+            :current-node-key='selectNode'
+            :filter-node-method="filterNode"
+            :data='module_tree' 
+            :props="{label: 'name', children: 'children'}" 
+            class="elegant-tree"
+          >
+            <template #default="{ node, data }">
+              <div class="custom-tree-node">
+                <div class="node-content">
+                  <i class="icon-folder-tree" :class="{ 
+                    'icon-folder-tree-root': data.id < 0,
+                    'icon-page-node': data.node_type === 'page',
+                    'icon-module-node': data.node_type === 'module'
+                  }"></i>
+                  <el-tooltip :content="node.label" v-if='node.label.length > 14'>
+                    <span class="node-label">{{ node.label.slice(0, 14) }}...</span>
+                  </el-tooltip>
+                  <span v-else class="node-label">{{ node.label }}</span>
                 </div>
-                <el-input 
-                  v-model="pythonSearch.name" 
-                  placeholder="请输入函数名称" 
-                  clearable
-                  class="input-elegant"
-                />
-              </el-form-item>
-            </el-col>
-            
-            <el-col :xs="24" :sm="12" :md="8" :lg="6">
-              <el-form-item class="form-item-enhanced">
-                <div class="label-with-icon">
-                  <i class="icon-module"></i>
-                  <span>所属模块</span>
+                <div class="node-actions">
+                  <el-dropdown @command="controlCommand" trigger="click">
+                    <el-button class="node-dropdown-btn" circle size="small">
+                      <el-icon><Setting /></el-icon>
+                    </el-button>
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item v-if='permission.has_add_permission' :command="{ action: 'add', node: node }">
+                          <el-icon><Plus /></el-icon>新增
+                        </el-dropdown-item>
+                        <el-dropdown-item v-if='permission.has_edit_permission && node.data.id > 0' divided :command="{ action: 'edit', node: node }">
+                          <el-icon><EditPen /></el-icon>编辑
+                        </el-dropdown-item>
+                        <el-dropdown-item v-if='permission.has_delete_permission && node.data.id > 0' divided :command="{ action: 'delete', node: node }" class="danger-item">
+                          <el-icon><Delete /></el-icon>删除
+                        </el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
                 </div>
-                <el-cascader 
-                  collapse-tags 
-                  v-model='pythonSearch.plant_module' 
-                  :options="plant_module_list" 
-                  :props="props" 
-                  clearable
-                  class="cascader-elegant"
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-form>
+              </div>
+            </template>
+          </el-tree>
+        </div>
+        
+        <div class="tree-actions">
+          <el-divider class="tree-divider" />
+          <div class="tree-buttons">
+            <el-button @click="expandAllNodes" class="tree-btn" type='success'>
+              <el-icon><Expand /></el-icon>全部展开
+            </el-button>
+            <el-button @click="collapseAllNodes" class="tree-btn">
+              <el-icon><Fold /></el-icon>全部折叠
+            </el-button>
+          </div>
+        </div>
       </div>
-    </el-card>
+    </div>
 
-    <!-- 主内容区域 -->
-    <el-card class="content-card elegant-shadow">
-      <div class="content-header">
-        <div class="content-title-section">
-          <div class="title-with-stats">
-            <h3 class="content-title">Python函数管理</h3>
-            <div class="stats-info">
-              <div class="stat-item">
-                <span class="stat-label">总计</span>
-                <span class="stat-value">{{ page_list.count || 0 }}</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-label">当前页</span>
-                <span class="stat-value">{{ page_list.results ? page_list.results.length : 0 }}</span>
-              </div>
-            </div>
+    <!-- 右侧主要内容区域 -->
+    <div class="main-content">
+      <!-- 搜索筛选区域 -->
+      <el-card class="filter-card elegant-shadow">
+        <div class="filter-header">
+          <div class="header-title-section">
+            <i class="icon-search"></i>
+            <h3 class="filter-title">Python函数筛选</h3>
+            <el-tag size="small" type="info" effect="plain">模糊查询</el-tag>
+          </div>
+          <div class="header-action-section">
+            <el-button class="reset-btn" @click="reset">
+              <el-icon><Refresh /></el-icon>重置
+            </el-button>
+            <el-button type="primary" @click="search" class="search-btn">
+              <el-icon><Search /></el-icon>查询
+            </el-button>
           </div>
         </div>
         
-        <div class="content-action-section">
-          <el-button 
-            v-if='permission.has_add_permission' 
-            @click="addPython" 
-            type="primary" 
-            class="add-btn"
-          >
-            <el-icon><Plus /></el-icon>新增函数
-          </el-button>
-        </div>
-      </div>
-
-      <!-- 表格区域 -->
-      <div class="table-section">
-        <div class="table-wrapper">
-          <el-table 
-            :data="page_list.results" 
-            class="elegant-table"
-            :header-row-style="headerRowStyle"
-            :show-overflow-tooltip='true'
-            @row-click="handleRowClick"
-          >
-            <el-table-column label="序号" width="70" type="index" align="center" class-name="index-column">
-              <template #default="scope">
-                <div class="index-cell">
-                  {{ scope.$index + 1 + (page_size_params.page - 1) * page_size_params.size }}
-                </div>
-              </template>
-            </el-table-column>
-            
-            <el-table-column label="函数名称" prop="name" width="150" align="center" class-name="function-column">
-              <template #default="scope">
-                <div class="function-cell">
-                  <div class="function-icon">
-                    <el-icon>
-                      <DataLine />
-                    </el-icon>
+        <!-- 筛选表单 -->
+        <div class="filter-form-wrapper">
+          <el-form :model="pythonSearch" class="filter-form">
+            <el-row :gutter="24">
+              <el-col :xs="24" :sm="12" :md="8" :lg="6">
+                <el-form-item class="form-item-enhanced">
+                  <div class="label-with-icon">
+                    <i class="icon-function"></i>
+                    <span>函数名称</span>
                   </div>
-                  <span class="function-name">{{ scope.row.name }}</span>
-                </div>
-              </template>
-            </el-table-column>
-            
-            <el-table-column label="函数描述" prop="desc" min-width="180" align="center" class-name="desc-column" />
-            
-            <el-table-column label="产品名称" prop="plant_name" width="150" align="center" class-name="plant-column" />
-            
-            <el-table-column label="模块名称" prop="module_name" width="150" align="center" class-name="module-column" />
-            
-            <el-table-column label="创建人" prop="create_by_name" width="120" align="center" class-name="creator-column" />
-            
-            <el-table-column label="更新人" prop="update_by_name" width="120" align="center" class-name="updater-column" />
-            
-            <el-table-column label="创建时间" prop="create_time" sortable width="180" align="center" class-name="time-column">
-              <template #default="scope">
-                <div class="time-cell">
-                  <i class="icon-time"></i>
-                  <span>{{ formatTime(scope.row.create_time) }}</span>
-                </div>
-              </template>
-            </el-table-column>
-            
-            <el-table-column label="更新时间" prop="update_time" sortable width="180" align="center" class-name="time-column">
-              <template #default="scope">
-                <div class="time-cell">
-                  <i class="icon-time"></i>
-                  <span>{{ formatTime(scope.row.update_time) }}</span>
-                </div>
-              </template>
-            </el-table-column>
-            
-            <el-table-column align="center" :width='calcMinWidth' label="操作" class-name="action-column" fixed="right">
-              <template #default="scope">
-                <div class="action-buttons">
-                  <el-tooltip content="查看函数" placement="top" effect="dark">
-                    <el-button 
-                      type="success" 
-                      v-if="permission.has_read_permission" 
-                      class="action-btn view-btn"
-                      @click.stop="viewPython(scope.row)"
-                      circle
-                    >
-                      <el-icon><View /></el-icon>
-                    </el-button>
-                  </el-tooltip>
-                  
-                  <el-tooltip content="编辑函数" placement="top" effect="dark">
-                    <el-button 
-                      type="warning" 
-                      v-if="permission.has_read_permission" 
-                      class="action-btn edit-btn"
-                      @click.stop="editPython(scope.row)"
-                      circle
-                    >
-                      <el-icon><EditPen /></el-icon>
-                    </el-button>
-                  </el-tooltip>
-                  
-                  <el-tooltip content="删除函数" placement="top" effect="dark">
-                    <el-button 
-                      type="danger" 
-                      v-if="permission.has_read_permission" 
-                      class="action-btn delete-btn"
-                      @click.stop="deletePython(scope.row.id)"
-                      circle
-                    >
-                      <el-icon><Delete /></el-icon>
-                    </el-button>
-                  </el-tooltip>
-                  
-                  <el-tooltip content="选择函数" placement="top" effect="dark" v-if="isCanChoose === true">
-                    <el-button 
-                      type="primary" 
-                      class="action-btn choose-btn"
-                      @click.stop="choosePythonFunc(scope.row)"
-                    >
-                      <el-icon><Select /></el-icon>
-                    </el-button>
-                  </el-tooltip>
-                </div>
-              </template>
-            </el-table-column>
-          </el-table>
+                  <el-input 
+                    v-model="pythonSearch.name" 
+                    placeholder="请输入函数名称" 
+                    clearable
+                    class="input"
+                    size='large'
+                  />
+                </el-form-item>
+              </el-col>
+              
+              <el-col :xs="24" :sm="12" :md="8" :lg="6">
+                <el-form-item class="form-item-enhanced">
+                  <div class="label-with-icon">
+                    <i class="icon-creator"></i>
+                    <span>创建人</span>
+                  </div>
+                  <el-select
+                    v-model="pythonSearch.create_by" 
+                    placeholder="请选择创建人" 
+                    clearable 
+                    filterable
+                    size='large'
+                    class="select"
+                    popper-class='select-dropdown-rounded'
+                  >
+                    <el-option 
+                      v-for="user_obj in user_list" 
+                      :key="user_obj.id"
+                      :label="user_obj.username" 
+                      :value="user_obj.id" 
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              
+              <el-col :xs="24" :sm="12" :md="8" :lg="6">
+                <el-form-item class="form-item-enhanced">
+                  <div class="label-with-icon">
+                    <i class="icon-updater"></i>
+                    <span>更新人</span>
+                  </div>
+                  <el-select
+                    v-model="pythonSearch.update_by" 
+                    placeholder="请选择更新人" 
+                    clearable 
+                    filterable
+                    size='large'
+                    class="select"
+                    popper-class='select-dropdown-rounded'
+                  >
+                    <el-option 
+                      v-for="user_obj in user_list" 
+                      :key="user_obj.id"
+                      :label="user_obj.username" 
+                      :value="user_obj.id" 
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
         </div>
-        
-        <!-- 分页组件 -->
-        <div class="pagination-wrapper">
-          <el-pagination
-            v-model:current-page="page_size_params.page"
-            v-model:page-size="page_size_params.size"
-            :page-sizes="[10, 20, 30, 50]"
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="page_list.count"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            class="elegant-pagination"
-            :background="true"
-          />
+      </el-card>
+      
+      <!-- 主内容区域 -->
+      <el-card class="content-card elegant-shadow">
+        <div class="content-header">
+          <div class="content-title-section">
+            <div class="title-with-stats">
+              <h3 class="content-title">Python函数管理</h3>
+              <div class="stats-info">
+                <div class="stat-item">
+                  <span class="stat-label">总计</span>
+                  <span class="stat-value">{{ page_list.count || 0 }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">当前页</span>
+                  <span class="stat-value">{{ page_size_params.page }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="content-action-section">
+            <el-button 
+              v-if='permission.has_add_permission' 
+              @click="addPython" 
+              type="primary" 
+              class="add-btn"
+            >
+              <el-icon><Plus /></el-icon>新增函数
+            </el-button>
+          </div>
         </div>
-      </div>
-    </el-card>
 
+        <!-- 表格区域 -->
+        <div class="table-section">
+          <div class="table-wrapper">
+            <el-table 
+              :data="page_list.results" 
+              class="elegant-table"
+              :header-row-style="headerRowStyle"
+              :show-overflow-tooltip='true'
+              @row-click="handleRowClick"
+            >
+              <el-table-column label="序号" width="70" type="index" align="center" class-name="index-column">
+                <template #default="scope">
+                  <div class="index-cell">
+                    {{ scope.$index + 1 + (page_size_params.page - 1) * page_size_params.size }}
+                  </div>
+                </template>
+              </el-table-column>
+              
+              <el-table-column label="函数名称" prop="name" width="150" align="center" class-name="function-column">
+                <template #default="scope">
+                  <div class="function-cell">
+                    <div class="function-icon">
+                      <el-icon>
+                        <DataLine />
+                      </el-icon>
+                    </div>
+                    <span class="function-name">{{ scope.row.name }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              
+              <el-table-column label="函数描述" prop="desc" min-width="180" align="center" class-name="desc-column" />
+              
+              <el-table-column label="所属模块" prop="module_name" width="150" align="center" class-name="module-column" />
+              
+              <el-table-column label="创建人" prop="create_by_name" width="120" align="center" class-name="creator-column" />
+              
+              <el-table-column label="更新人" prop="update_by_name" width="120" align="center" class-name="updater-column" />
+              
+              <el-table-column label="创建时间" prop="create_time" sortable width="180" align="center" class-name="time-column">
+                <template #default="scope">
+                  <div class="time-cell">
+                    <i class="icon-time"></i>
+                    <span>{{ formatTime(scope.row.create_time) }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              
+              <el-table-column label="更新时间" prop="update_time" sortable width="180" align="center" class-name="time-column">
+                <template #default="scope">
+                  <div class="time-cell">
+                    <i class="icon-time"></i>
+                    <span>{{ formatTime(scope.row.update_time) }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              
+              <el-table-column align="center" :width='calcMinWidth' label="操作" class-name="action-column" fixed="right">
+                <template #default="scope">
+                  <div class="action-buttons">
+                    <el-tooltip content="查看函数" placement="top" effect="dark">
+                      <el-button 
+                        type="success" 
+                        v-if="permission.has_read_permission" 
+                        class="action-btn view-btn"
+                        @click.stop="viewPython(scope.row)"
+                        circle
+                      >
+                        <el-icon><View /></el-icon>
+                      </el-button>
+                    </el-tooltip>
+                    
+                    <el-tooltip content="编辑函数" placement="top" effect="dark">
+                      <el-button 
+                        type="warning" 
+                        v-if="permission.has_read_permission" 
+                        class="action-btn edit-btn"
+                        @click.stop="editPython(scope.row)"
+                        circle
+                      >
+                        <el-icon><EditPen /></el-icon>
+                      </el-button>
+                    </el-tooltip>
+                    
+                    <el-tooltip content="删除函数" placement="top" effect="dark">
+                      <el-button 
+                        type="danger" 
+                        v-if="permission.has_read_permission" 
+                        class="action-btn delete-btn"
+                        @click.stop="deletePython(scope.row.id)"
+                        circle
+                      >
+                        <el-icon><Delete /></el-icon>
+                      </el-button>
+                    </el-tooltip>
+                    
+                    <el-tooltip content="选择函数" placement="top" effect="dark" v-if="isCanChoose === true">
+                      <el-button 
+                        type="primary" 
+                        class="action-btn choose-btn"
+                        @click.stop="choosePythonFunc(scope.row)"
+                      >
+                        <el-icon><Select /></el-icon>
+                      </el-button>
+                    </el-tooltip>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+          
+          <!-- 分页组件 -->
+          <div class="pagination-wrapper">
+            <el-pagination
+              v-model:current-page="page_size_params.page"
+              v-model:page-size="page_size_params.size"
+              :page-sizes="[10, 20, 30, 50]"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="page_list.count"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+              class="elegant-pagination"
+              :background="true"
+            />
+          </div>
+        </div>
+      </el-card>
+    </div>
+    
     <!-- 编辑抽屉 -->
-    <el-drawer 
+    <el-dialog 
       v-model="editDrawerVisible" 
       direction="rtl" 
       :title="title" 
-      size="calc(100vw - 300px)"
-      class="elegant-drawer"
+      fullscreen
       destroy-on-close
     >
       <div class="drawer-content">
@@ -237,7 +361,7 @@
           class="drawer-form"
         >
           <!-- 函数名称 -->
-          <el-form-item label="函数名称" prop="name" class="drawer-form-item">
+          <el-form-item  prop="name" class="drawer-form-item">
             <div class="drawer-label-container">
               <div class="drawer-label">
                 <i class="icon-function-dialog"></i>
@@ -249,12 +373,13 @@
               v-model="PythonSave.name" 
               autocomplete="off" 
               placeholder="请输入函数名称"
-              class="drawer-input"
+              class="input"
+              size='large'
             />
           </el-form-item>
           
           <!-- 函数说明 -->
-          <el-form-item label="函数说明" prop='desc' class="drawer-form-item">
+          <el-form-item  prop='desc' class="drawer-form-item">
             <div class="drawer-label-container">
               <div class="drawer-label">
                 <i class="icon-desc-dialog"></i>
@@ -267,29 +392,31 @@
               :autosize="{ minRows: 2, maxRows: 4 }" 
               type="textarea" 
               placeholder="请输入函数说明"
-              class="drawer-textarea"
+              class="text"
             />
           </el-form-item>
           
           <!-- 所属模块 - 修改为两行布局 -->
-          <el-form-item label="所属模块" prop='module' class="drawer-form-item drawer-form-item-two-rows">
-            <div class="drawer-label-container">
+          <el-form-item  prop='module' class="drawer-form-item drawer-form-item-two-rows">
+            <div class="drawer-label-container" style='width: 100%'>
               <div class="drawer-label">
                 <i class="icon-module-dialog"></i>
                 所属模块
               </div>
               <div class="form-tips" v-if="!funcView">请选择函数所属的模块</div>
+              <el-cascader
+                collapse-tags 
+                v-model='PythonSave.module' 
+                :options="module_tree" 
+                :props="editProps" 
+                clearable
+                class="cascader"
+                size='large'
+                placeholder="请选择所属模块"
+                style='width: 100%'
+                :disabled="funcView"
+              />
             </div>
-            <el-cascader 
-              collapse-tags 
-              v-model='PythonSave.module' 
-              :options="plant_module_list" 
-              :props="editProps" 
-              clearable
-              class="drawer-cascader"
-              placeholder="请选择所属模块"
-              :disabled="funcView"
-            />
           </el-form-item>
           
           <!-- 折叠面板 -->
@@ -330,26 +457,59 @@
       </div>
       
       <template #footer>
-        <div class="drawer-footer" v-if='!funcView'>
+        <span class="dialog-footer" v-if='!funcView'>
           <el-button @click="editDrawerVisible = false" class="drawer-cancel-btn">取消</el-button>
           <el-button 
             type="primary" 
             @click="save" 
             class="drawer-confirm-btn"
-            v-if='permission.has_add_permission || permission.has_eidt_permission'
+            v-if='permission.has_add_permission || permission.has_edit_permission'
           >
             保存
           </el-button>
-        </div>
+        </span>
       </template>
-    </el-drawer>
+    </el-dialog>
+
+    <!-- 模块编辑对话框 -->
+    <el-dialog v-model="editNodeVisible" :title="moduleTitle" width='450' class="elegant-dialog" style='border-radius: 12px !important;'>
+      <div class="dialog-content">
+        <el-form :model="nodeSave" label-position='top' :rules="nodeRules" ref='nodeRef' class="dialog-form" :disabled="nodeView">
+          <el-form-item  prop='name' class="dialog-form-item">
+            <label class="dialog-label">
+              <i class="icon-module"></i>
+              模块名称
+            </label>
+            <el-input v-model="nodeSave.name" size='large' autocomplete="off" placeholder="请输入模块名称" class="input"/>
+          </el-form-item>
+        </el-form>
+      </div>
+      <template #footer>
+        <span class="dialog-footer" v-if='!nodeView'>
+          <el-button @click="editNodeVisible = false" class="dialog-cancel-btn">取消</el-button>
+          <el-button type="primary" @click="saveModule" class="dialog-confirm-btn">保存</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {mapState, mapActions} from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { View, Delete, Plus, EditPen, Refresh, Search, DataLine, Select } from '@element-plus/icons-vue'
+import { 
+  View, 
+  Delete, 
+  Plus, 
+  EditPen, 
+  Refresh, 
+  Search, 
+  DataLine, 
+  Select,
+  Setting,
+  Expand,
+  Fold
+} from '@element-plus/icons-vue'
 import BodyEdit from './BodyEdit.vue'
 
 export default{
@@ -403,7 +563,10 @@ export default{
       pythonSearch:{
         name: '',
         project: '',
-        plant_module: [],
+        module: '',
+        module_list: [],
+        create_by: '',
+        update_by: '',
       },
       pythonSearchTmp: {},
       page_size_params: {
@@ -441,18 +604,36 @@ export default{
           trigger: 'change',
         }],
       },
+      // 树结构相关数据
+      filterText: '',
+      selectNode: 0,
+      module_tree: [],
+      nodeRules: {
+        name: [{
+          required: true,
+          message: '模块名称不能为空',
+          trigger: 'blur',
+        }],
+      },
+      nodeSave:{
+        project: '',
+        name: '',
+        plant: '',
+        parent: 0,
+        node_type: 'module', // 'module' 或 'page'
+      },
+      editNodeVisible: false,
+      moduleTitle: '',
+      nodeView: false,
+      currentNode: {},
+      user_list: [],
     }
   },
-  setup() {
-    return {
-      Delete,
-      Plus,
-      View,
-      EditPen,
-      Refresh,
-      Search,
-      DataLine,
-      Select
+  watch: {
+    filterText(val) {
+      if (this.$refs.treeRef) {
+        this.$refs.treeRef.filter(val)
+      }
     }
   },
   methods:{
@@ -494,15 +675,24 @@ export default{
     },
     
     handleSizeChange(){
+      this.page_size_params.page = 1
       this.getPythons()
     },
     
     search(){
+      this.page_size_params.page = 1
       this.getPythons()
     },
     
     reset(){
-      this.pythonSearch = {...this.pythonSearchTmp}
+      for(let key in this.pythonSearch){
+        if(key === 'module_list'){
+          continue
+        }else{
+          this.pythonSearch[key] = ''
+        }
+      }
+      this.getPythons()
     },
     
     editPython(row_data){
@@ -527,6 +717,10 @@ export default{
       this.PythonSave = {...this.PythonSaveTmp}
       this.editDrawerVisible = true
       this.isAdd = true
+	  const node = this.$refs.treeRef.getCurrentNode()
+	  if ( node && node.id > 0){
+	    this.PythonSave.module = node.id
+	  }
       this.$nextTick(() => {
         if (this.$refs.pythonRef) {
           this.$refs.pythonRef.resetFields()
@@ -608,26 +802,167 @@ export default{
       }
     },
     
-    async getPlantModule(){
-      const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
-      if (response.status === 200){
-        this.plant_module_list = response.data.results
-      }
-    },
-    
     async getPythons(){
       this.pythonSearch.project = this.projectInfo.id
       this.PythonSave.project = this.projectInfo.id
-      this.pythonSearch.module = this.pythonSearch.plant_module.join(',')
+      this.pythonSearch.module = this.pythonSearch.module_list.join(',')
       const response = await this.$api.getPythons(Object.assign(this.pythonSearch, this.page_size_params))
       if (response.status === 200){
         this.page_list = {...response.data}
       }
     },
+    
+    // 树结构相关方法
+    filterNode(value, data) {
+      if (!value) return true
+      return data?.name?.includes(value) || false
+    },
+    
+    moduleSelect(node, data, $event){
+      localStorage.setItem('python_node', JSON.stringify(node))
+      this.pythonSearch.module_list = this.getAllIds(node)
+      this.getPythons()
+    },
+    
+    getAllIds(node) {
+      if (!node) return []
+      const ids = [node.id]
+      if (node.children && Array.isArray(node.children)) {
+        node.children.forEach(child => {
+          ids.push(...this.getAllIds(child))
+        })
+      }
+      return ids
+    },
+    
+    controlCommand(command){
+      this.currentNode = command
+      if(command.action === 'add'){
+        this.editNodeVisible = true
+        this.nodeView = false
+        this.moduleTitle = '新增模块'
+        this.nodeSave = {
+          project: '',
+          name: '',
+          plant: '',
+          parent: 0,
+          node_type: 'module'
+        }
+      }else if(command.action === 'edit'){
+        this.nodeSave = {...this.currentNode.node.data}
+        this.editNodeVisible = true
+        this.nodeView = false
+        this.moduleTitle = '编辑模块'
+      }else if(command.action === 'delete'){
+        this.deleteModule(this.currentNode.node.data.id)
+      }
+    },
+    
+    async saveModule(){
+      this.$refs['nodeRef'].validate(async (valid, fields)=>{
+        if (valid){
+          if (this.currentNode.action === 'add'){
+            await this.createModule()
+          }else if(this.currentNode.action === 'edit'){
+            await this.updateModule()
+          }
+        }
+      })
+    },
+    
+    async createModule(){
+      const saveData = {...this.nodeSave}
+      saveData.project = this.projectInfo.id
+      
+      if (this.currentNode.node.data.id < 0){
+        saveData.plant = -this.currentNode.node.data.id
+        saveData.parent = null
+      }else{
+        saveData.plant = this.currentNode.node.data.plant_id || this.projectInfo.id
+        saveData.parent = this.currentNode.node.data.id
+      }
+      
+      const response = await this.$api.createModule(saveData)
+      if(response.status === 201){
+        this.editNodeVisible = false
+        this.getPlantModule()
+        ElMessage({message: "保存成功", type: 'success'})
+      }
+    },
+    
+    async updateModule(){
+      const saveData = {...this.nodeSave}
+      saveData.project = this.currentNode.node.data.project_id || this.projectInfo.id
+      saveData.plant = this.currentNode.node.data.plant_id || this.projectInfo.id
+      
+      const response = await this.$api.updateModule(saveData.id, saveData)
+      if(response.status === 200){
+        this.editNodeVisible = false
+        this.getPlantModule()
+        ElMessage({message: "保存成功", type: 'success'})
+      }
+    },
+    
+    async deleteModule(id){
+      ElMessageBox.confirm(
+        '确定删除此模块？删除后数据将无法恢复。',
+        '确认删除',
+        {
+          confirmButtonText: '确认删除',
+          cancelButtonText: '取消',
+          type: 'warning',
+          confirmButtonClass: 'el-button--danger',
+          customClass: 'confirm-dialog'
+        }
+      ).then(async() => {
+        const response = await this.$api.deleteModule(id)
+        if (response.status === 204){
+          this.getPlantModule()
+          ElMessage({
+            type: 'success',
+            message: '删除成功',
+          })
+        }
+      }).catch(() => {})
+    },
+    
+    expandAllNodes() {
+      const allNodes = this.$refs.treeRef.store._getAllNodes()
+      allNodes.forEach(node => {
+        node.expanded = true
+      })
+    },
+    
+    collapseAllNodes() {
+      const allNodes = this.$refs.treeRef.store._getAllNodes()
+      allNodes.forEach(node => {
+        node.expanded = false
+      })
+    },
+    
+    async getPlantModule(){
+      const response = await this.$api.getAllPlantModule({project: this.projectInfo.id})
+      if (response.status === 200){
+        this.module_tree = response.data.results
+      }
+    },
+    
   },
   created() {
     this.PythonSaveTmp = JSON.parse(JSON.stringify(this.PythonSave))
     this.pythonSearchTmp = {...this.pythonSearch}
+    this.user_list = JSON.parse(localStorage.getItem('user_list'))
+    
+    const node = JSON.parse(localStorage.getItem('python_node'))
+    if (node) {
+      this.$nextTick(() => {
+        if (this.$refs.treeRef) {
+          this.$refs.treeRef.setCurrentKey(node.id)
+        }
+      })
+      this.pythonSearch.module_list = this.getAllIds(node)
+    }
+    
     this.getRolePermission(this.pathPermission[this.$route.path]).then(res =>{
       this.permission = {...res.result}
     })
@@ -644,11 +979,10 @@ export default{
   padding: 20px 15px 15px 15px;
   box-sizing: border-box;
   display: flex;
-  flex-direction: column;
   gap: 20px;
   min-height: calc(100vh - 75px);
-  max-height: calc(100vh - 75px);
   height: calc(100vh - 75px);
+  max-height: calc(100vh - 75px);
 }
 
 /* 优雅阴影效果 */
@@ -661,6 +995,238 @@ export default{
 .elegant-shadow:hover {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1),
               0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* 侧边栏样式 */
+.sidebar-card {
+  width: 320px;
+  flex-shrink: 0;
+  background: white;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-tree {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-radius: 8px;
+  position: relative;
+}
+
+.icon-tree::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+}
+
+.icon-tree::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 7px;
+  width: 10px;
+  height: 6px;
+  background: white;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.sidebar-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  flex: 1;
+}
+
+.sidebar-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.search-wrapper {
+  padding: 16px 24px 0;
+}
+
+.tree-divider {
+  margin: 16px 0;
+  border-color: #f1f5f9;
+}
+
+.tree-wrapper {
+  flex: 1;
+  padding: 0 24px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.elegant-tree >>> .el-tree {
+  background: transparent;
+}
+
+.elegant-tree >>> .el-tree-node__content {
+  height: 40px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  transition: all 0.3s ease;
+}
+
+.elegant-tree >>> .el-tree-node__content:hover {
+  background: #f1f8ff;
+}
+
+.elegant-tree >>> .el-tree-node.is-current > .el-tree-node__content {
+  background: #ebf5ff;
+  position: relative;
+}
+
+.elegant-tree >>> .el-tree-node.is-current > .el-tree-node__content::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 0 2px 2px 0;
+}
+
+/* 修复：节点名称过长时设置按钮被隐藏的问题 */
+.custom-tree-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-right: 8px;
+  min-width: 0;
+}
+
+.node-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  max-width: calc(100% - 40px);
+}
+
+.icon-folder-tree {
+  width: 16px;
+  height: 16px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  flex-shrink: 0;
+}
+
+.icon-folder-tree-root {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f59e0b' d='M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z'/%3E%3C/svg%3E");
+}
+
+.icon-page-node {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233b82f6' d='M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'/%3E%3C/svg%3E");
+}
+
+.icon-module-node {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2310b981' d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/%3E%3C/svg%3E");
+}
+
+.node-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: #334155;
+  min-width: 0;
+}
+
+.node-actions {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  margin-left: 8px;
+}
+
+.elegant-tree >>> .el-tree-node__content:hover .node-actions {
+  opacity: 1;
+}
+
+.node-dropdown-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  transition: all 0.3s ease;
+}
+
+.node-dropdown-btn:hover {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.danger-item {
+  color: #ef4444;
+}
+
+.tree-actions {
+  padding: 0 24px 20px;
+}
+
+.tree-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.tree-btn {
+  flex: 1;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #64748b;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.tree-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+.tree-btn .el-icon {
+  margin-right: 6px;
+  font-size: 14px;
+}
+
+/* 主内容区域 */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
 
 /* 筛选卡片 */
@@ -781,7 +1347,7 @@ export default{
 
 /* 筛选表单 */
 .filter-form-wrapper {
-  padding: 15px 24px 20px 24px;
+  padding: 30px 24px 10px 24px;
 }
 
 .filter-form {
@@ -791,25 +1357,36 @@ export default{
 .form-item-enhanced {
   margin-bottom: 0;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  min-height: 56px;
+  height: 40px;
+}
+
+.form-item-enhanced :deep(.el-form-item__content) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin-left: 0 !important;
+  width: 100%;
 }
 
 .label-with-icon {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-right: 12px;
+  gap: 6px;
   font-size: 14px;
   font-weight: 500;
   color: #475569;
-  min-width: 80px;
+  min-width: 50px;
+  margin-right: 10px;
   flex-shrink: 0;
   white-space: nowrap;
 }
 
 .icon-function,
-.icon-module {
+.icon-creator,
+.icon-updater {
   width: 16px;
   height: 16px;
   display: inline-block;
@@ -821,43 +1398,14 @@ export default{
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5 3c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 8h-8v-1c0-1.33 2.67-2 4-2s4 .67 4 2v1z'/%3E%3C/svg%3E");
 }
 
-.icon-module {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/%3E%3C/svg%3E");
+.icon-creator {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E");
 }
 
-.input-elegant,
-.cascader-elegant {
-  flex: 1;
+.icon-updater {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E");
 }
 
-.input-elegant >>> .el-input__inner,
-.cascader-elegant >>> .el-input__inner {
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  padding: 0 15px;
-  box-shadow: none;
-  transition: all 0.3s ease;
-  height: 40px;
-  line-height: 40px;
-}
-
-.input-elegant >>> .el-input__inner:hover,
-.cascader-elegant >>> .el-input__inner:hover {
-  border-color: #cbd5e1;
-  background: white;
-}
-
-.input-elegant >>> .el-input__inner:focus,
-.cascader-elegant >>> .el-input__inner:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-.cascader-elegant >>> .el-cascader__tags {
-  flex-wrap: nowrap;
-  overflow: hidden;
-}
 
 /* 内容卡片 */
 .content-card {
@@ -1182,7 +1730,7 @@ export default{
 
 /* 分页组件 */
 .pagination-wrapper {
-  padding: 20px 0;
+  padding: 20px 24px;
   border-top: 1px solid #f1f5f9;
   flex-shrink: 0;
   display: block !important;
@@ -1223,6 +1771,12 @@ export default{
   box-shadow: none;
   height: 32px;
   line-height: 32px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .elegant-pagination >>> .el-pagination__sizes .el-input .el-input__inner:hover {
@@ -1286,66 +1840,6 @@ export default{
 }
 
 /* =============== 抽屉样式 - 优化部分 =============== */
-.elegant-drawer >>> .el-drawer {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.15);
-}
-
-/* 抽屉标题样式优化 */
-.elegant-drawer >>> .el-drawer__header {
-  padding: 24px;
-  margin: 0;
-  border-bottom: 1px solid #f1f5f9;
-  background: white;
-  position: relative;
-}
-
-.elegant-drawer >>> .el-drawer__title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1a1a1a;
-  position: relative;
-  padding-left: 16px;
-  display: flex;
-  align-items: center;
-}
-
-.elegant-drawer >>> .el-drawer__title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 4px;
-  height: 24px;
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-  border-radius: 2px;
-}
-
-/* 抽屉关闭按钮样式 */
-.elegant-drawer >>> .el-drawer__close-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-}
-
-.elegant-drawer >>> .el-drawer__close-btn:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-  transform: rotate(90deg);
-}
-
-.elegant-drawer >>> .el-drawer__close-btn .el-icon {
-  font-size: 16px;
-  color: #64748b;
-}
-
 .drawer-content {
   padding: 24px;
   flex: 1;
@@ -1494,13 +1988,6 @@ export default{
   margin: 16px;
 }
 
-/* 抽屉底部 */
-.elegant-drawer >>> .el-drawer__footer {
-  padding: 16px 24px;
-  border-top: 1px solid #f1f5f9;
-  background: white;
-}
-
 .drawer-footer {
   display: flex;
   justify-content: flex-end;
@@ -1537,10 +2024,155 @@ export default{
   box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
 }
 
+/* 对话框样式 */
+.elegant-dialog >>> .el-dialog {
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+.elegant-dialog >>> .el-dialog__header {
+  padding: 24px 24px 0;
+  margin: 0;
+}
+
+.elegant-dialog >>> .el-dialog__title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.elegant-dialog >>> .el-dialog__title::before {
+  content: '';
+  width: 4px;
+  height: 24px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 2px;
+}
+
+.elegant-dialog >>> .el-dialog__body {
+  padding: 24px;
+}
+
+.dialog-content {
+  padding: 0;
+}
+
+.dialog-form {
+  margin: 0;
+}
+
+.dialog-form-item {
+  margin-bottom: 24px;
+}
+
+.dialog-form-item:last-child {
+  margin-bottom: 0;
+}
+
+.dialog-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.dialog-input >>> .el-input__inner,
+.dialog-cascader >>> .el-input__inner,
+.dialog-select >>> .el-input__inner {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  padding: 0 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+}
+
+.dialog-input >>> .el-input__inner:hover,
+.dialog-cascader >>> .el-input__inner:hover,
+.dialog-select >>> .el-input__inner:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.dialog-input >>> .el-input__inner:focus,
+.dialog-cascader >>> .el-input__inner:focus,
+.dialog-select >>> .el-input__inner:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.elegant-dialog >>> .el-dialog__footer {
+  padding: 16px 24px 24px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.dialog-cancel-btn {
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #64748b;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.dialog-cancel-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+.dialog-confirm-btn {
+  padding: 10px 24px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.dialog-confirm-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+}
+
 /* 响应式设计 */
 @media screen and (max-width: 1200px) {
   .python-container {
     padding: 16px;
+    flex-direction: column;
+  }
+  
+  .sidebar-card {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  
+  .sidebar-content {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  
+  .search-wrapper {
+    width: 100%;
+  }
+  
+  .tree-wrapper {
+    flex: 1;
+    min-height: 300px;
+  }
+  
+  .tree-actions {
+    width: 100%;
+    margin-top: 20px;
   }
   
   .content-header {
@@ -1590,8 +2222,8 @@ export default{
     width: 100%;
   }
   
-  .input-elegant,
-  .cascader-elegant {
+  .input,
+  .select {
     width: 100%;
   }
   
@@ -1610,10 +2242,6 @@ export default{
   .action-buttons {
     flex-wrap: wrap;
     justify-content: center;
-  }
-  
-  .elegant-drawer >>> .el-drawer {
-    width: calc(100vw - 80px) !important;
   }
   
   .drawer-form-item {
@@ -1644,12 +2272,16 @@ export default{
   }
 }
 
-.filter-card {
+.sidebar-card {
   animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.filter-card {
+  animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
+}
+
 .content-card {
-  animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
+  animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
 }
 
 /* 抽屉动画 */
@@ -1662,10 +2294,6 @@ export default{
     transform: translateX(0);
     opacity: 1;
   }
-}
-
-.elegant-drawer >>> .el-drawer {
-  animation: slideInFromRight 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* 滚动条美化 */

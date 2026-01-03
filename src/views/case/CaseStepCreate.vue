@@ -103,7 +103,7 @@
   </el-dialog>
 
   <!-- 从接口同步请求数据对话框 -->
-  <el-dialog v-model="loadApiVisible" title="从接口文档同步" width="600" :z-index="9998" :append-to-body="true" destroy-on-close class="elegant-dialog">
+  <el-dialog v-model="loadApiVisible" title="从接口文档同步" width="700" :z-index="1001" :append-to-body="true" destroy-on-close class="elegant-dialog">
     <div class="sync-options">
       <el-checkbox-group v-model="loadTypeList" siz='large'>
         <el-checkbox label="Headers" />
@@ -111,7 +111,7 @@
         <el-checkbox label="Json" />
         <el-checkbox label="Data" />
       </el-checkbox-group>
-      <el-select v-model="loadResponseIndex" placeholder="Response" class="select" size='large' popper-class='select-dropdown-rounded' style="width: 150px; margin-left: 25px; " clearable >
+      <el-select v-model="loadResponseIndex" placeholder="请选择接口响应体" class="select" size='large' popper-class='select-dropdown-rounded' style="width: 200px; margin-left: 25px; " clearable >
         <el-option v-for="(item, index) in this.one_step_obj.api_all.response" :label="`Response[${item.response_status}]`" :value="index" />
       </el-select>
     </div>

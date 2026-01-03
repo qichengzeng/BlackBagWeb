@@ -39,6 +39,7 @@
 				    default-first-option
 				    :reserve-keyword="false"
 				    placeholder="请选择或输入"
+					size='large'class="select" popper-class='select-dropdown-rounded'
 				  >
 				    <el-option
 				      v-for="item in options"
@@ -51,7 +52,7 @@
           </vxe-column>
           <vxe-column field="type" title="参数类型" width="150">
             <template #default="{ row }">
-              <el-select v-model="row.type" @change='typeChange(row)'>
+              <el-select v-model="row.type" @change='typeChange(row)' size='large'class="select" popper-class='select-dropdown-rounded'>
                 <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
               </el-select>
             </template>
