@@ -11,7 +11,7 @@
 		  :tree-config="treeConfig"
           :data="tableData">
 		  <vxe-column width="70" align="center" drag-sort/>
-          <vxe-column field="by" title="元素定位方式" width="150" :edit-render="{autofocus: true}" align="center">
+          <vxe-column field="by" title="元素定位方式" width="240" :edit-render="{autofocus: true}" align="center">
             <template #edit="{ row, rowIndex }">
 				<el-select
 				    v-model="row.by"
@@ -19,6 +19,8 @@
 				    default-first-option
 				    :reserve-keyword="false"
 					size='large'
+					class="select"
+					popper-class='select-dropdown-rounded'
 				    placeholder="请选择元素定位方式"
 				  >
 				    <el-option
@@ -30,23 +32,23 @@
 				  </el-select>
             </template>
           </vxe-column>
-          <vxe-column field="value" title="元素定位值" width="310" align='center' :edit-render="{autofocus: true}">
+          <vxe-column field="value" title="元素定位值" min-width="310" align='center' :edit-render="{autofocus: true}">
 			  <template #edit="{ row }">
-			    <el-input v-model="row.value" placeholder="请输入元素定位值" size='large'></el-input>
+			    <el-input v-model="row.value" placeholder="请输入元素定位值" size='large' class='input'></el-input>
 			  </template>
 		  </vxe-column>
-		  <vxe-column title="操作" width="130"  header-align="center">
+		  <vxe-column title="操作" width="120"  header-align="center">
 			  <template #header>
 				  <el-tooltip content="新增">
-				  	<el-button :icon="Plus"  @click="pushJsonParams"></el-button>
+				  	<el-button :icon="Plus"  @click="pushJsonParams" size='large' circle></el-button>
 				  </el-tooltip>
 			  </template>
 			  <template #default="{ row, rowIndex }">
 				<el-tooltip content="新增">
-					<el-button :icon="Plus"  @click="addJsonParams(row)"></el-button>
+					<el-button :icon="Plus"  @click="addJsonParams(row)" size='large' circle></el-button>
 				</el-tooltip>
 				<el-tooltip content="删除">
-					<el-button :icon="Delete" @click="delJsonParams(row)" ></el-button>
+					<el-button :icon="Delete" @click="delJsonParams(row)"  size='large' circle></el-button>
 				</el-tooltip>
 			  </template>
 		  </vxe-column>
@@ -83,7 +85,7 @@ export default {
   		type: Array,
   	},
   	'height':{
-  		default: 250,
+  		default: 150,
   	},
   },
   setup() {

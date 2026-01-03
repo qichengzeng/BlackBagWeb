@@ -3,7 +3,7 @@
   <el-dialog v-model="runTimesVisible" title="执行用例" width="400" class="elegant-dialog">
     <el-form :model="caseForm" label-position="right">
       <el-form-item label="执行环境" label-width="100">
-        <el-select v-model="caseRunForm.env_id" placeholder="请选择环境" class="dialog-input">
+        <el-select v-model="caseRunForm.env_id" placeholder="请选择环境" class="select" size='large' popper-class='select-dropdown-rounded'>
           <el-option
             v-for="item in env_list.results"
             :key="item.id"
@@ -13,20 +13,20 @@
         </el-select>
       </el-form-item>
       <el-form-item label="Web执行器" label-width="100" v-if="case_info.type === 2">
-        <el-select v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" :teleported="false" class="dialog-input">
+        <el-select v-model="caseRunForm.web_executor_id" placeholder="请选择Web执行器" class="select" size='large' popper-class='select-dropdown-rounded'>
           <el-option v-for="(item, index) in this.web_executor_list" :label="item.name" :value="item.id" />
         </el-select>
       </el-form-item>
       <el-form-item label="App执行器" label-width="100" v-if="case_info.type === 3">
-        <el-select v-model="caseRunForm.app_executor_id" placeholder="请选择APP设备" :teleported="false" class="dialog-input">
+        <el-select v-model="caseRunForm.app_executor_id" placeholder="请选择APP设备" class="select" size='large' popper-class='select-dropdown-rounded'>
           <el-option v-for="(item, index) in this.app_executor_list" :label="item.device_desc" :value="item.id" />
         </el-select>
       </el-form-item>
       <el-form-item label="用例执行次数" label-width="100">
-        <el-input-number v-model="caseRunForm.run_times" :min="1" style="width: 100%;" class="dialog-input" />
+        <el-input-number v-model="caseRunForm.run_times" :min="1" style="width: 100%;" class="input" size='large' />
       </el-form-item>
       <el-form-item label="是否异步执行" label-width="100">
-        <el-select v-model="caseRunForm.is_async" placeholder="请选择" class="dialog-input">
+        <el-select v-model="caseRunForm.is_async" placeholder="请选择" class="select" size='large' popper-class='select-dropdown-rounded'>
           <el-option label="是" :value="true" />
           <el-option label="否" :value="false" />
         </el-select>
@@ -56,7 +56,7 @@
       <el-tab-pane label="压测配置" name="config">
         <el-form :model="caseForm" label-position="right">
           <el-form-item label="执行环境" label-width="110">
-            <el-select v-model="locustRunForm.env_id" placeholder="请选择环境" class="dialog-input">
+            <el-select v-model="locustRunForm.env_id" placeholder="请选择环境" class="select" size='large' popper-class='select-dropdown-rounded'>
               <el-option
                 v-for="item in env_list.results"
                 :key="item.id"
@@ -66,13 +66,13 @@
             </el-select>
           </el-form-item>
           <el-form-item label="并发用户数" label-width="110">
-            <el-input-number v-model="locustRunForm.concurrent_users" :min="1" style="width: 100%;" class="dialog-input" />
+            <el-input-number v-model="locustRunForm.concurrent_users" :min="1" style="width: 100%;" class="input" size='large' />
           </el-form-item>
           <el-form-item label="每秒启动用户数" label-width="110">
-            <el-input-number v-model="locustRunForm.users_per_second" :min="1" style="width: 100%;" class="dialog-input" />
+            <el-input-number v-model="locustRunForm.users_per_second" :min="1" style="width: 100%;" class="input" size='large' />
           </el-form-item>
           <el-form-item label="压测时间/s" label-width="110">
-            <el-input-number v-model="locustRunForm.durations" :min="1" style="width: 100%;" class="dialog-input" />
+            <el-input-number v-model="locustRunForm.durations" :min="1" style="width: 100%;"class="input" size='large' />
           </el-form-item>
         </el-form>
       </el-tab-pane>
@@ -111,7 +111,7 @@
         <el-checkbox label="Json" />
         <el-checkbox label="Data" />
       </el-checkbox-group>
-      <el-select v-model="loadResponseIndex" placeholder="Response" :teleported="false" style="width: 150px; margin-left: 25px; " clearable class="dialog-input">
+      <el-select v-model="loadResponseIndex" placeholder="Response" class="select" size='large' popper-class='select-dropdown-rounded' style="width: 150px; margin-left: 25px; " clearable >
         <el-option v-for="(item, index) in this.one_step_obj.api_all.response" :label="`Response[${item.response_status}]`" :value="index" />
       </el-select>
     </div>
@@ -128,27 +128,27 @@
   </el-dialog>
 
   <!-- 各种选择抽屉 -->
-  <el-drawer v-model="chooseApiVisible" :with-header="false" direction="ttb" show-close :append-to-body="true" :z-index="9998" fullscreen="true" destroy-on-close size="97%">
+  <el-drawer v-model="chooseApiVisible" :with-header="false" direction="ttb" show-close :append-to-body="true" :z-index="1001" fullscreen="true" destroy-on-close size="97%">
     <ApiList :isCanChoose="true" v-model:chooseApiVisible="chooseApiVisible" @setApiData="setApiData"></ApiList>
   </el-drawer>
 
-  <el-dialog v-model="choosePythonFuncVisible" :show-close="show_close" :z-index="9998" fullscreen="true" destroy-on-close class="elegant-dialog">
+  <el-dialog v-model="choosePythonFuncVisible" :show-close="show_close" :z-index="1001" fullscreen="true" destroy-on-close class="elegant-dialog">
     <PythonFunctionList :isCanChoose="true" v-model:choosePythonFuncVisible="choosePythonFuncVisible" @setPythonFuncData="setPythonFuncData"></PythonFunctionList>
   </el-dialog>
 
-  <el-drawer v-model="chooseStepVisible" :with-header="false" direction="ttb" :append-to-body="true" show-close :z-index="9999" fullscreen="true" destroy-on-close size="90%">
+  <el-drawer v-model="chooseStepVisible" :with-header="false" direction="ttb" :append-to-body="true" show-close :z-index="1001" fullscreen="true" destroy-on-close :size="'calc(100vh - 30px)'">
     <StepList :isCanChoose="true" v-model:chooseStepVisible="chooseStepVisible" @setStepData="setStepData"></StepList>
   </el-drawer>
 
-  <el-drawer v-model="chooseComStepVisible" :with-header="false" direction="ttb" show-close :z-index="9998" fullscreen="true" destroy-on-close size="90%">
+  <el-drawer v-model="chooseComStepVisible" :with-header="false" direction="ttb" show-close :z-index="1001" fullscreen="true" destroy-on-close :size="'calc(100vh - 30px)'">
     <StepList :isCanChoose="true" :is_com="true" v-model:chooseComStepVisible="chooseComStepVisible" @setComStepData="setComStepData"></StepList>
   </el-drawer>
 
-  <el-drawer v-model="chooseSeleniumVisible" :with-header="false" direction="ttb" show-close :z-index="9998" fullscreen="true" destroy-on-close :size="'calc(100vh - 30px)'">
+  <el-drawer v-model="chooseSeleniumVisible" :with-header="false" direction="ttb" show-close :z-index="1001" fullscreen="true" destroy-on-close :size="'calc(100vh - 30px)'">
     <SeleniumList :isCanChoose="true" v-model:chooseSeleniumVisible="chooseSeleniumVisible" @setSeleniumData="setSeleniumData"></SeleniumList>
   </el-drawer>
 
-  <el-drawer v-model="chooseAppiumVisible" :with-header="false" direction="ttb" show-close :z-index="9998" fullscreen="true" destroy-on-close :size="'calc(100vh - 30px)'">
+  <el-drawer v-model="chooseAppiumVisible" :with-header="false" direction="ttb" show-close :z-index="1001" fullscreen="true" destroy-on-close :size="'calc(100vh - 30px)'">
     <AppiumList :isCanChoose="true" v-model:chooseAppiumVisible="chooseAppiumVisible" @setAppiumData="setAppiumData"></AppiumList>
   </el-drawer>
 
@@ -312,7 +312,7 @@
   </el-dialog>
 
   <!-- 步骤详情抽屉 -->
-  <el-drawer class="step" v-model="editStepDetailVisible" :with-header="false" direction="rtl" :show-close="false" :append-to-body="true" :close-on-click-modal="false" size="calc(100vw)" >
+  <el-drawer class="step" :z-index="1000" v-model="editStepDetailVisible" :with-header="false" direction="rtl" :show-close="false" :append-to-body="true" :close-on-click-modal="false" size="calc(100vw)" >
     <el-card class="content-card elegant-shadow">
 	  <el-form :disabled="stepView" :rules="stepRules" ref="stepRef" :model="one_step_obj">
 		  <div class="content-header">
@@ -422,7 +422,7 @@
 		  	            <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
 		  	          </el-tooltip>
 		  	        </template>
-		  	        <el-select v-model="one_step_obj.plant" @change="getEnvServices" class="dialog-input" size='large'>
+		  	        <el-select v-model="one_step_obj.plant" @change="getEnvServices" class="select" size='large' popper-class='select-dropdown-rounded'>
 		  	          <el-option v-for="plant in plant_list.results" :label="plant.name" :value="plant.id" />
 		  	        </el-select>
 		  	      </el-form-item>
@@ -440,7 +440,7 @@
 		  	            <el-icon color="green" class="info-icon"><InfoFilled /></el-icon>
 		  	          </el-tooltip>
 		  	        </template>
-		  	        <el-select v-model="one_step_obj.fail_is_continue" class="dialog-input" size='large'>
+		  	        <el-select v-model="one_step_obj.fail_is_continue" class="select" size='large' popper-class='select-dropdown-rounded'>
 		  	          <el-option label="停止测试" :value="false" />
 		  	          <el-option label="继续执行并忽略失败" :value="true" />
 		  	        </el-select>
@@ -472,7 +472,7 @@
 		  	              <li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
 		  	            </ul>
 		  	          </template>
-		  	          <el-select v-model="one_step_obj.api_service" @change="getEnvServices" disabled class="dialog-input" size='large'>
+		  	          <el-select v-model="one_step_obj.api_service" @change="getEnvServices" disabled class="select" size='large' popper-class='select-dropdown-rounded'>
 		  	            <el-option v-for="service in service_list" :label="service.name" :value="service.id" />
 		  	          </el-select>
 		  	        </el-tooltip>
@@ -503,9 +503,9 @@
 		  	              <li v-else style="color: red;">该步骤所属服务和所属产品还没添加接口全局域名配置规则，请在【环境管理-服务列表-接口全局域名配置列表下添加对应环境的域名匹配规则】</li>
 		  	            </ul>
 		  	          </template>
-		  	          <el-input v-model="one_step_obj.api_uri" disabled size='large'>
+		  	          <el-input v-model="one_step_obj.api_uri" disabled class="input" size='large'>
 		  	            <template #prepend>
-		  							<el-select v-model='one_step_obj.api_method' style='width: 120px;' disabled size='large'>
+		  							<el-select v-model='one_step_obj.api_method' style='width: 120px;' disabled  size='large' popper-class='select-dropdown-rounded'>
 		  								<el-option color="#409EFF" size="large" effect="dark" class="method-tag" label='GET' value="GET"></el-option>
 		  								<el-option  size="large" color="#49CC90" effect="dark" class="method-tag" label='POST' value="POST"></el-option>
 		  								<el-option  color="#F93E3E" size="large" effect="dark" class="method-tag" label='DELETE' value="DELETE"></el-option>
@@ -626,7 +626,7 @@
 			           <span style="font-weight: 600; color: #303133; width: 100px;">JSON根类型</span>
 			           <el-select 
 			             v-model="one_step_obj.api_json_type" 
-						 size='large'
+						 class="select" size='large' popper-class='select-dropdown-rounded'
 			             style="width: 150px;"
 			             placeholder="请选择"
 			           >
@@ -674,7 +674,7 @@
 			  	    <el-select 
 			  	      v-model="one_step_obj.api_response_type" 
 			  	      style="width: 150px;" 
-			  	      size="large"
+			  	      class="select" size='large' popper-class='select-dropdown-rounded'
 			  	    >
 			  	      <el-option v-for="value in josn_root_type" :label="value" :value="value"></el-option>
 			  	    </el-select>
@@ -796,7 +796,7 @@
 			            placeholder="请选择数据库" 
 			            clearable 
 			            style="width: 200px; margin-right: 20px; flex-shrink: 0;" 
-			            size='large'
+			            class="select" size='large' popper-class='select-dropdown-rounded'
 			          >
 			            <el-option 
 			              v-for="db_obj in db_list.results" 
@@ -870,7 +870,7 @@
 			  </el-form-item>
 			  
 			  <el-form-item label="等待时间(秒)" prop="timeout" label-width="120px" v-if="one_step_obj.type === StepType.Control && one_step_obj.keyword === '5'" class="dialog-form-item">
-			    <el-input-number v-model="one_step_obj.timeout" :step="1" :min="0.1" :precision="1" style="width: 100%;" class="dialog-input" />
+			    <el-input-number v-model="one_step_obj.timeout" :step="1" :min="0.1" :precision="1" style="width: 100%;" class="input" size='large' />
 			  </el-form-item>
 		  </el-card>
          

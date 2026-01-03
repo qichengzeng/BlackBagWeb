@@ -31,8 +31,10 @@
 									v-model="stepSearch.type" 
 									clearable 
 									placeholder="请选择步骤类型" 
-									:teleported='false'
-									class="select-elegant"
+									
+									class="select"
+									size='large'
+									popper-class='select-dropdown-rounded'
 								>
 									<el-option 
 										v-for="(value, key) in StepType" 
@@ -53,7 +55,8 @@
 									v-model="stepSearch.desc" 
 									placeholder="请输入步骤名称" 
 									clearable
-									class="input-elegant"
+									class="input"
+									size='large'
 								/>
 							</el-form-item>
 						</el-col>
@@ -66,11 +69,13 @@
 								<el-select 
 									v-model="stepSearch.create_by" 
 									placeholder="请选择创建人" 
-									:teleported='false' 
+									
 									clearable 
 									filterable
 									:placement='top'
-									class="select-elegant"
+									class="select"
+									size='large'
+									popper-class='select-dropdown-rounded'
 								>
 									<el-option 
 										v-for="user_obj in user_list" 
@@ -92,8 +97,10 @@
 									placeholder="请选择更新人" 
 									clearable 
 									filterable 
-									:teleported='false'
-									class="select-elegant"
+									
+									class="select"
+									size='large'
+									popper-class='select-dropdown-rounded'
 								>
 									<el-option 
 										v-for="user_obj in user_list" 
@@ -133,7 +140,7 @@
 			<div class="table-wrapper">
 				<el-table 
 					:data="step_list.results" 
-					:max-height='490'
+					:max-height="'calc(100vh - 460px)'" 
 					class="elegant-table"
 					:header-row-style="headerRowStyle"
 					@row-click="handleRowClick"
@@ -434,7 +441,8 @@
 										type='primary' 
 										v-if="isCanChoose === true && is_com === false" 
 										:icon="Pointer" 
-										size="small" 
+										size="large" 
+										circle
 										@click="chooseStepData(scope.row)" 
 										class="action-btn choose-btn"
 									></el-button>
@@ -448,7 +456,8 @@
 										type='primary' 
 										v-if="isCanChoose === true && is_com === true" 
 										:icon="Pointer" 
-										size="small" 
+										size="large" 
+										circle
 										@click="chooseComStepData(scope.row)" 
 										class="action-btn choose-btn"
 									></el-button>
@@ -462,7 +471,6 @@
 			<!-- 分页组件 -->
 			<div class="pagination-wrapper">
 				<el-pagination
-					:teleported='false'
 					v-model:current-page="page_size_params.page"
 					v-model:page-size="page_size_params.size"
 					:page-sizes="[10, 20, 30, 50]"
@@ -784,23 +792,33 @@ export default{
 
 /* 水平布局的表单项 */
 .form-item-horizontal {
-	display: flex;
-	align-items: center;
 	margin-bottom: 0;
-	width: 100%;
-	height: 100%;
+	  display: flex;
+	  flex-direction: row;
+	  align-items: center;
+	  height: 40px;
+	}
+	
+.form-item-horizontal :deep(.el-form-item__content) {
+	  display: flex !important;
+	  flex-direction: row !important;
+	  align-items: center !important;
+	  flex-wrap: nowrap !important;
+	  margin-left: 0 !important;
+	  width: 100%;
 }
 
 .horizontal-label {
 	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 14px;
-	font-weight: 500;
-	color: #475569;
-	min-width: 80px;
-	margin-right: 12px;
-	flex-shrink: 0;
+	  align-items: center;
+	  gap: 6px;
+	  font-size: 14px;
+	  font-weight: 500;
+	  color: #475569;
+	  min-width: 50px;
+	  margin-right: 10px;
+	  flex-shrink: 0;
+	  white-space: nowrap;
 }
 
 .icon-step-type,

@@ -89,8 +89,12 @@
             placeholder="请输入模块名称" 
             clearable
             class="input"
-            :prefix-icon="Search"
-          />
+			size='large'
+          >
+		  <template #prefix>
+		    <el-icon><Search /></el-icon>
+		  </template>
+		  </el-input>
           <el-divider class="tree-divider" />
         </div>
         

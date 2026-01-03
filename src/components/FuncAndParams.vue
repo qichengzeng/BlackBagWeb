@@ -2,7 +2,7 @@
 	<el-dialog v-model="viewFuncVisiable" title='查看函数体' style='width: 1250px;' z-index="99999999" :append-to-body='true'>
 		<BodyEdit :bind_case_data='[]' v-model='func_script' lang='python' height="600px" ></BodyEdit>
 	</el-dialog>
-	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur" :disabled='disabled' size='large'>
+	<el-input v-model="localValue"  @focus="handleFocus" @blur="handleBlur" :disabled='disabled' size='large' class='input'>
 	   <template #suffix>
 			 <el-dropdown @command="handleCommand">
 				<el-icon><Menu /></el-icon>
@@ -57,7 +57,9 @@
 		</el-tabs>
 	</el-drawer>
 	<el-drawer v-model="bindEnumVisible" title="枚举值引用" size="calc(100vw)" draggable :append-to-body='true'>
-		<el-select style="width: 100%; margin-bottom: 20px;" placeholder="请选择枚举值" @change='enumChange' v-model="enum_name" filterable>
+		<el-select style="width: 100%; margin-bottom: 20px;" placeholder="请选择枚举值" @change='enumChange' v-model="enum_name" filterable class="select"
+		size='large'
+		popper-class='select-dropdown-rounded'>
 			<template  v-for="enum_obj in enum_list.results">
 				<el-option :label="`${enum_obj.name}${enum_obj.desc ? ' (' + enum_obj.desc + ')' : ''}`"  :value='enum_obj' :vale-key='enum_obj.value'></el-option>
 			</template>
@@ -119,7 +121,7 @@
 						     <vxe-column field="name" title="参数名称" min-width="250" tree-node align="center" />
 							 <vxe-column field="type" title="参数类型" width="120" >
 							   <template #edit="{ row }">
-							     <el-select v-model="row.type" @change='typeChange(row)'>
+							     <el-select v-model="row.type" @change='typeChange(row)' class="select" size='large' popper-class='select-dropdown-rounded'>
 							       <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
 							     </el-select>
 							   </template>
@@ -148,7 +150,7 @@
 						     <vxe-column field="name" title="参数名称" min-width="250" tree-node align="center" />
 							 <vxe-column field="type" title="参数类型" width="120" >
 							   <template #edit="{ row }">
-							     <el-select v-model="row.type" @change='typeChange(row)'>
+							     <el-select v-model="row.type" @change='typeChange(row)' class="select" size='large' popper-class='select-dropdown-rounded'>
 							       <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
 							     </el-select>
 							   </template>
@@ -176,7 +178,7 @@
 						     <vxe-column field="name" title="参数名称" width="250" tree-node align="center" />
 							 <vxe-column field="type" title="参数类型" width="120" >
 							   <template #edit="{ row }">
-							     <el-select v-model="row.type" @change='typeChange(row)'>
+							     <el-select v-model="row.type" @change='typeChange(row)' class="select" size='large' popper-class='select-dropdown-rounded'>
 							       <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
 							     </el-select>
 							   </template>
@@ -258,7 +260,7 @@
 							 </vxe-column>
 							 <vxe-column field="type" title="参数类型" width="130" :edit-render="{autofocus: true, placeholder: '参数类型'}">
 							   <template #edit="{ row }">
-								 <el-select  v-model="row.type" @change='typeChange(row)' disabled>
+								 <el-select  v-model="row.type" @change='typeChange(row)' disabled class="select" size='large' popper-class='select-dropdown-rounded'>
 								   <el-option v-for="value in type_list" :label="value" :value="value" ></el-option>
 								 </el-select>
 							   </template>
@@ -270,7 +272,7 @@
 									  </el-tooltip>
 								  </template>
 								<template #edit="{ row, rowIndex }">
-								   <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明" disabled></el-input>
+								   <el-input style="width: 100%; box-sizing: border-box;" v-model="row.explain" placeholder="参数说明" disabled size='large' class='input'></el-input>
 								</template>
 							  </vxe-column>
 							  <vxe-column field="value" title="参数值" width="500" :edit-render="{autofocus: true, placeholder: '参数值'}">

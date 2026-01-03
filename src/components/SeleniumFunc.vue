@@ -1,5 +1,5 @@
 <template>
-	<el-drawer size='90%' v-model="chooseElementVisible"  width='1300'  :z-index='9998' fullscreen='true'  destroy-on-close :with-header="false" direction='ttb'>
+	<el-drawer :size="'calc(100vh - 30px)'" v-model="chooseElementVisible"  width='1300'  :z-index='9998' fullscreen='true'  destroy-on-close :with-header="false" direction='ttb'>
 	    <ElementList :isCanChoose='isCanChoose' v-model:chooseElementVisible='chooseElementVisible' @setElementData='setElementData' :obj='func_params[index]'></ElementList>
 	</el-drawer>
 	<el-dialog v-model="viewSeleniumVisiable" title='查看函数体' style='width: 1250px;'>

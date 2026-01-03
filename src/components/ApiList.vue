@@ -8,7 +8,7 @@
             <i class="icon-module"></i>
             模块名称
           </label>
-          <el-input v-model="moduleSave.name" autocomplete="off" placeholder="请输入模块名称" class="dialog-input"/>
+          <el-input v-model="moduleSave.name" autocomplete="off" placeholder="请输入模块名称" class="input" size='large'/>
         </el-form-item>
       </el-form>
     </div>
@@ -29,7 +29,7 @@
             <i class="icon-case"></i>
             用例名称
           </label>
-          <el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入用例名称" class="dialog-input"/>
+          <el-input v-model="caseForm.name" autocomplete="off" placeholder="请输入用例名称" class="input" size='large'/>
         </el-form-item>
         
         <el-form-item label="所属模块" prop='module' class="dialog-form-item">
@@ -54,7 +54,9 @@
             <i class="icon-tag-dialog"></i>
             用例标签
           </label>
-          <el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple class="dialog-select">
+          <el-select v-model="caseForm.tag" placeholder="请选择用例标签" clearable multiple class="select"
+            size='large'
+            popper-class='select-dropdown-rounded'>
             <el-option v-for="tag in tag_list" :label='tag.name' :value="tag.id" />
           </el-select>
         </el-form-item>
@@ -83,17 +85,16 @@
                 <el-tag size="small" type="info" effect="plain">层级导航</el-tag>
               </div>
               <el-input 
-                style='width: 240px;'
                 v-model="filterServiceText" 
                 placeholder="请输入模块名称" 
-                class="tree-search-input"
+                class="input" size='large'
                 clearable
               >
                 <template #prefix>
                   <el-icon><Search /></el-icon>
                 </template>
               </el-input>
-              
+              <el-divider style='margin-bottom: 10px; margin-top: 10px'></el-divider>
               <div class="tree-wrapper">
                 <el-tree 
                   ref="treeRef"
@@ -203,7 +204,7 @@
                         v-model="apiSearch.name" 
                         placeholder="请输入接口名称" 
                         clearable
-                        class="select-inline"
+                        class="input" size='large'
                       />
                     </el-form-item>
                   </el-col>
@@ -218,7 +219,7 @@
                         v-model="apiSearch.url" 
                         placeholder="请输入接口地址" 
                         clearable
-                        class="select-inline"
+                       class="input" size='large'
                       />
                     </el-form-item>
                   </el-col>
@@ -234,8 +235,10 @@
                         v-model="apiSearch.method" 
                         placeholder="请选择请求方法" 
                         clearable
-                        class="select-inline"
-                        :teleported='false'
+                        class="select"
+                        size='large'
+                        popper-class='select-dropdown-rounded'
+                        
                       >
                         <el-option 
                           v-for="http_method in methods" 
@@ -257,8 +260,10 @@
                         v-model="apiSearch.is_autoed" 
                         placeholder="请选择" 
                         clearable
-                        class="select-inline"
-                        :teleported='false'
+                       class="select"
+                       size='large'
+                       popper-class='select-dropdown-rounded'
+                       
                         
                       >
                         <el-option label="是" :value="true" />
@@ -278,8 +283,10 @@
                         placeholder="请选择接口状态" 
                         clearable
                         filterable
-                        class="select-inline"
-                        :teleported='false'
+                        class="select"
+                        size='large'
+                        popper-class='select-dropdown-rounded'
+                        
                       >
                         <el-option 
                           v-for="(value, label) in api_status" 
@@ -302,8 +309,10 @@
                         placeholder="请选择创建人" 
                         clearable
                         filterable
-                        class="select-inline"
-                        :teleported='false'
+                        class="select"
+                        size='large'
+                        popper-class='select-dropdown-rounded'
+                        
                       >
                         <el-option 
                           v-for="user_obj in user_list" 
@@ -327,8 +336,10 @@
                         placeholder="请选择更新人" 
                         clearable
                         filterable
-                        class="select-inline"
-                        :teleported='false'
+                        class="select"
+                        size='large'
+                        popper-class='select-dropdown-rounded'
+                        
                       >
                         <el-option 
                           v-for="user_obj in user_list" 
@@ -386,7 +397,7 @@
             <div class="table-wrapper">
               <el-table 
                 :data="api_list.results" 
-                :max-height="'calc(100vh - 510px)'" 
+                :max-height="'calc(100vh - 530px)'" 
                 class="elegant-table"
                 :header-row-style="headerRowStyle"
                 @row-click="handleRowClick"
@@ -770,7 +781,7 @@
                 @current-change="handleCurrentChange"
                 class="elegant-pagination"
                 :background="true"
-                :teleported='false'
+                
               />
             </div>
           </el-card>
@@ -783,17 +794,21 @@
     <el-dialog v-model="apiExportVisible" title="导入接口文档" width="800" draggable class="elegant-dialog">
       <el-form :model="apiExportSet" label-position='top' :rules="exportRules" ref='exportRef'>
         <el-form-item label="导入类型" prop='exportType'>
-          <el-select v-model="apiExportSet.exportType" class="dialog-select" placeholder="请选择类型">
+          <el-select v-model="apiExportSet.exportType" class="select"
+            size='large'
+            popper-class='select-dropdown-rounded' placeholder="请选择类型">
             <el-option label="open-api-json" value="open-api-json"/>
           </el-select>
         </el-form-item>
         <el-form-item label="所属服务" prop='service'>
-          <el-select v-model="apiExportSet.service" placeholder="请选择" clearable :teleported='false' class="dialog-select">
+          <el-select v-model="apiExportSet.service" placeholder="请选择" clearable  class="select"
+            size='large'
+            popper-class='select-dropdown-rounded'>
             <el-option v-for="service_obj in service_list.results" :label='service_obj.name' :value="service_obj.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="uri前缀">
-          <el-input v-model="apiExportSet.uri" placeholder="请输入uri前缀" class="dialog-input"></el-input>
+          <el-input v-model="apiExportSet.uri" placeholder="请输入uri前缀" class="input" size='large'></el-input>
         </el-form-item>
         <v-ace-editor v-model:value='apiExportSet.value' lang='json' theme='chrome' style="height: 400px" :options='editOption'/>
       </el-form>
@@ -820,12 +835,12 @@
 						    <el-row :gutter="20">
 						      <el-col :span="12">
 						        <el-form-item label="MockApi名称" prop='name'>
-						          <el-input v-model="apiMockForm.name" placeholder="请输入MockApi名称" type='textarea' :rows="3" class="dialog-textarea"></el-input>
+						          <el-input v-model="apiMockForm.name" placeholder="请输入MockApi名称" type='textarea' :rows="3" class="text" size='large'></el-input>
 						        </el-form-item>
 						      </el-col>
 						      <el-col :span="12">
 						        <el-form-item label="MockApi描述" prop='desc'>
-						          <el-input v-model="apiMockForm.desc" placeholder="请输入MockApi描述" type='textarea' :rows="3" class="dialog-textarea"></el-input>
+						          <el-input v-model="apiMockForm.desc" placeholder="请输入MockApi描述" type='textarea' :rows="3" class="text" size='large'></el-input>
 						        </el-form-item>
 						      </el-col>
 						    </el-row>
@@ -853,7 +868,8 @@
 									</el-radio-group>
 									<el-form-item v-if='apiMockForm.body_type === 1'  style="margin-bottom: 0px; margin-left: 20px;"  label-position="right">
 										<el-tooltip content="Json根类型">
-											<el-select v-model="apiMockForm.api_json_type" style='width: 100px;' class="dialog-select" size='large'>
+											<el-select v-model="apiMockForm.api_json_type" style='width: 100px;' class="select" size='large'
+            popper-class='select-dropdown-rounded' >
 												<el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
 											</el-select>
 										</el-tooltip>
@@ -896,8 +912,9 @@
 							        <el-select 
 							          v-model="apiMockForm.api_response_type" 
 							          style="width: 110px;" 
-							          size="large"
-							          class="dialog-select"
+							          class="select"
+							          size='large'
+							          popper-class='select-dropdown-rounded'
 							          placeholder="选择类型"
 							        >
 							          <el-option v-for="value in json_root_type" :label="value" :value="value"></el-option>
@@ -921,9 +938,11 @@
 							          default-first-option
 							          :reserve-keyword="false"
 							          placeholder="选择或输入"
-							          class="dialog-select"
+							          class="select"
+							          size='large'
+							          popper-class='select-dropdown-rounded'
 							          style="width: 160px;"
-							          size="large"
+							          
 							        >
 							          <el-option
 							            v-for="item in http_status"
@@ -949,7 +968,7 @@
 							          :min="0" 
 							          :max="5000" 
 							          :step="100"
-							          class="dialog-input" 
+							          class="input" 
 							          style="width: 200px;" 
 							          size="large"
 							          controls-position="right"
@@ -999,7 +1018,9 @@
         default-first-option
         :reserve-keyword="false"
         placeholder="请选择或输入响应状态码"
-        class="dialog-select"
+        class="select"
+        size='large'
+        popper-class='select-dropdown-rounded'
       >
         <el-option
           v-for="item in http_status"
@@ -1046,7 +1067,7 @@
 							  <span class="drawer-label-text">接口名称</span>
 							</div>
 						</template>
-						<el-input v-model="apiForm.name"  placeholder="请输入接口名称" size='large' style='width:"calc(100vw)"'></el-input>
+						<el-input v-model="apiForm.name"  placeholder="请输入接口名称" size='large' class='input' style='width:"calc(100vw)"'></el-input>
                       </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -1097,9 +1118,14 @@
 							  <span class="drawer-label-text" style='width: 100px'>请求方法/地址</span>
 							</div>
 						</template>
-                       <el-input v-model="apiForm.url" placeholder="/user/login" size='large'>
+                       <el-input v-model="apiForm.url" placeholder="/user/login" size='large' class='input'>
                        	<template #prepend>
-                       	    <el-select v-model="apiForm.method" clearable size='large' placeholder="请选择请求方法" style='width: 150px'>
+                       	    <el-select
+							 v-model="apiForm.method"
+								size='large'
+								popper-class='select-dropdown-rounded'
+								 placeholder="请选择请求方法"
+								  style='width: 150px'>
                        	      <el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
                        	    </el-select>    
                        	</template>
@@ -1131,7 +1157,9 @@
                             </el-radio-group>
                             <el-form-item  v-if='apiForm.body_type === 1' style="margin-bottom: 0px; margin-left: 20px;">
 							  <el-tooltip content='Json根类型'>
-								  <el-select v-model="apiForm.api_json_type" size='large' style='width: 100px;' class="drawer-select drawer-sub-select" >
+								  <el-select v-model="apiForm.api_json_type"  style='width: 100px;' class="select"
+            size='large'
+            popper-class='select-dropdown-rounded' >
 								    <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
 								  </el-select>
 							  </el-tooltip>
@@ -1183,7 +1211,7 @@
 							  <span class="drawer-label-text" style='width: 80px'>接口名称</span>
 							</div>
 						</template>
-                        <el-input v-model="testApiForm.name"  size='large' placeholder="请输入接口名称"></el-input>
+                        <el-input v-model="testApiForm.name"  size='large' class='input' placeholder="请输入接口名称"></el-input>
                       </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -1229,7 +1257,7 @@
 							  <span class="drawer-label-text">请求域名</span>
 							</div>
 						</template>
-                        <el-input v-model="testApiForm.host"  placeholder="请输入请求域名" size='large'></el-input>
+                        <el-input v-model="testApiForm.host"  placeholder="请输入请求域名" size='large' class='input'></el-input>
                       </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -1240,9 +1268,12 @@
 							  <span class="drawer-label-text" style='width: 100px'>请求方法/地址</span>
 							</div>
 						</template>
-                       <el-input v-model="testApiForm.url" placeholder="/user/login" class="drawer-input">
+                       <el-input v-model="testApiForm.url" placeholder="/user/login" size='large' class='input'>
 						   <template #prepend>
-						       <el-select v-model="testApiForm.method" clearable class="drawer-select" placeholder="请选择请求方法" size='large' style='width: 150px'>
+						       <el-select v-model="testApiForm.method" clearable  placeholder="请选择请求方法" 
+								size='large'
+								popper-class='select-dropdown-rounded'
+								style='width: 150px'>
 						         <el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
 						       </el-select>  
 						   </template>
@@ -1407,9 +1438,11 @@
 							  <span class="drawer-label-text" style='width: 100px'>请求方法/地址</span>
 							</div>
 						</template>
-						<el-input v-model="mockTestForm.url" placeholder="/user/login" disabled size='large'>
+						<el-input v-model="mockTestForm.url" placeholder="/user/login" disabled size='large' class='input'>
 							<template #prepend>
-								<el-select v-model="mockTestForm.method" class="drawer-select" placeholder="请选择请求方法" size='large' style='width: 120px'>
+								<el-select v-model="mockTestForm.method"  placeholder="请选择请求方法"  style='width: 120px' class="select"
+            size='large'
+            popper-class='select-dropdown-rounded' >
 								  <el-option v-for="http_method in methods" :label='http_method' :value="http_method" />
 								</el-select>
 							</template>
@@ -1446,7 +1479,9 @@
                             </el-radio-group>
                             <el-form-item    style='margin-bottom: 0px; margin-left: 20px;' v-if='mockTestForm.body_type === 1' >
 								<el-tooltip content="Json根类型">
-									<el-select v-model="apiMockForm.api_json_type" style='width: 100px;' class="drawer-select drawer-sub-select" size='large'>
+									<el-select v-model="apiMockForm.api_json_type" style='width: 100px;' class="select"
+            size='large'
+            popper-class='select-dropdown-rounded' >
 									  <el-option v-for="value in json_root_type" :label="value" :value="value" ></el-option>
 									</el-select>
 								</el-tooltip>
@@ -2606,6 +2641,7 @@ export default{
 /* 筛选卡片 */
 .filter-card {
   background: white;
+ 
   border: none;
   border-radius: 16px;
   overflow: hidden;
@@ -2720,7 +2756,7 @@ export default{
 }
 
 .filter-form-wrapper {
-  padding: 15px 24px 0px 24px;
+  padding: 30px 24px 0px 24px;
 }
 
 /* 内联表单样式 */
@@ -2729,25 +2765,37 @@ export default{
 }
 
 .inline-form-item {
-  margin-bottom: 0;
-  display: flex;
-  align-items: center;
-  height: 56px; /* 固定高度确保对齐 */
+  margin-bottom: 20px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 40px;
+  }
+  
+.inline-form-item :deep(.el-form-item__content) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    margin-left: 0 !important;
+    width: 100%;
 }
 
 .inline-label-wrapper {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 100px; /* 固定标签宽度，确保对齐 */
-  flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+    min-width: 100px;
+    
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .inline-label-text {
-  font-size: 14px;
-  font-weight: 500;
-  color: #475569;
-  white-space: nowrap; /* 防止文字换行 */
+  white-space: nowrap;
 }
 
 /* 图标样式 */
@@ -4023,6 +4071,7 @@ export default{
 
 .tree-header {
 	padding: 20px 20px 16px;
+	margin-bottom:10px;
 	border-bottom: 1px solid #f1f5f9;
 	display: flex;
 	justify-content: space-between;
