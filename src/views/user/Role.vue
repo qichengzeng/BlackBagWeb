@@ -326,10 +326,10 @@
     </el-card>
 
     <!-- 角色编辑抽屉 -->
-    <el-drawer 
+    <el-dialog 
       v-model="CreateRoleVisible" 
       direction="rtl" 
-      :size="drawerSize"
+      fullscreen
       :title="roleTitle" 
       destroy-on-close
       class="elegant-drawer"
@@ -434,7 +434,7 @@
           </el-button>
         </div>
       </template>
-    </el-drawer>
+    </el-dialog>
   </div>
 </template>
 

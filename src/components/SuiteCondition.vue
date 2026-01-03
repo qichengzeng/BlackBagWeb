@@ -2,32 +2,38 @@
   <el-table :data="keyData" height="170px">
   		<el-table-column label="用例过滤方式" prop="method" align="center" min-width="200px">
   			<template #default="scope">
-				<el-select v-model="scope.row.method" style="width: 100%;">
+				<el-select v-model="scope.row.method" style="width: 100%;" size='large'class="select" popper-class='select-dropdown-rounded'>
 					<el-option v-for="obj in method" :label="obj.lable" :value="obj.id" ></el-option>
 				</el-select>
   			</template>
   		</el-table-column>
-  		<el-table-column label="用例过滤值" prop="value" align="center" min-width="200px">
+  		<el-table-column label="用例过滤值" prop="value" align="center" min-width="300px">
   			<template #default="scope">
-				<el-select v-model="scope.row.value" style="width: 100%;" v-if="scope.row.method ===3" multiple>
+				<el-select v-model="scope.row.value" style="width: 100%;" v-if="scope.row.method ===3" multiple size='large'class="select" popper-class='select-dropdown-rounded'>
 					<el-option v-for="obj in tag_list" :label="obj.name" :value="obj.id" ></el-option>
 				</el-select>
-				<el-cascader collapse-tags v-model='scope.row.value' :options="plant_module_list" :props="props" clearable style="width: 100%;" v-if="scope.row.method ===2"/>
+				<el-cascader class='cascader' clscollapse-tags v-model='scope.row.value' :options="plant_module_list" :props="props" clearable style="width: 100%;" v-if="scope.row.method ===2"/>
   			</template>
   		</el-table-column>
 		<el-table-column label="与或非" prop="andOr" align="center" width="150px">
 			<template #default="scope">
-				<el-select v-model="scope.row.andOr" style="width: 100%;">
+				<el-select v-model="scope.row.andOr" style="width: 100%;" size='large'class="select" popper-class='select-dropdown-rounded'>
 					<el-option v-for="value in and_or_list" :label="value" :value="value" ></el-option>
 				</el-select>
 			</template>
 		</el-table-column>
-  		<el-table-column align="center" width="100px">
+  		<el-table-column align="center" width="70px">
 			<template #header>
-				<el-button :icon="Plus" size="small" type='primary' @click="keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly">新增</el-button>
+				<el-tooltip content="新增">
+					<el-button :icon="Plus" size="small"  @click="keyData.push(JSON.parse(JSON.stringify(this.json_row_data)))" :disabled="readOnly"></el-button>
+					
+				</el-tooltip>
 			</template>
   			<template #default="scope">
-  			  <el-button :icon="Delete" @click="deleteApiParams(scope.$index)" size="small" type="danger" :disabled="readOnly">删除</el-button>
+				<el-tooltip content="删除">
+					<el-button :icon="Delete" @click="deleteApiParams(scope.$index)" size="small"  :disabled="readOnly"></el-button>
+					
+				</el-tooltip>
   			</template>
   		</el-table-column>
   </el-table>

@@ -38,7 +38,7 @@
 		v-model="editDialogVisible" 
 		:show-close="true" 
 		:title="title" 
-		width="800" 
+		width="835" 
 		class="elegant-dialog"
 	>
 		<el-form :model="SuiteSave" :disabled="tagView" :rules="suiteRules" ref='suiteRef' class="dialog-form">
@@ -107,7 +107,7 @@
 					</el-form-item>
 				</el-col>
 			</el-row>
-			<el-form-item  class="suite-condition-item">
+			<el-form-item  >
 				<label class="dialog-label">
 					<i class="icon-condition"></i>
 					套件条件
