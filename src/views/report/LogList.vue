@@ -1358,4 +1358,150 @@ export default{
 	.content-card {
 		animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
 	}
+	/* ====== 修复测试历史抽屉中的折叠面板标题高度 ====== */
+	
+	/* 1. 最外层：用例级别的折叠面板标题 */
+	.elegant-collapse :deep(.el-collapse-item__header) {
+	  /* 固定高度为60px */
+	  height: 60px !important;
+	  min-height: 60px !important;
+	  max-height: 60px !important;
+	  line-height: 60px !important;
+	  
+	  /* 内边距确保内容居中显示 */
+	  padding: 0 20px !important;
+	  margin-bottom: 8px !important;
+	  
+	  /* Flex布局确保内容垂直居中 */
+	  display: flex !important;
+	  align-items: center !important;
+	  box-sizing: border-box !important;
+	  
+	  /* 保持原有样式 */
+	  background: #f8fafc !important;
+	  border-radius: 8px !important;
+	  border: 1px solid #e2e8f0 !important;
+	  font-weight: 600 !important;
+	  font-size: 14px !important;
+	  color: #303133 !important;
+	}
+	
+	/* 2. 第二层：步骤级别的折叠面板标题 */
+	.elegant-collapse :deep(.step-collapse .el-collapse-item__header) {
+	  height: 60px !important;
+	  min-height: 60px !important;
+	  max-height: 60px !important;
+	  line-height: 60px !important;
+	  padding: 0 20px !important;
+	  
+	  display: flex !important;
+	  align-items: center !important;
+	  box-sizing: border-box !important;
+	  
+	  background: white !important;
+	  border: 1px solid #e4e7ed !important;
+	  border-radius: 6px !important;
+	  margin-bottom: 6px !important;
+	  font-size: 14px !important;
+	  font-weight: 500 !important;
+	}
+	
+	/* 3. 第三层：日志详情级别的折叠面板标题 */
+	.elegant-collapse :deep(.el-collapse .el-collapse-item__header) {
+	  height: 60px !important;
+	  min-height: 60px !important;
+	  max-height: 60px !important;
+	  line-height: 60px !important;
+	  padding: 0 20px !important;
+	  
+	  display: flex !important;
+	  align-items: center !important;
+	  box-sizing: border-box !important;
+	  
+	  background: #f9fafb !important;
+	  border: 1px solid #e5e7eb !important;
+	  border-radius: 4px !important;
+	  margin-bottom: 4px !important;
+	  font-size: 13px !important;
+	}
+	
+	/* 4. 修复折叠面板内容区域的高度自适应 */
+	.elegant-collapse :deep(.el-collapse-item__content) {
+	  padding: 16px !important;
+	  background: white !important;
+	  border: 1px solid #e2e8f0 !important;
+	  border-top: none !important;
+	  border-radius: 0 0 8px 8px !important;
+	}
+	
+	/* 5. 确保el-text元素正确显示 */
+	.elegant-collapse .el-text {
+	  line-height: 1.4 !important;
+	  font-size: inherit !important;
+	  display: inline-flex !important;
+	  align-items: center !important;
+	  white-space: nowrap !important;
+	  overflow: hidden !important;
+	  text-overflow: ellipsis !important;
+	}
+	
+	.elegant-collapse .el-text--success {
+	  color: #10b981 !important;
+	}
+	
+	.elegant-collapse .el-text--danger {
+	  color: #ef4444 !important;
+	}
+	
+	/* 6. 修复el-image在标题中的显示 */
+	.elegant-collapse :deep(.el-collapse-item__header .el-image) {
+	  margin-left: 12px !important;
+	  width: 30px !important;
+	  height: 30px !important;
+	  border-radius: 4px !important;
+	  border: 1px solid #e4e7ed !important;
+	  flex-shrink: 0 !important;
+	}
+	
+	/* 7. 激活状态样式保持 */
+	.elegant-collapse :deep(.el-collapse-item.is-active .el-collapse-item__header) {
+	  border-bottom-left-radius: 0 !important;
+	  border-bottom-right-radius: 0 !important;
+	  border-bottom: none !important;
+	  background: #f1f8ff !important;
+	}
+	
+	/* 8. 确保抽屉容器正确显示 */
+	.el-drawer {
+	  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	  -webkit-font-smoothing: antialiased;
+	  -moz-osx-font-smoothing: grayscale;
+	}
+	
+	/* 9. 修复抽屉标题样式 */
+	.el-drawer :deep(.el-drawer__header) {
+	  margin-bottom: 0 !important;
+	  padding: 24px 24px 16px 24px !important;
+	  border-bottom: 1px solid #f1f5f9 !important;
+	}
+	
+	.el-drawer :deep(.el-drawer__header h4) {
+	  margin: 0 !important;
+	  font-size: 20px !important;
+	  font-weight: 600 !important;
+	  color: #1a1a1a !important;
+	}
+	
+	/* 10. 抽屉内容区域滚动优化 */
+	.el-drawer :deep(.el-drawer__body) {
+	  padding: 0 !important;
+	  overflow: hidden !important;
+	}
+	
+	.el-drawer > div {
+	  height: 100% !important;
+	  padding: 24px !important;
+	  overflow-y: auto !important;
+	  box-sizing: border-box !important;
+	}
 </style>

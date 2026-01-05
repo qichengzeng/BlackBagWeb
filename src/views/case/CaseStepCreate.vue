@@ -3386,4 +3386,283 @@ export default {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   border-radius: 2px;
 }
+
+/* 修复后的样式 - 添加到现有style中 */
+
+/* 1. 确保el-collapse-item__header固定高度，但保留原有布局 */
+.step-collapse-panel :deep(.el-collapse-item__header) {
+  /* 固定高度属性 */
+  height: 60px !important; /* 稍微调高一点，给内边距留空间 */
+  min-height: 60px !important;
+  max-height: 60px !important;
+  
+  /* 恢复原有的内边距和布局 */
+  padding: 0 20px !important; /* 保持原有的左右内边距 */
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  
+  /* 使用flex确保内容垂直居中 */
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  
+  /* 防止内容溢出 */
+  overflow: hidden !important;
+  
+  /* 固定字体，防止缩放 */
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: #303133 !important;
+  
+  /* 恢复原有的背景色和边框 */
+  background: #f8fafc !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  margin-bottom: 8px !important;
+  
+  /* 保持原有的过渡效果 */
+  transition: all 0.3s ease !important;
+}
+
+/* 2. 修复section-divider的布局 */
+.step-collapse-panel :deep(.el-collapse-item__header .section-divider) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  
+  /* 确保内部元素不会撑开高度 */
+  line-height: 1 !important;
+}
+
+/* 3. 修复section-title的样式，确保左边框伪元素正确显示 */
+.step-collapse-panel :deep(.section-title) {
+  margin: 0 !important;
+  padding: 0 !important;
+  padding-left: 20px !important; /* 为左边蓝色竖条留出空间 */
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+  line-height: 1.5 !important;
+  
+  /* 确保垂直居中 */
+  display: flex !important;
+  align-items: center !important;
+  position: relative !important;
+  height: 100% !important;
+}
+
+/* 4. 修复section-title::before左边蓝色竖条的位置和大小 */
+.step-collapse-panel :deep(.section-title::before) {
+  content: '';
+  position: absolute;
+  left: 0; /* 紧贴父元素左侧 */
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 20px; /* 固定高度，不随内容变化 */
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-radius: 2px;
+  margin: 0 !important;
+}
+
+/* 5. 确保el-radio-group正确对齐 */
+.step-collapse-panel :deep(.el-radio-group) {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 32px !important;
+  margin-left: auto !important;
+  
+  /* 确保不影响父元素高度 */
+  max-height: 32px !important;
+}
+
+/* 6. 修复el-radio-button样式 */
+.step-collapse-panel :deep(.el-radio-button) {
+  height: 32px !important;
+}
+
+.step-collapse-panel :deep(.el-radio-button__inner) {
+  line-height: 30px !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  font-size: 14px !important;
+}
+
+/* 7. 确保el-icon在标题中正确显示 */
+.step-collapse-panel :deep(.el-collapse-item__header .el-icon) {
+  margin-right: 8px !important;
+  font-size: 16px !important;
+  vertical-align: middle !important;
+  line-height: 1 !important;
+}
+
+/* 8. 添加hover效果，保持原有的交互体验 */
+.step-collapse-panel :deep(.el-collapse-item__header:hover) {
+  background: #f1f8ff !important;
+  border-color: #cbd5e1 !important;
+  transform: translateX(2px) !important;
+}
+
+/* 9. 修复el-collapse-item__wrap的样式，确保内容区域正常 */
+.step-collapse-panel :deep(.el-collapse-item__wrap) {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* 10. 修复内容区域的样式 */
+.step-collapse-panel :deep(.el-collapse-item__content) {
+  padding: 20px !important;
+  background: white !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-top: none !important;
+  margin-bottom: 16px !important;
+}
+
+/* 11. 修复激活状态下的样式 */
+.step-collapse-panel :deep(.el-collapse-item.is-active .el-collapse-item__header) {
+  background: #f1f8ff !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-bottom: none !important;
+}
+
+/* 12. 确保在不同屏幕下保持一致的字体渲染 */
+.step-collapse-panel {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 13. 针对高DPI屏幕的微调 */
+@media (-webkit-min-device-pixel-ratio: 1.25), (min-resolution: 120dpi) {
+  .step-collapse-panel :deep(.el-collapse-item__header) {
+    font-size: 15.5px !important;
+  }
+  
+  .step-collapse-panel :deep(.section-title) {
+    font-size: 16.5px !important;
+  }
+}
+
+/* 修复测试历史抽屉中的el-collapse-item标题高度 */
+.elegant-drawer {
+  /* 确保抽屉容器字体一致性 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 1. 修复最外层的时间线折叠面板 */
+.elegant-drawer .elegant-collapse :deep(.el-collapse-item__header) {
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  line-height: 60px !important;
+  padding: 0 16px !important;
+  margin-bottom: 8px !important;
+  
+  /* 使用flex布局确保垂直居中 */
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  
+  /* 保持原有样式 */
+  background: #f8fafc !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  color: #303133 !important;
+}
+
+/* 2. 修复第二层步骤折叠面板 */
+.elegant-drawer .step-collapse :deep(.el-collapse-item__header) {
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  line-height: 60px !important;
+  padding: 0 10px !important;
+  
+  /* 使用flex布局 */
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  
+  /* 保持原有样式 */
+  background: white !important;
+  border: 1px solid #e4e7ed !important;
+  border-radius: 6px !important;
+  margin-bottom: 4px !important;
+  font-size: 14px !important;
+}
+
+/* 3. 修复最内层日志折叠面板 */
+.elegant-drawer .el-collapse :deep(.el-collapse-item__header) {
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  line-height: 60px !important;
+  padding: 0 16px !important;
+  
+  /* 使用flex布局 */
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  
+  /* 保持原有样式 */
+  background: #f9fafb !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 4px !important;
+  margin-bottom: 2px !important;
+  font-size: 13px !important;
+}
+
+/* 4. 修复折叠面板内容区域的文本样式 */
+.elegant-drawer .el-text {
+  line-height: 1.5 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 14px !important;
+}
+
+/* 5. 修复折叠面板激活状态的样式 */
+.elegant-drawer :deep(.el-collapse-item.is-active .el-collapse-item__header) {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-bottom: none !important;
+}
+
+/* 6. 修复折叠面板内容区域的样式 */
+.elegant-drawer :deep(.el-collapse-item__content) {
+  padding: 16px !important;
+  background: white !important;
+  border: 1px solid #e2e8f0 !important;
+  border-top: none !important;
+  border-radius: 0 0 8px 8px !important;
+  margin-bottom: 8px !important;
+}
+
+/* 7. 确保内部元素正确显示 */
+.elegant-drawer :deep(.el-image) {
+  max-width: 100% !important;
+}
+
+/* 8. 针对不同DPI屏幕的调整 */
+@media (-webkit-min-device-pixel-ratio: 1.25), (min-resolution: 120dpi) {
+  .elegant-drawer .elegant-collapse :deep(.el-collapse-item__header) {
+    font-size: 14.5px !important;
+  }
+  
+  .elegant-drawer .step-collapse :deep(.el-collapse-item__header) {
+    font-size: 14.5px !important;
+  }
+  
+  .elegant-drawer .el-collapse :deep(.el-collapse-item__header) {
+    font-size: 13.5px !important;
+  }
+}
 </style>
