@@ -244,70 +244,117 @@
           <div class="variable-type-container">
             <div class="variable-type-list">
               <!-- 步骤参数 -->
-              <div class="variable-type-item" @click="selectVariableType('stepParams')">
+              <div 
+                :class="['variable-type-item', { active: selectedVariableType === 'stepParams' }]" 
+                @click="selectVariableType('stepParams')"
+              >
                 <el-icon><Collection /></el-icon>
                 <span>步骤参数</span>
               </div>
               
               <!-- 函数参数 - 只显示在非请求类型步骤中 -->
-              <div class="variable-type-item" v-if="!isRequestType(currentStep)" @click="selectVariableType('funcParams')">
+              <div 
+                :class="['variable-type-item', { active: selectedVariableType === 'funcParams' }]" 
+                v-if="!isRequestType(currentStep)" 
+                @click="selectVariableType('funcParams')"
+              >
                 <el-icon><MagicStick /></el-icon>
                 <span>函数参数</span>
               </div>
               
               <!-- 公共项 -->
-              <div class="variable-type-item" @click="selectVariableType('runTimes')">
+              <div 
+                :class="['variable-type-item', { active: selectedVariableType === 'runTimes' }]" 
+                @click="selectVariableType('runTimes')"
+              >
                 <el-icon><Timer /></el-icon>
                 <span>运行次数</span>
               </div>
-              <div class="variable-type-item" v-if="!isRequestType(currentStep)" @click="selectVariableType('funcReturn')">
+              <div 
+                :class="['variable-type-item', { active: selectedVariableType === 'funcReturn' }]" 
+                v-if="!isRequestType(currentStep)" 
+                @click="selectVariableType('funcReturn')"
+              >
                 <el-icon><Refresh /></el-icon>
                 <span>函数返回值</span>
               </div>
               
               <!-- 请求相关变量 - 只显示在请求类型步骤中 -->
               <template v-if="isRequestType(currentStep)">
-                <div class="variable-type-item" @click="selectVariableType('apiUri')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiUri' }]" 
+                  @click="selectVariableType('apiUri')"
+                >
                   <el-icon><Link /></el-icon>
                   <span>URI</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiUrl')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiUrl' }]" 
+                  @click="selectVariableType('apiUrl')"
+                >
                   <el-icon><Link /></el-icon>
                   <span>URL</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiHost')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiHost' }]" 
+                  @click="selectVariableType('apiHost')"
+                >
                   <el-icon><House /></el-icon>
-                  <span>Host</span>
+                  <span>请求域名</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiMethod')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiMethod' }]" 
+                  @click="selectVariableType('apiMethod')"
+                >
                   <el-icon><Operation /></el-icon>
-                  <span>Method</span>
+                  <span>请求方法</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiRequestHeaders')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiRequestHeaders' }]" 
+                  @click="selectVariableType('apiRequestHeaders')"
+                >
                   <el-icon><Document /></el-icon>
                   <span>请求头</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiRequestParams')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiRequestParams' }]" 
+                  @click="selectVariableType('apiRequestParams')"
+                >
                   <el-icon><Search /></el-icon>
                   <span>查询参数</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiRequestBody')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiRequestBody' }]" 
+                  @click="selectVariableType('apiRequestBody')"
+                >
                   <el-icon><Document /></el-icon>
                   <span>请求体</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiResponseBody')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiResponseBody' }]" 
+                  @click="selectVariableType('apiResponseBody')"
+                >
                   <el-icon><Document /></el-icon>
                   <span>响应体</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiStatusCode')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiStatusCode' }]" 
+                  @click="selectVariableType('apiStatusCode')"
+                >
                   <el-icon><Check /></el-icon>
                   <span>状态码</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiResponseHeaders')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiResponseHeaders' }]" 
+                  @click="selectVariableType('apiResponseHeaders')"
+                >
                   <el-icon><Document /></el-icon>
                   <span>响应头</span>
                 </div>
-                <div class="variable-type-item" @click="selectVariableType('apiResponseCookies')">
+                <div 
+                  :class="['variable-type-item', { active: selectedVariableType === 'apiResponseCookies' }]" 
+                  @click="selectVariableType('apiResponseCookies')"
+                >
                   <el-icon><Cookie /></el-icon>
                   <span>Cookies</span>
                 </div>
@@ -625,7 +672,7 @@
           <el-col :span="6" class="func-actions">
             <el-button-group>
               <el-button type="primary" @click="singleRunFunction" :icon="VideoPlay">运行函数</el-button>
-              <el-button v-if="func_script" type="info" @click="viewFuncBody" :icon="View">查看函数体</el-button>
+              <!-- <el-button v-if="func_script" type="primary" @click="viewFuncBody" :icon="View">查看函数体</el-button> -->
             </el-button-group>
           </el-col>
         </el-row>
@@ -633,11 +680,11 @@
 
       <div class="func-content">
         <el-collapse v-model="activeNames" accordion class="func-collapse">
-          <el-collapse-item title="函数说明" name="1">
+          <el-collapse-item title="函数体" name="1">
             <div class="code-editor-container">
               <v-ace-editor
-                v-model:value="func_desc"
-                lang="text"
+                v-model:value="func_script"
+                lang="python"
                 theme="chrome"
                 style="height: 200px"
                 :options="editOption"
@@ -947,9 +994,12 @@ export default {
         PlatformSystemFunction: -1,
         UserCustomizeFunction: 1,
         Request: 5,
+		SQL: 8,
         Selenium: 2,
+		Appium: 7,
         ComStep: 3,
         UserCustomizeScript: 4,
+		Control: 9,
       },
       editProps: {
         emitPath: true,
@@ -1113,9 +1163,12 @@ export default {
     },
     getStepTypeLabel(step) {
       const types = {
-        [this.StepType.Request]: '请求',
+        [this.StepType.Request]: 'HTTP接口请求',
         [this.StepType.Selenium]: 'Selenium',
-        [this.StepType.ComStep]: '组合步骤',
+		[this.StepType.Appium]: 'Appium',
+		[this.StepType.SQL]: '数据库操作',
+        [this.StepType.ComStep]: '公共步骤',
+		[this.StepType.Control]: '逻辑控制器',
         [this.StepType.UserCustomizeScript]: '自定义脚本',
         [this.StepType.UserCustomizeFunction]: '自定义函数',
         [this.StepType.PlatformSystemFunction]: '系统函数',
@@ -1911,6 +1964,16 @@ export default {
   transform: translateX(4px);
 }
 
+.variable-type-item.active {
+  background: linear-gradient(135deg, #409eff, #79bbff);
+  border-color: #409eff;
+  color: white;
+}
+
+.variable-type-item.active .el-icon {
+  color: white;
+}
+
 .variable-type-item .el-icon {
   font-size: 18px;
   color: #409eff;
@@ -1928,6 +1991,10 @@ export default {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.variable-type-item.active span {
+  color: white;
 }
 
 .empty-content {
@@ -1966,7 +2033,7 @@ export default {
 
 .content-header .subtitle {
   font-size: 14px;
-  color: #606266;
+  color: #303133;
 }
 
 .direct-bind-content {
